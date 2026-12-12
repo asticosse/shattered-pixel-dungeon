@@ -84,3 +84,7 @@ BastionTest : coûts, prérequis, exclusivité, migration, bonus, balance partag
 
 ## Alpha.12
 Vérifier achats partagés, exclusivité, migration v3, snapshot, recherche volontaire/passive avec voleur et talent Wide Search, détection des pièges, vitesse avec pacte fardeau, esquive Stone, sauvegarde/reprise, quotidiennes. Tests ScoutTest isolés, revue auteur. Pas de test RED local.
+
+
+## Alpha.13
+Tester destruction à chaque vague, sauvegarde/reprise, absence de tirs et ralentissement nouveau, ciblage héros, escalier jusqu'à dernière élimination, coffre unique, ancien format, grille (annulation/zoom/tap différent/tap identique), bouton test et absence en quotidienne, génération des fragments. Pas de test mobile à ce stade.

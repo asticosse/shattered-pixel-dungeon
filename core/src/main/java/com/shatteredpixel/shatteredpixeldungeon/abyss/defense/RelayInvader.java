@@ -37,6 +37,10 @@ public class RelayInvader extends Mob {
     @Override public void rollToDropLoot() { /* No farming wave loot. */ }
 
     @Override protected Char chooseEnemy() {
+        WaveState wave=Dungeon.level.abyssRelay;
+        if(wave!=null&&!wave.intact()&&Dungeon.hero!=null&&Dungeon.hero.isAlive()){
+            target=Dungeon.hero.pos;state=HUNTING;return Dungeon.hero;
+        }
         if (Dungeon.hero != null && Dungeon.hero.isAlive() && Dungeon.hero.invisible <= 0
                 && Dungeon.level.adjacent(pos, Dungeon.hero.pos)) return Dungeon.hero;
         for (Mob mob : Dungeon.level.mobs) {
@@ -55,6 +59,9 @@ public class RelayInvader extends Mob {
         // Relay waves are not a source of normal monster kills, badges or Monk energy.
         alignment = Alignment.NEUTRAL;
         super.destroy();
-        if (victory) GLog.i("Troisième vague repoussée ! Les escaliers sont ouverts.");
+        if (victory) {
+            GLog.i(s.intact()?"Troisième vague repoussée ! Les escaliers sont ouverts.":"Vagues terminées sans pylône. Escaliers ouverts, aucun coffre bonus.");
+            for(Mob mob:Dungeon.level.mobs)if(mob instanceof RelayLever)((RelayLever)mob).ensureReward();
+        }
     }
 }

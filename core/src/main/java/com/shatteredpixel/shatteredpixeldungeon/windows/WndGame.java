@@ -97,6 +97,16 @@ public class WndGame extends Window {
 			curBtn.icon(Icons.get(Icons.RANKINGS));
 		}
 
+        if(Dungeon.hero!=null&&Dungeon.hero.isAlive()&&Dungeon.level!=null&&Dungeon.level.abyssRelay!=null&&!Dungeon.daily&&!Dungeon.dailyReplay&&Dungeon.level.abyssRelay.wave()==0){
+            addButton(new RedButton("Accès à la salle (test)"){
+                @Override protected void onClick(){
+                    hide();
+                    if(!com.shatteredpixel.shatteredpixeldungeon.abyss.defense.RelayLever.technicalAccess())
+                        com.shatteredpixel.shatteredpixeldungeon.utils.GLog.w("Accès technique indisponible.");
+                }
+            });
+        }
+
 		// Main menu
 		addButton(curBtn = new RedButton(Messages.get(this, "menu")) {
 			@Override

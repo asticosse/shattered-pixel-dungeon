@@ -199,6 +199,7 @@ public class GameScene extends PixelScene {
 	private Group emoicons;
 	private Group overFogEffects;
 	private Group checkedCells;
+	private Group abyssGrid;
 	private Group targetedCells;
 	private Group healthIndicators;
 
@@ -347,6 +348,8 @@ public class GameScene extends PixelScene {
 
 		checkedCells = new Group();
 		add(checkedCells);
+		abyssGrid=new Group();
+		add(abyssGrid);
 
 		targetedCells = new Group();
 		add(targetedCells);
@@ -1209,6 +1212,24 @@ public class GameScene extends PixelScene {
 		if (scene != null) scene.overFogEffects.add( effect );
 	}
 	
+    public static void clearAbyssGrid(){
+        if(scene!=null&&scene.abyssGrid!=null)scene.abyssGrid.clear();
+    }
+    public static void abyssGridCell(int cell,int color,boolean fill){
+        if(scene==null||scene.abyssGrid==null)return;
+        int size=com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap.SIZE;
+        com.watabou.utils.PointF p=com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap.tileToWorld(cell);
+        if(fill)abyssGridBlock(p.x+1,p.y+1,size-2,size-2,(color&0xffffff)|0x50000000);
+        abyssGridBlock(p.x,p.y,size,1,color);
+        abyssGridBlock(p.x,p.y+size-1,size,1,color);
+        abyssGridBlock(p.x,p.y,1,size,color);
+        abyssGridBlock(p.x+size-1,p.y,1,size,color);
+    }
+    private static void abyssGridBlock(float x,float y,float w,float h,int color){
+        com.watabou.noosa.ColorBlock block=new com.watabou.noosa.ColorBlock(w,h,color);
+        block.x=x;block.y=y;scene.abyssGrid.add(block);
+    }
+
 	public static CheckedCell checkedCell( int pos, int source ){
 		if (scene != null) {
 			CheckedCell check = (CheckedCell) scene.checkedCells.recycle(CheckedCell.class);

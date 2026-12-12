@@ -161,7 +161,7 @@ public class CellSelector extends ScrollArea {
 					listener.onRightClick( cell );
 					break;
 			}
-			GameScene.ready();
+			if(listener==null || !listener.keepSelecting()) GameScene.ready();
 			
 		} else {
 			
@@ -521,5 +521,6 @@ public class CellSelector extends ScrollArea {
 		public void onRightClick( Integer cell ){} //do nothing by default
 
 		public abstract String prompt();
+		public boolean keepSelecting(){return false;}
 	}
 }

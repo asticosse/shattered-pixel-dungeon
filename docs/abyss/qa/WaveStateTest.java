@@ -39,9 +39,12 @@ public final class WaveStateTest {
         WaveState lost = new WaveState(); lost.startWave(); lost.tick(); lost.spawn(1);
         check(lost.damageRelay(29) && lost.relayHp() == 1, "damage relay");
         check(lost.repairRelay(5) && lost.relayHp() == 6, "repair relay");
-        check(lost.damageRelay(99) && lost.relayHp() == 0 && lost.phase() == WaveState.Phase.DEFEAT, "defeat clamps hp");
-        check(!lost.claimReward() && !lost.tick() && !lost.startWave() && !lost.repairRelay(10), "terminal defeat");
-        check(WaveState.restore(lost.snapshot()).activeCount() == 1, "defeat retains cleanup ids");
+        check(lost.damageRelay(99) && lost.relayHp() == 0 && lost.phase() == WaveState.Phase.ACTIVE, "destruction does not terminate wave");
+        check(!lost.claimReward() && lost.tick() && !lost.startWave() && !lost.repairRelay(10), "destroyed relay continues without repair");
+        check(WaveState.restore(lost.snapshot()).activeCount() == 1, "destruction retains enemies");
+        lost.removeEnemy(1);
+        for(int wave=1;wave<=3;wave++){while(lost.pending()>0){lost.tick();int id=10+lost.pending();lost.spawn(id);lost.removeEnemy(id);}if(wave<3)check(lost.startWave(),"next wave after destruction");}
+        check(lost.phase()==WaveState.Phase.VICTORY&&!lost.intact()&&!lost.claimReward(),"stairs only after all waves");
         invalid(() -> lost.damageRelay(-1), "negative damage rejected");
         invalid(() -> WaveState.restore(new WaveState.Snapshot(WaveState.Phase.ACTIVE,1,30,3,false,false,new int[]{1})), "invalid snapshot counts rejected");
         invalid(() -> WaveState.restore(new WaveState.Snapshot(WaveState.Phase.ACTIVE,1,30,1,false,false,new int[]{1,1})), "duplicate ids rejected");

@@ -35,7 +35,7 @@ public final class ExitDefenseRulesTest {
         check(!ExitDefenseRules.canPull(s));
         WaveState lost=new WaveState(); lost.startWave(); lost.damageRelay(30);
         check(!ExitDefenseRules.canDescend(lost));
-        check(ExitDefenseRules.canPull(lost));
+        check(!ExitDefenseRules.canPull(lost));
         check(!ExitDefenseRules.autoNext(lost));
         System.out.println(n+" exit defense checks passed");
     }

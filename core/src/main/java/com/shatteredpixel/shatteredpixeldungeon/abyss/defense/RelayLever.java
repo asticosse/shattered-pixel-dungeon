@@ -51,7 +51,7 @@ public class RelayLever extends NPC {
         if (s == null || !(source instanceof RelayInvader) || amount <= 0) return;
         if (s.damageRelay(amount)) {
             HP = Math.max(1, s.relayHp());
-            if (s.phase() == WaveState.Phase.DEFEAT) GLog.w("Relais détruit. Réactivez le levier pour recommencer.");
+            if (!s.intact()) GLog.w("Pylône détruit ! Les tours sont hors service. Terminez les vagues sans coffre bonus.");
         }
     }
 
@@ -73,10 +73,12 @@ public class RelayLever extends NPC {
         if (!available()) return;
         WaveState s = Dungeon.level.abyssRelay;
         if (s.phase() == WaveState.Phase.VICTORY) {
-            GLog.i("Défense réussie : les escaliers sont ouverts.");
+            ensureReward();
+            GLog.i(s.intact()?"Défense réussie : escaliers ouverts.":"Vagues terminées : escaliers ouverts, aucun coffre bonus.");
             return;
         }
-        String launch = s.phase() == WaveState.Phase.DEFEAT ? "Recommencer" : "Lancer les vagues";
+        if(!s.intact()){GLog.w("Pylône détruit : terminez les vagues au combat.");return;}
+        String launch = "Lancer les vagues";
         String status = "Matériaux : " + budget.remaining() + "/" + budget.total() + ". Relais : " + s.relayHp()
                 + "/30 PV. Vague : " + s.wave() + "/3. Ennemis : " + (s.pending()+s.activeCount())
                 + (Dungeon.depth>=2?". Assaillants rapides et lourds possibles.":"") + " Chaque action de construction consomme un tour.";
@@ -118,7 +120,7 @@ public class RelayLever extends NPC {
     private boolean canRepair() {
         if(!available()) return false;
         WaveState s=Dungeon.level.abyssRelay;
-        return budget.remaining()>=1 && s.phase()==WaveState.Phase.ACTIVE && s.relayHp()<WaveState.MAX_HP;
+        return s.intact() && budget.remaining()>=1 && s.phase()==WaveState.Phase.ACTIVE && s.relayHp()<WaveState.MAX_HP;
     }
     private void repairMenu() {
         if(!canRepair()) return;
@@ -139,7 +141,7 @@ public class RelayLever extends NPC {
         if(!available() || !Dungeon.level.insideMap(cell) || !Dungeon.level.heroFOV[cell]) return false;
         WaveState.Phase phase=Dungeon.level.abyssRelay.phase();
         DefenseBudget.Kind k=budget.kindAt(cell);
-        return k!=null && (phase==WaveState.Phase.PREPARATION || phase==WaveState.Phase.DEFEAT)
+        return k!=null && Dungeon.level.abyssRelay.intact() && phase==WaveState.Phase.PREPARATION
             && Actor.findChar(cell)==null && Dungeon.level.heaps.get(cell)==null
             && Dungeon.level.traps.get(cell)==null && Dungeon.level.plants.get(cell)==null
             && Dungeon.level.map[cell]==(k.blocks?Terrain.STATUE_SP:Terrain.PEDESTAL);
@@ -169,12 +171,6 @@ public class RelayLever extends NPC {
         if (!available()) return;
         WaveState s = Dungeon.level.abyssRelay;
         if (!ExitDefenseRules.canPull(s)) return;
-        if (s.phase() == WaveState.Phase.DEFEAT) {
-            clearInvaders();
-            Dungeon.level.abyssRelay = s = new WaveState();
-            HP = HT = WaveState.MAX_HP;
-            alternate = false;
-        }
         if (s.startWave()) {
             GLog.i("Défense lancée : vague 1/3.");
             Dungeon.hero.spendAndNext(1f);
@@ -183,53 +179,44 @@ public class RelayLever extends NPC {
 
     private void selectBuild(final DefenseBudget.Kind kind) {
         if(!available()) return;
+        GameScene.selectCell(new CellSelector.Listener() {
+            private int selected=-1;
+            @Override public boolean keepSelecting(){return true;}
+            @Override public String prompt(){return "Choisissez une case, puis touchez-la de nouveau pour construire. Retour = annuler.";}
+            @Override public void onSelect(Integer cell){
+                if(cell==null){GameScene.clearAbyssGrid();return;}
+                if(!available()||!validBuild(cell,kind)){selected=-1;drawGrid(kind,-1);GLog.w("Placement refusé.");return;}
+                if(selected==cell){
+                    GameScene.ready();
+                    build(cell,kind);
+                    return;
+                }
+                selected=cell;
+                drawGrid(kind,selected);
+                GLog.i((kind==DefenseBudget.Kind.BALLISTA?"Baliste":"Rune")+" : "+kind.cost+" matériaux, 1 tour. Retouchez la case pour confirmer.");
+            }
+        });
+        drawGrid(kind,-1);
+    }
+    private void drawGrid(DefenseBudget.Kind kind,int selected){
+        GameScene.clearAbyssGrid();
         Level l=Dungeon.level;
         int w=l.width();
         int left=Math.min(spawnA%w,spawnB%w),right=Math.max(spawnA%w,spawnB%w);
         int top=spawnA/w,bottom=l.exit()/w+1;
-        for(int y=top+1;y<bottom;y++) for(int x=left+1;x<right;x++) {
-            int c=y*w+x;
-            if(validBuild(c,kind)) GameScene.checkedCell(c,pos);
-        }
-        GameScene.selectCell(new CellSelector.Listener() {
-            @Override public String prompt() { return "Choisissez une case libre dans la salle."; }
-            @Override public void onSelect(Integer cell) {
-                if (cell == null || !available()) return;
-                if (!validBuild(cell, kind)) {
-                    GLog.w("Placement refusé : case réservée, occupée, inaccessible ou passage bloqué.");
-                    return;
-                }
-                String details = kind == DefenseBudget.Kind.BALLISTA
-                        ? "Baliste : "+BastionTalents.ballistaDamage(talents())+" dégâts par tour, portée "+BastionTalents.ballistaRange(talents())+" cases, ligne de tir dégagée. Bloque le passage."
-                        : "Rune : ralentit "+BastionTalents.frostDuration(talents())+" tours dans un rayon de "+BastionTalents.frostRadius(talents())+" case(s). Traversable.";
-                int visible=previewRange(cell,kind);
-                GameScene.show(new WndOptions("Confirmer la construction",
-                        details + " Portée : "+visible+" cases visibles. Coût : " + kind.cost + ". Après achat : " + (budget.remaining()-kind.cost) + " matériaux.",
-                        "Construire", "Annuler") {
-                    @Override protected void onSelect(int index) {
-                        if (index == 0) build(cell, kind);
-                    }
-                });
-            }
-        });
-    }
-
-    private int previewRange(int cell, DefenseBudget.Kind kind) {
-        Level l=Dungeon.level;
         int range=kind==DefenseBudget.Kind.BALLISTA?BastionTalents.ballistaRange(talents()):BastionTalents.frostRadius(talents());
-        int visible=0;
-        for(int c=0;c<l.length();c++) {
-            if(c==cell || !l.insideMap(c) || !l.heroFOV[c] || !l.passable[c] || l.distance(cell,c)>range) continue;
-            if(kind==DefenseBudget.Kind.BALLISTA && new Ballistica(cell,c,Ballistica.PROJECTILE).collisionPos!=c) continue;
-            GameScene.checkedCell(c,cell);
-            visible++;
+        for(int y=top;y<=bottom;y++)for(int x=left;x<=right;x++){
+            int c=y*w+x;
+            if(!l.insideMap(c)||!l.heroFOV[c])continue;
+            boolean valid=validBuild(c,kind);
+            boolean covered=selected>=0&&l.passable[c]&&l.distance(selected,c)<=range&&
+                (kind!=DefenseBudget.Kind.BALLISTA||new Ballistica(selected,c,Ballistica.PROJECTILE).collisionPos==c);
+            GameScene.abyssGridCell(c,c==selected?0xfff7cf71:covered?0xff69c8ff:valid?0xff8ad5a1:0xff777777,c==selected||covered);
         }
-        GameScene.checkedCell(cell,cell);
-        return visible;
     }
     private boolean validBuild(int cell, DefenseBudget.Kind kind) {
         if (!available() || !budget.canBuild(cell, kind)
-                || Dungeon.level.abyssRelay.phase() == WaveState.Phase.VICTORY) return false;
+                || !Dungeon.level.abyssRelay.intact() || Dungeon.level.abyssRelay.phase() == WaveState.Phase.VICTORY) return false;
         Level l = Dungeon.level;
         if (!l.insideMap(cell) || !l.heroFOV[cell] || Actor.findChar(cell) != null
                 || l.heaps.get(cell) != null || l.traps.get(cell) != null || l.plants.get(cell) != null) return false;
@@ -275,21 +262,47 @@ public class RelayLever extends NPC {
         Dungeon.hero.spendAndNext(1f);
     }
 
-    private void clearInvaders() {
-        for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
-            if (mob instanceof RelayInvader) {
-                mob.alignment = Alignment.NEUTRAL;
-                mob.die(this);
+    public void ensureReward(){
+        WaveState s=Dungeon.level.abyssRelay;
+        if(s==null||!s.rewardAvailable())return;
+        Level l=Dungeon.level;
+        int w=l.width(),left=Math.min(spawnA%w,spawnB%w),right=Math.max(spawnA%w,spawnB%w);
+        for(int y=l.exit()/w+1;y>=spawnA/w;y--)for(int x=left;x<=right;x++){
+            int c=y*w+x;
+            if(!l.insideMap(c)||!l.passable[c]||l.pit[c]||l.solid[c]||c==l.exit()||c==spawnA||c==spawnB||c==pos||
+                l.heaps.get(c)!=null||l.traps.get(c)!=null||l.plants.get(c)!=null||Actor.findChar(c)!=null)continue;
+            com.shatteredpixel.shatteredpixeldungeon.items.Heap heap=l.drop(new com.shatteredpixel.shatteredpixeldungeon.items.Gold(50+25*Dungeon.depth),c);
+            if(l.heaps.get(c)!=heap)continue;
+            heap.type=com.shatteredpixel.shatteredpixeldungeon.items.Heap.Type.CHEST;
+            if(heap.sprite!=null)heap.sprite.link();
+            s.claimReward();
+            GLog.i("Pylône intact : un coffre bonus apparaît !");
+            return;
+        }
+    }
+
+    public static boolean technicalAccess(){
+        if(Dungeon.hero==null||Dungeon.level==null||!Dungeon.hero.isAlive()||!Dungeon.hero.ready||Dungeon.daily||Dungeon.dailyReplay||Dungeon.branch!=0||Dungeon.level.abyssRelay==null)return false;
+        if(Dungeon.level.abyssRelay.wave()!=0)return false;
+        Level l=Dungeon.level;
+        for(Mob mob:l.mobs)if(mob instanceof RelayLever){
+            for(int c=0;c<l.length();c++)if(l.insideMap(c)&&l.adjacent(c,mob.pos)&&l.passable[c]&&!l.pit[c]&&!l.solid[c]&&!l.avoid[c]&&l.traps.get(c)==null&&l.plants.get(c)==null&&Actor.findChar(c)==null){
+                Dungeon.hero.interrupt();
+                com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation.appear(Dungeon.hero,c);
+                Dungeon.observe();GameScene.updateFog();
+                GLog.i("Accès technique : salle de défense.");
+                return true;
             }
         }
+        return false;
     }
 
     @Override protected boolean act() {
         WaveState s = Dungeon.level.abyssRelay;
         if (s != null) {
             HP = Math.max(1, s.relayHp());
-            if (s.phase() == WaveState.Phase.DEFEAT) clearInvaders();
-            else {
+            if(s.phase()==WaveState.Phase.VICTORY)ensureReward();
+            {
                 // A transformed/removed actor must not leave the exit permanently locked.
                 if (s.phase() == WaveState.Phase.ACTIVE) {
                     for (int id : s.snapshot().activeIds()) {
@@ -303,7 +316,7 @@ public class RelayLever extends NPC {
                 }
                 if (s.phase() == WaveState.Phase.ACTIVE) {
                     if (s.tick()) spawn(s);
-                    fireDefenses();
+                    if(s.intact())fireDefenses();
                 }
             }
         }

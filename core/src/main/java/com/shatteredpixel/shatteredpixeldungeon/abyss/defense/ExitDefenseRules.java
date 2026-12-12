@@ -14,8 +14,7 @@ public final class ExitDefenseRules {
         return destinationDepth<=depth || canDescend(state);
     }
     public static boolean canPull(WaveState state) {
-        return state != null && (state.phase() == WaveState.Phase.DEFEAT ||
-            (state.phase() == WaveState.Phase.PREPARATION && state.wave() == 0));
+        return state != null && state.intact() && state.phase() == WaveState.Phase.PREPARATION && state.wave() == 0;
     }
     public static boolean autoNext(WaveState state) {
         return state != null && state.phase() == WaveState.Phase.PREPARATION && state.wave() > 0;

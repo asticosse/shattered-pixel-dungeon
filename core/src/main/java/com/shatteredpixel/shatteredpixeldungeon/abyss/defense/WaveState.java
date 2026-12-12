@@ -18,6 +18,8 @@ public final class WaveState {
     public int wave() { return wave; }
     public int pending() { return pending; }
     public int relayHp() { return hp; }
+    public boolean intact() { return hp>0; }
+    public boolean rewardAvailable(){return phase==Phase.VICTORY&&intact()&&!rewardClaimed;}
     public int activeCount() { return active.size(); }
     public int nextSpawnOrdinal() { return phase==Phase.ACTIVE && pending>0?SIZES[wave-1]-pending:-1; }
 
@@ -54,22 +56,22 @@ public final class WaveState {
 
     public boolean damageRelay(int damage) {
         if (damage < 0) throw new IllegalArgumentException("negative damage");
-        if (phase != Phase.ACTIVE || damage == 0) return false;
+        if (phase != Phase.ACTIVE || damage == 0 || !intact()) return false;
         hp = Math.max(0, hp - damage);
-        if (hp == 0) { phase = Phase.DEFEAT; spawnReady = false; }
+        // Destruction is irreversible but the encounter continues.
         return true;
     }
 
     public boolean repairRelay(int amount) {
         if (amount < 0) throw new IllegalArgumentException("negative repair");
-        if (phase == Phase.VICTORY || phase == Phase.DEFEAT || amount == 0 || hp == MAX_HP) return false;
+        if (phase == Phase.VICTORY || !intact() || amount == 0 || hp == MAX_HP) return false;
         hp += Math.min(amount, MAX_HP - hp);
         return true;
     }
 
     /** Logical claim only; the engine adapter must persist claim and reward atomically. */
     public boolean claimReward() {
-        if (phase != Phase.VICTORY || rewardClaimed) return false;
+        if (!rewardAvailable()) return false;
         rewardClaimed = true;
         return true;
     }
@@ -95,7 +97,7 @@ public final class WaveState {
 
     public static WaveState restore(Snapshot s) {
         if (s == null || s.phase == null || s.wave < 0 || s.wave > SIZES.length || s.hp < 0 || s.hp > MAX_HP || s.pending < 0
-                || (s.phase == Phase.DEFEAT) != (s.hp == 0) || (s.rewardClaimed && s.phase != Phase.VICTORY)
+                || (s.phase == Phase.DEFEAT) || (s.hp==0 && s.wave==0) || (s.rewardClaimed && (s.phase != Phase.VICTORY || s.hp==0))
                 || (s.spawnReady && (s.phase != Phase.ACTIVE || s.pending == 0))) throw new IllegalArgumentException("invalid snapshot");
         int size = s.wave == 0 ? 0 : SIZES[s.wave - 1];
         if ((long)s.pending + s.ids.length > size

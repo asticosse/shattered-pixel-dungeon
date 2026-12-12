@@ -65,3 +65,7 @@ Premier arbre Bastion : 8 talents et deux spécialisations finales exclusives. P
 
 ## 0.1.0-alpha.12
 Arbre Éclaireur et effets exploration/mobilité, profil v4, menu de sélection des deux arbres. VersionCode 948.
+
+
+## 0.1.0-alpha.13
+Défense sans retry, coffre si pylône intact, poursuite des vagues si détruit, accès technique, grille et confirmation directe sur carte, aide fragments. Code 949.

@@ -20,7 +20,7 @@ public class WndAbyssCamp extends Window {
         }
         RenderedTextBlock heading=PixelScene.renderTextBlock("Camp des Abysses",9);
         heading.hardlight(TITLE_COLOR);heading.setPos(0,0);add(heading);
-        RenderedTextBlock summary=PixelScene.renderTextBlock("Fragments disponibles : "+camp.balance()+"\nBonus appliqués aux nouvelles parties normales.",6);
+        RenderedTextBlock summary=PixelScene.renderTextBlock("Fragments disponibles : "+camp.balance()+"\nExplorez les étages ordinaires dès le 2e : ramassez les fragments trouvés au sol (1 max par étage et partie). Ils rejoignent le camp immédiatement, même si vous mourez. Bonus aux nouvelles parties.",6);
         summary.maxWidth(width);summary.setPos(0,heading.bottom()+3);add(summary);
         float y=summary.bottom()+5;
         for(CampState.Building building:CampState.Building.values()){

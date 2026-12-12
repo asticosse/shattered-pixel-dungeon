@@ -68,3 +68,7 @@ Alpha.10 build 48976592849 validé et publié, 371 contrôles. Bastion : 8 nœud
 
 ## Alpha.12
 Alpha.11 publiée et signée, CI 48990454367 réussie. Éclaireur : 8 talents permanents, 7 compatibles, deux branches Explorateur/Voltigeur exclusives au dernier niveau. Profil v4 compatible v1–v3 et snapshot héros. Précision, esquive, recherche volontaire/passive, détection passive des pièges et vitesse. Préserve foresight, talisman maudit, pièges non détectables et règles d'esquive spéciales. Tests isolés ScoutTest, CI et essai Android requis. Gardien restant.
+
+
+## Alpha.13
+Nouvelle règle : destruction irréversible du pylône, tours inactives, ennemis restent et vagues continuent, victoire ouvre escalier même si pylône détruit, coffre uniquement si intact (or 50+25*profondeur), claim et coffre dans même bundle de niveau. Codec v2, migration anciennes défaites/victoires (pas de coffre rétroactif). Bouton technique menu pause avant première vague uniquement, téléportation sur case sûre adjacente. Placement par double sélection, grille persistante et zone bleue, aucun dialogue central, annulation Retour. Explication fragments au camp. Tests moteur à faire. Refonte des arbres des classes originales et Gardien non traités dans ce lot.
