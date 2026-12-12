@@ -45,14 +45,16 @@ jobs:
           set -euo pipefail
           command -v sdkmanager | tee diagnostics/sdk-path.txt
           sdkmanager --version 2>&1 | tee diagnostics/sdk-version.txt
-          sdkmanager --install 'platforms;android-37' 2>&1 | tee diagnostics/sdk.txt
-          test -d "$ANDROID_HOME/platforms/android-37"
+          sdkmanager --list 2>&1 | tee diagnostics/sdk-packages.txt
+          sdkmanager --install 'platforms;android-36' 2>&1 | tee diagnostics/sdk.txt
+          test -d "$ANDROID_HOME/platforms/android-36"
+          echo 36 | tee diagnostics/android-api.txt
       - name: Compilation debug avec le wrapper
         shell: bash
         run: |
           set -euo pipefail
           bash gradlew --version 2>&1 | tee diagnostics/gradle.txt
-          bash gradlew :android:assembleDebug --stacktrace --console=plain 2>&1 | tee diagnostics/build.txt
+          bash gradlew :android:assembleDebug -PabyssAndroidSdk=36 --stacktrace --console=plain 2>&1 | tee diagnostics/build.txt
           test -s android/build/outputs/apk/debug/android-debug.apk
           mkdir -p dist
           cp android/build/outputs/apk/debug/android-debug.apk dist/AbyssGuardians-debug.apk

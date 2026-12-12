@@ -8,6 +8,10 @@ buildscript {
     }
 }
 
+// API 36 is a reversible CI/debug fallback; the reference stays API 37.
+def abyssSdk = (findProperty('abyssAndroidSdk') ?: '37').toString().toInteger()
+if (!(abyssSdk in [36, 37])) throw new GradleException('Unsupported abyssAndroidSdk')
+
 allprojects {
 
     ext {
@@ -21,9 +25,9 @@ allprojects {
 
         appJavaCompatibility = JavaVersion.VERSION_11
 
-        appAndroidCompileSDK = 37
+        appAndroidCompileSDK = abyssSdk
         appAndroidMinSDK = 21
-        appAndroidTargetSDK = 37
+        appAndroidTargetSDK = abyssSdk
 
         gdxVersion = '1.14.2'
         gdxControllersVersion = '2.2.4'

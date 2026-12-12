@@ -17,3 +17,4 @@
 
 ## Synchronisation réelle
 - Premier commit distant alpha.3 : `2684a4dc9a481669afc0d48c00c48b226398f260` ; 21 fichiers synchronisés par empreintes Git, master inchangé. CI #48948682095 : échec d'installation SDK (sdkmanager absent), tests Java passés. Workflow corrigé par installation explicite des outils Android. Consulter le dernier commit et dernier run pour l'état réel.
+- Correctif SDK commit `978d8258502c41055ce60bf56a2970a6a03e0082`, CI #48948807806 : outils SDK opérationnels, API 37 indisponible sur ce runner. Repli réversible CI/debug vers API 36 (compile/target), `-PabyssAndroidSdk=36`, API 37 par défaut préservée. Aucun APK produit par ces deux premiers runs.
