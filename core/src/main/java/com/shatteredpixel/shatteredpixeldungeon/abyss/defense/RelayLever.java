@@ -17,11 +17,11 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.SentrySprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.AbyssPylonSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
 
-/** Lever and relay share a placeholder sprite. The existing Actor scheduler owns time. */
+/** Relay has a dedicated stateful sprite. The existing Actor scheduler owns time. */
 public class RelayLever extends NPC {
     private int spawnA = -1, spawnB = -1;
     private boolean alternate; // retained for old saves
@@ -37,7 +37,7 @@ public class RelayLever extends NPC {
     private int talents(){return Dungeon.hero==null?0:Dungeon.hero.abyssBastion;}
     private DefenseBudget budget = new DefenseBudget();
     {
-        spriteClass = SentrySprite.Red.class;
+        spriteClass = AbyssPylonSprite.class;
         HP = HT = WaveState.MAX_HP;
         properties.add(Property.IMMOVABLE);
         properties.add(Property.INORGANIC);
@@ -45,7 +45,7 @@ public class RelayLever extends NPC {
 
     public void configure(int a, int b) { spawnA = a; spawnB = b; budget = new DefenseBudget(5 + (Dungeon.hero != null ? Dungeon.hero.abyssCampMaterials : 0)); }
     public boolean collectMaterial(int amount) { return budget.collect(amount); }
-    @Override public String name() { return "Levier du relais"; }
+    @Override public String name() { return "Pylône des Abysses"; }
     @Override public String description() { return "Préparez vos constructions, puis activez la défense des escaliers. Trois vagues à repousser."; }
     @Override public boolean reset() { return true; }
     @Override public float spawningWeight() { return 0; }

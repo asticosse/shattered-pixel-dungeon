@@ -4,13 +4,13 @@ package com.shatteredpixel.shatteredpixeldungeon.abyss.defense;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.RatSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.AbyssInvaderSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 
-/** Prototype wave enemy using the engine's existing movement and combat. */
+/** Wave enemy with dedicated HD animated sprites and native combat. */
 public class RelayInvader extends Mob {
     {
-        spriteClass = RatSprite.class;
+        spriteClass = AbyssInvaderSprite.Basic.class;
         HP = HT = 6;
         defenseSkill = 2;
         EXP = 0;
@@ -18,23 +18,23 @@ public class RelayInvader extends Mob {
         state = HUNTING;
     }
     public static class Swift extends RelayInvader {
-        { spriteClass=com.shatteredpixel.shatteredpixeldungeon.sprites.CrabSprite.class; HP=HT=5; baseSpeed=1.5f; }
+        { spriteClass=AbyssInvaderSprite.Swift.class; HP=HT=5; baseSpeed=1.5f; }
         @Override public String name(){return "Assaillant rapide";}
         @Override public String description(){return "Plus rapide, mais fragile. Les runes de givre ralentissent sa progression.";}
     }
     public static class Guard extends RelayInvader {
-        { spriteClass=com.shatteredpixel.shatteredpixeldungeon.sprites.GnollSprite.class; HP=HT=10; baseSpeed=0.8f; }
+        { spriteClass=AbyssInvaderSprite.Guard.class; HP=HT=10; baseSpeed=0.8f; }
         @Override public int damageRoll(){return RegionDefenseRules.damage(Dungeon.depth,3);}
         @Override public String name(){return "Assaillant lourd";}
         @Override public String description(){return "Plus résistant et plus dangereux au contact, mais lent.";}
     }
     public static class Saboteur extends RelayInvader {
-        { spriteClass=com.shatteredpixel.shatteredpixeldungeon.sprites.ThiefSprite.class; HP=HT=7; }
+        { spriteClass=AbyssInvaderSprite.Saboteur.class; HP=HT=7; }
         @Override public String name(){return "Saboteur";}
         @Override public String description(){return "Neutralise les tours dans un rayon de 2 cases tant qu'il est vivant.";}
     }
     public static class Charger extends RelayInvader {
-        { spriteClass=com.shatteredpixel.shatteredpixeldungeon.sprites.SkeletonSprite.class; HP=HT=8; baseSpeed=0.8f; }
+        { spriteClass=AbyssInvaderSprite.Charger.class; HP=HT=8; baseSpeed=0.8f; }
         private int prepared=-1;
         @Override public String name(){return "Bélier";}
         @Override public String description(){return "Prépare sa charge pendant un tour avant de frapper sa cible pour "+RegionDefenseRules.damage(Dungeon.depth,5)+" dégâts de base. Éloignez-vous ou éliminez-le.";}
@@ -59,13 +59,13 @@ public class RelayInvader extends Mob {
         @Override public void restoreFromBundle(com.watabou.utils.Bundle b){super.restoreFromBundle(b);prepared=b.contains("abyss_charge")?b.getInt("abyss_charge"):-1;}
     }
     public static class Champion extends RelayInvader {
-        { spriteClass=com.shatteredpixel.shatteredpixeldungeon.sprites.SkeletonSprite.class; HP=HT=18; baseSpeed=0.9f; }
+        { spriteClass=AbyssInvaderSprite.Champion.class; HP=HT=18; baseSpeed=0.9f; }
         @Override public int damageRoll(){return RegionDefenseRules.damage(Dungeon.depth,6);}
         @Override public String name(){return "Champion maudit";}
         @Override public String description(){return "Dernier assaillant renforcé du pacte de la horde. Ne donne pas de récompense supplémentaire.";}
     }
     public static class Protector extends RelayInvader {
-        { spriteClass=com.shatteredpixel.shatteredpixeldungeon.sprites.SlimeSprite.class; HP=HT=12; baseSpeed=0.8f; }
+        { spriteClass=AbyssInvaderSprite.Protector.class; HP=HT=12; baseSpeed=0.8f; }
         @Override public String name(){return "Protecteur";}
         @Override public String description(){return "Réduit de 2 les dégâts des balistes sur les autres assaillants à une case (minimum 1).";}
     }

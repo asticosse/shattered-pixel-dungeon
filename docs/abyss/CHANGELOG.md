@@ -101,3 +101,7 @@ Gardien, talents d'armure T4, extension des salles à toutes les régions ordina
 
 ## 0.1.0-alpha.20
 Vrais sprites HD des trois tours, variantes rang 2, terrain dédié, FX distincts, suppression du pictogramme superposé. VersionCode 957.
+
+
+## 0.1.0-alpha.21
+Sprites HD des sept assaillants et du pylône, animations distinctes et état du cristal. Code 958.

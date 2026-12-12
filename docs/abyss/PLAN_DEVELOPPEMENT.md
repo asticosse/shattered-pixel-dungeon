@@ -58,3 +58,7 @@ Tous les chantiers majeurs ont reçu un lot d'avancement : Gardien, T4, régions
 
 ## Direction artistique alpha.20
 Refonte par assets réels : trois tours initiales et FX, puis pylône et sept assaillants, héros, décor des égouts, interface HUD et menus, inventaire et autres régions. Les nouvelles images ne doivent pas être appliquées par-dessus des sprites génériques. La compatibilité avec les anciennes parties n'est plus un critère bloquant en alpha, mais préserver camp permanent et mise à jour. Autres chantiers : équilibre des cinq régions, pacte interactif, intentions précises, événements.
+
+
+## Alpha.21
+Pylône et sept assaillants redessinés. Prochains lots : héros (six classes, équipements visibles), tuiles des égouts et effets de décor, HUD et menus, inventaire et autres régions. Conserver des assets natifs, pas de pictogrammes sur des sprites génériques.

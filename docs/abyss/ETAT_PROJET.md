@@ -104,3 +104,7 @@ Gardien : 8 talents et deux finaux exclusifs, profil v7, remise à zéro incluse
 
 ## Alpha.20
 Direction HD néo-rétro dark fantasy adulte validée. Les trois constructions possèdent six sprites PNG 48×48 (rang 1/2), terrain 40–45, rendu terrain = sol spécial + sprite avant héros et brouillard ; suppression des dessins superposés. FX tir ambré, arcs électriques violets, anneau de givre. Pas de modification des règles de combat. Pylône, héros, monstres, biomes et UI à refaire ensuite. Utilisateur recommence les parties à chaque alpha : compatibilité des runs non bloquante ; préserver profil permanent et signature. Vérifier sur Android zoom, brouillard, déplacement, upgrade et destruction. CI à confirmer.
+
+
+## Alpha.21
+Pylône à 3 états graphiques et sept assaillants redessinés en sprites 48×48 natifs, atlas 384×384 avec 56 poses ennemies et 3 états du pylône. Animations moteur repos, marche, attaque, mort. Pylône intact >15 PV, fissuré 1–15, détruit 0. Visuels dark fantasy désaturés. Aucun changement de règles de combat. Les héros et biomes restent d'origine. Validation Android nécessaire.

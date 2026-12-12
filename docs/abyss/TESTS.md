@@ -120,3 +120,7 @@ Tester Gardien : achat/exclusivité/reset/snapshot, cumul et anciennes sauvegard
 
 ## Alpha.20
 TowerArtTest : indices, rangs, collisions, bornes. Tester sur appareil la disparition de l'ancienne statue, rendu à différents zooms, rune sous les personnages, construction/upgrade/déplacement/démontage/destruction, FX, FOV, reprise d'une partie de la même alpha. Vérification du PNG et CI ; revue auteur sans agent indépendant.
+
+
+## Alpha.21
+ActorArtTest : indices, bornes, seuils état pylône. Tester sur Android : silhouette et animation de chaque ennemi, attaque et fin d'animation, mort, champion, givre, zoom et visibilité, pylône intact/fissuré/réparé/détruit. Pas de sous-agent.
