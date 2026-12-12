@@ -5,26 +5,44 @@ import java.util.Set;
 import java.util.UUID;
 public final class CampState {
     public static final int COST=3;
-    private final Set<String> claims=new LinkedHashSet<>();
-    private boolean reserve;
-    public boolean reserve() { return reserve; }
-    public int balance() { return claims.size()-(reserve?COST:0); }
-    public int revision() { return claims.size()+(reserve?1:0); }
-    public boolean claim(String run,int depth) {
-        if (depth<2 || depth>26 || run==null || claims.size()>=100000) return false;
-        try { return claims.add(UUID.fromString(run).toString()+":"+depth); }
-        catch (IllegalArgumentException ex) { return false; }
+    public enum Building {
+        WORKSHOP(3,5), SANCTUARY(2,4), QUARTERMASTER(3,5);
+        private final int first,second;
+        Building(int first,int second){this.first=first;this.second=second;}
+        int cost(int level){return level==0?first:level==1?second:0;}
     }
-    public boolean buyReserve() { if (reserve || balance()<COST) return false; reserve=true; return true; }
-    public String[] claims() { return claims.toArray(new String[0]); }
-    public static CampState restore(String[] ids,boolean reserve) {
-        if(ids==null || ids.length>100000) throw new IllegalArgumentException("invalid camp");
+    private final Set<String> claims=new LinkedHashSet<>();
+    private final int[] levels=new int[Building.values().length];
+    public int level(Building b){return levels[b.ordinal()];}
+    public int nextCost(Building b){return b.cost(level(b));}
+    public boolean reserve(){return reserveBonus()>0;}
+    public int reserveBonus(){return level(Building.WORKSHOP);}
+    public int healthBonus(){return 2*level(Building.SANCTUARY);}
+    public int startingGold(){return 40*level(Building.QUARTERMASTER);}
+    public int balance(){
+        int spent=0;
+        for(Building b:Building.values()) for(int i=0;i<level(b);i++)spent+=b.cost(i);
+        return claims.size()-spent;
+    }
+    public int revision(){int n=claims.size();for(int l:levels)n+=l;return n;}
+    public boolean claim(String run,int depth){
+        if(depth<2||depth>26||run==null||claims.size()>=100000)return false;
+        try{return claims.add(UUID.fromString(run).toString()+":"+depth);}
+        catch(IllegalArgumentException ex){return false;}
+    }
+    public boolean buy(Building b){int cost=nextCost(b);if(cost==0||balance()<cost)return false;levels[b.ordinal()]++;return true;}
+    public boolean buyReserve(){return !reserve()&&buy(Building.WORKSHOP);}
+    public String[] claims(){return claims.toArray(new String[0]);}
+    public int[] levels(){return levels.clone();}
+    public static CampState restore(String[] ids,boolean reserve){return restore(ids,new int[]{reserve?1:0,0,0});}
+    public static CampState restore(String[] ids,int[] levels){
+        if(ids==null||ids.length>100000||levels==null||levels.length!=Building.values().length)throw new IllegalArgumentException("invalid camp");
         CampState s=new CampState();
-        for(String id:ids) {
-            String[] parts=id.split(":",-1);
-            if(parts.length!=2 || !s.claim(parts[0],Integer.parseInt(parts[1]))) throw new IllegalArgumentException("invalid claim");
+        for(String id:ids){if(id==null)throw new IllegalArgumentException("invalid claim");String[] parts=id.split(":",-1);if(parts.length!=2||!s.claim(parts[0],Integer.parseInt(parts[1])))throw new IllegalArgumentException("invalid claim");}
+        for(Building b:Building.values()){
+            int level=levels[b.ordinal()];if(level<0||level>2)throw new IllegalArgumentException("invalid level");
+            for(int i=0;i<level;i++)if(!s.buy(b))throw new IllegalArgumentException("invalid purchase");
         }
-        if(reserve && !s.buyReserve()) throw new IllegalArgumentException("invalid purchase");
         return s;
     }
 }
