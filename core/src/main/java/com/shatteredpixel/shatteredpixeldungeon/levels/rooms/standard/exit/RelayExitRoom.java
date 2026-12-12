@@ -37,6 +37,8 @@ public class RelayExitRoom extends ExitRoom {
         Painter.set(level, relay, Terrain.PEDESTAL);
         Painter.set(level, a, Terrain.PEDESTAL);
         Painter.set(level, b, Terrain.PEDESTAL);
+        Painter.set(level,level.pointToCell(new Point(left+1,bottom-1)),Terrain.PEDESTAL);
+        Painter.set(level,level.pointToCell(new Point(right-1,bottom-1)),Terrain.PEDESTAL);
         level.transitions.add(new LevelTransition(level, exit, LevelTransition.Type.REGULAR_EXIT));
         level.abyssRelay = new WaveState();
         RelayLever lever = new RelayLever();

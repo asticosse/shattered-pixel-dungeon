@@ -92,3 +92,7 @@ Ordres tactiques depuis pylône intact en vague active : tir concentré (un tir 
 
 ## Alpha.17
 Gestion individuelle des tours : niveau 2 (2 matériaux, 1 tour, coût non remboursé), bonus baliste +2 dégâts/+1 portée, rune +1 rayon/+1 durée. Déplacement jusqu'à 2 cases, coût 2 tours sans matériaux, niveau conservé, validation de connectivité sans obstacle d'origine. Aperçu du déplacement = enveloppe de portée, pas LOS exacte. Menu Gérer les tours, stats dynamiques et sabotage. Ordres et attaques automatiques utilisent les valeurs individuelles. Ledger v4 lit v1–v3. Tests Java étendus. Android à tester, alpha.16 non encore validée par utilisateur.
+
+
+## Alpha.18
+Utilisateur valide alpha.17 sur téléphone (10 essais). Apparitions pseudo-aléatoires dans 4 angles libres, seed run/position/étage et ordinal, attente si tous occupés, coins bas dérivés pour anciennes salles. Camp : réinitialisation crédits de test uniquement ; si achats supérieurs au total de fragments naturels, confirmation explicite de reset de tous les bâtiments/talents et restitution du solde naturel. Profil v6 monotone. Parties actives inchangées. Bobine électrique : 4 matériaux, obstacle, jusqu'à 3 cibles à 2 cases, 2 dégâts, niveau 2 rayon3/dégâts3, pas de LOS, sabotage applicable, hors ordre tir concentré. Terrain statue temporaire. Tests Java étendus, Android à valider.

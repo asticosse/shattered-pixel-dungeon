@@ -7,7 +7,7 @@ import java.util.Map;
 /** Floor-local construction ledger. Prices are provisional; no refund on retry. */
 public final class DefenseBudget {
     public enum Kind {
-        BALLISTA(5,true), FROST(3,false);
+        BALLISTA(5,true), FROST(3,false), TESLA(4,true);
         public final int cost;
         public final boolean blocks;
         Kind(int cost, boolean blocks) { this.cost=cost; this.blocks=blocks; }

@@ -89,3 +89,7 @@ Tir concentré, onde de givre, recharge sauvegardée, information des intentions
 
 ## 0.1.0-alpha.17
 Améliorations individuelles et déplacement des tours, menu de gestion, valeurs des ordres par tour, migration ledger v4. Code 954.
+
+
+## 0.1.0-alpha.18
+Quatre angles d'apparition aléatoires, reset des fragments techniques, bobine électrique et amélioration. Code 955.

@@ -42,6 +42,7 @@ public final class DefenseBudgetTest {
         check(DefenseBudget.decode(restored.encode()).rankAt(21)==2);
         check(DefenseBudget.decode("3|5|0|0|3:FROST").rankAt(3)==1);
         invalid("4|8|0|0|1:FROST:2");invalid("4|8|0|2|1:FROST:3");invalid("4|8|0|2|1:FROST:2,2:FROST:2");invalid("4|8|0|0|1:FROST");
+        DefenseBudget electric=new DefenseBudget(6);check(electric.build(4,Kind.TESLA));check(electric.remaining()==2);check(electric.upgrade(4));check(electric.move(4,5));check(DefenseBudget.decode(electric.encode()).kindAt(5)==Kind.TESLA);check(DefenseBudget.decode(electric.encode()).rankAt(5)==2);check(electric.dismantle(5));check(electric.remaining()==2);
         System.out.println(n+" defense budget checks passed");
     }
 }

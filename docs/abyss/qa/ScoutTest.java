@@ -33,6 +33,16 @@ public class ScoutTest {
         CampState migrated=CampState.restore(debug.claims(),debug.levels(),debug.bastion(),debug.scout(),debug.testGrants());
         check(migrated.balance()==17);check(migrated.revision()==2);check(migrated.claims().length==0);
         check(migrated.grantTestFragments());check(migrated.balance()==37);check(migrated.revision()==3);
+        check(migrated.resetWouldRefund());int rev=migrated.revision();
+        check(migrated.resetTestFragments());check(migrated.balance()==0);check(migrated.testGrants()==0);check(!migrated.reserve());check(migrated.revision()==rev+1);
+        check(!migrated.resetTestFragments());
+        CampState reset=CampState.restore(migrated.claims(),migrated.levels(),migrated.bastion(),migrated.scout(),0,migrated.revisionOffset());
+        check(reset.revision()==rev+1);check(reset.grantTestFragments());check(reset.revision()==rev+2);
+        check(s.grantTestFragments());int natural=s.balance()-20;int saved=s.scout();rev=s.revision();
+        check(!s.resetWouldRefund());check(s.resetTestFragments());check(s.balance()==natural);check(s.scout()==saved);check(s.revision()==rev+1);
+        CampState mixed=new CampState();check(mixed.claim("00000000-0000-4000-8000-000000000001",2));check(mixed.grantTestFragments());check(mixed.buy(CampState.Building.WORKSHOP));
+        check(mixed.resetTestFragments());check(mixed.balance()==1);check(mixed.claims().length==1);
+        check(!mixed.claim("00000000-0000-4000-8000-000000000001",2));
         System.out.println(n+" scout checks passed");
     }
 }

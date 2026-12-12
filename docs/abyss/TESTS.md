@@ -108,3 +108,7 @@ Vérifier sur téléphone : choix cible/double toucher, changement cible, annula
 
 ## Alpha.17
 Tester ancien ledger, upgrade et fonds insuffisants, sauvegarde et reprise, déplacement 2 cases avec chemins, annulation et destination invalide, déplacement pendant vague, démontage et remboursement partiel, statistiques par tour, sabotage, tir concentré et onde avec tours de niveaux différents. Tests isolés ledger et TowerRules. Revue auteur, pas de test Android.
+
+
+## Alpha.18
+Tester 4 angles sur nouvelle et ancienne salle, coins occupés, aucun blocage, reprise de vague, reset avec fragments naturels et achats, confirmation/annulation, réouverture camp, ancienne partie inchangée, bobine et upgrade/déplacement/sabotage/destruction. Tests Java CornerSpawnTest, ScoutTest, TowerRulesTest, DefenseBudgetTest.

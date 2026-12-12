@@ -65,3 +65,7 @@ Ordres tactiques accessibles à proximité du pylône : deux ordres partageant u
 
 ## Alpha.17
 Choix provisoires : upgrade 2 matériaux/1 tour, mouvement 2 cases/2 tours gratuit, amélioration non remboursée. Déplacement et upgrade avant ou pendant vague, démontage hors vague. Preview déplacement montre rayon théorique ; ligne de tir réelle au combat. Pas de nouvelle catégorie de tour dans ce lot.
+
+
+## Alpha.18
+Reset technique conserve fragments naturels et achats si finançables par ces fragments ; sinon tous les achats sont remboursés avant suppression des crédits de test, confirmation claire. Les achats historiques ne sont pas attribués à une origine de financement. Nouveau tower type bobine électrique, paramètres provisoires. Quatre coins sélectionnés uniformément parmi libres avec pseudo-aléatoire déterministe par run/étage/vague/ordinal.

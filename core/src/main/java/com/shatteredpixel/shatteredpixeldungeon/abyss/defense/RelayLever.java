@@ -24,7 +24,9 @@ import com.watabou.utils.Bundle;
 /** Lever and relay share a placeholder sprite. The existing Actor scheduler owns time. */
 public class RelayLever extends NPC {
     private int spawnA = -1, spawnB = -1;
-    private boolean alternate;
+    private boolean alternate; // retained for old saves
+    private int[] corners(){Level l=Dungeon.level;return CornerSpawn.corners(spawnA,spawnB,l.exit(),l.width(),l.height());}
+    private boolean spawnCorner(int c){for(int corner:corners())if(corner==c)return true;return false;}
     private CommandState commands=new CommandState();
     private int talents(){return Dungeon.hero==null?0:Dungeon.hero.abyssBastion;}
     private DefenseBudget budget = new DefenseBudget();
@@ -84,7 +86,7 @@ public class RelayLever extends NPC {
         String launch = "Lancer les vagues";
         String status = "Matériaux : " + budget.remaining() + "/" + budget.total() + ". Relais : " + s.relayHp()
                 + "/30 PV. Vague : " + s.wave() + "/3. Ennemis : " + (s.pending()+s.activeCount())
-                + ". Ordres : "+(commands.remaining()==0?"prêts":commands.remaining()+" tour(s) de recharge")+". Assaillants spécialisés possibles." + " Chaque action de construction consomme un tour.";
+                + ". Ordres : "+(commands.remaining()==0?"prêts":commands.remaining()+" tour(s) de recharge")+". Apparitions : 4 angles aléatoires." + " Chaque action de construction consomme un tour.";
         GameScene.show(new WndOptions("Défense du relais", status,
                 launch, "Construire", "Gérer les tours", "Réparer le relais", "Commander les tours", "Menaces visibles", "Fermer") {
             @Override protected boolean enabled(int index) {
@@ -112,9 +114,11 @@ public class RelayLever extends NPC {
         WaveState s=Dungeon.level.abyssRelay;
         return commands.available(s.phase()==WaveState.Phase.ACTIVE,s.intact());
     }
+    private static int terrainFor(DefenseBudget.Kind kind){return kind==DefenseBudget.Kind.TESLA?Terrain.STATUE:kind==DefenseBudget.Kind.BALLISTA?Terrain.STATUE_SP:Terrain.PEDESTAL;}
+    private static String towerName(DefenseBudget.Kind kind){return kind==DefenseBudget.Kind.TESLA?"Bobine électrique":kind==DefenseBudget.Kind.BALLISTA?"Baliste":"Rune de givre";}
     private boolean operational(int cell,DefenseBudget.Kind kind){
         Level l=Dungeon.level;
-        if(!l.insideMap(cell)||budget.kindAt(cell)!=kind||l.map[cell]!=(kind.blocks?Terrain.STATUE_SP:Terrain.PEDESTAL))return false;
+        if(!l.insideMap(cell)||budget.kindAt(cell)!=kind||l.map[cell]!=terrainFor(kind))return false;
         for(Mob mob:l.mobs)if(mob instanceof RelayInvader.Saboteur&&mob.isAlive()&&l.distance(cell,mob.pos)<=2)return false;
         return true;
     }
@@ -229,15 +233,16 @@ public class RelayLever extends NPC {
     private void constructionMenu() {
         if(!available()) return;
         GameScene.show(new WndOptions("Construire", "Matériaux disponibles : "+budget.remaining()
-                +". Baliste : tir à distance. Rune : ralentissement de zone. La prévisualisation est gratuite.",
-                "Baliste — 5", "Rune de givre — 3", "Annuler") {
+                +". Baliste : tir à distance. Rune : ralentissement. Bobine : jusqu'à 3 ennemis proches, sans ligne de tir. Aperçu gratuit.",
+                "Baliste — 5", "Rune de givre — 3", "Bobine électrique — 4", "Annuler") {
             @Override protected boolean enabled(int i) {
-                return i==0?budget.remaining()>=5:i!=1||budget.remaining()>=3;
+                return i==0?budget.remaining()>=5:i==1?budget.remaining()>=3:i!=2||budget.remaining()>=4;
             }
             @Override protected void onSelect(int i) {
                 if(!available()) return;
                 if(i==0) selectBuild(DefenseBudget.Kind.BALLISTA);
                 if(i==1) selectBuild(DefenseBudget.Kind.FROST);
+                if(i==2) selectBuild(DefenseBudget.Kind.TESLA);
             }
         });
     }
@@ -270,7 +275,7 @@ public class RelayLever extends NPC {
     private boolean existingTower(int cell){
         if(!managementReady()||!Dungeon.level.insideMap(cell)||!Dungeon.level.heroFOV[cell])return false;
         DefenseBudget.Kind k=budget.kindAt(cell);
-        return k!=null&&Dungeon.level.map[cell]==(k.blocks?Terrain.STATUE_SP:Terrain.PEDESTAL);
+        return k!=null&&Dungeon.level.map[cell]==terrainFor(k);
     }
     private void selectTower(){
         if(!managementReady())return;
@@ -285,13 +290,14 @@ public class RelayLever extends NPC {
         for(int c:budget.cells())if(existingTower(c))GameScene.abyssGridCell(c,0xff69c8ff,true);
     }
     private String stats(int cell){
+        if(budget.kindAt(cell)==DefenseBudget.Kind.TESLA)return "Dégâts : "+TowerRules.teslaDamage(budget.rankAt(cell))+" | Rayon : "+TowerRules.teslaRadius(budget.rankAt(cell))+" cases | 3 cibles maximum.";
         if(budget.kindAt(cell)==DefenseBudget.Kind.BALLISTA)return "Dégâts : "+towerDamage(cell)+" | Portée : "+towerRange(cell)+" cases.";
         return "Rayon : "+towerFrostRadius(cell)+" | Durée : "+towerFrostDuration(cell)+" tours.";
     }
     private void towerMenu(int cell){
         if(!existingTower(cell))return;
         DefenseBudget.Kind k=budget.kindAt(cell);
-        String name=k==DefenseBudget.Kind.BALLISTA?"Baliste":"Rune de givre";
+        String name=towerName(k);
         boolean active=operational(cell,k);
         GameScene.show(new WndOptions(name+" — niv. "+budget.rankAt(cell),stats(cell)+"\n"+(active?"Opérationnelle.":"Neutralisée par un saboteur.")+
             "\nMatériaux : "+budget.remaining()+". Amélioration : 2 matériaux, 1 tour. Déplacement : jusqu'à 2 cases, 2 tours, gratuit. Amélioration non remboursée.",
@@ -334,7 +340,7 @@ public class RelayLever extends NPC {
                     if(validMove(from,cell)){
                         DefenseBudget.Kind k=budget.kindAt(from);
                         if(budget.move(from,cell)){
-                            Level.set(from,Terrain.EMPTY_SP);Level.set(cell,k.blocks?Terrain.STATUE_SP:Terrain.PEDESTAL);
+                            Level.set(from,Terrain.EMPTY_SP);Level.set(cell,terrainFor(k));
                             GameScene.updateMap(from);GameScene.updateMap(cell);
                             Dungeon.observe();GameScene.updateFog();
                             GLog.i("Construction déplacée. Niveau et améliorations conservés.");
@@ -353,7 +359,7 @@ public class RelayLever extends NPC {
         GameScene.clearAbyssGrid();
         Level l=Dungeon.level;DefenseBudget.Kind kind=budget.kindAt(from);
         if(kind==null)return;
-        int range=kind==DefenseBudget.Kind.BALLISTA?towerRange(from):towerFrostRadius(from);
+        int range=kind==DefenseBudget.Kind.TESLA?TowerRules.teslaRadius(budget.rankAt(from)):kind==DefenseBudget.Kind.BALLISTA?towerRange(from):towerFrostRadius(from);
         int w=l.width();
         int left=Math.min(spawnA%w,spawnB%w),right=Math.max(spawnA%w,spawnB%w);
         for(int y=spawnA/w;y<=l.exit()/w+1;y++)for(int x=left;x<=right;x++){
@@ -384,7 +390,7 @@ public class RelayLever extends NPC {
         return k!=null && Dungeon.level.abyssRelay.intact() && phase==WaveState.Phase.PREPARATION
             && Actor.findChar(cell)==null && Dungeon.level.heaps.get(cell)==null
             && Dungeon.level.traps.get(cell)==null && Dungeon.level.plants.get(cell)==null
-            && Dungeon.level.map[cell]==(k.blocks?Terrain.STATUE_SP:Terrain.PEDESTAL);
+            && Dungeon.level.map[cell]==terrainFor(k);
     }
     private void launch() {
         if (!available()) return;
@@ -412,7 +418,7 @@ public class RelayLever extends NPC {
                 }
                 selected=cell;
                 drawGrid(kind,selected);
-                GLog.i((kind==DefenseBudget.Kind.BALLISTA?"Baliste":"Rune")+" : "+kind.cost+" matériaux, 1 tour. Retouchez la case pour confirmer.");
+                GLog.i(towerName(kind)+" : "+kind.cost+" matériaux, 1 tour. Retouchez la case pour confirmer.");
             }
         });
         drawGrid(kind,-1);
@@ -423,7 +429,7 @@ public class RelayLever extends NPC {
         int w=l.width();
         int left=Math.min(spawnA%w,spawnB%w),right=Math.max(spawnA%w,spawnB%w);
         int top=spawnA/w,bottom=l.exit()/w+1;
-        int range=kind==DefenseBudget.Kind.BALLISTA?ClassDefenseTalents.ballistaRange(BastionTalents.ballistaRange(talents())):ClassDefenseTalents.frostRadius(BastionTalents.frostRadius(talents()));
+        int range=kind==DefenseBudget.Kind.TESLA?TowerRules.teslaRadius(1):kind==DefenseBudget.Kind.BALLISTA?ballistaRange():frostRadius();
         for(int y=top;y<=bottom;y++)for(int x=left;x<=right;x++){
             int c=y*w+x;
             if(!l.insideMap(c)||!l.heroFOV[c])continue;
@@ -464,7 +470,7 @@ public class RelayLever extends NPC {
             }
             if (floor[c] && !blocking[c] && (xx==left || xx==right || yy==top || yy==bottom)) required.add(c);
         }
-        required.add(spawnA); required.add(spawnB); required.add(exit);
+        for(int corner:corners())required.add(corner); required.add(exit);
         for (Char ch : Actor.chars()) {
             if (ch.pos >= 0 && ch.pos < floor.length && floor[ch.pos] && ch.pos != pos) required.add(ch.pos);
         }
@@ -478,7 +484,7 @@ public class RelayLever extends NPC {
             GLog.w("Construction impossible : les conditions ont changé.");
             return;
         }
-        Level.set(cell, kind.blocks ? Terrain.STATUE_SP : Terrain.PEDESTAL);
+        Level.set(cell, terrainFor(kind));
         GameScene.updateMap(cell);
         GLog.i("Construction terminée. Matériaux restants : %d.", budget.remaining());
         Dungeon.hero.spendAndNext(1f);
@@ -489,7 +495,7 @@ public class RelayLever extends NPC {
         for(int cell:budget.cells()){
             if(!l.insideMap(cell))continue;
             DefenseBudget.Kind k=budget.kindAt(cell);
-            if(l.map[cell]==(k.blocks?Terrain.STATUE_SP:Terrain.PEDESTAL)){
+            if(l.map[cell]==terrainFor(k)){
                 Level.set(cell,Terrain.EMPTY_DECO);
                 GameScene.updateMap(cell);
             }
@@ -505,7 +511,7 @@ public class RelayLever extends NPC {
         for(int radius=1;radius<=Math.max(w,l.height());radius++)for(int y=spawnA/w;y<=l.exit()/w+1;y++)for(int x=left;x<=right;x++){
             int c=y*w+x;
             if(l.distance(pos,c)!=radius)continue;
-            if(!l.insideMap(c)||!l.passable[c]||l.pit[c]||l.solid[c]||c==l.exit()||c==spawnA||c==spawnB||c==pos||
+            if(!l.insideMap(c)||!l.passable[c]||l.pit[c]||l.solid[c]||c==l.exit()||spawnCorner(c)||c==pos||
                 l.heaps.get(c)!=null||l.traps.get(c)!=null||l.plants.get(c)!=null||Actor.findChar(c)!=null)continue;
             com.shatteredpixel.shatteredpixeldungeon.items.Heap heap=l.drop(new com.shatteredpixel.shatteredpixeldungeon.items.Gold(50+25*Dungeon.depth),c);
             if(l.heaps.get(c)!=heap)continue;
@@ -567,9 +573,13 @@ public class RelayLever extends NPC {
     }
 
     private void spawn(WaveState s) {
-        int first = alternate ? spawnB : spawnA;
-        int second = alternate ? spawnA : spawnB;
-        int cell = free(first) ? first : (free(second) ? second : -1);
+        int[] points=corners();
+        if(points.length!=4)return;
+        boolean[] available=new boolean[4];
+        for(int i=0;i<4;i++)available[i]=free(points[i]);
+        long seed=(((long)pos)<<32)^Dungeon.depth;
+        if(Dungeon.hero!=null&&Dungeon.hero.abyssRunId!=null)seed^=Dungeon.hero.abyssRunId.hashCode();
+        int cell=CornerSpawn.choose(points,available,seed,s.wave(),s.nextSpawnOrdinal());
         if (cell < 0) return;
         WaveRoster.Kind kind=WaveRoster.kind(Dungeon.depth,s.wave(),s.nextSpawnOrdinal());
         RelayInvader mob;
@@ -584,7 +594,7 @@ public class RelayLever extends NPC {
         mob.pos = cell;
         GameScene.add(mob, 1f);
         if (s.spawn(mob.id())) {
-            alternate = cell == spawnA;
+            // Corner selection is derived from the run, wave and spawn ordinal.
             Dungeon.level.occupyCell(mob);
         } else {
             mob.alignment = Alignment.NEUTRAL;
@@ -614,6 +624,16 @@ public class RelayLever extends NPC {
                     }
                 }
                 if (target != null) target.damage(protectedDamage(target,towerDamage(cell)),this);
+            } else if(kind==DefenseBudget.Kind.TESLA&&Dungeon.level.map[cell]==terrainFor(kind)){
+                ArrayList<RelayInvader> targets=new ArrayList<>();
+                for(Mob mob:Dungeon.level.mobs)if(mob instanceof RelayInvader&&mob.isAlive()&&Dungeon.level.distance(cell,mob.pos)<=TowerRules.teslaRadius(budget.rankAt(cell)))targets.add((RelayInvader)mob);
+                targets.sort(java.util.Comparator.comparingInt((RelayInvader m)->Dungeon.level.distance(cell,m.pos)).thenComparingInt(m->m.id()));
+                for(int i=0;i<Math.min(TowerRules.TESLA_TARGETS,targets.size());i++){
+                    RelayInvader mob=targets.get(i);
+                    if(!mob.isAlive()||Dungeon.level.abyssRelay.phase()!=WaveState.Phase.ACTIVE)break;
+                    GameScene.checkedCell(mob.pos,cell);
+                    mob.damage(TowerRules.teslaDamage(budget.rankAt(cell)),this);
+                }
             } else if (kind == DefenseBudget.Kind.FROST && Dungeon.level.map[cell] == Terrain.PEDESTAL) {
                 for (Mob mob : Dungeon.level.mobs) {
                     if (mob instanceof RelayInvader && mob.isAlive() && Dungeon.level.distance(cell, mob.pos) <= towerFrostRadius(cell))

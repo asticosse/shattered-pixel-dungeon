@@ -174,7 +174,7 @@ public class TitleScene extends PixelScene {
 		btnSupport = new StyledButton(GREY_TR, "Camp") {
             @Override protected void onClick() {
                 TitleScene.this.add(new WndOptions("Camp des Abysses","Les fragments se trouvent au sol dès l’étage 2, dans les étages ordinaires des parties normales. Ramassez-les : ils restent acquis même après une mort. Bonus à la prochaine partie.",
-                    "Bâtiments","Talents — Bastion","Talents — Éclaireur","Obtenir 20 fragments (test)","Fermer"){
+                    "Bâtiments","Talents — Bastion","Talents — Éclaireur","Obtenir 20 fragments (test)","Réinitialiser (test)","Fermer"){
                     @Override protected void onSelect(int i){
                         if(i==0)TitleScene.this.add(new com.shatteredpixel.shatteredpixeldungeon.windows.WndAbyssCamp());
                         if(i==1)com.shatteredpixel.shatteredpixeldungeon.windows.WndAbyssTalents.open(TitleScene.this);
@@ -187,6 +187,22 @@ public class TitleScene extends PixelScene {
                                 TitleScene.this.add(new WndOptions("Test",result,"Fermer"));
                             }}
                         });
+                        if(i==4){
+                            try{
+                                com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampState camp=com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampProfile.load();
+                                if(camp.testGrants()==0){TitleScene.this.add(new WndOptions("Test","Aucun fragment de test à supprimer.","Fermer"));return;}
+                                String warning="Supprimer "+(20*camp.testGrants())+" fragments générés par le bouton de test ? Les fragments trouvés en jeu sont conservés."+
+                                    (camp.resetWouldRefund()?"\nLes achats dépassent vos fragments naturels : tous les bâtiments et talents permanents seront réinitialisés, et les fragments naturels rendus.":"\nLes achats sont conservés.");
+                                TitleScene.this.add(new WndOptions("Réinitialiser",warning,"Confirmer","Annuler"){
+                                    @Override protected void onSelect(int n){if(n==0){
+                                        String result;
+                                        try{result=com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampProfile.resetTestFragments()?"Fragments de test supprimés.":"Aucun fragment de test.";}
+                                        catch(java.io.IOException e){result="Échec de sauvegarde. Rouvrez le camp pour vérifier.";}
+                                        TitleScene.this.add(new WndOptions("Test",result,"Fermer"));
+                                    }}
+                                });
+                            }catch(java.io.IOException e){TitleScene.this.add(new WndOptions("Test","Profil inaccessible. Aucun changement.","Fermer"));}
+                        }
                     }
                 });
             }

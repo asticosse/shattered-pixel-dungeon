@@ -9,6 +9,7 @@ public class TowerRulesTest{
         check(frostRadius(1,1)==1);check(frostRadius(1,2)==2);check(frostRadius(3,2)==4);
         check(frostDuration(2,1)==2);check(frostDuration(2,2)==3);check(frostDuration(5,2)==6);
         check(MOVE_RADIUS==2);check(MOVE_TURNS==2);
+        check(teslaDamage(1)==2);check(teslaDamage(2)==3);check(teslaRadius(1)==2);check(teslaRadius(2)==3);check(TESLA_TARGETS==3);
         System.out.println(n+" tower rule checks passed");
     }
 }

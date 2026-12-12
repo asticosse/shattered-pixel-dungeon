@@ -4,7 +4,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 src="$root/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/abyss/defense"
-javac --release 11 -d "$out" "$src/FallRecovery.java" "$src/WaveRoster.java" "$src/WaveState.java" "$src/WaveStateCodec.java" "$src/ExitDefenseRules.java" "$src/ClassDefenseRules.java" "$src/CommandState.java" "$src/TowerRules.java" "$root/docs/abyss/qa/RelayExpansionTest.java" "$root/docs/abyss/qa/ClassDefenseTest.java" "$root/docs/abyss/qa/CommandStateTest.java" "$root/docs/abyss/qa/TowerRulesTest.java"
+javac --release 11 -d "$out" "$src/FallRecovery.java" "$src/WaveRoster.java" "$src/WaveState.java" "$src/WaveStateCodec.java" "$src/ExitDefenseRules.java" "$src/ClassDefenseRules.java" "$src/CommandState.java" "$src/TowerRules.java" "$src/CornerSpawn.java" "$root/docs/abyss/qa/RelayExpansionTest.java" "$root/docs/abyss/qa/ClassDefenseTest.java" "$root/docs/abyss/qa/CommandStateTest.java" "$root/docs/abyss/qa/TowerRulesTest.java" "$root/docs/abyss/qa/CornerSpawnTest.java"
 java -cp "$out" RelayExpansionTest
 
 java -cp "$out" ClassDefenseTest
@@ -12,3 +12,5 @@ java -cp "$out" ClassDefenseTest
 java -cp "$out" CommandStateTest
 
 java -cp "$out" TowerRulesTest
+
+java -cp "$out" CornerSpawnTest
