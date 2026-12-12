@@ -112,3 +112,7 @@ Tester ancien ledger, upgrade et fonds insuffisants, sauvegarde et reprise, dép
 
 ## Alpha.18
 Tester 4 angles sur nouvelle et ancienne salle, coins occupés, aucun blocage, reprise de vague, reset avec fragments naturels et achats, confirmation/annulation, réouverture camp, ancienne partie inchangée, bobine et upgrade/déplacement/sabotage/destruction. Tests Java CornerSpawnTest, ScoutTest, TowerRulesTest, DefenseBudgetTest.
+
+
+## Alpha.19
+Tester Gardien : achat/exclusivité/reset/snapshot, cumul et anciennes sauvegardes. T4 : descriptions et effets selon armure. Génération étages 6–24, boss inchangés, sauvegarde/reprise, quatre angles, chutes, coffre. Pactes : refus et préférence sauvegardée, taux ~15%, ankh prioritaire, champion final Horde. Indicateurs : FOV, position, charge, héros/pylône, zoom, performance, distinction des tours. Tests isolés GuardianTest, RegionDefenseTest, CampExpansionTest ; couverture T4 vérifiée par extraction de l'enum, pas de test de moteur Android. Revue auteur, pas de sous-agent ; RED local non exécuté.

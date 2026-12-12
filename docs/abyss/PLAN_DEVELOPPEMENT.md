@@ -50,3 +50,7 @@ Alpha.16 : ordres tactiques et intentions descriptives livrés. Alpha.17 : gesti
 
 ## Priorités alpha.18
 Alpha.17 validée par l'utilisateur, 10/10 contrôles sur téléphone. Alpha.18 : quatre angles pseudo-aléatoires, réinitialisation des crédits de test (fragments naturels préservés, confirmation de remboursement global des achats si nécessaire), nouvelle bobine électrique et sauvegarde des niveaux. Priorité P0 : tester les quatre angles et les sauvegardes antérieures, la réinitialisation sur un profil mixte, les dégâts et le déplacement de la bobine. P1 : compléter l'arbre permanent Gardien et les talents d'armure ; intentions visuelles persistantes et extension aux autres régions. P2 : choix des pactes et refonte graphique. Le sprite de bobine est provisoire. Ne pas considérer les tests isolés comme une validation sur téléphone.
+
+
+## Version de test globale alpha.19
+Tous les chantiers majeurs ont reçu un lot d'avancement : Gardien, T4, régions, pactes, lisibilité et visuels. P0 : tester sur appareil l'ensemble du cycle sur différentes régions, sauvegardes, puissance des talents, performance et visibilité. Encore partiels : choix interactif à la mort avec reprise transactionnelle, boss supplémentaires, refonte graphique générale, prédiction exacte des déplacements, équilibre multi-région et refonte intégrale des arbres de classe (les effets ont été ajoutés aux talents existants). Conserver une seule release signée pour cette intervention.

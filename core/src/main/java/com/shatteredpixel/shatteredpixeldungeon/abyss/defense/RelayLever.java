@@ -25,6 +25,10 @@ import com.watabou.utils.Bundle;
 public class RelayLever extends NPC {
     private int spawnA = -1, spawnB = -1;
     private boolean alternate; // retained for old saves
+    public int[] visualCorners(){return corners();}
+    public int[] visualTowers(){return budget.cells();}
+    public int visualRank(int cell){return budget.rankAt(cell);}
+    public DefenseBudget.Kind visualKind(int cell){return budget.kindAt(cell);}
     private int[] corners(){Level l=Dungeon.level;return CornerSpawn.corners(spawnA,spawnB,l.exit(),l.width(),l.height());}
     private boolean spawnCorner(int c){for(int corner:corners())if(corner==c)return true;return false;}
     private CommandState commands=new CommandState();
@@ -594,6 +598,7 @@ public class RelayLever extends NPC {
             case PROTECTOR:mob=new RelayInvader.Protector();break;
             default:mob=new RelayInvader();
         }
+        if(Dungeon.hero!=null&&com.shatteredpixel.shatteredpixeldungeon.abyss.progression.PactRules.champion(Dungeon.hero.abyssPactKind(),s.wave(),s.nextSpawnOrdinal()))mob=new RelayInvader.Champion();
         mob.HP=mob.HT=RegionDefenseRules.health(Dungeon.depth,mob.HT);
         mob.pos = cell;
         GameScene.add(mob, 1f);

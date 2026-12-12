@@ -93,3 +93,7 @@ Améliorations individuelles et déplacement des tours, menu de gestion, valeurs
 
 ## 0.1.0-alpha.18
 Quatre angles d'apparition aléatoires, reset des fragments techniques, bobine électrique et amélioration. Code 955.
+
+
+## 0.1.0-alpha.19
+Gardien, talents d'armure T4, extension des salles à toutes les régions ordinaires, difficulté régionale, pactes configurables et champion maudit, indicateurs et visuels de constructions, correction origine des fragments. Code 956.

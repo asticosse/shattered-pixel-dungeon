@@ -266,6 +266,11 @@ public class Hero extends Char {
     public int abyssCampMaterials;
     public int abyssBastion,abyssScout,abyssGuardian;
     private PactRules.Kind abyssPact=PactRules.Kind.NONE;
+    private PactRules.Preference abyssPactPreference=PactRules.Preference.RANDOM;
+    public PactRules.Preference abyssPactPreference(){return abyssPactPreference;}
+    public boolean abyssPactUsed(){return abyssPact!=PactRules.Kind.NONE;}
+    public PactRules.Kind abyssPactKind(){return abyssPact;}
+    public void abyssChoosePact(PactRules.Preference choice){if(!abyssPactUsed()&&choice!=null)abyssPactPreference=choice;}
     public String abyssPactDescription(){return PactRules.description(abyssPact);}
 
 	public void updateHT( boolean boostHP ){
@@ -328,6 +333,7 @@ public class Hero extends Char {
 		bundle.put("abyss_guardian",abyssGuardian);
 		bundle.put("abyss_pact",abyssPact!=PactRules.Kind.NONE);
 		bundle.put("abyss_pact_kind",abyssPact.name());
+		bundle.put("abyss_pact_preference",abyssPactPreference.name());
 		bundle.put( CLASS, heroClass );
 		bundle.put( SUBCLASS, subClass );
 		bundle.put( ABILITY, armorAbility );
@@ -361,6 +367,7 @@ public class Hero extends Char {
         abyssGuardian=bundle.getInt("abyss_guardian");
         if(!GuardianTalents.valid(abyssGuardian))abyssGuardian=0;
         abyssPact=PactRules.restore(bundle.getString("abyss_pact_kind"),bundle.getBoolean("abyss_pact"));
+        abyssPactPreference=PactRules.preference(bundle.getString("abyss_pact_preference"));
 		lvl = bundle.getInt( LEVEL );
 		exp = bundle.getInt( EXPERIENCE );
 
@@ -2280,7 +2287,7 @@ public class Hero extends Char {
 		}
 		
 		// Rare automatic rescue on normal hostile combat death, after ankhs.
-		PactRules.Kind offeredPact=PactRules.choose(abyssRunId,abyssPact);
+		PactRules.Kind offeredPact=PactRules.choose(abyssRunId,abyssPact,abyssPactPreference);
 		if (cause instanceof Mob && ((Mob)cause).alignment == Alignment.ENEMY
 				&& !Dungeon.daily && !Dungeon.dailyReplay && Dungeon.branch == 0
 				&& Dungeon.level != null && Dungeon.level.insideMap(pos) && Dungeon.level.passable[pos] && !Dungeon.level.pit[pos]

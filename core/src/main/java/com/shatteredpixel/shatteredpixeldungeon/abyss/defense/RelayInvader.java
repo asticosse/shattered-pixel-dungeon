@@ -58,6 +58,12 @@ public class RelayInvader extends Mob {
         @Override public void storeInBundle(com.watabou.utils.Bundle b){super.storeInBundle(b);b.put("abyss_charge",prepared);}
         @Override public void restoreFromBundle(com.watabou.utils.Bundle b){super.restoreFromBundle(b);prepared=b.contains("abyss_charge")?b.getInt("abyss_charge"):-1;}
     }
+    public static class Champion extends RelayInvader {
+        { spriteClass=com.shatteredpixel.shatteredpixeldungeon.sprites.SkeletonSprite.class; HP=HT=18; baseSpeed=0.9f; }
+        @Override public int damageRoll(){return RegionDefenseRules.damage(Dungeon.depth,6);}
+        @Override public String name(){return "Champion maudit";}
+        @Override public String description(){return "Dernier assaillant renforcé du pacte de la horde. Ne donne pas de récompense supplémentaire.";}
+    }
     public static class Protector extends RelayInvader {
         { spriteClass=com.shatteredpixel.shatteredpixeldungeon.sprites.SlimeSprite.class; HP=HT=12; baseSpeed=0.8f; }
         @Override public String name(){return "Protecteur";}
@@ -66,9 +72,10 @@ public class RelayInvader extends Mob {
     @Override public String name() { return "Assaillant du relais"; }
     @Override public String description() { return "Cherche à détruire le relais et attaque le héros à proximité."; }
     public boolean charging(){return false;}
+    public boolean intendsHero(){WaveState wave=Dungeon.level.abyssRelay;return wave!=null&&!wave.intact()||Dungeon.hero!=null&&Dungeon.hero.isAlive()&&Dungeon.hero.invisible<=0&&Dungeon.level.adjacent(pos,Dungeon.hero.pos);}
     public String tacticalIntent(){
         WaveState wave=Dungeon.level.abyssRelay;
-        boolean heroTarget=wave!=null&&!wave.intact()||Dungeon.hero!=null&&Dungeon.hero.isAlive()&&Dungeon.hero.invisible<=0&&Dungeon.level.adjacent(pos,Dungeon.hero.pos);
+        boolean heroTarget=intendsHero();
         String target=heroTarget?"le héros":"le pylône";
         if(charging())return "charge préparée, attaque prévue si la cible reste à portée";
         if(this instanceof Saboteur)return "neutralise les tours à 2 cases et poursuit "+target;

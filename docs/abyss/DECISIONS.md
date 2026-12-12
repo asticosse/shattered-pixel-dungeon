@@ -69,3 +69,7 @@ Choix provisoires : upgrade 2 matériaux/1 tour, mouvement 2 cases/2 tours gratu
 
 ## Alpha.18
 Reset technique conserve fragments naturels et achats si finançables par ces fragments ; sinon tous les achats sont remboursés avant suppression des crédits de test, confirmation claire. Les achats historiques ne sont pas attribués à une origine de financement. Nouveau tower type bobine électrique, paramètres provisoires. Quatre coins sélectionnés uniformément parmi libres avec pseudo-aléatoire déterministe par run/étage/vague/ordinal.
+
+
+## Alpha.19
+Choix provisoires développeur : Gardien coûts identiques aux autres arbres, spécialisation Rempart/Survivant, effets additifs. Extension à 20 étages ordinaires, mêmes 3 vagues et 30 PV pylône, difficulté progressive à équilibrer. Pactes choisis avant la mort (sécurité du moteur), refus possible, pas de réanimation interactive ni boss supplémentaire original. Horde remplace un assaillant par un champion. Pixel art procédural sur carte sans remplacer les textures originales, indicateurs de cible probable uniquement, pas de prédiction exacte. Les anciennes cartes générées ne sont pas converties.

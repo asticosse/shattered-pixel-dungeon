@@ -121,6 +121,12 @@ public class WndGame extends Window {
             });
         }
 
+        if(Dungeon.hero!=null&&Dungeon.hero.isAlive()&&!Dungeon.daily&&!Dungeon.dailyReplay){
+            addButton(new RedButton("Pactes des Abysses"){
+                @Override protected void onClick(){hide();WndAbyssPacts.open();}
+            });
+        }
+
 		// Main menu
 		addButton(curBtn = new RedButton(Messages.get(this, "menu")) {
 			@Override

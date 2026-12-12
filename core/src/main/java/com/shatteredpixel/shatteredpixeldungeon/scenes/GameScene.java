@@ -348,6 +348,7 @@ public class GameScene extends PixelScene {
 
 		checkedCells = new Group();
 		add(checkedCells);
+		add(new com.shatteredpixel.shatteredpixeldungeon.abyss.defense.RelayVisuals());
 		abyssGrid=new Group();
 		add(abyssGrid);
 

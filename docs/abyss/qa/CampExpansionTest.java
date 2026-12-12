@@ -25,6 +25,13 @@ public class CampExpansionTest {
         for(int j=0;j<3;j++){String u=new java.util.UUID(j,0).toString();check(PactRules.choose(u,Kind.NONE)!=Kind.NONE);check(PactRules.choose(u,Kind.BLOOD)==Kind.NONE);}
         check(PactRules.choose(new java.util.UUID(0,99).toString(),Kind.NONE)==Kind.NONE);
         check(PactRules.choose("",Kind.NONE)==Kind.NONE);
+        String eligible=new java.util.UUID(0,0).toString();
+        check(PactRules.choose(eligible,Kind.NONE,PactRules.Preference.REFUSE)==Kind.NONE);
+        for(PactRules.Preference p:PactRules.Preference.values())if(p!=PactRules.Preference.RANDOM&&p!=PactRules.Preference.REFUSE)check(PactRules.choose(eligible,Kind.NONE,p).name().equals(p.name()));
+        check(PactRules.choose(eligible,Kind.BLOOD,PactRules.Preference.HORDE)==Kind.NONE);
+        check(PactRules.choose(new java.util.UUID(0,99).toString(),Kind.NONE,PactRules.Preference.HORDE)==Kind.NONE);
+        check(PactRules.preference("")==PactRules.Preference.RANDOM);check(PactRules.preference("REFUSE")==PactRules.Preference.REFUSE);
+        check(PactRules.champion(Kind.HORDE,3,6));check(!PactRules.champion(Kind.HORDE,2,6));check(!PactRules.champion(Kind.BLOOD,3,6));
         System.out.println(n+" camp expansion checks passed");
     }
 }
