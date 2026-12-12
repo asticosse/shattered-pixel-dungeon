@@ -57,3 +57,7 @@ Défenses des étages 1–4, protection anti-descente, récupération après chu
 
 ## 0.1.0-alpha.10
 Camp à 3 bâtiments et 6 améliorations, migration du profil, trois pactes rares persistants, nouveau menu du camp. Code 946.
+
+
+## 0.1.0-alpha.11
+Premier arbre Bastion : 8 talents et deux spécialisations finales exclusives. Profil v3, bonus sauvegardés par partie, valeurs de construction et réparation dynamiques. VersionCode 947.

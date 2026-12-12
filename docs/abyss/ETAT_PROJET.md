@@ -60,3 +60,7 @@ Alpha.8 CI 48973869162 validée, 269 contrôles, APK signé publié. Alpha.9 : g
 
 ## Alpha.10
 Camp : atelier, sanctuaire, intendance à deux niveaux, coûts 3/5, 2/4, 3/5, effets +1/+2 matériaux, +2/+4 PV max, +40/+80 or départ. Achats confirmés et profil v2 compatible v1, snapshots héros, hors quotidiennes. Pactes automatiques rares : sang, faiblesse, fardeau, types persistés et ancienne sauvegarde migrée. 71 contrôles locaux RED/GREEN (blobs identiques). CI à vérifier. Pas encore choix de pacte, boss ajouté, ni arbre de talents. Essai mobile requis.
+
+
+## Alpha.11
+Alpha.10 build 48976592849 validé et publié, 371 contrôles. Bastion : 8 nœuds, 7 achetables par profil, branches artillerie et réseau glacial, finaux mutuellement exclusifs. Fragments partagés avec bâtiments. Profil v3 compatible v1/v2, snapshot héros, effets sur dégâts héros, PV, balistes, runes, réparation ; aperçu et tir utilisent mêmes valeurs. Menu Camp -> Bâtiments / Talents. Pas de respec, ni mobilité des tours, ni autres arbres pour l'instant. CI et essais Android à vérifier.

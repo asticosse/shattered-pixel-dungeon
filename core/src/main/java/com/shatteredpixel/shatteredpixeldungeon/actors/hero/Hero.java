@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.abyss.progression.PactRules;
+import com.shatteredpixel.shatteredpixeldungeon.abyss.progression.BastionTalents;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
@@ -261,6 +262,7 @@ public class Hero extends Char {
 	public String abyssRunId = java.util.UUID.randomUUID().toString();
 	public boolean abyssCampReserve; // legacy save compatibility
     public int abyssCampMaterials;
+    public int abyssBastion;
     private PactRules.Kind abyssPact=PactRules.Kind.NONE;
     public String abyssPactDescription(){return PactRules.description(abyssPact);}
 
@@ -319,6 +321,7 @@ public class Hero extends Char {
 		bundle.put("abyss_run_id", abyssRunId);
 		bundle.put("abyss_camp_reserve", abyssCampReserve);
 		bundle.put("abyss_camp_materials",abyssCampMaterials);
+		bundle.put("abyss_bastion",abyssBastion);
 		bundle.put("abyss_pact",abyssPact!=PactRules.Kind.NONE);
 		bundle.put("abyss_pact_kind",abyssPact.name());
 		bundle.put( CLASS, heroClass );
@@ -347,6 +350,8 @@ public class Hero extends Char {
 		abyssRunId = bundle.getString("abyss_run_id");
 		abyssCampReserve = bundle.getBoolean("abyss_camp_reserve");
 		abyssCampMaterials=bundle.contains("abyss_camp_materials")?Math.max(0,Math.min(2,bundle.getInt("abyss_camp_materials"))):(abyssCampReserve?1:0);
+        abyssBastion=bundle.getInt("abyss_bastion");
+        if(!BastionTalents.valid(abyssBastion))abyssBastion=0;
         abyssPact=PactRules.restore(bundle.getString("abyss_pact_kind"),bundle.getBoolean("abyss_pact"));
 		lvl = bundle.getInt( LEVEL );
 		exp = bundle.getInt( EXPERIENCE );
@@ -723,7 +728,7 @@ public class Hero extends Char {
 		}
 
 		if (dmg < 0) dmg = 0;
-		return PactRules.damage(abyssPact,dmg);
+		return PactRules.damage(abyssPact,dmg+BastionTalents.heroDamage(abyssBastion));
 	}
 
 	//damage rolls that come from the hero can have their RNG influenced by clover

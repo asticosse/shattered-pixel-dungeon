@@ -2,6 +2,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.abyss.defense;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.abyss.progression.BastionTalents;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -25,6 +26,7 @@ import com.watabou.utils.Bundle;
 public class RelayLever extends NPC {
     private int spawnA = -1, spawnB = -1;
     private boolean alternate;
+    private int talents(){return Dungeon.hero==null?0:Dungeon.hero.abyssBastion;}
     private DefenseBudget budget = new DefenseBudget();
     {
         spriteClass = SentrySprite.Red.class;
@@ -120,13 +122,13 @@ public class RelayLever extends NPC {
     }
     private void repairMenu() {
         if(!canRepair()) return;
-        int gain=Math.min(8,WaveState.MAX_HP-Dungeon.level.abyssRelay.relayHp());
+        int gain=Math.min(BastionTalents.repair(talents()),WaveState.MAX_HP-Dungeon.level.abyssRelay.relayHp());
         GameScene.show(new WndOptions("Réparer le relais","Restaurer "+gain+" PV pour 1 matériau et 1 tour.",
                 "Réparer","Annuler") {
             @Override protected void onSelect(int i) {
                 if(i==0 && canRepair() && budget.spend(1)) {
                     WaveState s=Dungeon.level.abyssRelay;
-                    s.repairRelay(8); HP=s.relayHp();
+                    s.repairRelay(BastionTalents.repair(talents())); HP=s.relayHp();
                     GLog.i("Relais réparé : %d/30 PV.", HP);
                     Dungeon.hero.spendAndNext(1f);
                 }
@@ -198,8 +200,8 @@ public class RelayLever extends NPC {
                     return;
                 }
                 String details = kind == DefenseBudget.Kind.BALLISTA
-                        ? "Baliste : 4 dégâts par tour, portée 4 cases, ligne de tir dégagée. Bloque le passage."
-                        : "Rune : ralentit les assaillants dans un rayon d'une case. Traversable.";
+                        ? "Baliste : "+BastionTalents.ballistaDamage(talents())+" dégâts par tour, portée "+BastionTalents.ballistaRange(talents())+" cases, ligne de tir dégagée. Bloque le passage."
+                        : "Rune : ralentit "+BastionTalents.frostDuration(talents())+" tours dans un rayon de "+BastionTalents.frostRadius(talents())+" case(s). Traversable.";
                 int visible=previewRange(cell,kind);
                 GameScene.show(new WndOptions("Confirmer la construction",
                         details + " Portée : "+visible+" cases visibles. Coût : " + kind.cost + ". Après achat : " + (budget.remaining()-kind.cost) + " matériaux.",
@@ -214,7 +216,7 @@ public class RelayLever extends NPC {
 
     private int previewRange(int cell, DefenseBudget.Kind kind) {
         Level l=Dungeon.level;
-        int range=kind==DefenseBudget.Kind.BALLISTA?4:1;
+        int range=kind==DefenseBudget.Kind.BALLISTA?BastionTalents.ballistaRange(talents()):BastionTalents.frostRadius(talents());
         int visible=0;
         for(int c=0;c<l.length();c++) {
             if(c==cell || !l.insideMap(c) || !l.heroFOV[c] || !l.passable[c] || l.distance(cell,c)>range) continue;
@@ -339,22 +341,22 @@ public class RelayLever extends NPC {
             DefenseBudget.Kind kind = budget.kindAt(cell);
             if (kind == DefenseBudget.Kind.BALLISTA && Dungeon.level.map[cell] == Terrain.STATUE_SP) {
                 RelayInvader target = null;
-                int best = 5;
+                int best = BastionTalents.ballistaRange(talents())+1;
                 for (Mob mob : Dungeon.level.mobs) {
                     if (!(mob instanceof RelayInvader) || !mob.isAlive()) continue;
                     int distance = Dungeon.level.distance(cell, mob.pos);
-                    if (distance > 4 || distance > best) continue;
+                    if (distance > BastionTalents.ballistaRange(talents()) || distance > best) continue;
                     if (new Ballistica(cell, mob.pos, Ballistica.PROJECTILE).collisionPos != mob.pos) continue;
                     if (target == null || distance < best || mob.id() < target.id()) {
                         best = distance;
                         target = (RelayInvader) mob;
                     }
                 }
-                if (target != null) target.damage(4, this);
+                if (target != null) target.damage(BastionTalents.ballistaDamage(talents()), this);
             } else if (kind == DefenseBudget.Kind.FROST && Dungeon.level.map[cell] == Terrain.PEDESTAL) {
                 for (Mob mob : Dungeon.level.mobs) {
-                    if (mob instanceof RelayInvader && mob.isAlive() && Dungeon.level.distance(cell, mob.pos) <= 1)
-                        Buff.prolong(mob, Slow.class, 2f);
+                    if (mob instanceof RelayInvader && mob.isAlive() && Dungeon.level.distance(cell, mob.pos) <= BastionTalents.frostRadius(talents()))
+                        Buff.prolong(mob, Slow.class, BastionTalents.frostDuration(talents()));
                 }
             }
         }

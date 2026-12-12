@@ -41,3 +41,7 @@ Deux monnaies séparées. Fragments crédités immédiatement hors inventaire, d
 
 ## Alpha.8
 Menu principal systématique au démarrage normal, même sans run, demandé par utilisateur. Démontage hors vague active : moitié du coût arrondie vers le bas (baliste 2, rune 1). Réparation relais pendant la vague : 1 matériau, jusqu'à 8 PV, 1 tour. Coûts provisoires. Prévisualisation par impulsion sur cases visibles et confirmation. Pas de temps dépensé avant validation.
+
+
+## Alpha.11
+Bastion permanent, monnaie fragments partagée avec bâtiments. Deux talents communs (2/3), deux branches de trois (3/4/6), finaux exclusifs, choix sans réinitialisation pour ce prototype. Coût d'un chemin final 18 fragments, tous les nœuds compatibles 25. Artillerie portée 5 dégâts 7 ; réseau rayon 2 durée 3 ; bonus hors défense +1 dégâts de base et +2 PV. Paramètres provisoires. Les autres arbres et la mobilité des balistes sont hors alpha.11.

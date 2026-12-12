@@ -76,3 +76,7 @@ Vérifier sur Android : nouveaux étages 2–4 et boss 5; escaliers scellés, mo
 
 ## Alpha.10
 Vérifier sur téléphone : migration ancien camp, achat chaque niveau, refus fonds insuffisants, sauvegarde et fermeture, bonus uniquement nouveaux runs, restauration sauvegarde ancienne, pactes actifs après reprise, priorité ankh, absence de bonus en quotidienne. Tests isolés CampExpansionTest 71 contrôles ; revue auteur sans sous-agent.
+
+
+## Alpha.11
+BastionTest : coûts, prérequis, exclusivité, migration, bonus, balance partagée. Tester sur Android : navigation Camp, achat et refus, effet sur nouvelle partie et absence d'effet rétroactif, reprise des talents, baliste portée/dégâts, rune durée/rayon, réparation, quotidienne sans bonus. Vérifier affichage sur petit écran. Revue auteur, pas d'agent indépendant ni TDD RED vérifié localement.
