@@ -136,3 +136,7 @@ Résultat CI 49014030039 : 1219/1219 contrôles isolés, générateur 145 textur
 OriginalSpriteArtTest vérifie indépendance RGB, dimensions, occupation, animation et distinction des classes. Tests isolés à exécuter en CI ; pas de RED local observé ni de test moteur/Android. Vérifier six héros et variantes d'armures, lecture, attaque, déplacement et mort ; monstres, variantes rares, boss Goo, animations, zoom et absence de débordement entre cases. Vérifier que les atlas non redessinés restent correctement classés.
 
 CI 49017226478 : RED, ancien fixture 4x4 `sprites/rat.png` désormais sélectionné comme atlas original, rejeté car frame 16x15. Fixture de dérivation renommé items.png et nouveau test d'intégration génération/manifest sur véritable format héros. Relancer CI.
+
+
+## Alpha.24
+Tests locaux isolés : atlas 40623 contrôles (dont pixels de bord), règles ambiance 4008 vérifications ; génération intégrée et compile Android à confirmer CI. Tester guerrier au repos, marche, attaque, lecture et chute, changement d'armure, zoom, avatar, visibilité et performance des halos/particules par région. Pas de test appareil ni de revue indépendante.

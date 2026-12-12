@@ -119,3 +119,7 @@ Source APK : 2aaf03bb46365e7f0a72744ad053ebaeea9d7a15. Workflow 49014030039 term
 
 ## Alpha.23 — redessins originaux (lot 1)
 Base alpha.22 9a22d7c. Générateur d'art original à 3x : six classes et quatorze atlas de créatures, indépendants du RGB source, placement selon cellules occupées, géométrie et matériaux explicites. SmartTexture accepte x3 sans changer la taille logique. Inventaire TSV distingue original, dérivé et exclu. Tests OriginalSpriteArtTest intégrés à CI, résultat à vérifier. Les 125 autres dérivés attendus ne sont pas des redessins. Pas de test Android ni de revue indépendante. Pas de changement gameplay.
+
+
+## Alpha.24 — choix A + D
+Un premier atlas original du guerrier (12 poses 48×60, 21 slots, échelle +12 %) remplace la version vectorielle alpha.23. Les autres sprites de ce lot sont désactivés et reviennent aux dérivés alpha.22. Ambiance dynamique : halos pulsés et motes (8 sources/24 particules max), par biome, purement décoratifs. Tests locaux isolés réalisés, compilation Android à vérifier. Défense facultative documentée mais non implémentée.

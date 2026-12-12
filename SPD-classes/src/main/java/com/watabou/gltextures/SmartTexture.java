@@ -71,7 +71,7 @@ public class SmartTexture extends Texture {
 		try {
 			art = new Pixmap(Gdx.files.internal(abyssRenderAsset));
 			int w = art.getWidth(), h = art.getHeight();
-			if (!((w == width && h == height) || (w == width * 2 && h == height * 2) || (w == width * 3 && h == height * 3))) return false;
+			if (!((w == width && h == height) || (w == width * 2 && h == height * 2) || (w == width * 3 && h == height * 3) || (w == width * 4 && h == height * 4))) return false;
 			// Upload the replacement only; do not change logical width, height or bitmap.
 			super.bitmap(art);
 			return true;

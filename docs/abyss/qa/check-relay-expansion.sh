@@ -24,4 +24,6 @@ java -cp "$out" ActorArtTest
 javac --release 11 -d "$out" "$root/docs/abyss/art/AbyssArt.java" "$root/docs/abyss/qa/AbyssArtTest.java" "$root/docs/abyss/qa/OriginalSpriteArtTest.java"
 java -Djava.awt.headless=true -cp "$out" AbyssArtTest
 
-java -Djava.awt.headless=true -cp "$out" OriginalSpriteArtTest
+java -Djava.awt.headless=true -cp "$out" OriginalSpriteArtTest "$root/core/src/main/assets/abyss_source/warrior_poses.png" integration
+javac --release 11 -d "$out" "$root/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/abyss/art/AmbientRules.java" "$root/docs/abyss/qa/AmbientRulesTest.java"
+java -cp "$out" AmbientRulesTest

@@ -93,3 +93,7 @@ L'utilisateur exige une refonte réelle de chaque asset. Procédural vectoriel d
 
 ## Décision utilisateur après alpha.23
 La défense devient une salle facultative indépendante de la sortie. Réussite : coffre or ou équipement ; échec : suppression des assaillants et fin définitive de la salle. Aucune condition de descente. Graphismes alpha.23 rejetés : proportions et textures. Pixel art HD original, bords lissés, rendu dessin/peinture mais net ; quatre directions à comparer. Voir OPTIONAL_DEFENSE_ART_BRIEF.md.
+
+
+## Alpha.24
+Utilisateur : style A, couleurs D, décor animé. Décision d'implémentation : premier lot guerrier original raster, pas de réutilisation de la géométrie alpha.23 ; palettes d'armures provisoires ; 4x atlas, échelle +12 %, halos décoratifs et particules sans RNG ni effet de jeu. Le reste revient aux dérivés alpha.22. Pas de changement gameplay ; défense facultative reste en attente.

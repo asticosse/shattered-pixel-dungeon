@@ -74,3 +74,7 @@ Ne plus comptabiliser un filtre/résolution comme redessin. Lot 1 : six héros e
 
 ## Nouvelle priorité — décision utilisateur 12/12/2026
 [Défense facultative et nouvelle direction artistique](OPTIONAL_DEFENSE_ART_BRIEF.md) remplace les exigences antérieures de défense obligatoire de sortie et de style alpha.23. P0 : salle distincte, descente libre, échec terminal et nettoyage des assaillants, récompense unique. P1 : choix visuel sur quatre directions avant production des assets. Ne pas poursuivre les silhouettes génériques alpha.23.
+
+
+## Alpha.24 — direction A + D choisie
+Priorité P0 fonctionnelle : salle de défense facultative (non traitée dans ce lot). P1 artistique : premier atlas guerrier de dessin gravé en pixels HD, palette D, 12 poses à 48x60 ; remplacer progressivement tous les autres sprites, notamment armures par tier, monstres et boss, objets, décors et interfaces. Ne pas réutiliser les silhouettes génériques alpha.23. Ajouter FX d'ambiance plafonnés, vérifier sur téléphone et conserver inventaire de couverture. Voir ALPHA24_PLAN.md.

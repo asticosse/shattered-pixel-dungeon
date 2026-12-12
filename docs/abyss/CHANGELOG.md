@@ -116,3 +116,10 @@ Sprites HD des sept assaillants et du pylône, animations distinctes et état du
 - Redessin original de six atlas de héros et quatorze de créatures, à 3x ; silhouettes, matériaux, équipements et poses nouvelles, RGB d'origine non utilisé.
 - Inventaire de couverture graphique TSV ; autres atlas alpha.22 encore provisoires.
 - Conservation des indices d'animation, dimensions logiques, signature et gameplay.
+
+
+## 0.1.0-alpha.24 (961)
+- Premier atlas guerrier A+D, douze poses dessinées, 48x60, 21 slots, taille affichée +12 %.
+- Désactivation du lot alpha.23 rejeté, ressources alpha.22 provisoires.
+- Halos et particules d'ambiance dynamiques, adaptés aux cinq régions, budget fixe et FOV.
+- Salle tower defense facultative : chantier distinct non implémenté.

@@ -283,6 +283,7 @@ public class GameScene extends PixelScene {
 
 		levelVisuals = Dungeon.level.addVisuals();
 		add(levelVisuals);
+		add(new com.shatteredpixel.shatteredpixeldungeon.abyss.art.AmbientDecor(Dungeon.level,Dungeon.depth));
 
 		floorEmitters = new Group();
 		add(floorEmitters);

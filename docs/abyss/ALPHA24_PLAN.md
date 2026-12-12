@@ -1,0 +1,8 @@
+# Alpha.24 — gravure gothique A et couleurs D
+> Choix utilisateur 12/12/2026 : A (dessin gravé) + D (couleurs), décors dynamiques.
+- Rejeter les 20 sprites génériques de l'alpha.23 : désactiver le générateur et revenir aux dérivés alpha.22 pour les ressources non retravaillées.
+- Premier lot original : guerrier. Planche générée avec douze poses distinctes, extraction chroma et réduction à 48x60 sur fond alpha, 24 couleurs, conservation de l'occupation et des UV 12x15. 21 slots animés sur huit lignes, quatre fois la résolution logique. Palette acier froid, cape bordeaux, ancrage au sol et échelle affichée +12 %. Les poses répétées et variantes de palette d'armure restent provisoires ; autres classes non redessinées.
+- Ambiance : huit sources maximum, trois particules par source, FOV stricte, portée de sélection 10 cases, cache/recherche 250 ms, pulsation déterministe sans RNG jeu ; eau des égouts, torches prison, minerais cavernes, flammes cité, eau infernale. Halos décoratifs sous les acteurs et le brouillard, pas d'éclairage physique ni de changement de vision.
+- Tests : OriginalSpriteArtTest (dimensions, poses, palette, transparence, déterminisme et intégration), AmbientRulesTest (cap, distance, FOV, couleurs, pulsation), CI Android. RED local : compilation sans classes nouvelles ; GREEN local : 40623 contrôles d'atlas et 4008 vérifications de règles d'ambiance (suite complète CI requise).
+- Prochaine priorité : autres héros et variantes d'armure dessinées, créatures, objets, tuiles, UI et FX originaux. Salle tower defense facultative toujours à implémenter séparément (OPTIONAL_DEFENSE_ART_BRIEF.md).
+- Pas de test Android ni de revue indépendante à ce stade. Ne pas déclarer la refonte intégrale terminée.

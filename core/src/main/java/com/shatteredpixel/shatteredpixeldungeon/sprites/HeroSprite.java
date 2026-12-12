@@ -53,6 +53,7 @@ public class HeroSprite extends CharSprite {
 		super();
 		
 		texture( Dungeon.hero.heroClass.spritesheet() );
+		scale.set(Dungeon.hero.heroClass==HeroClass.WARRIOR?1.12f:1f);
 		updateArmor();
 		
 		link( Dungeon.hero );
@@ -65,6 +66,7 @@ public class HeroSprite extends CharSprite {
 
 	public void disguise(HeroClass cls){
 		texture( cls.spritesheet() );
+		scale.set(cls==HeroClass.WARRIOR?1.12f:1f);
 		updateArmor();
 	}
 	
