@@ -19,6 +19,18 @@ public final class DefenseBudgetTest {
         invalid(null); invalid("2|"); invalid("1|1:BALLISTA,1:FROST"); invalid("1|1:BALLISTA,2:BALLISTA");
         invalid("1|-1:FROST"); invalid("1|4:UNKNOWN"); invalid("1|4:FROST,");
         check(Kind.BALLISTA.blocks); check(!Kind.FROST.blocks);
+        DefenseBudget maintenance=new DefenseBudget(5);
+        check(maintenance.build(4,Kind.BALLISTA)); check(maintenance.remaining()==0);
+        check(maintenance.refundAt(4)==2); check(maintenance.dismantle(4));
+        check(maintenance.remaining()==2); check(!maintenance.dismantle(4));
+        check(!maintenance.spend(0)); check(!maintenance.spend(-1)); check(!maintenance.spend(3));
+        check(maintenance.spend(1)); check(maintenance.remaining()==1);
+        check(maintenance.collect(2)); check(maintenance.remaining()==3);
+        check(maintenance.build(5,Kind.FROST)); check(maintenance.remaining()==0);
+        check(maintenance.dismantle(5)); check(maintenance.remaining()==1);
+        check(DefenseBudget.decode(maintenance.encode()).remaining()==1);
+        check(DefenseBudget.decode("2|5|3|10:BALLISTA").remaining()==3);
+        invalid("3|5|0|-1|"); invalid("3|5|0|6|"); invalid("3|5|0|3|1:FROST");
         System.out.println(n+" defense budget checks passed");
     }
 }

@@ -45,3 +45,7 @@ Signature permanente obligatoire en CI, vérification certificat et publication 
 
 ## 0.1.0-alpha.7.2
 Correctif format apksigner, empreinte publique épinglée, retry Maven limité, téléchargement et vérification APK depuis le menu Mises à jour Android, installation avec confirmation système. VersionCode 943.
+
+
+## 0.1.0-alpha.8
+Menu principal au démarrage, préparation visuelle des placements, confirmation, démontage partiellement remboursé, réparation relais et coût persistant, exclusion des assaillants des statistiques normales. Code 944.

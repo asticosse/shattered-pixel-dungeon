@@ -77,24 +77,92 @@ public class RelayLever extends NPC {
         String launch = s.phase() == WaveState.Phase.DEFEAT ? "Recommencer" : "Lancer les vagues";
         String status = "Matériaux : " + budget.remaining() + "/" + budget.total() + ". Relais : " + s.relayHp()
                 + "/30 PV. Vague : " + s.wave() + "/3. Ennemis : " + (s.pending()+s.activeCount())
-                + ". Chaque construction consomme un tour.";
+                + ". Chaque action de construction consomme un tour.";
         GameScene.show(new WndOptions("Défense du relais", status,
-                launch, "Baliste — 5", "Rune de givre — 3", "Fermer") {
+                launch, "Construire", "Démonter", "Réparer le relais", "Fermer") {
             @Override protected boolean enabled(int index) {
                 if (index == 0) return ExitDefenseRules.canPull(s);
-                if (index == 1) return budget.remaining() >= DefenseBudget.Kind.BALLISTA.cost;
-                if (index == 2) return budget.remaining() >= DefenseBudget.Kind.FROST.cost;
+                if (index == 1) return budget.remaining() >= DefenseBudget.Kind.FROST.cost;
+                if (index == 2) return budget.cells().length>0 && s.phase()!=WaveState.Phase.ACTIVE;
+                if (index == 3) return canRepair();
                 return true;
             }
             @Override protected void onSelect(int index) {
                 if (!available()) return;
                 if (index == 0) launch();
-                else if (index == 1) selectBuild(DefenseBudget.Kind.BALLISTA);
-                else if (index == 2) selectBuild(DefenseBudget.Kind.FROST);
+                else if (index == 1) constructionMenu();
+                else if (index == 2) selectDismantle();
+                else if (index == 3) repairMenu();
             }
         });
     }
 
+    private void constructionMenu() {
+        if(!available()) return;
+        GameScene.show(new WndOptions("Construire", "Matériaux disponibles : "+budget.remaining()
+                +". Baliste : tir à distance. Rune : ralentissement de zone. La prévisualisation est gratuite.",
+                "Baliste — 5", "Rune de givre — 3", "Annuler") {
+            @Override protected boolean enabled(int i) {
+                return i==0?budget.remaining()>=5:i!=1||budget.remaining()>=3;
+            }
+            @Override protected void onSelect(int i) {
+                if(!available()) return;
+                if(i==0) selectBuild(DefenseBudget.Kind.BALLISTA);
+                if(i==1) selectBuild(DefenseBudget.Kind.FROST);
+            }
+        });
+    }
+
+    private boolean canRepair() {
+        if(!available()) return false;
+        WaveState s=Dungeon.level.abyssRelay;
+        return budget.remaining()>=1 && s.phase()==WaveState.Phase.ACTIVE && s.relayHp()<WaveState.MAX_HP;
+    }
+    private void repairMenu() {
+        if(!canRepair()) return;
+        int gain=Math.min(8,WaveState.MAX_HP-Dungeon.level.abyssRelay.relayHp());
+        GameScene.show(new WndOptions("Réparer le relais","Restaurer "+gain+" PV pour 1 matériau et 1 tour.",
+                "Réparer","Annuler") {
+            @Override protected void onSelect(int i) {
+                if(i==0 && canRepair() && budget.spend(1)) {
+                    WaveState s=Dungeon.level.abyssRelay;
+                    s.repairRelay(8); HP=s.relayHp();
+                    GLog.i("Relais réparé : %d/30 PV.", HP);
+                    Dungeon.hero.spendAndNext(1f);
+                }
+            }
+        });
+    }
+    private boolean canDismantle(int cell) {
+        if(!available() || !Dungeon.level.insideMap(cell) || !Dungeon.level.heroFOV[cell]) return false;
+        WaveState.Phase phase=Dungeon.level.abyssRelay.phase();
+        DefenseBudget.Kind k=budget.kindAt(cell);
+        return k!=null && (phase==WaveState.Phase.PREPARATION || phase==WaveState.Phase.DEFEAT)
+            && Actor.findChar(cell)==null && Dungeon.level.heaps.get(cell)==null
+            && Dungeon.level.traps.get(cell)==null && Dungeon.level.plants.get(cell)==null
+            && Dungeon.level.map[cell]==(k.blocks?Terrain.STATUE_SP:Terrain.PEDESTAL);
+    }
+    private void selectDismantle() {
+        if(!available()) return;
+        for(int cell:budget.cells()) if(canDismantle(cell)) GameScene.checkedCell(cell,pos);
+        GameScene.selectCell(new CellSelector.Listener() {
+            @Override public String prompt() { return "Choisissez une construction à démonter."; }
+            @Override public void onSelect(Integer cell) {
+                if(cell==null) return;
+                if(!canDismantle(cell)) { GLog.w("Démontage impossible sur cette case ou pendant une vague."); return; }
+                int refund=budget.refundAt(cell);
+                GameScene.show(new WndOptions("Démonter","Récupérer "+refund+" matériau(x). Le reste est perdu. 1 tour.","Démonter","Annuler") {
+                    @Override protected void onSelect(int i) {
+                        if(i==0 && canDismantle(cell) && budget.dismantle(cell)) {
+                            Level.set(cell,Terrain.EMPTY_SP); GameScene.updateMap(cell);
+                            GLog.i("Démontage terminé. Matériaux : %d.",budget.remaining());
+                            Dungeon.hero.spendAndNext(1f);
+                        }
+                    }
+                });
+            }
+        });
+    }
     private void launch() {
         if (!available()) return;
         WaveState s = Dungeon.level.abyssRelay;
@@ -112,6 +180,15 @@ public class RelayLever extends NPC {
     }
 
     private void selectBuild(final DefenseBudget.Kind kind) {
+        if(!available()) return;
+        Level l=Dungeon.level;
+        int w=l.width();
+        int left=Math.min(spawnA%w,spawnB%w),right=Math.max(spawnA%w,spawnB%w);
+        int top=spawnA/w,bottom=l.exit()/w+1;
+        for(int y=top+1;y<bottom;y++) for(int x=left+1;x<right;x++) {
+            int c=y*w+x;
+            if(validBuild(c,kind)) GameScene.checkedCell(c,pos);
+        }
         GameScene.selectCell(new CellSelector.Listener() {
             @Override public String prompt() { return "Choisissez une case libre dans la salle."; }
             @Override public void onSelect(Integer cell) {
@@ -123,8 +200,9 @@ public class RelayLever extends NPC {
                 String details = kind == DefenseBudget.Kind.BALLISTA
                         ? "Baliste : 4 dégâts par tour, portée 4 cases, ligne de tir dégagée. Bloque le passage."
                         : "Rune : ralentit les assaillants dans un rayon d'une case. Traversable.";
+                int visible=previewRange(cell,kind);
                 GameScene.show(new WndOptions("Confirmer la construction",
-                        details + " Coût : " + kind.cost + ". Après achat : " + (budget.remaining()-kind.cost) + " matériaux.",
+                        details + " Portée : "+visible+" cases visibles. Coût : " + kind.cost + ". Après achat : " + (budget.remaining()-kind.cost) + " matériaux.",
                         "Construire", "Annuler") {
                     @Override protected void onSelect(int index) {
                         if (index == 0) build(cell, kind);
@@ -134,6 +212,19 @@ public class RelayLever extends NPC {
         });
     }
 
+    private int previewRange(int cell, DefenseBudget.Kind kind) {
+        Level l=Dungeon.level;
+        int range=kind==DefenseBudget.Kind.BALLISTA?4:1;
+        int visible=0;
+        for(int c=0;c<l.length();c++) {
+            if(c==cell || !l.insideMap(c) || !l.heroFOV[c] || !l.passable[c] || l.distance(cell,c)>range) continue;
+            if(kind==DefenseBudget.Kind.BALLISTA && new Ballistica(cell,c,Ballistica.PROJECTILE).collisionPos!=c) continue;
+            GameScene.checkedCell(c,cell);
+            visible++;
+        }
+        GameScene.checkedCell(cell,cell);
+        return visible;
+    }
     private boolean validBuild(int cell, DefenseBudget.Kind kind) {
         if (!available() || !budget.canBuild(cell, kind)
                 || Dungeon.level.abyssRelay.phase() == WaveState.Phase.VICTORY) return false;

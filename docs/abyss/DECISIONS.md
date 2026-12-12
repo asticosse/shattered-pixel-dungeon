@@ -37,3 +37,7 @@ Ajouter les changements de cap et les conséquences de migration ; ne pas suppri
 
 ## Alpha.7
 Deux monnaies séparées. Fragments crédités immédiatement hors inventaire, dès étage 2 pour réduire farm de morts immédiates; clé UUID de run + profondeur, pas de réattribution après reprise. Réserve d'atelier coût 3, +1 matériau pour nouvelles runs. Pacte initial automatique, seulement décès de combat hostile sans ankh en case sûre, une fois par run; exemple de boss à chaque étage à concevoir. 15% des UUID sur premier décès admissible, pas 15% de toutes les morts. APK compilé exigé pour qualifier une alpha. Même applicationId et clé privée propriétaire; bouton ouvre le workflow, téléchargement/installation intégrés futurs.
+
+
+## Alpha.8
+Menu principal systématique au démarrage normal, même sans run, demandé par utilisateur. Démontage hors vague active : moitié du coût arrondie vers le bas (baliste 2, rune 1). Réparation relais pendant la vague : 1 matériau, jusqu'à 8 PV, 1 tour. Coûts provisoires. Prévisualisation par impulsion sur cases visibles et confirmation. Pas de temps dépensé avant validation.

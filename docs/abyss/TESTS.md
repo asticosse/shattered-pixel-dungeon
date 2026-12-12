@@ -64,3 +64,7 @@ ID ; version/SHA ; appareil et Android ; scénario ; résultat attendu ; résult
 
 ## Alpha.7
 Alpha.6 compilation complète confirmée. ProgressionTest ajouté à CI; résultat à consulter. Tests réels requis : matériaux hors sac, duplication après fermeture, ancienne sauvegarde v1, fragment et achat camp sur plusieurs runs, reprise de pacte, mort avec ankh, mise à jour même clé sans désinstallation. Aucun de ces essais moteur exécuté ici. Signature permanente non vérifiée faute de secrets.
+
+
+## Alpha.8
+À tester : démarrage sans partie et avec partie, retour au menu après mort, sélection Jouer seule ouvre choix héros, installation depuis alpha.7.2 conserve sauvegarde et camp. Pulsation cases valides et portée, annulation sans coût, reconstruction/démontage et sauvegarde ledger v1/v2/v3, réparation active, impossibilité en victoire/défaite, pas de statistiques de kill pour assaillants. Tests de budget augmentés. Vérifier résultat CI avant livraison.

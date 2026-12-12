@@ -41,6 +41,8 @@ public class RelayInvader extends Mob {
         WaveState s = Dungeon.level.abyssRelay;
         boolean victory = false;
         if (s != null && s.removeEnemy(id())) victory = s.phase() == WaveState.Phase.VICTORY;
+        // Relay waves are not a source of normal monster kills, badges or Monk energy.
+        alignment = Alignment.NEUTRAL;
         super.destroy();
         if (victory) GLog.i("Troisième vague repoussée ! Les escaliers sont ouverts.");
     }
