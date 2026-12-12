@@ -35,10 +35,16 @@ jobs:
           java -version 2>&1 | tee diagnostics/java.txt
           bash docs/abyss/qa/check-placement.sh | tee diagnostics/placement.txt
           bash docs/abyss/qa/check-wave.sh | tee diagnostics/waves.txt
+      - name: Installation des outils Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
       - name: Installation de la plateforme Android
         shell: bash
         run: |
           set -euo pipefail
+          command -v sdkmanager | tee diagnostics/sdk-path.txt
+          sdkmanager --version 2>&1 | tee diagnostics/sdk-version.txt
           sdkmanager --install 'platforms;android-37' 2>&1 | tee diagnostics/sdk.txt
           test -d "$ANDROID_HOME/platforms/android-37"
       - name: Compilation debug avec le wrapper

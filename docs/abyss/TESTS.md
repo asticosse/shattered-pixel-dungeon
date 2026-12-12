@@ -43,3 +43,4 @@ ID ; version/SHA ; appareil et Android ; scénario ; résultat attendu ; résult
 - `bash docs/abyss/qa/check-placement.sh` : 15/15, code de sortie 0.
 - Cas : départ manuel, spawn unique/tick, identifiants actifs, reprise snapshot, trois vagues, victoire, défaite, réparation, récompense logique unique et rejet des snapshots incohérents.
 - Non testé : moteur complet, persistance Bundle, transaction de récompense, APK, téléphone ; ne pas assimiler snapshot mémoire à sauvegarde réelle.
+- CI run 48948682095 (commit 2684a4dc9a481669afc0d48c00c48b226398f260) : preflight Java réussi ; SDK en échec avant Gradle, `sdkmanager: command not found`, code 127. Correction : installation explicite des command-line tools via android-actions/setup-android v4.0.4 épinglée, journalisation du chemin/version. Nouvelle compilation à vérifier.

@@ -14,3 +14,6 @@
 3. Raccorder WaveState à un état sérialisable dans Level/Bundle, acteurs et scène ; construire la salle SpecialRoom et un accès test. Enregistrer HP/positions/timers, blocages, récompense atomique. Pas de second scheduler.
 4. Ajouter baliste/rune, prévisualisation et confirmation avec PlacementRules (quatre directions pour la défense). Vérifier aussi les chemins des ennemis présents.
 5. Refuge/progression ensuite. Actualiser état, décisions, tests, changelog à chaque conversation ; enregistrer SHA de source et SHA256 de chaque APK.
+
+## Synchronisation réelle
+- Premier commit distant alpha.3 : `2684a4dc9a481669afc0d48c00c48b226398f260` ; 21 fichiers synchronisés par empreintes Git, master inchangé. CI #48948682095 : échec d'installation SDK (sdkmanager absent), tests Java passés. Workflow corrigé par installation explicite des outils Android. Consulter le dernier commit et dernier run pour l'état réel.
