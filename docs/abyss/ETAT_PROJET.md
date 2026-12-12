@@ -123,3 +123,7 @@ Base alpha.22 9a22d7c. Générateur d'art original à 3x : six classes et quator
 
 ## Alpha.24 — choix A + D
 Un premier atlas original du guerrier (12 poses 48×60, 21 slots, échelle +12 %) remplace la version vectorielle alpha.23. Les autres sprites de ce lot sont désactivés et reviennent aux dérivés alpha.22. Ambiance dynamique : halos pulsés et motes (8 sources/24 particules max), par biome, purement décoratifs. Tests locaux isolés réalisés, compilation Android à vérifier. Défense facultative documentée mais non implémentée.
+
+
+### Vérification CI alpha.24
+Run 49024333533, jobs 150793177940 et 150793954419 : succès. OriginalSpriteArtTest 40 626 vérifications (dont pixels de bord), AmbientRulesTest 4 008 vérifications, autres suites préflight réussies. 145 textures générées : 1 atlas original gravé + 144 dérivés alpha.22. BUILD SUCCESSFUL ; signature permanente APK v2 vérifiée ; publication de v0.1.0-alpha.24 confirmée. Source 5dfcc56a5fec391dc7a7e415dae11d5ab638a01b. https://github.com/asticosse/shattered-pixel-dungeon/releases/tag/v0.1.0-alpha.24. Test visuel Android non exécuté ; planche des autres sujets reste référence artistique et n'est pas intégrée.

@@ -140,3 +140,7 @@ CI 49017226478 : RED, ancien fixture 4x4 `sprites/rat.png` désormais sélection
 
 ## Alpha.24
 Tests locaux isolés : atlas 40623 contrôles (dont pixels de bord), règles ambiance 4008 vérifications ; génération intégrée et compile Android à confirmer CI. Tester guerrier au repos, marche, attaque, lecture et chute, changement d'armure, zoom, avatar, visibilité et performance des halos/particules par région. Pas de test appareil ni de revue indépendante.
+
+
+### Vérification CI alpha.24
+Run 49024333533, jobs 150793177940 et 150793954419 : succès. OriginalSpriteArtTest 40 626 vérifications (dont pixels de bord), AmbientRulesTest 4 008 vérifications, autres suites préflight réussies. 145 textures générées : 1 atlas original gravé + 144 dérivés alpha.22. BUILD SUCCESSFUL ; signature permanente APK v2 vérifiée ; publication de v0.1.0-alpha.24 confirmée. Source 5dfcc56a5fec391dc7a7e415dae11d5ab638a01b. https://github.com/asticosse/shattered-pixel-dungeon/releases/tag/v0.1.0-alpha.24. Test visuel Android non exécuté ; planche des autres sujets reste référence artistique et n'est pas intégrée.

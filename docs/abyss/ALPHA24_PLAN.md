@@ -6,3 +6,6 @@
 - Tests : OriginalSpriteArtTest (dimensions, poses, palette, transparence, déterminisme et intégration), AmbientRulesTest (cap, distance, FOV, couleurs, pulsation), CI Android. RED local : compilation sans classes nouvelles ; GREEN local : 40623 contrôles d'atlas et 4008 vérifications de règles d'ambiance (suite complète CI requise).
 - Prochaine priorité : autres héros et variantes d'armure dessinées, créatures, objets, tuiles, UI et FX originaux. Salle tower defense facultative toujours à implémenter séparément (OPTIONAL_DEFENSE_ART_BRIEF.md).
 - Pas de test Android ni de revue indépendante à ce stade. Ne pas déclarer la refonte intégrale terminée.
+
+### Vérification CI alpha.24
+Run 49024333533, jobs 150793177940 et 150793954419 : succès. OriginalSpriteArtTest 40 626 vérifications (dont pixels de bord), AmbientRulesTest 4 008 vérifications, autres suites préflight réussies. 145 textures générées : 1 atlas original gravé + 144 dérivés alpha.22. BUILD SUCCESSFUL ; signature permanente APK v2 vérifiée ; publication de v0.1.0-alpha.24 confirmée. Source 5dfcc56a5fec391dc7a7e415dae11d5ab638a01b. https://github.com/asticosse/shattered-pixel-dungeon/releases/tag/v0.1.0-alpha.24. Test visuel Android non exécuté ; planche des autres sujets reste référence artistique et n'est pas intégrée.
