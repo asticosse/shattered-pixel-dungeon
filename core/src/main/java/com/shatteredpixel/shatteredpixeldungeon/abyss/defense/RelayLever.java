@@ -33,7 +33,7 @@ public class RelayLever extends NPC {
         properties.add(Property.INORGANIC);
     }
 
-    public void configure(int a, int b) { spawnA = a; spawnB = b; budget = new DefenseBudget(5 + (Dungeon.hero != null && Dungeon.hero.abyssCampReserve ? 1 : 0)); }
+    public void configure(int a, int b) { spawnA = a; spawnB = b; budget = new DefenseBudget(5 + (Dungeon.hero != null ? Dungeon.hero.abyssCampMaterials : 0)); }
     public boolean collectMaterial(int amount) { return budget.collect(amount); }
     @Override public String name() { return "Levier du relais"; }
     @Override public String description() { return "Préparez vos constructions, puis activez la défense des escaliers. Trois vagues à repousser."; }

@@ -53,3 +53,7 @@ Menu principal au démarrage, préparation visuelle des placements, confirmation
 
 ## 0.1.0-alpha.9
 Défenses des étages 1–4, protection anti-descente, récupération après chute, assaillants rapides et lourds, matériaux liés à l'étage. Code 945.
+
+
+## 0.1.0-alpha.10
+Camp à 3 bâtiments et 6 améliorations, migration du profil, trois pactes rares persistants, nouveau menu du camp. Code 946.

@@ -11,15 +11,17 @@ public final class CampProfile {
     private static CampState read(String file) {
         try {
             Bundle b=FileUtils.bundleFromFile(file);
-            if(b.getInt("schema")!=1) return null;
-            CampState s=CampState.restore(b.getStringArray("claims"),b.getBoolean("reserve"));
+            int schema=b.getInt("schema");
+            if(schema!=1&&schema!=2)return null;
+            CampState s=schema==1?CampState.restore(b.getStringArray("claims"),b.getBoolean("reserve"))
+                :CampState.restore(b.getStringArray("claims"),b.getIntArray("levels"));
             return b.getInt("revision")==s.revision()?s:null;
         } catch(Exception e) { return null; }
     }
     public static synchronized CampState load() throws IOException {
         CampState a=read(A), b=read(B);
         if(a==null && b==null) {
-            if(FileUtils.fileExists(A)||FileUtils.fileExists(B)) throw new IOException("camp unreadable");
+            if(FileUtils.getFileHandle(A).exists()||FileUtils.getFileHandle(B).exists()) throw new IOException("camp unreadable");
             return new CampState();
         }
         if(a==null) return b;
@@ -28,11 +30,11 @@ public final class CampProfile {
     }
     private static void write(CampState s) throws IOException {
         Bundle b=new Bundle();
-        b.put("schema",1); b.put("revision",s.revision()); b.put("claims",s.claims()); b.put("reserve",s.reserve());
+        b.put("schema",2); b.put("revision",s.revision()); b.put("claims",s.claims()); b.put("levels",s.levels());
         String file=s.revision()%2==0?A:B;
         FileUtils.bundleToFile(file,b);
         CampState verified=read(file);
-        if(verified==null || verified.revision()!=s.revision() || verified.reserve()!=s.reserve()
+        if(verified==null || verified.revision()!=s.revision() || !java.util.Arrays.equals(verified.levels(),s.levels())
                 || !java.util.Arrays.equals(verified.claims(),s.claims())) throw new IOException("camp write verification");
     }
     public static synchronized boolean claim(String run,int depth) throws IOException {
@@ -44,6 +46,11 @@ public final class CampProfile {
         CampState s=load();
         if(!s.buyReserve()) return false;
         write(s); return true;
+    }
+    public static synchronized boolean buy(CampState.Building building) throws IOException {
+        CampState s=load();
+        if(!s.buy(building))return false;
+        write(s);return true;
     }
     public static boolean startingReserve() {
         try { return load().reserve(); } catch(IOException e) { return false; }

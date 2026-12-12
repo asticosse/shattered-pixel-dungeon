@@ -173,19 +173,7 @@ public class TitleScene extends PixelScene {
 
 		btnSupport = new StyledButton(GREY_TR, "Camp") {
             @Override protected void onClick() {
-                try {
-                    com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampState camp=com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampProfile.load();
-                    String msg="Fragments : "+camp.balance()+". Réserve de l'atelier : "+(camp.reserve()?"débloquée":"verrouillée")+". +1 matériau de base à chaque relais dans les nouvelles parties (étages 1 à 4).";
-                    TitleScene.this.add(new WndOptions("Camp des Abysses",msg,"Réserve (3 fragments)","Fermer") {
-                        @Override protected boolean enabled(int i) { return i!=0 || (!camp.reserve() && camp.balance()>=3); }
-                        @Override protected void onSelect(int i) {
-                            if(i==0) try {
-                                if(com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampProfile.buyReserve())
-                                    TitleScene.this.add(new WndOptions("Camp","Réserve débloquée pour les nouvelles parties.","Fermer"));
-                            } catch(java.io.IOException e) { TitleScene.this.add(new WndOptions("Camp","Échec de sauvegarde du camp.","Fermer")); }
-                        }
-                    });
-                } catch(java.io.IOException e) { TitleScene.this.add(new WndOptions("Camp","Profil du camp inaccessible.","Fermer")); }
+                TitleScene.this.add(new com.shatteredpixel.shatteredpixeldungeon.windows.WndAbyssCamp());
             }
         };
 		add(btnSupport);

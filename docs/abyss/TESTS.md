@@ -72,3 +72,7 @@ Alpha.6 compilation complète confirmée. ProgressionTest ajouté à CI; résult
 
 ## Alpha.9
 Vérifier sur Android : nouveaux étages 2–4 et boss 5; escaliers scellés, montée possible, retour même état; saut refusé avant victoire, chute forcée en cas de fin lévitation et de piège, pas de blocage scheduler, blessure et position sûre; après victoire, chute vers salle secrète intacte. Tester sauvegarde en vague mixte puis reprise, budget et camp, échantillon de graines. Contrôles Java de composition et récupération de case, pas simulation moteur.
+
+
+## Alpha.10
+Vérifier sur téléphone : migration ancien camp, achat chaque niveau, refus fonds insuffisants, sauvegarde et fermeture, bonus uniquement nouveaux runs, restauration sauvegarde ancienne, pactes actifs après reprise, priorité ankh, absence de bonus en quotidienne. Tests isolés CampExpansionTest 71 contrôles ; revue auteur sans sous-agent.

@@ -56,3 +56,7 @@ Alpha.7.2 signée et publiée, CI 48971901346 réussie, utilisateur confirme fon
 
 ## Alpha.9
 Alpha.8 CI 48973869162 validée, 269 contrôles, APK signé publié. Alpha.9 : génération des relais aux étages ordinaires 1–4 des égouts (boss 5 intact), blocage des descentes avant victoire, saut volontaire refusé et chute forcée retenue sur le même étage avec blessure 25% PV max et Cripple, récupération de case sûre ; protection de secours InterlevelScene.fall. Chutes après victoire préservées, salles secrètes maintenues. Assaillants rapides (5 PV, vitesse 1.5, dégâts 2) et lourds (10 PV, vitesse 0.8, dégâts 3) à partir de l'étage 2, composition déterministe par profondeur/vague/indice. Matériaux nouveaux liés à l'étage, anciens compatibles. Anciennes cartes déjà générées inchangées. Tests moteur nécessaires (génération, gouffres, levitation, piège, transitions, sauvegarde, équilibre) ; extension après validation.
+
+
+## Alpha.10
+Camp : atelier, sanctuaire, intendance à deux niveaux, coûts 3/5, 2/4, 3/5, effets +1/+2 matériaux, +2/+4 PV max, +40/+80 or départ. Achats confirmés et profil v2 compatible v1, snapshots héros, hors quotidiennes. Pactes automatiques rares : sang, faiblesse, fardeau, types persistés et ancienne sauvegarde migrée. 71 contrôles locaux RED/GREEN (blobs identiques). CI à vérifier. Pas encore choix de pacte, boss ajouté, ni arbre de talents. Essai mobile requis.

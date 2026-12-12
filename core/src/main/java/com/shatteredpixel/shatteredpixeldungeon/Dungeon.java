@@ -284,7 +284,19 @@ public class Dungeon {
 		Badges.reset();
 		
 		GamesInProgress.selectedClass.initHero( hero );
-		hero.abyssCampReserve = !daily && !dailyReplay && com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampProfile.startingReserve();
+		if(!daily&&!dailyReplay){
+            try {
+                com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampState camp=
+                    com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampProfile.load();
+                hero.abyssCampMaterials=camp.reserveBonus();
+                hero.abyssCampReserve=camp.reserve();
+                hero.HTBoost+=camp.healthBonus();
+                hero.updateHT(true);
+                gold+=camp.startingGold();
+            } catch(java.io.IOException e) {
+                com.watabou.noosa.Game.reportException(e);
+            }
+        }
 	}
 
 	public static boolean isChallenged( int mask ) {

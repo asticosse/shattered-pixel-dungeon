@@ -19,7 +19,7 @@ public final class DefenseBudget {
     private int spent; // irreversible repair and dismantling losses
     public DefenseBudget() { this(INITIAL); }
     public DefenseBudget(int base) {
-        if (base != 5 && base != 6 && base != 8) throw new IllegalArgumentException("invalid reserve");
+        if (base != 5 && base != 6 && base != 7 && base != 8) throw new IllegalArgumentException("invalid reserve");
         this.base=base;
     }
     public int total() { return base + ((collected & 1)!=0 ? 1:0) + ((collected & 2)!=0 ? 2:0); }

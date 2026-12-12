@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.abyss.progression.PactRules;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
@@ -258,8 +259,10 @@ public class Hero extends Char {
 	}
 	
 	public String abyssRunId = java.util.UUID.randomUUID().toString();
-	public boolean abyssCampReserve;
-	private boolean abyssPact;
+	public boolean abyssCampReserve; // legacy save compatibility
+    public int abyssCampMaterials;
+    private PactRules.Kind abyssPact=PactRules.Kind.NONE;
+    public String abyssPactDescription(){return PactRules.description(abyssPact);}
 
 	public void updateHT( boolean boostHP ){
 		int curHT = HT;
@@ -272,7 +275,7 @@ public class Hero extends Char {
 			HT += buff(ElixirOfMight.HTBoost.class).boost();
 		}
 		
-		if (abyssPact) HT = com.shatteredpixel.shatteredpixeldungeon.abyss.progression.PactRules.reducedHealth(HT);
+		HT = PactRules.health(abyssPact,HT);
 		if (boostHP){
 			HP += Math.max(HT - curHT, 0);
 		}
@@ -315,7 +318,9 @@ public class Hero extends Char {
 
 		bundle.put("abyss_run_id", abyssRunId);
 		bundle.put("abyss_camp_reserve", abyssCampReserve);
-		bundle.put("abyss_pact", abyssPact);
+		bundle.put("abyss_camp_materials",abyssCampMaterials);
+		bundle.put("abyss_pact",abyssPact!=PactRules.Kind.NONE);
+		bundle.put("abyss_pact_kind",abyssPact.name());
 		bundle.put( CLASS, heroClass );
 		bundle.put( SUBCLASS, subClass );
 		bundle.put( ABILITY, armorAbility );
@@ -341,7 +346,8 @@ public class Hero extends Char {
 
 		abyssRunId = bundle.getString("abyss_run_id");
 		abyssCampReserve = bundle.getBoolean("abyss_camp_reserve");
-		abyssPact = bundle.getBoolean("abyss_pact");
+		abyssCampMaterials=bundle.contains("abyss_camp_materials")?Math.max(0,Math.min(2,bundle.getInt("abyss_camp_materials"))):(abyssCampReserve?1:0);
+        abyssPact=PactRules.restore(bundle.getString("abyss_pact_kind"),bundle.getBoolean("abyss_pact"));
 		lvl = bundle.getInt( LEVEL );
 		exp = bundle.getInt( EXPERIENCE );
 
@@ -717,7 +723,7 @@ public class Hero extends Char {
 		}
 
 		if (dmg < 0) dmg = 0;
-		return dmg;
+		return PactRules.damage(abyssPact,dmg);
 	}
 
 	//damage rolls that come from the hero can have their RNG influenced by clover
@@ -755,7 +761,7 @@ public class Hero extends Char {
 
 		speed = AscensionChallenge.modifyHeroSpeed(speed);
 		
-		return speed;
+		return PactRules.speed(abyssPact,speed);
 		
 	}
 
@@ -2256,18 +2262,19 @@ public class Hero extends Char {
 			return;
 		}
 		
-		// Rare prototype: automatic rescue only on a normal hostile combat death, after ankhs.
+		// Rare automatic rescue on normal hostile combat death, after ankhs.
+		PactRules.Kind offeredPact=PactRules.choose(abyssRunId,abyssPact);
 		if (cause instanceof Mob && ((Mob)cause).alignment == Alignment.ENEMY
 				&& !Dungeon.daily && !Dungeon.dailyReplay && Dungeon.branch == 0
 				&& Dungeon.level != null && Dungeon.level.insideMap(pos) && Dungeon.level.passable[pos] && !Dungeon.level.pit[pos]
-				&& com.shatteredpixel.shatteredpixeldungeon.abyss.progression.PactRules.offered(abyssRunId, abyssPact)) {
-			abyssPact = true;
+				&& offeredPact!=PactRules.Kind.NONE) {
+			abyssPact = offeredPact;
 			interrupt();
 			updateHT(false);
 			HP = Math.max(1, HT/2);
 			PotionOfHealing.cure(this);
 			Buff.prolong(this, Invulnerability.class, Invulnerability.DURATION);
-			GLog.w("Pacte des Abysses : vous survivez, mais perdez 25 % de vos PV maximum pour cette partie.");
+			GLog.w("Vous survivez. "+PactRules.description(abyssPact)+" Pour le reste de cette partie.");
 			return;
 		}
 		Actor.fixTime();
