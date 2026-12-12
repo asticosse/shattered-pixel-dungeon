@@ -131,13 +131,14 @@ public class PitfallTrap extends Trap {
 				}
 			}
 
-			//process hero falling last
+			// A sealed fall stays in this scene: do not stall the actor scheduler.
+			boolean changesLevel=herofell && !Chasm.relaySealed();
 			if (herofell){
 				Chasm.heroFall(Dungeon.hero.pos);
 			}
 
 			detach();
-			return !herofell;
+			return !changesLevel;
 		}
 
 		public void setPositions(ArrayList<Integer> positions){

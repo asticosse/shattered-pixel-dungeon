@@ -24,6 +24,10 @@ package com.shatteredpixel.shatteredpixeldungeon.levels.features;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ExitDefenseRules;
+import com.shatteredpixel.shatteredpixeldungeon.abyss.defense.FallRecovery;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
@@ -54,7 +58,16 @@ public class Chasm implements Hero.Doom {
 	public static boolean jumpConfirmed = false;
 	private static int heroPos;
 	
+	public static boolean relaySealed() {
+        return Dungeon.level!=null && !ExitDefenseRules.canDescend(Dungeon.level.abyssRelay);
+    }
+
 	public static void heroJump( final Hero hero ) {
+        if (relaySealed()) {
+            jumpConfirmed=false;
+            GLog.w("Le relais scelle le gouffre. Repoussez les trois vagues avant de descendre.");
+            return;
+        }
 		heroPos = hero.pos;
 		Game.runOnRenderThread(new Callback() {
 			@Override
@@ -99,6 +112,10 @@ public class Chasm implements Hero.Doom {
 	public static void heroFall( int pos ) {
 		
 		jumpConfirmed = false;
+        if (relaySealed() && Dungeon.hero.isAlive()) {
+            catchSealedFall();
+            return;
+        }
 				
 		Sample.INSTANCE.play( Assets.Sounds.FALLING );
 
@@ -119,6 +136,38 @@ public class Chasm implements Hero.Doom {
 			Dungeon.hero.sprite.visible = false;
 		}
 	}
+
+    private static void catchSealedFall() {
+        Hero hero=Dungeon.hero;
+        Level l=Dungeon.level;
+        hero.interrupt();
+        boolean[] safe=new boolean[l.length()],known=new boolean[l.length()];
+        for(int c=0;c<l.length();c++) {
+            safe[c]=l.insideMap(c)&&l.passable[c]&&!l.solid[c]&&!l.pit[c]&&!l.avoid[c]
+                && (Actor.findChar(c)==null||Actor.findChar(c)==hero)
+                && l.traps.get(c)==null && l.plants.get(c)==null;
+            known[c]=l.visited[c]||l.heroFOV[c];
+        }
+        if(l.insideMap(hero.pos)&&l.passable[hero.pos]&&!l.pit[hero.pos]&&!l.solid[hero.pos]) safe[hero.pos]=true;
+        int cell=FallRecovery.landing(l.width(),l.height(),hero.pos,hero.abyssPreviousCell(),l.entrance(),safe,known);
+        if(cell<0) {
+            if(l.insideMap(hero.pos)&&l.pit[hero.pos]) {
+                Level.set(hero.pos,Terrain.EMPTY_SP);
+                GameScene.updateMap(hero.pos);
+            }
+        } else if(cell!=hero.pos) {
+            hero.move(cell,false);
+            if(hero.sprite!=null) {
+                hero.sprite.interruptMotion();
+                hero.sprite.place(hero.pos);
+            }
+            Dungeon.observe();
+            GameScene.updateFog();
+        }
+        GLog.w("Le sceau du relais vous retient à cet étage. La chute vous blesse.");
+        Buff.prolong(hero,Cripple.class,Cripple.DURATION);
+        hero.damage(Math.max(1,hero.HT/4),new Chasm());
+    }
 
 	@Override
 	public void onDeath() {

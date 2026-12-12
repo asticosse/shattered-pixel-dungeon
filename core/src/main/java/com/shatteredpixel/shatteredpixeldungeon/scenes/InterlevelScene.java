@@ -674,6 +674,11 @@ public class InterlevelScene extends PixelScene {
 
 	//TODO atm falling always just increments depth by 1, do we eventually want to roll it into the transition system?
 	private void fall() throws IOException {
+        if (Chasm.relaySealed()) {
+            fallIntoPit=false;
+            Dungeon.switchLevel(Dungeon.level,Dungeon.level.entrance());
+            return;
+        }
 		
 		Mob.holdAllies( Dungeon.level );
 		

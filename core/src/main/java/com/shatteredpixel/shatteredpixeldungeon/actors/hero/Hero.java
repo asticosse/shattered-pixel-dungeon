@@ -2362,6 +2362,8 @@ public class Hero extends Char {
 		}
 	}
 
+	public int abyssPreviousCell() { return previousPos; }
+
 	@Override
 	public void move(int step, boolean travelling) {
 		boolean wasHighGrass = Dungeon.level.map[step] == Terrain.HIGH_GRASS;
