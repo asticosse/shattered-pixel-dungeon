@@ -53,7 +53,7 @@ jobs:
           sdkmanager --install 'platforms;android-36' 2>&1 | tee diagnostics/sdk.txt
           test -d "$ANDROID_HOME/platforms/android-36"
           echo 36 | tee diagnostics/android-api.txt
-      - name: Préparation signature permanente (si configurée)
+      - name: Préparation signature permanente (obligatoire)
         shell: bash
         env:
           ABYSS_KEYSTORE_B64: ${{ secrets.ABYSS_KEYSTORE_B64 }}
@@ -62,15 +62,19 @@ jobs:
           ABYSS_KEY_PASSWORD: ${{ secrets.ABYSS_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [[ -z "$ABYSS_KEYSTORE_B64" ]]; then
-            echo "debug temporaire" | tee diagnostics/signature-mode.txt
-          else
-            test -n "$ABYSS_STORE_PASSWORD" && test -n "$ABYSS_KEY_ALIAS" && test -n "$ABYSS_KEY_PASSWORD"
-            umask 077
-            printf '%s' "$ABYSS_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/abyss-signing.p12"
-            echo "ABYSS_KEYSTORE=$RUNNER_TEMP/abyss-signing.p12" >> "$GITHUB_ENV"
-            echo "permanente" | tee diagnostics/signature-mode.txt
-          fi
+          for name in ABYSS_KEYSTORE_B64 ABYSS_STORE_PASSWORD ABYSS_KEY_ALIAS ABYSS_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Secret requis absent : $name"
+              exit 1
+            fi
+          done
+          umask 077
+          printf '%s' "$ABYSS_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/abyss-signing.p12"
+          test -s "$RUNNER_TEMP/abyss-signing.p12"
+          keytool -exportcert -keystore "$RUNNER_TEMP/abyss-signing.p12" -storetype PKCS12 -alias "$ABYSS_KEY_ALIAS" -storepass:env ABYSS_STORE_PASSWORD -file "$RUNNER_TEMP/abyss-cert.der" >/dev/null
+          sha256sum "$RUNNER_TEMP/abyss-cert.der" | cut -d' ' -f1 > diagnostics/expected-cert.txt
+          echo "ABYSS_KEYSTORE=$RUNNER_TEMP/abyss-signing.p12" >> "$GITHUB_ENV"
+          echo "permanente" | tee diagnostics/signature-mode.txt
       - name: Compilation debug avec le wrapper
         shell: bash
         env:
@@ -87,6 +91,24 @@ jobs:
           (cd dist && sha256sum AbyssGuardians-debug.apk > SHA256SUMS.txt)
           cp diagnostics/commit.txt dist/COMMIT.txt
           printf 'https://github.com/%s/tree/%s\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" > dist/SOURCE.txt
+      - name: Vérification cryptographique de l'APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$signer"
+          "$signer" verify --verbose --print-certs dist/AbyssGuardians-debug.apk | tee diagnostics/apksigner.txt
+          test "$(grep -c '^Signer #[0-9]* certificate SHA-256 digest:' diagnostics/apksigner.txt)" -eq 1
+          actual="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' diagnostics/apksigner.txt | tr '[:upper:]' '[:lower:]')"
+          expected="$(cat diagnostics/expected-cert.txt)"
+          [[ "$actual" =~ ^[0-9a-f]{64}$ && "$actual" == "$expected" ]]
+          printf '%s\n' "$actual" | tee dist/CERTIFICATE-SHA256.txt
+          code="$(sed -nE 's/^[[:space:]]*appVersionCode = ([0-9]+)$/\1/p' build.gradle)"
+          version="$(sed -nE "s/^[[:space:]]*appVersionName = '([0-9.]+-alpha\.[0-9.]+)'$/\1/p" build.gradle)"
+          [[ "$code" =~ ^[0-9]+$ && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+(\.[0-9]+)?$ ]]
+          printf '%s\n' "$code" > dist/VERSION-CODE.txt
+          printf '%s\n' "$version" > dist/VERSION.txt
+          echo "Signature permanente vérifiée."
       - name: APK et empreinte
         if: success()
         uses: actions/upload-artifact@v4
@@ -98,7 +120,7 @@ jobs:
       - name: Nettoyage clé
         if: always()
         shell: bash
-        run: rm -f "$RUNNER_TEMP/abyss-signing.p12"
+        run: rm -f "$RUNNER_TEMP/abyss-signing.p12" "$RUNNER_TEMP/abyss-cert.der"
       - name: Diagnostics (même en cas d'échec)
         if: always()
         uses: actions/upload-artifact@v4
@@ -107,3 +129,36 @@ jobs:
           path: diagnostics/
           if-no-files-found: warn
           retention-days: 14
+
+  publish:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: AbyssGuardians-debug-${{ github.sha }}
+          path: dist
+      - name: Publication de la préversion signée
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum --check SHA256SUMS.txt
+          test "$(cat COMMIT.txt)" = "$GITHUB_SHA"
+          version="$(cat VERSION.txt)"
+          code="$(cat VERSION-CODE.txt)"
+          cert="$(cat CERTIFICATE-SHA256.txt)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+(\.[0-9]+)?$ ]]
+          [[ "$code" =~ ^[0-9]+$ && "$cert" =~ ^[0-9a-f]{64}$ ]]
+          tag="v$version"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Préversion existante ; incrémenter la version, aucun écrasement."
+            exit 1
+          fi
+          printf 'APK Android de test signé. VersionCode : %s.\n\nSources exactes : https://github.com/%s/tree/%s\n\nCertificat SHA-256 : %s\n\nPréversion de développement, tests sur téléphone requis.\n' "$code" "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$cert" > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$tag" AbyssGuardians-debug.apk SHA256SUMS.txt CERTIFICATE-SHA256.txt COMMIT.txt SOURCE.txt VERSION.txt VERSION-CODE.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Les Gardiens des Abysses $version" --notes-file "$RUNNER_TEMP/release-notes.md"

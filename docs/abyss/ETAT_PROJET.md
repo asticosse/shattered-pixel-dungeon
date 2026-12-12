@@ -38,3 +38,7 @@
 
 ## Alpha.7
 Alpha.5 validée sur téléphone par l'utilisateur; alpha.6 CI réussie (artefact 16613302276). Alpha.7: matériaux 5 de base + deux caches 1 et 2, registre v2 (v1 conservé), fragments dès étage 2 dans nouvelles runs, camp séparé à deux fichiers et réserve +1 pour prochaines runs (coût 3), pacte prototype automatique sur mort de combat admissible sans ankh (15% déterministes par UUID, une fois, -25% PV max, retour à demi-vie), menu Camp et lien mises à jour, configuration signature durable optionnelle. CI à vérifier; aucune validation moteur de ces ajouts. Boss à chaque étage, choix/refus pacte, diversité d'événements et vrai updater restent à faire. Anti-chutes, prévisualisation graphique et réparation ouverts. Ne pas considérer le camp comme validé avant tests de reprise/corruption et achat.
+
+
+## Alpha.7.1 — signature
+Alpha.7 CI 48967271971 réussie, 247 contrôles, APK temporaire 16613910928. L'utilisateur confirme avoir configuré les secrets. Alpha.7.1 (942) : même gameplay, CI signature permanente obligatoire et comparaison de certificat, publication préversion directe, menu Mises à jour vers Releases. Résultat CI à vérifier avant qualification ; test de migration Android à faire.

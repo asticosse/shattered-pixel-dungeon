@@ -37,3 +37,7 @@
 
 ## 0.1.0-alpha.7
 Économie exploratoire, fragments camp, réserve d'atelier, prototype pacte, menu Camp et mises à jour, support signature permanente. VersionCode 941.
+
+
+## 0.1.0-alpha.7.1
+Signature permanente obligatoire en CI, vérification certificat et publication de l'APK en préversion GitHub Releases, lien menu mis à jour. VersionCode 942. Aucun changement de gameplay.

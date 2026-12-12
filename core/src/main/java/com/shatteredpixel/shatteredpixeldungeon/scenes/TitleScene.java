@@ -210,7 +210,7 @@ public class TitleScene extends PixelScene {
 		add(btnJournal);
 
 		btnNews = new StyledButton(GREY_TR, "Mises à jour") {
-            @Override protected void onClick() { com.badlogic.gdx.Gdx.net.openURI("https://github.com/asticosse/shattered-pixel-dungeon/actions/workflows/abyss-android.yml"); }
+            @Override protected void onClick() { com.badlogic.gdx.Gdx.net.openURI("https://github.com/asticosse/shattered-pixel-dungeon/releases"); }
         };
 		btnNews.icon(Icons.get(Icons.NEWS));
 		add(btnNews);
