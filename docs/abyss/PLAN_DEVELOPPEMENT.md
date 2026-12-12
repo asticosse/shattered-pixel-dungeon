@@ -70,3 +70,7 @@ Harmonisation globale via ressources dérivées générées automatiquement au b
 
 ## Alpha.23 — exigence de redessin intégral
 Ne plus comptabiliser un filtre/résolution comme redessin. Lot 1 : six héros et quatorze atlas de créatures. Lots suivants : tous les autres sprites (boss, PNJ, animaux, invocations), objets (chaque cellule et icône), tuiles des cinq régions et spéciales, menus/HUD/talents, illustrations et FX. Utiliser l'inventaire TSV généré à chaque build ; chaque asset doit être classé original, dérivé provisoire ou exclu technique justifié. Contrôler variantes, animations, identité visuelle et lisibilité réelle. Une version test signée à chaque lot, pas de changement de gameplay.
+
+
+## Nouvelle priorité — décision utilisateur 12/12/2026
+[Défense facultative et nouvelle direction artistique](OPTIONAL_DEFENSE_ART_BRIEF.md) remplace les exigences antérieures de défense obligatoire de sortie et de style alpha.23. P0 : salle distincte, descente libre, échec terminal et nettoyage des assaillants, récompense unique. P1 : choix visuel sur quatre directions avant production des assets. Ne pas poursuivre les silhouettes génériques alpha.23.

@@ -89,3 +89,7 @@ Produire une passe globale et reproductible sur les ressources existantes en une
 
 ## Alpha.23
 L'utilisateur exige une refonte réelle de chaque asset. Procédural vectoriel dessiné à partir de formes spécifiques, à 3x ; source utilisée uniquement pour taille et cellules occupées. Les 20 nouveaux atlas constituent un lot, pas la refonte intégrale. Un inventaire distingue la couverture réelle. Les anciennes textures non redessinées restent transitoires pour éviter des régressions. Aucun changement de gameplay.
+
+
+## Décision utilisateur après alpha.23
+La défense devient une salle facultative indépendante de la sortie. Réussite : coffre or ou équipement ; échec : suppression des assaillants et fin définitive de la salle. Aucune condition de descente. Graphismes alpha.23 rejetés : proportions et textures. Pixel art HD original, bords lissés, rendu dessin/peinture mais net ; quatre directions à comparer. Voir OPTIONAL_DEFENSE_ART_BRIEF.md.

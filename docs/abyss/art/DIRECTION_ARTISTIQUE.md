@@ -12,3 +12,7 @@ Les textures de jeu non spécifiques sont dérivées au build : x2 lorsque les d
 
 ## Alpha.23 — véritables redessins
 Canevas vierge, géométrie originale, contours antialiasés, dégradés métalliques et tissus, palette dark fantasy commune. Six classes aux silhouettes et armes distinctes ; quatorze atlas de créatures (rat, gnoll, crabe, serpent, slime, essaim, Goo, squelette, voleur, chauve-souris, araignée, garde, sapeur, géomancien). 3x. Pas de rééchantillonnage source ; seules taille et présence des frames sont lues. Les autres fichiers restent dérivés provisoires ; inventaire TSV. Conserver le style des tours et pylône, mesurer la qualité en jeu.
+
+
+## Révision après alpha.23
+Le style alpha.23 est rejeté : héros trop petits, textures trop lisses et génériques. La cible redevient pixel art haute résolution, bords adoucis, matière dessin/peinture, silhouettes lisibles, dark fantasy original. Quatre options à comparer (gothique gravé, huile pixellisée, enluminure sombre, néo-rétro réaliste), choix utilisateur avant généralisation. Voir ../OPTIONAL_DEFENSE_ART_BRIEF.md.
