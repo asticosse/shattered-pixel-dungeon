@@ -41,3 +41,7 @@
 
 ## 0.1.0-alpha.7.1
 Signature permanente obligatoire en CI, vérification certificat et publication de l'APK en préversion GitHub Releases, lien menu mis à jour. VersionCode 942. Aucun changement de gameplay.
+
+
+## 0.1.0-alpha.7.2
+Correctif format apksigner, empreinte publique épinglée, retry Maven limité, téléchargement et vérification APK depuis le menu Mises à jour Android, installation avec confirmation système. VersionCode 943.

@@ -8,3 +8,7 @@ Conserver une sauvegarde chiffrée hors du dépôt. Dans Settings > Secrets and 
 
 ## Signature et distribution alpha.7.1
 L'utilisateur indique avoir créé les quatre secrets depuis Termux. La CI exige désormais les quatre valeurs (plus de repli debug éphémère). Elle compare le certificat public extrait du PKCS12 à celui de l'APK avec apksigner ; le fichier de clé n'est pas publié. Publication GitHub Releases en préversion par un job séparé sans secrets de signature ; aucun écrasement de version existante. APK directement téléchargeable, lien du jeu vers Releases. Installation intégrée et test de mise à jour réelle encore à réaliser. Conserver une copie chiffrée hors Termux et hors dépôt.
+
+
+## Alpha.7.2
+CI alpha.7.1 : compilation réussie avec clé RSA 3072, apksigner v1/v2 valide mais parseur ancien a refusé la sortie `V2 Signer:`. Aucune release alpha.7.1. Parseur corrigé, exige un signataire et v2, compare certificat extrait et empreinte publique épinglée d6209398ee26f1f7e230b7000fc09212fde75319dd5c980eac30f8ff72705f9b. Aucun repli signature temporaire. Une tentative supplémentaire si Maven 429/503. Mise à jour native Android via bouton, GitHub Releases (20 préversions récentes), code croissant, confirmation téléchargement, taille limitée, SHA256, paquet et certificat épinglé, confirmation Android. Aucune installation silencieuse. Essai réel requis, installation initiale signée nécessaire. Ne pas désinstaller si données non sauvegardées.

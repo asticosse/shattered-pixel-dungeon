@@ -210,7 +210,7 @@ public class TitleScene extends PixelScene {
 		add(btnJournal);
 
 		btnNews = new StyledButton(GREY_TR, "Mises à jour") {
-            @Override protected void onClick() { com.badlogic.gdx.Gdx.net.openURI("https://github.com/asticosse/shattered-pixel-dungeon/releases"); }
+            @Override protected void onClick() { Game.platform.openAbyssUpdates(); }
         };
 		btnNews.icon(Icons.get(Icons.NEWS));
 		add(btnNews);

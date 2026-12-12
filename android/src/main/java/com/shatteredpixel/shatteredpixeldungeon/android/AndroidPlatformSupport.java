@@ -57,6 +57,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class AndroidPlatformSupport extends PlatformSupport {
+    @Override public void openAbyssUpdates() {
+        AbyssUpdater.open(AndroidLauncher.instance);
+    }
 	
 	public void updateDisplaySize(){
 		AndroidLauncher.instance.setRequestedOrientation( SPDSettings.landscape() ?

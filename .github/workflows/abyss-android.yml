@@ -84,7 +84,12 @@ jobs:
         run: |
           set -euo pipefail
           bash gradlew --version 2>&1 | tee diagnostics/gradle.txt
-          bash gradlew :android:assembleDebug -PabyssAndroidSdk=36 --stacktrace --console=plain 2>&1 | tee diagnostics/build.txt
+          if ! bash gradlew :android:assembleDebug -PabyssAndroidSdk=36 --stacktrace --console=plain 2>&1 | tee diagnostics/build.txt; then
+            if ! grep -Eq 'status code (429|503)|Too Many Requests' diagnostics/build.txt; then exit 1; fi
+            echo "Dépendance temporairement indisponible : une nouvelle tentative."
+            sleep 15
+            bash gradlew :android:assembleDebug -PabyssAndroidSdk=36 --stacktrace --console=plain 2>&1 | tee diagnostics/build-retry.txt
+          fi
           test -s android/build/outputs/apk/debug/android-debug.apk
           mkdir -p dist
           cp android/build/outputs/apk/debug/android-debug.apk dist/AbyssGuardians-debug.apk
@@ -98,10 +103,11 @@ jobs:
           signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -x "$signer"
           "$signer" verify --verbose --print-certs dist/AbyssGuardians-debug.apk | tee diagnostics/apksigner.txt
-          test "$(grep -c '^Signer #[0-9]* certificate SHA-256 digest:' diagnostics/apksigner.txt)" -eq 1
-          actual="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' diagnostics/apksigner.txt | tr '[:upper:]' '[:lower:]')"
+          grep -Fxq 'Number of signers: 1' diagnostics/apksigner.txt
+          grep -Fxq 'Verified using v2 scheme (APK Signature Scheme v2): true' diagnostics/apksigner.txt
+          actual="$(sed -nE 's/^(Signer #[0-9]+|V[1-4](\.[0-9]+)? Signer):? certificate SHA-256 digest: ([0-9a-fA-F]{64})$/\3/p' diagnostics/apksigner.txt | tr '[:upper:]' '[:lower:]' | sort -u)"
           expected="$(cat diagnostics/expected-cert.txt)"
-          [[ "$actual" =~ ^[0-9a-f]{64}$ && "$actual" == "$expected" ]]
+          [[ "$actual" =~ ^[0-9a-f]{64}$ && "$actual" == "$expected" && "$actual" == "d6209398ee26f1f7e230b7000fc09212fde75319dd5c980eac30f8ff72705f9b" ]]
           printf '%s\n' "$actual" | tee dist/CERTIFICATE-SHA256.txt
           code="$(sed -nE 's/^[[:space:]]*appVersionCode = ([0-9]+)$/\1/p' build.gradle)"
           version="$(sed -nE "s/^[[:space:]]*appVersionName = '([0-9.]+-alpha\.[0-9.]+)'$/\1/p" build.gradle)"

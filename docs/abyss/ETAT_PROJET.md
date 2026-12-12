@@ -42,3 +42,7 @@ Alpha.5 validée sur téléphone par l'utilisateur; alpha.6 CI réussie (artefac
 
 ## Alpha.7.1 — signature
 Alpha.7 CI 48967271971 réussie, 247 contrôles, APK temporaire 16613910928. L'utilisateur confirme avoir configuré les secrets. Alpha.7.1 (942) : même gameplay, CI signature permanente obligatoire et comparaison de certificat, publication préversion directe, menu Mises à jour vers Releases. Résultat CI à vérifier avant qualification ; test de migration Android à faire.
+
+
+## Alpha.7.2
+Alpha.7.1 run 48969848954 : première tentative Maven 429, seconde compilation réussie mais parsing du certificat échoué (format V2 Signer). Aucune publication. Alpha.7.2 code943 : correctif CI, certificat public épinglé, bouton updater Android natif, contrôle empreinte/paquet/version/signature et confirmation système. CI à vérifier. Pas de test Android ni de changement gameplay. Priorité P0 validation mise à jour réelle depuis première alpha signée vers prochaine, gestion de l'autorisation Android, interruption réseau; reprise jeu ensuite.

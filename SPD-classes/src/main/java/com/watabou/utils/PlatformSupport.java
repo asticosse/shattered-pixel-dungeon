@@ -80,6 +80,10 @@ public abstract class PlatformSupport {
 		//does nothing by default
 	}
 
+	// Platform-specific update UI. Non-Android platforms open the release page.
+	public void openAbyssUpdates() {
+		openURI("https://github.com/asticosse/shattered-pixel-dungeon/releases");
+	}
 	public boolean openURI( String uri ){
 		return Gdx.net.openURI( uri );
 	}
