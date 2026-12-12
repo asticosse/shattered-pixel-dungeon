@@ -85,3 +85,7 @@ Désactivation physique des constructions et suppression immédiate du givre pro
 
 ## 0.1.0-alpha.16
 Tir concentré, onde de givre, recharge sauvegardée, information des intentions, marqueur de charge. Code 953.
+
+
+## 0.1.0-alpha.17
+Améliorations individuelles et déplacement des tours, menu de gestion, valeurs des ordres par tour, migration ledger v4. Code 954.

@@ -88,3 +88,7 @@ Retour utilisateur : alpha.14.1 fonctionne, tous les essais cochés. Ajout de 90
 
 ## Alpha.16
 Ordres tactiques depuis pylône intact en vague active : tir concentré (un tir supplémentaire par baliste opérationnelle en portée/LOS sur ennemi visible sélectionné), onde de givre (ennemis visibles rayon des runes +1, durée +1). Coût 1 tour héros, aucun matériau, recharge commune 4 ticks actifs du relais sauvegardée dans le bundle. Cibles invalides et annulation gratuites. Sabotage et protection pris en compte. Menu menaces visibles et intention dans info de l'ennemi, marqueur de préparation du bélier. Pas de prédiction exacte des déplacements. Tests Java isolés CommandStateTest et compilation ; Android à tester. Talents d'armure, Gardien et autres régions à poursuivre.
+
+
+## Alpha.17
+Gestion individuelle des tours : niveau 2 (2 matériaux, 1 tour, coût non remboursé), bonus baliste +2 dégâts/+1 portée, rune +1 rayon/+1 durée. Déplacement jusqu'à 2 cases, coût 2 tours sans matériaux, niveau conservé, validation de connectivité sans obstacle d'origine. Aperçu du déplacement = enveloppe de portée, pas LOS exacte. Menu Gérer les tours, stats dynamiques et sabotage. Ordres et attaques automatiques utilisent les valeurs individuelles. Ledger v4 lit v1–v3. Tests Java étendus. Android à tester, alpha.16 non encore validée par utilisateur.

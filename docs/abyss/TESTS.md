@@ -104,3 +104,7 @@ Vérifier sur Android : les six classes et les sous-classes, descriptions, effet
 
 ## Alpha.16
 Vérifier sur téléphone : choix cible/double toucher, changement cible, annulation, zéro cible, obstacle, sabotage, protecteur, rayon de givre, coût tour, recharge exacte sur quatre ticks actifs et sauvegarde/reprise, destruction pylône, dernier ennemi éliminé par ordre, descriptions et marqueur charge. Tests isolés CommandStateTest. Pas de revue indépendante.
+
+
+## Alpha.17
+Tester ancien ledger, upgrade et fonds insuffisants, sauvegarde et reprise, déplacement 2 cases avec chemins, annulation et destination invalide, déplacement pendant vague, démontage et remboursement partiel, statistiques par tour, sabotage, tir concentré et onde avec tours de niveaux différents. Tests isolés ledger et TowerRules. Revue auteur, pas de test Android.

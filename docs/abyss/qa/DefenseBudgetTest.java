@@ -31,6 +31,17 @@ public final class DefenseBudgetTest {
         check(DefenseBudget.decode(maintenance.encode()).remaining()==1);
         check(DefenseBudget.decode("2|5|3|10:BALLISTA").remaining()==3);
         invalid("3|5|0|-1|"); invalid("3|5|0|6|"); invalid("3|5|0|3|1:FROST");
+        DefenseBudget upgraded=new DefenseBudget(7);
+        check(upgraded.collect(1));check(upgraded.collect(2));check(upgraded.build(20,Kind.BALLISTA));
+        check(upgraded.rankAt(20)==1);check(upgraded.canUpgrade(20));check(upgraded.upgrade(20));check(upgraded.rankAt(20)==2);
+        check(upgraded.remaining()==3);check(!upgraded.upgrade(20));check(upgraded.build(21,Kind.FROST));check(upgraded.remaining()==0);
+        check(!upgraded.upgrade(21));check(!upgraded.move(20,21));check(!upgraded.move(20,-1));check(!upgraded.move(20,20));check(!upgraded.move(99,22));
+        check(upgraded.move(20,22));check(upgraded.rankAt(20)==0);check(upgraded.rankAt(22)==2);check(upgraded.remaining()==0);
+        DefenseBudget restored=DefenseBudget.decode(upgraded.encode());check(restored.encode().equals(upgraded.encode()));check(restored.rankAt(22)==2);check(restored.remaining()==0);
+        check(restored.dismantle(22));check(restored.rankAt(22)==0);check(restored.remaining()==2);check(restored.upgrade(21));check(restored.remaining()==0);
+        check(DefenseBudget.decode(restored.encode()).rankAt(21)==2);
+        check(DefenseBudget.decode("3|5|0|0|3:FROST").rankAt(3)==1);
+        invalid("4|8|0|0|1:FROST:2");invalid("4|8|0|2|1:FROST:3");invalid("4|8|0|2|1:FROST:2,2:FROST:2");invalid("4|8|0|0|1:FROST");
         System.out.println(n+" defense budget checks passed");
     }
 }

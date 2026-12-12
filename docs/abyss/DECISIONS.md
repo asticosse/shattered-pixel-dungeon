@@ -61,3 +61,7 @@ Le coffre privilégie une case libre adjacente, sinon la case disponible la plus
 
 ## Alpha.16
 Ordres tactiques accessibles à proximité du pylône : deux ordres partageant une recharge de 4 ticks actifs, pas de dépense de matériaux, coût 1 tour. Première version des intentions : information descriptive selon la situation, pas de prédiction garantie de case suivante. Valeurs provisoires.
+
+
+## Alpha.17
+Choix provisoires : upgrade 2 matériaux/1 tour, mouvement 2 cases/2 tours gratuit, amélioration non remboursée. Déplacement et upgrade avant ou pendant vague, démontage hors vague. Preview déplacement montre rayon théorique ; ligne de tir réelle au combat. Pas de nouvelle catégorie de tour dans ce lot.
