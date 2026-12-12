@@ -130,3 +130,7 @@ ActorArtTest : indices, bornes, seuils état pylône. Tester sur Android : silho
 AbyssArtTest : 83 contrôles Java locaux (RED compilation classe absente, GREEN 83/83), couverture de sélection de dossiers, taille, alpha, déterminisme, plafonnement et fichiers source inchangés. Compilation APK et suite complète à vérifier via CI. Android : six héros, animations, monstres/boss, cinq biomes et transitions, tiles et eau, icônes/objets, fenêtres, HUD, FX, zoom, redimensionnement, pause/reprise et mémoire. Pas de test visuel réel dans le conteneur.
 
 Résultat CI 49014030039 : 1219/1219 contrôles isolés, générateur 145 textures, BUILD SUCCESSFUL, signature permanente et publication vérifiées. Un essai local du générateur sur l'atlas rat.png (256×64 → 512×128) confirme les dimensions, mais pas le rendu moteur. Test visuel et mesure GPU sur appareil à faire. Source 2aaf03bb46365e7f0a72744ad053ebaeea9d7a15.
+
+
+## Alpha.23
+OriginalSpriteArtTest vérifie indépendance RGB, dimensions, occupation, animation et distinction des classes. Tests isolés à exécuter en CI ; pas de RED local observé ni de test moteur/Android. Vérifier six héros et variantes d'armures, lecture, attaque, déplacement et mort ; monstres, variantes rares, boss Goo, animations, zoom et absence de débordement entre cases. Vérifier que les atlas non redessinés restent correctement classés.

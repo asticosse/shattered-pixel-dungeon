@@ -110,3 +110,9 @@ Sprites HD des sept assaillants et du pylône, animations distinctes et état du
 ## 0.1.0-alpha.22 (959)
 - Générateur de textures HD global, palette sobre, anti-crénelage local et accents de biome ; dérivés PNG au build Android/desktop, coordonnées logiques préservées.
 - Atlas des tours, du pylône et des assaillants spécifiques préservés ; masques et polices intacts. Pas de superposition, ni de changement gameplay. Redessin individuel complet non réalisé.
+
+
+## 0.1.0-alpha.23 (960)
+- Redessin original de six atlas de héros et quatorze de créatures, à 3x ; silhouettes, matériaux, équipements et poses nouvelles, RGB d'origine non utilisé.
+- Inventaire de couverture graphique TSV ; autres atlas alpha.22 encore provisoires.
+- Conservation des indices d'animation, dimensions logiques, signature et gameplay.

@@ -8,3 +8,7 @@ Atlas abyss_actors.png, sprites 48×48, 7 silhouettes d'assaillants et 3 états 
 
 ## Alpha.22 — traitement global
 Les textures de jeu non spécifiques sont dérivées au build : x2 lorsque les dimensions le permettent, lissage local, palette fer froide avec nuances végétales dans les égouts, bronze dans la cité et violet dans les halls. Aucune superposition. Les atlas dédiés Abyss restent la référence, ainsi que les polices et masques techniques. Le traitement conserve les silhouettes d'origine et ne constitue pas un redessin manuel de tous les éléments. Générateur Java et contrôles reproductibles ; Android/desktop utilisent le dérivé au rendu, original au calcul.
+
+
+## Alpha.23 — véritables redessins
+Canevas vierge, géométrie originale, contours antialiasés, dégradés métalliques et tissus, palette dark fantasy commune. Six classes aux silhouettes et armes distinctes ; quatorze atlas de créatures (rat, gnoll, crabe, serpent, slime, essaim, Goo, squelette, voleur, chauve-souris, araignée, garde, sapeur, géomancien). 3x. Pas de rééchantillonnage source ; seules taille et présence des frames sont lues. Les autres fichiers restent dérivés provisoires ; inventaire TSV. Conserver le style des tours et pylône, mesurer la qualité en jeu.

@@ -115,3 +115,7 @@ Base alpha.21 commit 355331a, CI 49012899127 réussie. Alpha.22 (959) : généra
 
 ### Validation CI alpha.22
 Source APK : 2aaf03bb46365e7f0a72744ad053ebaeea9d7a15. Workflow 49014030039 terminé avec succès (build et publication). Génération de 145 textures, 1219 contrôles isolés réussis dont 83 AbyssArtTest. Signature permanente et somme SHA256 APK vérifiées. Préversion signée : https://github.com/asticosse/shattered-pixel-dungeon/releases/tag/v0.1.0-alpha.22 ; artefact ZIP 16633896514 (46185602 octets, SHA256 archive 02fb2082880e25a104e92fef82a31955f871629b5971856da7be01cc04ba26f6). Pas d'essai Android réel, ni redessin individuel complet. Ce commit de documentation n'altère pas les sources de l'APK.
+
+
+## Alpha.23 — redessins originaux (lot 1)
+Base alpha.22 9a22d7c. Générateur d'art original à 3x : six classes et quatorze atlas de créatures, indépendants du RGB source, placement selon cellules occupées, géométrie et matériaux explicites. SmartTexture accepte x3 sans changer la taille logique. Inventaire TSV distingue original, dérivé et exclu. Tests OriginalSpriteArtTest intégrés à CI, résultat à vérifier. Les 125 autres dérivés attendus ne sont pas des redessins. Pas de test Android ni de revue indépendante. Pas de changement gameplay.

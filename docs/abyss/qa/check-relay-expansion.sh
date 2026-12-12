@@ -21,5 +21,7 @@ java -cp "$out" TowerArtTest
 
 java -cp "$out" ActorArtTest
 
-javac --release 11 -d "$out" "$root/docs/abyss/art/AbyssArt.java" "$root/docs/abyss/qa/AbyssArtTest.java"
+javac --release 11 -d "$out" "$root/docs/abyss/art/AbyssArt.java" "$root/docs/abyss/qa/AbyssArtTest.java" "$root/docs/abyss/qa/OriginalSpriteArtTest.java"
 java -Djava.awt.headless=true -cp "$out" AbyssArtTest
+
+java -Djava.awt.headless=true -cp "$out" OriginalSpriteArtTest

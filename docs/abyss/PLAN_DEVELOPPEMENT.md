@@ -66,3 +66,7 @@ Pylône et sept assaillants redessinés. Prochains lots : héros (six classes, �
 
 ## Alpha.22
 Harmonisation globale via ressources dérivées générées automatiquement au build. Priorité P0 : vérifier sur téléphone le rendu à toutes les échelles, le poids APK et la mémoire GPU, les coutures des atlas, les icônes et les animations. P1 : compléter les vrais redessins individuels (héros, monstres, objets, décors, UI) selon les captures et retours, puis reprendre les chantiers gameplay. Pas de modification des règles ou du camp dans ce lot.
+
+
+## Alpha.23 — exigence de redessin intégral
+Ne plus comptabiliser un filtre/résolution comme redessin. Lot 1 : six héros et quatorze atlas de créatures. Lots suivants : tous les autres sprites (boss, PNJ, animaux, invocations), objets (chaque cellule et icône), tuiles des cinq régions et spéciales, menus/HUD/talents, illustrations et FX. Utiliser l'inventaire TSV généré à chaque build ; chaque asset doit être classé original, dérivé provisoire ou exclu technique justifié. Contrôler variantes, animations, identité visuelle et lisibilité réelle. Une version test signée à chaque lot, pas de changement de gameplay.

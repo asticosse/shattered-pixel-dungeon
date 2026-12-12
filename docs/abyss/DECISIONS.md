@@ -85,3 +85,7 @@ Choix visuels : assaillants humanoïdes masqués, silhouettes et palettes spéci
 
 ## Alpha.22 — décision d'implémentation
 Produire une passe globale et reproductible sur les ressources existantes en une version, avec dérivés PNG et repli natif. Limiter le 2x aux atlas <=1024 par côté et <=262144 pixels source pour la mémoire GPU ; les autres restent 1x avec palette. Conserver les couleurs très saturées, les alpha techniques, les identifiants, animations et collisions. Les formes non Abyss restent des dérivés des assets amont, pas des redessins originaux. Pas de changement de sauvegarde ou signature.
+
+
+## Alpha.23
+L'utilisateur exige une refonte réelle de chaque asset. Procédural vectoriel dessiné à partir de formes spécifiques, à 3x ; source utilisée uniquement pour taille et cellules occupées. Les 20 nouveaux atlas constituent un lot, pas la refonte intégrale. Un inventaire distingue la couverture réelle. Les anciennes textures non redessinées restent transitoires pour éviter des régressions. Aucun changement de gameplay.
