@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+out="$(mktemp -d)"
+trap 'rm -rf "$out"' EXIT
+src="$root/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/abyss/defense"
+javac --release 11 -d "$out" "$src/WaveState.java" "$src/ExitDefenseRules.java" "$root/docs/abyss/qa/ExitDefenseRulesTest.java"
+java -cp "$out" ExitDefenseRulesTest

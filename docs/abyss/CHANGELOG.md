@@ -27,3 +27,6 @@
 - Alpha.3 compilée via CI API 36 ; APK de test disponible dans Actions.
 - Ajout WaveStateCodec v1, sauvegarde facultative dans Level Bundle, 24 contrôles complémentaires, inclusion en CI.
 - Français par défaut sans écraser un choix existant. VersionCode 938. Pas de salle jouable ni de transaction durable de récompense à ce stade.
+
+## 0.1.0-alpha.5 — 2026-12-12
+- Concept de fin d'étage obligatoire validé par l'utilisateur ; prototype étage 1 : salle de sortie dédiée, levier, trois vagues automatiques, assaillants et verrou de descente. Soutien fixe temporaire, retry après échec, pas de butin/XP des assaillants. Tests de règles et CI. VersionCode 939.

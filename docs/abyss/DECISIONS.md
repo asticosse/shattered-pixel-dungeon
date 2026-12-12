@@ -26,3 +26,7 @@ Ajouter les changements de cap et les conséquences de migration ; ne pas suppri
 ## Alpha.4
 - Format WaveState v1 borné et validé, enregistré dans le Bundle de Level seulement si le relais existe. Anciennes sauvegardes sans champ : null. Données malformées/version inconnue : exception explicite (pas de réinitialisation silencieuse ni de gain dupliqué). À tester avec le moteur, notamment sauvegardes endommagées ; définir le comportement de récupération avant version publique.
 - Français par défaut en absence de préférence ; choix enregistré conservé. Pas de changement de signature ni d'API de référence.
+
+## Alpha.5 — décision utilisateur et périmètre prototype
+- D004 remplacée concernant le caractère facultatif : exploration puis activation du levier dans la salle des escaliers ; descente après victoire finale. Le concept s'applique à terme à chaque étage ; boss et passages alternatifs à concevoir.
+- Test initial limité étage 1 des nouvelles parties normales ; anciennes parties et autres étages non bloqués. Levier/relais fusionnés visuellement ; sprite amont provisoire, soutien fixe gratuit 2 dégâts/tour portée 4. Ennemis 6 PV, dégâts 2, IA de déplacement originale provisoire (diagonales possibles). Trois vagues automatiques, perte autorise retry par levier (pas de récompense ni XP/butin, statistiques de kills amont à auditer). Ces choix réversibles évitent le softlock mais ne constituent pas l'équilibrage final.

@@ -108,6 +108,7 @@ import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundlable;
+import com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ExitDefenseRules;
 import com.shatteredpixel.shatteredpixeldungeon.abyss.defense.WaveState;
 import com.shatteredpixel.shatteredpixeldungeon.abyss.defense.WaveStateCodec;
 import com.watabou.utils.Bundle;
@@ -308,6 +309,7 @@ public abstract class Level implements Bundlable {
 		
 		do {
 			width = height = length = 0;
+			abyssRelay = null; // generation attempts must not retain an abandoned encounter
 
 			transitions = new ArrayList<>();
 
@@ -604,6 +606,10 @@ public abstract class Level implements Bundlable {
 
 	//returns true if we immediately transition, false otherwise
 	public boolean activateTransition(Hero hero, LevelTransition transition){
+		if (transition.type == LevelTransition.Type.REGULAR_EXIT && !ExitDefenseRules.canDescend(abyssRelay)) {
+			GLog.w("Escaliers scellés. Activez le levier et repoussez les trois vagues.");
+			return false;
+		}
 		if (locked){
 			return false;
 		}

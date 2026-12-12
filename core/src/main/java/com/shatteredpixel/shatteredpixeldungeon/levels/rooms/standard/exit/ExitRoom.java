@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.exit;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ExitDefenseRules;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
@@ -119,6 +120,7 @@ public class ExitRoom extends StandardRoom {
 	}
 
 	public static StandardRoom createExit(){
+		if (ExitDefenseRules.prototypeFloor(Dungeon.depth, Dungeon.branch, Dungeon.daily, Dungeon.dailyReplay)) return new RelayExitRoom();
 		return Reflection.newInstance(rooms.get(Random.chances(chances[Dungeon.depth])));
 	}
 }

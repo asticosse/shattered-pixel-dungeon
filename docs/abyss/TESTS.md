@@ -50,3 +50,8 @@ ID ; version/SHA ; appareil et Android ; scénario ; résultat attendu ; résult
 - Alpha.3, run 48948973218 : toutes les étapes CI réussies, APK et diagnostics archivés, source 22e514417624bdd3099509ad0c2866b9c5522539. API 36 uniquement. Aucun test téléphone.
 - check-wave-codec.sh : RED (fichier de production absent, javac sortie 2), GREEN 24/24 (sortie 0). Vérification des quatre phases, IDs, marqueur d'apparition, état récompense et rejet données malformées. check-wave.sh 26/26, check-placement.sh 15/15, sorties 0. SHA Git des trois fichiers codec/test/script contrôlés.
 - Level utilise Bundle facultatif ; test réel de sauvegarde/reprise et compatibilité ancien niveau NON EXÉCUTÉS, classe compilée seulement si CI réussit. Français par défaut à confirmer sur une installation neuve non francophone et choix de langue sauvegardé.
+
+## Alpha.5
+- CI alpha.4 48958747629 : toutes les étapes réussies. Installation déclarée fonctionnelle par l'utilisateur, version exacte non communiquée.
+- ExitDefenseRules : RED classe absente ; GREEN 21/21 via javac --release 11 (sourcepath isolé), empreintes des fichiers vérifiées. Couvre étage prototype, anciennes sauvegardes, phases, trois vagues, défaite et réactivation. Test moteur NON EXÉCUTÉ.
+- QA manuelle : nouvelle partie normale (pas ancienne/daily), trouver la sortie, tenter la descente avant levier, activer en touchant le relais rouge, vérifier apparition depuis deux socles, trois vagues auto, accès final. Fermer en pleine vague puis reprendre, perdre et relancer, quitter/remonter/revenir, vérifier qu'une partie existante reste inchangée. Tests multi-graines et contournements par chutes à faire. Ne pas désinstaller l'APK précédent sans sauvegarde en cas de signature différente.

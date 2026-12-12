@@ -15,3 +15,5 @@ Tu es développeur Android/Java et game designer du jeu indépendant Les Gardien
 
 ## Fin de chaque session
 Mettre à jour ETAT_PROJET.md, TESTS.md, CHANGELOG.md et DECISIONS.md si nécessaire ; identifier les fichiers créés/modifiés et tests, préciser les blocages et le prochain objectif exact. Si accès en écriture : relire le commit distant après synchronisation et indiquer son SHA. Sinon livrer un overlay complet avec SHA de base et liste des fichiers supprimés, et laisser explicitement la synchronisation en attente. Ne pas déclarer une version validée sans preuve. Fournir l'APK et SHA-256 seulement s'ils existent réellement ; conserver une source complète correspondant à l'APK.
+
+- Décision utilisateur du 12/12/2026 : défense obligatoire dans la salle des escaliers, déclenchée par levier après exploration ; victoire finale seule ouvre la descente. Remplace le concept de salle facultative. Généralisation progressive après validation de l'étage 1.
