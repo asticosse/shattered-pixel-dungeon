@@ -1,0 +1,71 @@
+name: Abyss Android - APK de test
+
+on:
+  push:
+    branches: ['abyss/develop']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: abyss-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    if: github.repository == 'asticosse/shattered-pixel-dungeon' && github.ref == 'refs/heads/abyss/develop' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build apk]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Preflight et tests Java isolés
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p diagnostics
+          git rev-parse HEAD | tee diagnostics/commit.txt
+          java -version 2>&1 | tee diagnostics/java.txt
+          bash docs/abyss/qa/check-placement.sh | tee diagnostics/placement.txt
+          bash docs/abyss/qa/check-wave.sh | tee diagnostics/waves.txt
+      - name: Installation de la plateforme Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager --install 'platforms;android-37' 2>&1 | tee diagnostics/sdk.txt
+          test -d "$ANDROID_HOME/platforms/android-37"
+      - name: Compilation debug avec le wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash gradlew --version 2>&1 | tee diagnostics/gradle.txt
+          bash gradlew :android:assembleDebug --stacktrace --console=plain 2>&1 | tee diagnostics/build.txt
+          test -s android/build/outputs/apk/debug/android-debug.apk
+          mkdir -p dist
+          cp android/build/outputs/apk/debug/android-debug.apk dist/AbyssGuardians-debug.apk
+          (cd dist && sha256sum AbyssGuardians-debug.apk > SHA256SUMS.txt)
+          cp diagnostics/commit.txt dist/COMMIT.txt
+          printf 'https://github.com/%s/tree/%s\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" > dist/SOURCE.txt
+      - name: APK et empreinte
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AbyssGuardians-debug-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Diagnostics (même en cas d'échec)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AbyssGuardians-diagnostics-${{ github.sha }}
+          path: diagnostics/
+          if-no-files-found: warn
+          retention-days: 14

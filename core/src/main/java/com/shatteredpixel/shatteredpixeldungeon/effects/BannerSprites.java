@@ -17,6 +17,9 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ *
+ * Modified for Les Gardiens des Abysses, 2026-12-11:
+ * separate title atlas; preserve upstream victory and defeat banners.
  */
 
 package com.shatteredpixel.shatteredpixeldungeon.effects;
@@ -26,37 +29,41 @@ import com.watabou.noosa.Image;
 
 public class BannerSprites {
 
-	public enum  Type {
-		TITLE_PORT,
-		TITLE_GLOW_PORT,
-		TITLE_LAND,
-		TITLE_GLOW_LAND,
-		BOSS_SLAIN,
-		GAME_OVER,
-	}
+    private static final String ABYSS_BANNERS = "interfaces/abyss_banners.png";
 
-	public static Image get( Type type ) {
-		Image icon = new Image( Assets.Interfaces.BANNERS );
-		switch (type) {
-			case TITLE_PORT:
-				icon.frame( icon.texture.uvRect( 0, 0, 139, 100 ) );
-				break;
-			case TITLE_GLOW_PORT:
-				icon.frame( icon.texture.uvRect( 139, 0, 278, 100 ) );
-				break;
-			case TITLE_LAND:
-				icon.frame( icon.texture.uvRect( 0, 100, 240, 157) );
-				break;
-			case TITLE_GLOW_LAND:
-				icon.frame( icon.texture.uvRect( 240, 100, 480, 157 ) );
-				break;
-			case BOSS_SLAIN:
-				icon.frame( icon.texture.uvRect( 0, 157, 127, 225 ) );
-				break;
-			case GAME_OVER:
-				icon.frame( icon.texture.uvRect( 128, 157, 256, 192 ) );
-				break;
-		}
-		return icon;
-	}
+    public enum Type {
+        TITLE_PORT,
+        TITLE_GLOW_PORT,
+        TITLE_LAND,
+        TITLE_GLOW_LAND,
+        BOSS_SLAIN,
+        GAME_OVER,
+    }
+
+    public static Image get(Type type) {
+        boolean isTitle = type == Type.TITLE_PORT || type == Type.TITLE_GLOW_PORT
+                || type == Type.TITLE_LAND || type == Type.TITLE_GLOW_LAND;
+        Image icon = new Image(isTitle ? ABYSS_BANNERS : Assets.Interfaces.BANNERS);
+        switch (type) {
+            case TITLE_PORT:
+                icon.frame(icon.texture.uvRect(0, 0, 139, 100));
+                break;
+            case TITLE_GLOW_PORT:
+                icon.frame(icon.texture.uvRect(139, 0, 278, 100));
+                break;
+            case TITLE_LAND:
+                icon.frame(icon.texture.uvRect(0, 100, 240, 157));
+                break;
+            case TITLE_GLOW_LAND:
+                icon.frame(icon.texture.uvRect(240, 100, 480, 157));
+                break;
+            case BOSS_SLAIN:
+                icon.frame(icon.texture.uvRect(0, 157, 127, 225));
+                break;
+            case GAME_OVER:
+                icon.frame(icon.texture.uvRect(128, 157, 256, 192));
+                break;
+        }
+        return icon;
+    }
 }

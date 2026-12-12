@@ -1,0 +1,24 @@
+# Journal des versions
+
+## 0.1.0-alpha.1 — 2026-12-11 — candidat source non compilé
+- Identité Android, versionCode 934, icône et titre provisoires, générateur de bannière.
+- Conservé : moteur, packages Java, crédits et localisation existante.
+- Limites : français non forcé, services/prompts amont à traiter, licences ressources à auditer, aucun APK ni test sur appareil.
+- Fichiers et détails : ORIGINE.md ; tests historiques : TESTS.md.
+- Commit dérivé : non confirmé ; ZIP de modifications : AbyssGuardians_Jalon1_alpha1.zip.
+
+## Documentation de continuité — 2026-12-11
+- Création du plan, état, décisions, registre de tests et instructions de reprise.
+- Aucun changement de code de jeu ou nouvelle version APK.
+
+## 0.1.0-alpha.2 — 2026-12-12 (candidat non compilé Android)
+- Fork et SHA de base confirmés ; création distante de branche refusée (403).
+- Overlay cumulatif, workflow Android ciblé et documentation de continuité.
+- PlacementRules : validation pure des trajets depuis tous les spawns, distinction occupation/obstruction et prévisualisation sans mutation ; 15 contrôles isolés Java.
+- Aucune mécanique de défense accessible en jeu à ce stade.
+
+## 0.1.0-alpha.3 — 2026-12-12
+- Branche de développement créée après rétablissement des autorisations.
+- WaveState : lancement manuel de trois vagues, apparitions confirmées, suivi des identifiants, HP, victoire/défaite, droit logique à récompense et snapshot validé.
+- 26 contrôles de vagues et 15 contrôles de placement exécutés localement sous Java 11 (cible javac). Intégration jeu et sérialisation Bundle non réalisées.
+- CI exécute aussi les contrôles WaveState. Build Android non validé localement.

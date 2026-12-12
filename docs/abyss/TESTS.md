@@ -1,0 +1,45 @@
+# Registre des tests
+
+## Jalon 1 (preuves historiques du ZIP `verification/results.txt`)
+| Test | Résultat historique | Portée |
+|---|---|---|
+| Routage BannerSprites | 6/6 PASS | Java sur doublures, pas LibGDX réel |
+| XML manifeste/icône | PASS | Analyse statique |
+| PNG/frames/régénération | PASS | Contrôle isolé |
+| Constantes Gradle | PASS | Statique uniquement |
+| Compilation Gradle amont | NON EXÉCUTÉ | SDK/réseau indisponibles |
+| Compilation Gradle dérivée | NON EXÉCUTÉ | SDK/réseau indisponibles |
+| Installation/démarrage Android | NON EXÉCUTÉ | Appareil requis |
+| Français/rotation/coexistence | NON EXÉCUTÉ | Appareil requis |
+| Nouvelle partie et reprise | NON EXÉCUTÉ | Appareil requis |
+
+## Procédure de compilation et retour
+Depuis la racine du dépôt Windows, PowerShell ; Android SDK et JDK compatibles déjà configurés :
+```powershell
+$sha = (git rev-parse HEAD).Trim()
+git status --short
+java -version
+.\gradlew.bat --version
+.\gradlew.bat :android:assembleDebug --stacktrace --console=plain 2>&1 | Tee-Object -FilePath "build-abyss-$($sha.Substring(0,8)).log"
+if ($LASTEXITCODE -ne 0) { throw 'Échec compilation' }
+$apk = Get-Item .\android\build\outputs\apk\debug\android-debug.apk
+Get-FileHash $apk.FullName -Algorithm SHA256
+adb devices
+adb install -r $apk.FullName
+adb shell pm path fr.abyssguardians.game.indev
+```
+Faire un essai : menu et crédits, français, nouvelle partie, combat, fermer puis reprendre, rotation. En cas de plantage, `adb logcat -d -t 1500 > abyss-logcat.txt`. Transmettre seulement les logs expurgés de données personnelles ; ne jamais effacer les sauvegardes de l'application originale. Si l'installation échoue pour signature, ne pas désinstaller sans sauvegarde/accord.
+
+## Format pour tout nouveau résultat
+ID ; version/SHA ; appareil et Android ; scénario ; résultat attendu ; résultat observé ; PASS/FAIL/NON EXÉCUTÉ ; preuve/log ; anomalie ; prochaine action. Réserver PASS aux tests exécutés et lus. Les futurs tests de défense couvriront tours gratuits, trajectoires, reprise mid-wave, victoire/défaite et récompense unique ; ceux du refuge couvriront abandon, mort/résurrection, arrêt brutal et répétition de crédit.
+
+## Alpha.2 (2026-12-12)
+- PlacementRules : 15/15 contrôles Java autonomes (javac --release 11, JDK 21), exécutés par `bash docs/abyss/qa/check-placement.sh`. Échec initial : classe absente ; puis correction d'un appel de test après modification de la signature ; exécution finale réussie. Pas de Gradle/LibGDX réel.
+- CI : fichier préparé, aucune exécution confirmée. Compilation Android, signature et installation : NON EXÉCUTÉES.
+- Cas à ajouter à l'intégration : ennemis déjà présents, occupation mobile, placement hors salle, budget, temps, sauvegarde et reprise.
+
+## Alpha.3 — contrôles Java 2026-12-12
+- `bash docs/abyss/qa/check-wave.sh` : 26/26, code de sortie 0. Test compilé d'abord sans classe (échec attendu de symbole manquant), puis avec implémentation.
+- `bash docs/abyss/qa/check-placement.sh` : 15/15, code de sortie 0.
+- Cas : départ manuel, spawn unique/tick, identifiants actifs, reprise snapshot, trois vagues, victoire, défaite, réparation, récompense logique unique et rejet des snapshots incohérents.
+- Non testé : moteur complet, persistance Bundle, transaction de récompense, APK, téléphone ; ne pas assimiler snapshot mémoire à sauvegarde réelle.

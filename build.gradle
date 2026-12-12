@@ -11,18 +11,19 @@ buildscript {
 allprojects {
 
     ext {
-        appName = 'Shattered Pixel Dungeon'
-        appPackageName = 'com.shatteredpixel.shatteredpixeldungeon'
+        // Abyss Guardians, modified 2026-12-12. Keep upstream Java packages.
+        appName = 'Les Gardiens des Abysses'
+        appPackageName = 'fr.abyssguardians.game'
 
-        //Full releases gets +2 on version code, needed for an F-Droid quirk
-        appVersionCode = 932
-        appVersionName = '4.0.3'
+        // Preserve the upstream compatibility floor (v4.0.3 = 932).
+        appVersionCode = 937
+        appVersionName = '0.1.0-alpha.3'
 
         appJavaCompatibility = JavaVersion.VERSION_11
 
-        appAndroidCompileSDK = 37   //Android 16
-        appAndroidMinSDK = 21       //Android 5.0
-        appAndroidTargetSDK = 37    //Android 16
+        appAndroidCompileSDK = 37
+        appAndroidMinSDK = 21
+        appAndroidTargetSDK = 37
 
         gdxVersion = '1.14.2'
         gdxControllersVersion = '2.2.4'

@@ -1,0 +1,23 @@
+# Décisions et hypothèses
+
+| ID | Date | Décision | Statut / justification |
+|---|---|---|---|
+| D001 | 2026-12-11 | Amont v4.0.3 figé | Vérifié via GitHub ; ne pas mettre à jour sans analyse. |
+| D002 | 2026-12-11 | Les Gardiens des Abysses, fr.abyssguardians.game, Java/LibGDX | Nom et identifiant provisoires proposés, code de l'overlay ; garder les packages historiques. |
+| D003 | 2026-12-11 | VersionCode initial 934 | Conserver plancher compatibilité amont 932. |
+| D004 | 2026-12-11 | Défense au tour par tour ; deux spawns internes | Proposition réversible pour limiter la complexité. |
+| D005 | 2026-12-11 | Profil permanent séparé, crédit unique par expédition | Exigence utilisateur ; implémentation à concevoir et tester. |
+| D006 | 2026-12-11 | GitHub source de vérité et CI manuelle | Proposition pour continuité et consommation de ressources. |
+| D007 | 2026-12-11 | Gratuit/hors ligne sans publicité au départ | Hypothèse de conception, pas de garantie technique actuelle. |
+
+Ajouter les changements de cap et les conséquences de migration ; ne pas supprimer une décision historique, la marquer remplacée.
+
+## 2026-12-12
+- Distant retenu : asticosse/shattered-pixel-dungeon ; master reste intact, développement sur abyss/develop. Pas de changement de branche par défaut sans décision utilisateur.
+- CI déclenchée par [build apk] dans un commit poussé sur abyss/develop, puisque workflow_dispatch exige la présence du workflow sur la branche par défaut. Aucun secret de signature stocké. Le premier APK CI sera signé debug avec clé du runner ; ne pas supposer que deux builds CI auront la même signature.
+- Pour la salle prototype, déplacements ennemis sur 4 voisins ; pas de diagonale. Le relais est un objectif virtuel accessible, les cases de spawn et le relais réservés. La rune occupe une case de construction, mais ne bloque pas la traversée. Une baliste bloque. Le test ignore les obstacles mobiles ; l'intégration devra vérifier les ennemis présents et le héros.
+
+## Alpha.3
+- Une apparition par tick autorisé par le moteur, décompte seulement après placement réussi ; pas de perte de vague si point occupé. Les identifiants d'acteurs doivent être uniques dans le moteur. En préparation, lancement manuel de chaque vague ; paramètres réversibles.
+- WaveState conserve les identifiants encore actifs lors de la défaite pour le nettoyage par l'adaptateur. L'interface récompense ne garantit pas la transaction durable : le marqueur et le gain doivent être sauvegardés ensemble. Le snapshot en mémoire ne constitue pas encore un format de sauvegarde sur disque.
+- Le fork est désormais autorisé ; conserver `master` intact, écrire uniquement sur `abyss/develop`.

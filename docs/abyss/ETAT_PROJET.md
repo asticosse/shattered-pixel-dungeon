@@ -1,0 +1,16 @@
+# État du projet — 2026-12-12
+
+- Nom provisoire : Les Gardiens des Abysses. Candidat 0.1.0-alpha.3, versionCode 937, debug `fr.abyssguardians.game.indev`.
+- Amont v4.0.3 : `0fbf411d7e785c4cd99e2459d5361e2c534d65f6` (https://github.com/00-Evan/shattered-pixel-dungeon).
+- Fork personnel : https://github.com/asticosse/shattered-pixel-dungeon ; branche `abyss/develop` créée depuis le SHA amont le 12/12/2026. `master` à préserver. Le tag amont n'est pas résolu dans le fork ; utiliser le SHA.
+- État distant exact : consulter `git rev-parse HEAD` et GitHub Actions ; cette note ne prétend pas qu'un build est réussi. Archive cumulative `AbyssGuardians_alpha3.zip`.
+- JDK 21, code Java 11, Gradle 9.9.1, AGP 9.3.3, API 37 compile/target, API 21 min. Conteneur sans SDK ni DNS GitHub ; compilation complète à vérifier via CI ou Windows.
+- 15 contrôles PlacementRules et 26 contrôles WaveState passés avec javac --release 11. Aucun raccordement de la salle au moteur ; pas d'APK ni de test téléphone local. Snapshot WaveState en mémoire uniquement, pas de sérialisation Bundle encore.
+- Workflow écrit pour branche abyss/develop avec [build apk] dans le message ; diagnostics, SHA, artefact. Signature debug éphémère : stabiliser avant mises à jour successives.
+
+## Reprise prioritaire
+1. Vérifier le SHA distant, l'état du workflow et les logs ; résoudre la compilation avant déclarer l'APK jouable.
+2. Installer le premier APK sur téléphone, vérifier coexistence, menu, nouvelle partie, sauvegarde/reprise, crédits. Français par défaut et retrait des services amont à faire.
+3. Raccorder WaveState à un état sérialisable dans Level/Bundle, acteurs et scène ; construire la salle SpecialRoom et un accès test. Enregistrer HP/positions/timers, blocages, récompense atomique. Pas de second scheduler.
+4. Ajouter baliste/rune, prévisualisation et confirmation avec PlacementRules (quatre directions pour la défense). Vérifier aussi les chemins des ennemis présents.
+5. Refuge/progression ensuite. Actualiser état, décisions, tests, changelog à chaque conversation ; enregistrer SHA de source et SHA256 de chaque APK.

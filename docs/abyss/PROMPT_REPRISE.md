@@ -1,0 +1,5 @@
+# Prompt de reprise (à copier dans une nouvelle conversation du projet Apk)
+
+Reprends le développement des Gardiens des Abysses à partir du dépôt GitHub personnel : [LIEN EXACT À RENSEIGNER]. Utilise le connecteur GitHub si accessible. Lis `docs/abyss/ETAT_PROJET.md`, `PLAN_DEVELOPPEMENT.md`, `DECISIONS.md`, `TESTS.md`, `CHANGELOG.md` et `ORIGINE.md`. Vérifie la branche, le dernier commit et l'état de synchronisation. Si aucun dépôt personnel n'est accessible, utilise le dernier ZIP source/overlay explicitement fourni, vérifie sa base, et signale les limites.
+
+Continue le prochain chantier P0/P1 avec une hypothèse réversible si nécessaire. Évite de demander une confirmation si le choix ne bloque pas la suite. Exécute les tests réellement disponibles, sans inventer de résultat. Fournis les fichiers complets ou un ZIP, les commandes Windows, les changements, les limites et la procédure de test. Actualise les documents de suivi et le prochain chantier. Ne modifie jamais l'amont. Ne publie pas d'APK sans source correspondante et licences vérifiées. Ne lance pas de CI à répétition.
