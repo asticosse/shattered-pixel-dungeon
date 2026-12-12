@@ -6,7 +6,6 @@ import com.shatteredpixel.shatteredpixeldungeon.abyss.progression.BastionTalents
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Slow;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
@@ -51,7 +50,10 @@ public class RelayLever extends NPC {
         if (s == null || !(source instanceof RelayInvader) || amount <= 0) return;
         if (s.damageRelay(ClassDefenseTalents.relayMitigation(ClassDefenseTalents.relayDamage(amount)))) {
             HP = Math.max(1, s.relayHp());
-            if (!s.intact()) GLog.w("Pylône détruit ! Les tours sont hors service. Terminez les vagues sans coffre bonus.");
+            if (!s.intact()) {
+                disableDefenses();
+                GLog.w("Pylône détruit ! Les tours sont hors service. Terminez les vagues sans coffre bonus.");
+            }
         }
     }
 
@@ -262,6 +264,19 @@ public class RelayLever extends NPC {
         Dungeon.hero.spendAndNext(1f);
     }
 
+    private void disableDefenses(){
+        Level l=Dungeon.level;
+        for(int cell:budget.cells()){
+            if(!l.insideMap(cell))continue;
+            DefenseBudget.Kind k=budget.kindAt(cell);
+            if(l.map[cell]==(k.blocks?Terrain.STATUE_SP:Terrain.PEDESTAL)){
+                Level.set(cell,Terrain.EMPTY_DECO);
+                GameScene.updateMap(cell);
+            }
+        }
+        for(Mob mob:l.mobs)if(mob instanceof RelayInvader)Buff.detach(mob,RelayFrost.class);
+    }
+
     public void ensureReward(){
         WaveState s=Dungeon.level.abyssRelay;
         if(s==null||!s.rewardAvailable())return;
@@ -301,6 +316,7 @@ public class RelayLever extends NPC {
         WaveState s = Dungeon.level.abyssRelay;
         if (s != null) {
             HP = Math.max(1, s.relayHp());
+            if(!s.intact())disableDefenses();
             if(s.phase()==WaveState.Phase.VICTORY)ensureReward();
             {
                 // A transformed/removed actor must not leave the exit permanently locked.
@@ -369,7 +385,7 @@ public class RelayLever extends NPC {
             } else if (kind == DefenseBudget.Kind.FROST && Dungeon.level.map[cell] == Terrain.PEDESTAL) {
                 for (Mob mob : Dungeon.level.mobs) {
                     if (mob instanceof RelayInvader && mob.isAlive() && Dungeon.level.distance(cell, mob.pos) <= ClassDefenseTalents.frostRadius(BastionTalents.frostRadius(talents())))
-                        Buff.prolong(mob, Slow.class, ClassDefenseTalents.frostDuration(BastionTalents.frostDuration(talents())));
+                        Buff.prolong(mob, RelayFrost.class, ClassDefenseTalents.frostDuration(BastionTalents.frostDuration(talents())));
                 }
             }
         }

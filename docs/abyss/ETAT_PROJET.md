@@ -76,3 +76,7 @@ Nouvelle règle : destruction irréversible du pylône, tours inactives, ennemis
 
 ## Alpha.14
 Première spécialisation des six arbres de classe originaux : 12 talents existants enrichis, sans modifier leurs identifiants/rangs/allocations, descriptions françaises supplémentaires. Guerrier garde, mage runes, voleur interception/mobilité, chasseresse balistes, duelliste mêlée, clerc réparation/protection. Cumul avec Bastion, pas d'effet sur les autres classes par métamorphose. Effets provisoires. Ne constitue pas refonte complète de tous les talents. Tests ClassDefenseTest et CI à vérifier.
+
+
+## Alpha.14.1
+À la destruction du pylône, les constructions deviennent du sol décoratif traversable, et le buff RelayFrost spécifique aux runes est détaché. Les autres ralentissements restent intacts ; un ancien Slow appliqué par une rune avant migration peut expirer naturellement. Vérification au tick pour les sauvegardes déjà détruites. CI et test Android requis.

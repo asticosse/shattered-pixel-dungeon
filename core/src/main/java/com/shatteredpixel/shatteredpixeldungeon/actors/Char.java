@@ -1167,7 +1167,7 @@ public abstract class Char extends Actor {
 	protected void spend( float time ) {
 
 		float timeScale = 1f;
-		if (buff( Slow.class ) != null) {
+		if (buff( Slow.class ) != null || buff(com.shatteredpixel.shatteredpixeldungeon.abyss.defense.RelayFrost.class)!=null) {
 			timeScale *= 0.5f;
 			//slowed and chilled do not stack
 		} else if (buff( Chill.class ) != null) {

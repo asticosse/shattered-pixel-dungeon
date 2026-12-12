@@ -73,3 +73,7 @@ Défense sans retry, coffre si pylône intact, poursuite des vagues si détruit,
 
 ## 0.1.0-alpha.14
 Douze talents de classe enrichis d'effets propres à la défense. Description en jeu, compatibilité des points acquis. Code 950.
+
+
+## 0.1.0-alpha.14.1
+Désactivation physique des constructions et suppression immédiate du givre propre aux runes, sans supprimer les autres ralentissements. Code 951.

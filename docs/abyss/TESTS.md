@@ -92,3 +92,7 @@ Tester destruction à chaque vague, sauvegarde/reprise, absence de tirs et ralen
 
 ## Alpha.14
 Tester les six classes avec points 0/1/2, absence de bonus classe étrangère, cumul Bastion, précision des descriptions, héros en mêlée et à distance, pylône détruit, sauvegarde ancienne. ClassDefenseTest isolé (42 contrôles). Test moteur sur appareil requis.
+
+
+## Alpha.14.1
+Vérifier destruction du pylône avec balistes bloquantes, rune active, ralentissement normal et sauvegarde/reprise. Les anciens Slow pré-migration ne sont pas distinguables.
