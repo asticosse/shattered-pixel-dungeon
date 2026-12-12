@@ -124,3 +124,7 @@ TowerArtTest : indices, rangs, collisions, bornes. Tester sur appareil la dispar
 
 ## Alpha.21
 ActorArtTest : indices, bornes, seuils état pylône. Tester sur Android : silhouette et animation de chaque ennemi, attaque et fin d'animation, mort, champion, givre, zoom et visibilité, pylône intact/fissuré/réparé/détruit. Pas de sous-agent.
+
+
+## Alpha.22
+AbyssArtTest : 83 contrôles Java locaux (RED compilation classe absente, GREEN 83/83), couverture de sélection de dossiers, taille, alpha, déterminisme, plafonnement et fichiers source inchangés. Compilation APK et suite complète à vérifier via CI. Android : six héros, animations, monstres/boss, cinq biomes et transitions, tiles et eau, icônes/objets, fenêtres, HUD, FX, zoom, redimensionnement, pause/reprise et mémoire. Pas de test visuel réel dans le conteneur.

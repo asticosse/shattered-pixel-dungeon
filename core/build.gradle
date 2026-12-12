@@ -7,3 +7,18 @@ dependencies {
     api project(':SPD-classes')
     implementation project(':services')
 }
+
+/* Build-time art derivatives; original source assets are never modified. */
+def abyssArtOutput = layout.buildDirectory.dir('generated/abyssArt')
+def abyssArtGenerator = rootProject.file('docs/abyss/art/AbyssArt.java')
+def abyssArtSource = file('src/main/assets')
+tasks.register('generateAbyssArt', Exec) {
+    inputs.file(abyssArtGenerator)
+    inputs.dir(abyssArtSource)
+    outputs.dir(abyssArtOutput)
+    doFirst {
+        project.delete(abyssArtOutput.get().asFile)
+        def javaExe = new File(System.getProperty('java.home'), 'bin/java' + (System.getProperty('os.name').startsWith('Windows') ? '.exe' : ''))
+        commandLine javaExe.absolutePath, '-Djava.awt.headless=true', abyssArtGenerator.absolutePath, abyssArtSource.absolutePath, abyssArtOutput.get().asFile.absolutePath
+    }
+}

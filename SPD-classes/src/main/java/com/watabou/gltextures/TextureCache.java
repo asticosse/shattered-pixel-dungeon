@@ -120,7 +120,12 @@ public class TextureCache {
 			
 		} else {
 
-			SmartTexture tx = new SmartTexture( getBitmap( src ) );
+			String art = null;
+			if (src instanceof String) {
+				String candidate = "abyss_hd/" + src + ".png";
+				if (Gdx.files.internal(candidate).exists()) art = candidate;
+			}
+			SmartTexture tx = new SmartTexture( getBitmap( src ), art );
 			all.put( src, tx );
 			return tx;
 		}

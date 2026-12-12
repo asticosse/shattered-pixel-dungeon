@@ -21,7 +21,9 @@
 
 package com.watabou.gltextures;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
+import com.watabou.noosa.Game;
 import com.watabou.glwrap.Texture;
 import com.watabou.utils.RectF;
 
@@ -37,6 +39,9 @@ public class SmartTexture extends Texture {
 	public int wModeV;
 	
 	public Pixmap bitmap;
+
+	// The source bitmap remains authoritative for frame dimensions and CPU pixel reads.
+	private String abyssRenderAsset;
 	
 	public Atlas atlas;
 
@@ -55,10 +60,33 @@ public class SmartTexture extends Texture {
 
 	}
 
+	public SmartTexture(Pixmap bitmap, String renderAsset) {
+		this(bitmap);
+		this.abyssRenderAsset = renderAsset;
+	}
+
+	private boolean uploadAbyssArt() {
+		if (abyssRenderAsset == null) return false;
+		Pixmap art = null;
+		try {
+			art = new Pixmap(Gdx.files.internal(abyssRenderAsset));
+			int w = art.getWidth(), h = art.getHeight();
+			if (!((w == width && h == height) || (w == width * 2 && h == height * 2))) return false;
+			// Upload the replacement only; do not change logical width, height or bitmap.
+			super.bitmap(art);
+			return true;
+		} catch (RuntimeException e) {
+			Game.reportException(e);
+			return false;
+		} finally {
+			if (art != null) art.dispose();
+		}
+	}
+
 	@Override
 	protected void generate() {
 		super.generate();
-		bitmap( bitmap );
+		if (!uploadAbyssArt()) bitmap( bitmap );
 		filter( fModeMin, fModeMax );
 		wrap( wModeH, wModeV );
 	}
@@ -81,6 +109,7 @@ public class SmartTexture extends Texture {
 	
 	@Override
 	public void bitmap( Pixmap bitmap ) {
+		abyssRenderAsset = null; // Mutable textures must retain the original behavior.
 		super.bitmap( bitmap );
 		
 		this.bitmap = bitmap;

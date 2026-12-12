@@ -105,3 +105,8 @@ Vrais sprites HD des trois tours, variantes rang 2, terrain dédié, FX distinct
 
 ## 0.1.0-alpha.21
 Sprites HD des sept assaillants et du pylône, animations distinctes et état du cristal. Code 958.
+
+
+## 0.1.0-alpha.22 (959)
+- Générateur de textures HD global, palette sobre, anti-crénelage local et accents de biome ; dérivés PNG au build Android/desktop, coordonnées logiques préservées.
+- Atlas des tours, du pylône et des assaillants spécifiques préservés ; masques et polices intacts. Pas de superposition, ni de changement gameplay. Redessin individuel complet non réalisé.

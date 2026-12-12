@@ -4,3 +4,7 @@ Décision utilisateur : conserver le style 3 (pixel art HD modernisé), éviter 
 
 ## Alpha.21 — acteurs
 Atlas abyss_actors.png, sprites 48×48, 7 silhouettes d'assaillants et 3 états du cristal ; poses distinctes, palette sobre. Générateur generate-actors.cjs. Les sprites sont les MobSprite du moteur ; aucun ancien sprite n'est affiché dessous.
+
+
+## Alpha.22 — traitement global
+Les textures de jeu non spécifiques sont dérivées au build : x2 lorsque les dimensions le permettent, lissage local, palette fer froide avec nuances végétales dans les égouts, bronze dans la cité et violet dans les halls. Aucune superposition. Les atlas dédiés Abyss restent la référence, ainsi que les polices et masques techniques. Le traitement conserve les silhouettes d'origine et ne constitue pas un redessin manuel de tous les éléments. Générateur Java et contrôles reproductibles ; Android/desktop utilisent le dérivé au rendu, original au calcul.

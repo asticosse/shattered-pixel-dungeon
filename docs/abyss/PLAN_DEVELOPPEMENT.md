@@ -62,3 +62,7 @@ Refonte par assets réels : trois tours initiales et FX, puis pylône et sept as
 
 ## Alpha.21
 Pylône et sept assaillants redessinés. Prochains lots : héros (six classes, équipements visibles), tuiles des égouts et effets de décor, HUD et menus, inventaire et autres régions. Conserver des assets natifs, pas de pictogrammes sur des sprites génériques.
+
+
+## Alpha.22
+Harmonisation globale via ressources dérivées générées automatiquement au build. Priorité P0 : vérifier sur téléphone le rendu à toutes les échelles, le poids APK et la mémoire GPU, les coutures des atlas, les icônes et les animations. P1 : compléter les vrais redessins individuels (héros, monstres, objets, décors, UI) selon les captures et retours, puis reprendre les chantiers gameplay. Pas de modification des règles ou du camp dans ce lot.

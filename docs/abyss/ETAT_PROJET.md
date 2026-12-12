@@ -108,3 +108,7 @@ Direction HD néo-rétro dark fantasy adulte validée. Les trois constructions p
 
 ## Alpha.21
 Pylône à 3 états graphiques et sept assaillants redessinés en sprites 48×48 natifs, atlas 384×384 avec 56 poses ennemies et 3 états du pylône. Animations moteur repos, marche, attaque, mort. Pylône intact >15 PV, fissuré 1–15, détruit 0. Visuels dark fantasy désaturés. Aucun changement de règles de combat. Les héros et biomes restent d'origine. Validation Android nécessaire.
+
+
+## Alpha.22 — harmonisation globale
+Base alpha.21 commit 355331a, CI 49012899127 réussie. Alpha.22 (959) : génération au build des textures HD dérivées pour sprites de classes, monstres, objets, biomes, HUD, icônes, menus, effets et illustrations ; atlas spécifiques Abyss et masques préservés. TextureCache charge la nouvelle image au lieu de l'ancienne pour le rendu, dimensions logiques/lecture CPU conservées, repli sur original. 83 contrôles Java locaux sur fixtures, compilation APK et rendu Android à vérifier. Pas de redessin individuel de chaque sprite ni de changement du gameplay. iOS garde le repli original. Revue auteur, pas de sous-agent ni SDK Android local.
