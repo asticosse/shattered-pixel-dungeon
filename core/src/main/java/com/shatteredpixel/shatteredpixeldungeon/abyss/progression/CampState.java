@@ -13,7 +13,9 @@ public final class CampState {
     }
     private final Set<String> claims=new LinkedHashSet<>();
     private final int[] levels=new int[Building.values().length];
-    private int bastion,scout;
+    private int bastion,scout,testGrants;
+    public int testGrants(){return testGrants;}
+    public boolean grantTestFragments(){if(testGrants>=5000)return false;testGrants++;return true;}
     public int scout(){return scout;}
     public boolean buyScout(ScoutTalents.Node node){if(!ScoutTalents.canBuy(scout,node,balance()))return false;scout|=node.bit;return true;}
     public int bastion(){return bastion;}
@@ -27,9 +29,9 @@ public final class CampState {
     public int balance(){
         int spent=0;
         for(Building b:Building.values()) for(int i=0;i<level(b);i++)spent+=b.cost(i);
-        return claims.size()-spent-BastionTalents.cost(bastion)-ScoutTalents.cost(scout);
+        return claims.size()+20*testGrants-spent-BastionTalents.cost(bastion)-ScoutTalents.cost(scout);
     }
-    public int revision(){int n=claims.size();for(int l:levels)n+=l;return n+Integer.bitCount(bastion)+Integer.bitCount(scout);}
+    public int revision(){int n=claims.size();for(int l:levels)n+=l;return n+Integer.bitCount(bastion)+Integer.bitCount(scout)+testGrants;}
     public boolean claim(String run,int depth){
         if(depth<2||depth>26||run==null||claims.size()>=100000)return false;
         try{return claims.add(UUID.fromString(run).toString()+":"+depth);}
@@ -42,9 +44,12 @@ public final class CampState {
     public static CampState restore(String[] ids,boolean reserve){return restore(ids,new int[]{reserve?1:0,0,0});}
     public static CampState restore(String[] ids,int[] levels){return restore(ids,levels,0);}
     public static CampState restore(String[] ids,int[] levels,int mask){return restore(ids,levels,mask,0);}
-    public static CampState restore(String[] ids,int[] levels,int mask,int scoutMask){
+    public static CampState restore(String[] ids,int[] levels,int mask,int scoutMask){return restore(ids,levels,mask,scoutMask,0);}
+    public static CampState restore(String[] ids,int[] levels,int mask,int scoutMask,int grants){
         if(ids==null||ids.length>100000||levels==null||levels.length!=Building.values().length)throw new IllegalArgumentException("invalid camp");
         CampState s=new CampState();
+        if(grants<0||grants>5000)throw new IllegalArgumentException("invalid test grants");
+        s.testGrants=grants;
         for(String id:ids){if(id==null)throw new IllegalArgumentException("invalid claim");String[] parts=id.split(":",-1);if(parts.length!=2||!s.claim(parts[0],Integer.parseInt(parts[1])))throw new IllegalArgumentException("invalid claim");}
         for(Building b:Building.values()){
             int level=levels[b.ordinal()];if(level<0||level>2)throw new IllegalArgumentException("invalid level");

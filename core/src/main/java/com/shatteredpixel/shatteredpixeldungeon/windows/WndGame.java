@@ -107,6 +107,20 @@ public class WndGame extends Window {
             });
         }
 
+        if(Dungeon.hero!=null&&Dungeon.hero.isAlive()&&!Dungeon.daily&&!Dungeon.dailyReplay){
+            addButton(new RedButton("Obtenir 5 lvl (test)"){
+                @Override protected void onClick(){
+                    hide();
+                    if(!Dungeon.hero.ready||!Dungeon.hero.isAlive())return;
+                    int before=Dungeon.hero.lvl;
+                    for(int i=0;i<5&&Dungeon.hero.lvl<com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero.MAX_LEVEL;i++){
+                        Dungeon.hero.earnExp(Dungeon.hero.maxExp()-Dungeon.hero.exp,com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfExperience.class);
+                    }
+                    com.shatteredpixel.shatteredpixeldungeon.utils.GLog.i("Test : +%d niveaux.",Dungeon.hero.lvl-before);
+                }
+            });
+        }
+
 		// Main menu
 		addButton(curBtn = new RedButton(Messages.get(this, "menu")) {
 			@Override

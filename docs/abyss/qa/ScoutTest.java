@@ -28,6 +28,11 @@ public class ScoutTest {
         invalid(s.claims(),256);invalid(s.claims(),-1);invalid(s.claims(),EXPLORER.bit);invalid(s.claims(),255);invalid(new String[0],ACCURACY.bit);
         check(CampState.restore(s.claims(),new int[3],s.bastion()).scout()==0);
         check(accuracy(0)==0);check(evasion(0)==0);check(searchRadius(0,true)==0);check(searchRadius(0,false)==0);check(near(trapChance(0,.3f),.3f));check(near(movement(0,1f),1f));
+        CampState debug=new CampState();check(debug.grantTestFragments());check(debug.balance()==20);check(debug.revision()==1);
+        check(debug.buy(CampState.Building.WORKSHOP));check(debug.balance()==17);
+        CampState migrated=CampState.restore(debug.claims(),debug.levels(),debug.bastion(),debug.scout(),debug.testGrants());
+        check(migrated.balance()==17);check(migrated.revision()==2);check(migrated.claims().length==0);
+        check(migrated.grantTestFragments());check(migrated.balance()==37);check(migrated.revision()==3);
         System.out.println(n+" scout checks passed");
     }
 }

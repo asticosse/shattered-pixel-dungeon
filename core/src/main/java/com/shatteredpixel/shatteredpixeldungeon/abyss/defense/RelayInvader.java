@@ -28,6 +28,39 @@ public class RelayInvader extends Mob {
         @Override public String name(){return "Assaillant lourd";}
         @Override public String description(){return "Plus résistant et plus dangereux au contact, mais lent.";}
     }
+    public static class Saboteur extends RelayInvader {
+        { spriteClass=com.shatteredpixel.shatteredpixeldungeon.sprites.ThiefSprite.class; HP=HT=7; }
+        @Override public String name(){return "Saboteur";}
+        @Override public String description(){return "Neutralise les tours dans un rayon de 2 cases tant qu'il est vivant.";}
+    }
+    public static class Charger extends RelayInvader {
+        { spriteClass=com.shatteredpixel.shatteredpixeldungeon.sprites.SkeletonSprite.class; HP=HT=8; baseSpeed=0.8f; }
+        private int prepared=-1;
+        @Override public String name(){return "Bélier";}
+        @Override public String description(){return "Prépare sa charge pendant un tour avant de frapper sa cible pour 5 dégâts de base. Éloignez-vous ou éliminez-le.";}
+        @Override public int damageRoll(){return 5;}
+        @Override protected boolean doAttack(Char enemy){
+            if(prepared!=enemy.id()){
+                prepared=enemy.id();
+                GLog.w("Le bélier prépare sa charge !");
+                spend(TICK);return true;
+            }
+            prepared=-1;
+            return super.doAttack(enemy);
+        }
+        @Override protected Char chooseEnemy(){
+            Char e=super.chooseEnemy();
+            if(e==null||e.id()!=prepared||!Dungeon.level.adjacent(pos,e.pos))prepared=-1;
+            return e;
+        }
+        @Override public void storeInBundle(com.watabou.utils.Bundle b){super.storeInBundle(b);b.put("abyss_charge",prepared);}
+        @Override public void restoreFromBundle(com.watabou.utils.Bundle b){super.restoreFromBundle(b);prepared=b.contains("abyss_charge")?b.getInt("abyss_charge"):-1;}
+    }
+    public static class Protector extends RelayInvader {
+        { spriteClass=com.shatteredpixel.shatteredpixeldungeon.sprites.SlimeSprite.class; HP=HT=12; baseSpeed=0.8f; }
+        @Override public String name(){return "Protecteur";}
+        @Override public String description(){return "Réduit de 2 les dégâts des balistes sur les autres assaillants à une case (minimum 1).";}
+    }
     @Override public String name() { return "Assaillant du relais"; }
     @Override public String description() { return "Cherche à détruire le relais et attaque le héros à proximité."; }
     @Override public int damageRoll() { return 2; }

@@ -83,7 +83,7 @@ public class RelayLever extends NPC {
         String launch = "Lancer les vagues";
         String status = "Matériaux : " + budget.remaining() + "/" + budget.total() + ". Relais : " + s.relayHp()
                 + "/30 PV. Vague : " + s.wave() + "/3. Ennemis : " + (s.pending()+s.activeCount())
-                + (Dungeon.depth>=2?". Assaillants rapides et lourds possibles.":"") + " Chaque action de construction consomme un tour.";
+                + ". Assaillants spécialisés possibles." + " Chaque action de construction consomme un tour.";
         GameScene.show(new WndOptions("Défense du relais", status,
                 launch, "Construire", "Démonter", "Réparer le relais", "Fermer") {
             @Override protected boolean enabled(int index) {
@@ -282,8 +282,9 @@ public class RelayLever extends NPC {
         if(s==null||!s.rewardAvailable())return;
         Level l=Dungeon.level;
         int w=l.width(),left=Math.min(spawnA%w,spawnB%w),right=Math.max(spawnA%w,spawnB%w);
-        for(int y=l.exit()/w+1;y>=spawnA/w;y--)for(int x=left;x<=right;x++){
+        for(int radius=1;radius<=Math.max(w,l.height());radius++)for(int y=spawnA/w;y<=l.exit()/w+1;y++)for(int x=left;x<=right;x++){
             int c=y*w+x;
+            if(l.distance(pos,c)!=radius)continue;
             if(!l.insideMap(c)||!l.passable[c]||l.pit[c]||l.solid[c]||c==l.exit()||c==spawnA||c==spawnB||c==pos||
                 l.heaps.get(c)!=null||l.traps.get(c)!=null||l.plants.get(c)!=null||Actor.findChar(c)!=null)continue;
             com.shatteredpixel.shatteredpixeldungeon.items.Heap heap=l.drop(new com.shatteredpixel.shatteredpixeldungeon.items.Gold(50+25*Dungeon.depth),c);
@@ -350,8 +351,15 @@ public class RelayLever extends NPC {
         int cell = free(first) ? first : (free(second) ? second : -1);
         if (cell < 0) return;
         WaveRoster.Kind kind=WaveRoster.kind(Dungeon.depth,s.wave(),s.nextSpawnOrdinal());
-        RelayInvader mob=kind==WaveRoster.Kind.SWIFT?new RelayInvader.Swift()
-                :kind==WaveRoster.Kind.GUARD?new RelayInvader.Guard():new RelayInvader();
+        RelayInvader mob;
+        switch(kind){
+            case SWIFT:mob=new RelayInvader.Swift();break;
+            case GUARD:mob=new RelayInvader.Guard();break;
+            case SABOTEUR:mob=new RelayInvader.Saboteur();break;
+            case CHARGER:mob=new RelayInvader.Charger();break;
+            case PROTECTOR:mob=new RelayInvader.Protector();break;
+            default:mob=new RelayInvader();
+        }
         mob.pos = cell;
         GameScene.add(mob, 1f);
         if (s.spawn(mob.id())) {
@@ -367,6 +375,9 @@ public class RelayLever extends NPC {
         for (int cell : budget.cells()) {
             if (Dungeon.level.abyssRelay.phase() != WaveState.Phase.ACTIVE) break;
             if (!Dungeon.level.insideMap(cell)) continue;
+            boolean jammed=false;
+            for(Mob mob:Dungeon.level.mobs)if(mob instanceof RelayInvader.Saboteur&&mob.isAlive()&&Dungeon.level.distance(cell,mob.pos)<=2){jammed=true;break;}
+            if(jammed)continue;
             DefenseBudget.Kind kind = budget.kindAt(cell);
             if (kind == DefenseBudget.Kind.BALLISTA && Dungeon.level.map[cell] == Terrain.STATUE_SP) {
                 RelayInvader target = null;
@@ -381,7 +392,11 @@ public class RelayLever extends NPC {
                         target = (RelayInvader) mob;
                     }
                 }
-                if (target != null) target.damage(ClassDefenseTalents.ballistaDamage(BastionTalents.ballistaDamage(talents())), this);
+                if (target != null) {
+                    int damage=ClassDefenseTalents.ballistaDamage(BastionTalents.ballistaDamage(talents()));
+                    for(Mob mob:Dungeon.level.mobs)if(mob instanceof RelayInvader.Protector&&mob!=target&&mob.isAlive()&&Dungeon.level.distance(target.pos,mob.pos)<=1){damage=Math.max(1,damage-2);break;}
+                    target.damage(damage,this);
+                }
             } else if (kind == DefenseBudget.Kind.FROST && Dungeon.level.map[cell] == Terrain.PEDESTAL) {
                 for (Mob mob : Dungeon.level.mobs) {
                     if (mob instanceof RelayInvader && mob.isAlive() && Dungeon.level.distance(cell, mob.pos) <= ClassDefenseTalents.frostRadius(BastionTalents.frostRadius(talents())))

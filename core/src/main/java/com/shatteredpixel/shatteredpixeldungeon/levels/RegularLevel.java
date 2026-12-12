@@ -780,7 +780,7 @@ public abstract class RegularLevel extends Level {
 			if (room == null){
 				return -1;
 			}
-			if (room != roomEntrance) {
+			if (room != roomEntrance && !(room instanceof com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.exit.RelayExitRoom)) {
 				int pos = pointToCell(room.random());
 				if (passable[pos] && !solid[pos]
 						&& pos != exit()

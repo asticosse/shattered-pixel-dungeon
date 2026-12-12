@@ -21,6 +21,7 @@ public class RelayExitRoom extends ExitRoom {
     @Override public boolean canPlaceWater(Point p) { return false; }
     @Override public boolean canPlaceGrass(Point p) { return false; }
     @Override public boolean canPlaceTrap(Point p) { return false; }
+    @Override public boolean canPlaceItem(Point p,Level l){return false;}
 
     @Override public void paint(Level level) {
         Painter.fill(level, this, Terrain.WALL);
