@@ -49,3 +49,7 @@ Bastion permanent, monnaie fragments partagée avec bâtiments. Deux talents com
 
 ## Alpha.12
 Éclaireur : coût chemin 18 fragments, maximum compatible 25. Précision +2 score, vigilance +1 esquive, recherche volontaire +1 rayon, pièges +10 points de probabilité passive, explorateur +1 rayon passif, pas léger +5% vitesse, réflexes +2 esquive, voltigeur +15 points vitesse. Choix final exclusif, valeurs provisoires. Ne pas modifier le champ visuel ni la génération de cartes.
+
+
+## Alpha.13–14.1
+Décisions utilisateur : fin des trois vagues obligatoire même si pylône détruit ; escalier seul en cas de perte du pylône, coffre en cas de succès intact. Suppression du retry. Accès technique direct pour tests, grille de portée sans fenêtre de confirmation centrale, explication fragments au camp. Première spécialisation des six arbres de classe (12 talents existants enrichis, points acquis préservés). Choix provisoires développeur : récompense 50+25×étage or, accès technique uniquement avant lancement, double toucher pour construire, disparition des obstacles et séparation du givre des runes. Ancien ralentissement générique antérieur à alpha.14.1 peut expirer normalement. Trois propositions tactiques à arbitrer : intentions, commandes actives, ennemis spécialisés.
