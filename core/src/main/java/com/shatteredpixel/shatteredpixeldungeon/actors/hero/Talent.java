@@ -491,7 +491,9 @@ public enum Talent {
 				return Messages.get(this, name() + ".desc") + "\n\n" + metaDesc;
 			}
 		}
-		return Messages.get(this, name() + ".desc");
+		String original=Messages.get(this,name()+".desc");
+        String extra=com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ClassDefenseTalents.extra(this);
+        return extra.isEmpty()||metamorphed?original:original+"\n\n"+extra;
 	}
 
 	public static void onTalentUpgraded( Hero hero, Talent talent ){

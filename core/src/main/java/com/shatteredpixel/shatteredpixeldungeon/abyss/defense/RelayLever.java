@@ -49,7 +49,7 @@ public class RelayLever extends NPC {
     @Override public void damage(int amount, Object source) {
         WaveState s = Dungeon.level.abyssRelay;
         if (s == null || !(source instanceof RelayInvader) || amount <= 0) return;
-        if (s.damageRelay(amount)) {
+        if (s.damageRelay(ClassDefenseTalents.relayMitigation(ClassDefenseTalents.relayDamage(amount)))) {
             HP = Math.max(1, s.relayHp());
             if (!s.intact()) GLog.w("Pylône détruit ! Les tours sont hors service. Terminez les vagues sans coffre bonus.");
         }
@@ -124,13 +124,13 @@ public class RelayLever extends NPC {
     }
     private void repairMenu() {
         if(!canRepair()) return;
-        int gain=Math.min(BastionTalents.repair(talents()),WaveState.MAX_HP-Dungeon.level.abyssRelay.relayHp());
+        int gain=Math.min(ClassDefenseTalents.repair(BastionTalents.repair(talents())),WaveState.MAX_HP-Dungeon.level.abyssRelay.relayHp());
         GameScene.show(new WndOptions("Réparer le relais","Restaurer "+gain+" PV pour 1 matériau et 1 tour.",
                 "Réparer","Annuler") {
             @Override protected void onSelect(int i) {
                 if(i==0 && canRepair() && budget.spend(1)) {
                     WaveState s=Dungeon.level.abyssRelay;
-                    s.repairRelay(BastionTalents.repair(talents())); HP=s.relayHp();
+                    s.repairRelay(ClassDefenseTalents.repair(BastionTalents.repair(talents()))); HP=s.relayHp();
                     GLog.i("Relais réparé : %d/30 PV.", HP);
                     Dungeon.hero.spendAndNext(1f);
                 }
@@ -204,7 +204,7 @@ public class RelayLever extends NPC {
         int w=l.width();
         int left=Math.min(spawnA%w,spawnB%w),right=Math.max(spawnA%w,spawnB%w);
         int top=spawnA/w,bottom=l.exit()/w+1;
-        int range=kind==DefenseBudget.Kind.BALLISTA?BastionTalents.ballistaRange(talents()):BastionTalents.frostRadius(talents());
+        int range=kind==DefenseBudget.Kind.BALLISTA?ClassDefenseTalents.ballistaRange(BastionTalents.ballistaRange(talents())):ClassDefenseTalents.frostRadius(BastionTalents.frostRadius(talents()));
         for(int y=top;y<=bottom;y++)for(int x=left;x<=right;x++){
             int c=y*w+x;
             if(!l.insideMap(c)||!l.heroFOV[c])continue;
@@ -354,22 +354,22 @@ public class RelayLever extends NPC {
             DefenseBudget.Kind kind = budget.kindAt(cell);
             if (kind == DefenseBudget.Kind.BALLISTA && Dungeon.level.map[cell] == Terrain.STATUE_SP) {
                 RelayInvader target = null;
-                int best = BastionTalents.ballistaRange(talents())+1;
+                int best = ClassDefenseTalents.ballistaRange(BastionTalents.ballistaRange(talents()))+1;
                 for (Mob mob : Dungeon.level.mobs) {
                     if (!(mob instanceof RelayInvader) || !mob.isAlive()) continue;
                     int distance = Dungeon.level.distance(cell, mob.pos);
-                    if (distance > BastionTalents.ballistaRange(talents()) || distance > best) continue;
+                    if (distance > ClassDefenseTalents.ballistaRange(BastionTalents.ballistaRange(talents())) || distance > best) continue;
                     if (new Ballistica(cell, mob.pos, Ballistica.PROJECTILE).collisionPos != mob.pos) continue;
                     if (target == null || distance < best || mob.id() < target.id()) {
                         best = distance;
                         target = (RelayInvader) mob;
                     }
                 }
-                if (target != null) target.damage(BastionTalents.ballistaDamage(talents()), this);
+                if (target != null) target.damage(ClassDefenseTalents.ballistaDamage(BastionTalents.ballistaDamage(talents())), this);
             } else if (kind == DefenseBudget.Kind.FROST && Dungeon.level.map[cell] == Terrain.PEDESTAL) {
                 for (Mob mob : Dungeon.level.mobs) {
-                    if (mob instanceof RelayInvader && mob.isAlive() && Dungeon.level.distance(cell, mob.pos) <= BastionTalents.frostRadius(talents()))
-                        Buff.prolong(mob, Slow.class, BastionTalents.frostDuration(talents()));
+                    if (mob instanceof RelayInvader && mob.isAlive() && Dungeon.level.distance(cell, mob.pos) <= ClassDefenseTalents.frostRadius(BastionTalents.frostRadius(talents())))
+                        Buff.prolong(mob, Slow.class, ClassDefenseTalents.frostDuration(BastionTalents.frostDuration(talents())));
                 }
             }
         }

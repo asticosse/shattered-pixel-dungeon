@@ -72,3 +72,7 @@ Alpha.11 publiée et signée, CI 48990454367 réussie. Éclaireur : 8 talents pe
 
 ## Alpha.13
 Nouvelle règle : destruction irréversible du pylône, tours inactives, ennemis restent et vagues continuent, victoire ouvre escalier même si pylône détruit, coffre uniquement si intact (or 50+25*profondeur), claim et coffre dans même bundle de niveau. Codec v2, migration anciennes défaites/victoires (pas de coffre rétroactif). Bouton technique menu pause avant première vague uniquement, téléportation sur case sûre adjacente. Placement par double sélection, grille persistante et zone bleue, aucun dialogue central, annulation Retour. Explication fragments au camp. Tests moteur à faire. Refonte des arbres des classes originales et Gardien non traités dans ce lot.
+
+
+## Alpha.14
+Première spécialisation des six arbres de classe originaux : 12 talents existants enrichis, sans modifier leurs identifiants/rangs/allocations, descriptions françaises supplémentaires. Guerrier garde, mage runes, voleur interception/mobilité, chasseresse balistes, duelliste mêlée, clerc réparation/protection. Cumul avec Bastion, pas d'effet sur les autres classes par métamorphose. Effets provisoires. Ne constitue pas refonte complète de tous les talents. Tests ClassDefenseTest et CI à vérifier.

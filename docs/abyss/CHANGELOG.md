@@ -69,3 +69,7 @@ Arbre Éclaireur et effets exploration/mobilité, profil v4, menu de sélection 
 
 ## 0.1.0-alpha.13
 Défense sans retry, coffre si pylône intact, poursuite des vagues si détruit, accès technique, grille et confirmation directe sur carte, aide fragments. Code 949.
+
+
+## 0.1.0-alpha.14
+Douze talents de classe enrichis d'effets propres à la défense. Description en jeu, compatibilité des points acquis. Code 950.

@@ -88,3 +88,7 @@ Vérifier achats partagés, exclusivité, migration v3, snapshot, recherche volo
 
 ## Alpha.13
 Tester destruction à chaque vague, sauvegarde/reprise, absence de tirs et ralentissement nouveau, ciblage héros, escalier jusqu'à dernière élimination, coffre unique, ancien format, grille (annulation/zoom/tap différent/tap identique), bouton test et absence en quotidienne, génération des fragments. Pas de test mobile à ce stade.
+
+
+## Alpha.14
+Tester les six classes avec points 0/1/2, absence de bonus classe étrangère, cumul Bastion, précision des descriptions, héros en mêlée et à distance, pylône détruit, sauvegarde ancienne. ClassDefenseTest isolé (42 contrôles). Test moteur sur appareil requis.

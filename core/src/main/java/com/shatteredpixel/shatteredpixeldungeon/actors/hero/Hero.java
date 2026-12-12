@@ -770,7 +770,7 @@ public class Hero extends Char {
 
 		speed = AscensionChallenge.modifyHeroSpeed(speed);
 		
-		return PactRules.speed(abyssPact,ScoutTalents.movement(abyssScout,speed));
+		return PactRules.speed(abyssPact,com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ClassDefenseTalents.movement(this,ScoutTalents.movement(abyssScout,speed)));
 		
 	}
 
@@ -1569,6 +1569,7 @@ public class Hero extends Char {
 		}
 
 		damage = Talent.onAttackProc( this, enemy, damage );
+        if(damage>0)damage+=com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ClassDefenseTalents.attackBonus(this,enemy,!(wep instanceof MissileWeapon)&&Dungeon.level.adjacent(pos,enemy.pos));
 
 		if (wep != null) {
 			damage = wep.proc( this, enemy, damage );
@@ -1621,6 +1622,7 @@ public class Hero extends Char {
 	
 	@Override
 	public int defenseProc( Char enemy, int damage ) {
+        damage=com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ClassDefenseTalents.defense(this,enemy,damage);
 		
 		if (damage > 0 && subClass == HeroSubClass.BERSERKER){
 			Berserk berserk = Buff.affect(this, Berserk.class);
