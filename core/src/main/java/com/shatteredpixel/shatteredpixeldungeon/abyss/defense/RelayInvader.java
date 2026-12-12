@@ -39,10 +39,12 @@ public class RelayInvader extends Mob {
         @Override public String name(){return "Bélier";}
         @Override public String description(){return "Prépare sa charge pendant un tour avant de frapper sa cible pour 5 dégâts de base. Éloignez-vous ou éliminez-le.";}
         @Override public int damageRoll(){return 5;}
+        @Override public boolean charging(){return prepared>=0;}
         @Override protected boolean doAttack(Char enemy){
             if(prepared!=enemy.id()){
                 prepared=enemy.id();
                 GLog.w("Le bélier prépare sa charge !");
+                if(sprite!=null)sprite.showStatus(0xffaa44,"CHARGE !");
                 spend(TICK);return true;
             }
             prepared=-1;
@@ -63,6 +65,18 @@ public class RelayInvader extends Mob {
     }
     @Override public String name() { return "Assaillant du relais"; }
     @Override public String description() { return "Cherche à détruire le relais et attaque le héros à proximité."; }
+    public boolean charging(){return false;}
+    public String tacticalIntent(){
+        WaveState wave=Dungeon.level.abyssRelay;
+        boolean heroTarget=wave!=null&&!wave.intact()||Dungeon.hero!=null&&Dungeon.hero.isAlive()&&Dungeon.hero.invisible<=0&&Dungeon.level.adjacent(pos,Dungeon.hero.pos);
+        String target=heroTarget?"le héros":"le pylône";
+        if(charging())return "charge préparée, attaque prévue si la cible reste à portée";
+        if(this instanceof Saboteur)return "neutralise les tours à 2 cases et poursuit "+target;
+        if(this instanceof Protector)return "protège les alliés proches et poursuit "+target;
+        if(this instanceof Charger)return "cherche à charger "+target;
+        return "poursuit "+target;
+    }
+    @Override public String info(){return super.info()+"\n\nIntention : "+tacticalIntent()+".";}
     @Override public int damageRoll() { return 2; }
     @Override public int attackSkill(Char target) { return 8; }
     @Override public float spawningWeight() { return 0; }

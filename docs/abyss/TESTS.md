@@ -100,3 +100,7 @@ Vérifier destruction du pylône avec balistes bloquantes, rune active, ralentis
 
 ## Alpha.15
 Vérifier sur Android : les six classes et les sous-classes, descriptions, effets par point et conditions, anciens talents, tier 4 inchangé. Tester saboteur près/loin des tours, bélier préparation/sauvegarde, protecteur près/loin, coffre adjacent ou repli, nouvelle génération des salles, +20 fragments répétés et reprise, +5 niveaux et plafond, points de talents attribués, daily sans bouton. Tests isolés étendus pour roster et crédits de test. Aucune revue indépendante.
+
+
+## Alpha.16
+Vérifier sur téléphone : choix cible/double toucher, changement cible, annulation, zéro cible, obstacle, sabotage, protecteur, rayon de givre, coût tour, recharge exacte sur quatre ticks actifs et sauvegarde/reprise, destruction pylône, dernier ennemi éliminé par ordre, descriptions et marqueur charge. Tests isolés CommandStateTest. Pas de revue indépendante.

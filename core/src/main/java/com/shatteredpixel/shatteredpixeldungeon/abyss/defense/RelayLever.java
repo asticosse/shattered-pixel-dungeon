@@ -25,6 +25,7 @@ import com.watabou.utils.Bundle;
 public class RelayLever extends NPC {
     private int spawnA = -1, spawnB = -1;
     private boolean alternate;
+    private CommandState commands=new CommandState();
     private int talents(){return Dungeon.hero==null?0:Dungeon.hero.abyssBastion;}
     private DefenseBudget budget = new DefenseBudget();
     {
@@ -83,14 +84,15 @@ public class RelayLever extends NPC {
         String launch = "Lancer les vagues";
         String status = "Matériaux : " + budget.remaining() + "/" + budget.total() + ". Relais : " + s.relayHp()
                 + "/30 PV. Vague : " + s.wave() + "/3. Ennemis : " + (s.pending()+s.activeCount())
-                + ". Assaillants spécialisés possibles." + " Chaque action de construction consomme un tour.";
+                + ". Ordres : "+(commands.remaining()==0?"prêts":commands.remaining()+" tour(s) de recharge")+". Assaillants spécialisés possibles." + " Chaque action de construction consomme un tour.";
         GameScene.show(new WndOptions("Défense du relais", status,
-                launch, "Construire", "Démonter", "Réparer le relais", "Fermer") {
+                launch, "Construire", "Démonter", "Réparer le relais", "Commander les tours", "Menaces visibles", "Fermer") {
             @Override protected boolean enabled(int index) {
                 if (index == 0) return ExitDefenseRules.canPull(s);
                 if (index == 1) return budget.remaining() >= DefenseBudget.Kind.FROST.cost;
                 if (index == 2) return budget.cells().length>0 && s.phase()!=WaveState.Phase.ACTIVE;
                 if (index == 3) return canRepair();
+                if (index == 4) return commandReady()&&budget.cells().length>0;
                 return true;
             }
             @Override protected void onSelect(int index) {
@@ -99,8 +101,121 @@ public class RelayLever extends NPC {
                 else if (index == 1) constructionMenu();
                 else if (index == 2) selectDismantle();
                 else if (index == 3) repairMenu();
+                else if (index == 4) commandMenu();
+                else if (index == 5) threatMenu();
             }
         });
+    }
+
+    private boolean commandReady(){
+        if(!available())return false;
+        WaveState s=Dungeon.level.abyssRelay;
+        return commands.available(s.phase()==WaveState.Phase.ACTIVE,s.intact());
+    }
+    private boolean operational(int cell,DefenseBudget.Kind kind){
+        Level l=Dungeon.level;
+        if(!l.insideMap(cell)||budget.kindAt(cell)!=kind||l.map[cell]!=(kind.blocks?Terrain.STATUE_SP:Terrain.PEDESTAL))return false;
+        for(Mob mob:l.mobs)if(mob instanceof RelayInvader.Saboteur&&mob.isAlive()&&l.distance(cell,mob.pos)<=2)return false;
+        return true;
+    }
+    private int ballistaRange(){return ClassDefenseTalents.ballistaRange(BastionTalents.ballistaRange(talents()));}
+    private int ballistaDamage(){return ClassDefenseTalents.ballistaDamage(BastionTalents.ballistaDamage(talents()));}
+    private int frostRadius(){return ClassDefenseTalents.frostRadius(BastionTalents.frostRadius(talents()));}
+    private int frostDuration(){return ClassDefenseTalents.frostDuration(BastionTalents.frostDuration(talents()));}
+    private boolean canShoot(int cell,RelayInvader target){
+        return operational(cell,DefenseBudget.Kind.BALLISTA)&&target.isAlive()&&
+            Dungeon.level.distance(cell,target.pos)<=ballistaRange()&&
+            new Ballistica(cell,target.pos,Ballistica.PROJECTILE).collisionPos==target.pos;
+    }
+    private int protectedDamage(RelayInvader target,int damage){
+        for(Mob mob:Dungeon.level.mobs)if(mob instanceof RelayInvader.Protector&&mob!=target&&mob.isAlive()&&Dungeon.level.distance(target.pos,mob.pos)<=1)return Math.max(1,damage-2);
+        return damage;
+    }
+    private ArrayList<RelayInvader> visibleInvaders(){
+        ArrayList<RelayInvader> result=new ArrayList<>();
+        Level l=Dungeon.level;
+        for(Mob mob:l.mobs)if(mob instanceof RelayInvader&&mob.isAlive()&&l.insideMap(mob.pos)&&l.heroFOV[mob.pos]&&mob.invisible<=0)result.add((RelayInvader)mob);
+        return result;
+    }
+    private int shots(RelayInvader target){
+        int count=0;for(int c:budget.cells())if(canShoot(c,target))count++;return count;
+    }
+    private ArrayList<RelayInvader> surgeTargets(){
+        ArrayList<RelayInvader> targets=new ArrayList<>();
+        for(RelayInvader mob:visibleInvaders())for(int c:budget.cells())
+            if(operational(c,DefenseBudget.Kind.FROST)&&Dungeon.level.distance(c,mob.pos)<=CommandState.surgeRadius(frostRadius())){targets.add(mob);break;}
+        return targets;
+    }
+    private void commandMenu(){
+        if(!commandReady())return;
+        boolean volley=false;for(RelayInvader mob:visibleInvaders())if(shots(mob)>0){volley=true;break;}
+        final boolean canVolley=volley,canSurge=!surgeTargets().isEmpty();
+        GameScene.show(new WndOptions("Ordres tactiques","1 tour du héros, aucun matériau. Recharge commune : 4 tours du relais. Les tours sabotées ne répondent pas.",
+            "Tir concentré","Onde de givre","Annuler"){
+            @Override protected boolean enabled(int i){return i==0?canVolley:i!=1||canSurge;}
+            @Override protected void onSelect(int i){
+                if(!commandReady())return;
+                if(i==0)selectVolley();
+                if(i==1)surge();
+            }
+        });
+    }
+    private void selectVolley(){
+        if(!commandReady())return;
+        GameScene.selectCell(new CellSelector.Listener(){
+            private int selected=-1;
+            @Override public boolean keepSelecting(){return true;}
+            @Override public String prompt(){return "Tir concentré : touchez un ennemi, puis retouchez-le pour confirmer.";}
+            @Override public void onSelect(Integer cell){
+                GameScene.clearAbyssGrid();
+                if(cell==null)return;
+                if(!commandReady()){GameScene.ready();return;}
+                Char ch=Actor.findChar(cell);
+                if(!(ch instanceof RelayInvader)||!visibleInvaders().contains(ch)||shots((RelayInvader)ch)==0){
+                    selected=-1;GLog.w("Aucune baliste opérationnelle ne peut atteindre cette cible.");drawVolleyTargets();return;
+                }
+                RelayInvader mob=(RelayInvader)ch;
+                if(selected==cell){GameScene.ready();volley(mob);return;}
+                selected=cell;drawVolleyTargets();
+                GameScene.abyssGridCell(cell,0xfff7cf71,true);
+                GLog.i("%s : %d tir(s) supplémentaire(s), dégâts par tir %d. Retouchez pour confirmer.",mob.name(),shots(mob),protectedDamage(mob,ballistaDamage()));
+            }
+        });
+        drawVolleyTargets();
+    }
+    private void drawVolleyTargets(){
+        for(RelayInvader mob:visibleInvaders())if(shots(mob)>0)GameScene.abyssGridCell(mob.pos,0xff69c8ff,true);
+    }
+    private void volley(RelayInvader target){
+        if(!commandReady()||!visibleInvaders().contains(target))return;
+        ArrayList<Integer> cells=new ArrayList<>();
+        for(int cell:budget.cells())if(canShoot(cell,target))cells.add(cell);
+        if(!commands.use(true,true,cells.size()))return;
+        for(int cell:cells){
+            if(!target.isAlive()||!canShoot(cell,target)||Dungeon.level.abyssRelay.phase()!=WaveState.Phase.ACTIVE)break;
+            GameScene.checkedCell(target.pos,cell);
+            target.damage(protectedDamage(target,CommandState.focusedDamage(ballistaDamage())),this);
+        }
+        GLog.i("Tir concentré ! Recharge des ordres : %d.",commands.remaining());
+        Dungeon.hero.spendAndNext(1f);
+    }
+    private void surge(){
+        if(!commandReady())return;
+        ArrayList<RelayInvader> targets=surgeTargets();
+        if(!commands.use(true,true,targets.size()))return;
+        for(RelayInvader mob:targets){
+            Buff.prolong(mob,RelayFrost.class,CommandState.surgeDuration(frostDuration()));
+            GameScene.checkedCell(mob.pos,pos);
+        }
+        GLog.i("Onde de givre : %d ennemi(s) ralentis. Recharge : %d.",targets.size(),commands.remaining());
+        Dungeon.hero.spendAndNext(1f);
+    }
+    private void threatMenu(){
+        if(!available())return;
+        StringBuilder text=new StringBuilder("Intentions selon la situation actuelle, susceptibles de changer après votre action.");
+        for(RelayInvader mob:visibleInvaders())text.append("\n\n").append(mob.name()).append(" — ").append(mob.HP).append(" PV : ").append(mob.tacticalIntent());
+        if(visibleInvaders().isEmpty())text.append("\nAucun assaillant visible.");
+        GameScene.show(new WndOptions("Menaces visibles",text.toString(),"Fermer"));
     }
 
     private void constructionMenu() {
@@ -332,6 +447,7 @@ public class RelayLever extends NPC {
                     GLog.i("Vague %d/3.", s.wave());
                 }
                 if (s.phase() == WaveState.Phase.ACTIVE) {
+                    commands.tick();
                     if (s.tick()) spawn(s);
                     if(s.intact())fireDefenses();
                 }
@@ -392,11 +508,7 @@ public class RelayLever extends NPC {
                         target = (RelayInvader) mob;
                     }
                 }
-                if (target != null) {
-                    int damage=ClassDefenseTalents.ballistaDamage(BastionTalents.ballistaDamage(talents()));
-                    for(Mob mob:Dungeon.level.mobs)if(mob instanceof RelayInvader.Protector&&mob!=target&&mob.isAlive()&&Dungeon.level.distance(target.pos,mob.pos)<=1){damage=Math.max(1,damage-2);break;}
-                    target.damage(damage,this);
-                }
+                if (target != null) target.damage(protectedDamage(target,ballistaDamage()),this);
             } else if (kind == DefenseBudget.Kind.FROST && Dungeon.level.map[cell] == Terrain.PEDESTAL) {
                 for (Mob mob : Dungeon.level.mobs) {
                     if (mob instanceof RelayInvader && mob.isAlive() && Dungeon.level.distance(cell, mob.pos) <= ClassDefenseTalents.frostRadius(BastionTalents.frostRadius(talents())))
@@ -411,6 +523,7 @@ public class RelayLever extends NPC {
         bundle.put("abyss_spawn_a", spawnA);
         bundle.put("abyss_spawn_b", spawnB);
         bundle.put("abyss_alternate", alternate);
+        bundle.put("abyss_commands",commands.remaining());
         bundle.put("abyss_builds", budget.encode());
     }
     @Override public void restoreFromBundle(Bundle bundle) {
@@ -418,6 +531,7 @@ public class RelayLever extends NPC {
         spawnA = bundle.contains("abyss_spawn_a") ? bundle.getInt("abyss_spawn_a") : -1;
         spawnB = bundle.contains("abyss_spawn_b") ? bundle.getInt("abyss_spawn_b") : -1;
         alternate = bundle.getBoolean("abyss_alternate");
+        commands=CommandState.restore(bundle.getInt("abyss_commands"));
         budget = bundle.contains("abyss_builds") ? DefenseBudget.decode(bundle.getString("abyss_builds")) : new DefenseBudget();
     }
 }

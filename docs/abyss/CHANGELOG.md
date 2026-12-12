@@ -81,3 +81,7 @@ Désactivation physique des constructions et suppression immédiate du givre pro
 
 ## 0.1.0-alpha.15
 90 nouveaux effets de talents, 3 ennemis spécialisés, coffre près du pylône, exclusion du loot généré dans la salle, outils de test +20 fragments/+5 niveaux. Code 952.
+
+
+## 0.1.0-alpha.16
+Tir concentré, onde de givre, recharge sauvegardée, information des intentions, marqueur de charge. Code 953.

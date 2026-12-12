@@ -57,3 +57,7 @@ Décisions utilisateur : fin des trois vagues obligatoire même si pylône détr
 
 ## Alpha.15
 Le coffre privilégie une case libre adjacente, sinon la case disponible la plus proche ; ne supprime pas les objets existants. Exclure les salles du pylône de la génération standard d'objets, sans réduire le nombre global. Outils de test permanents dans cette alpha : compteur séparé de crédits de test, utilisables pour les achats ; ne pas assimiler à des fragments trouvés en jeu. +5 niveaux via earnExp, plafond 30. 66 talents de base et 36 sous-classe dotés d'un effet lié à la défense. Les talents d'armure restent à traiter. Valeurs provisoires.
+
+
+## Alpha.16
+Ordres tactiques accessibles à proximité du pylône : deux ordres partageant une recharge de 4 ticks actifs, pas de dépense de matériaux, coût 1 tour. Première version des intentions : information descriptive selon la situation, pas de prédiction garantie de case suivante. Valeurs provisoires.
