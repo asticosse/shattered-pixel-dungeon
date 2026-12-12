@@ -13,6 +13,9 @@ public final class CampState {
     }
     private final Set<String> claims=new LinkedHashSet<>();
     private final int[] levels=new int[Building.values().length];
+    private int bastion;
+    public int bastion(){return bastion;}
+    public boolean buyTalent(BastionTalents.Node node){if(!BastionTalents.canBuy(bastion,node,balance()))return false;bastion|=node.bit;return true;}
     public int level(Building b){return levels[b.ordinal()];}
     public int nextCost(Building b){return b.cost(level(b));}
     public boolean reserve(){return reserveBonus()>0;}
@@ -22,9 +25,9 @@ public final class CampState {
     public int balance(){
         int spent=0;
         for(Building b:Building.values()) for(int i=0;i<level(b);i++)spent+=b.cost(i);
-        return claims.size()-spent;
+        return claims.size()-spent-BastionTalents.cost(bastion);
     }
-    public int revision(){int n=claims.size();for(int l:levels)n+=l;return n;}
+    public int revision(){int n=claims.size();for(int l:levels)n+=l;return n+Integer.bitCount(bastion);}
     public boolean claim(String run,int depth){
         if(depth<2||depth>26||run==null||claims.size()>=100000)return false;
         try{return claims.add(UUID.fromString(run).toString()+":"+depth);}
@@ -35,7 +38,8 @@ public final class CampState {
     public String[] claims(){return claims.toArray(new String[0]);}
     public int[] levels(){return levels.clone();}
     public static CampState restore(String[] ids,boolean reserve){return restore(ids,new int[]{reserve?1:0,0,0});}
-    public static CampState restore(String[] ids,int[] levels){
+    public static CampState restore(String[] ids,int[] levels){return restore(ids,levels,0);}
+    public static CampState restore(String[] ids,int[] levels,int mask){
         if(ids==null||ids.length>100000||levels==null||levels.length!=Building.values().length)throw new IllegalArgumentException("invalid camp");
         CampState s=new CampState();
         for(String id:ids){if(id==null)throw new IllegalArgumentException("invalid claim");String[] parts=id.split(":",-1);if(parts.length!=2||!s.claim(parts[0],Integer.parseInt(parts[1])))throw new IllegalArgumentException("invalid claim");}
@@ -43,6 +47,8 @@ public final class CampState {
             int level=levels[b.ordinal()];if(level<0||level>2)throw new IllegalArgumentException("invalid level");
             for(int i=0;i<level;i++)if(!s.buy(b))throw new IllegalArgumentException("invalid purchase");
         }
+        if(!BastionTalents.valid(mask))throw new IllegalArgumentException("invalid talents");
+        for(BastionTalents.Node n:BastionTalents.Node.values())if(BastionTalents.has(mask,n)&&!s.buyTalent(n))throw new IllegalArgumentException("invalid talent purchase");
         return s;
     }
 }

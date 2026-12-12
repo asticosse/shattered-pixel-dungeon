@@ -12,9 +12,9 @@ public final class CampProfile {
         try {
             Bundle b=FileUtils.bundleFromFile(file);
             int schema=b.getInt("schema");
-            if(schema!=1&&schema!=2)return null;
+            if(schema!=1&&schema!=2&&schema!=3)return null;
             CampState s=schema==1?CampState.restore(b.getStringArray("claims"),b.getBoolean("reserve"))
-                :CampState.restore(b.getStringArray("claims"),b.getIntArray("levels"));
+                :CampState.restore(b.getStringArray("claims"),b.getIntArray("levels"),schema==3?b.getInt("bastion"):0);
             return b.getInt("revision")==s.revision()?s:null;
         } catch(Exception e) { return null; }
     }
@@ -30,11 +30,11 @@ public final class CampProfile {
     }
     private static void write(CampState s) throws IOException {
         Bundle b=new Bundle();
-        b.put("schema",2); b.put("revision",s.revision()); b.put("claims",s.claims()); b.put("levels",s.levels());
+        b.put("schema",3); b.put("bastion",s.bastion()); b.put("revision",s.revision()); b.put("claims",s.claims()); b.put("levels",s.levels());
         String file=s.revision()%2==0?A:B;
         FileUtils.bundleToFile(file,b);
         CampState verified=read(file);
-        if(verified==null || verified.revision()!=s.revision() || !java.util.Arrays.equals(verified.levels(),s.levels())
+        if(verified==null || verified.revision()!=s.revision() || verified.bastion()!=s.bastion() || !java.util.Arrays.equals(verified.levels(),s.levels())
                 || !java.util.Arrays.equals(verified.claims(),s.claims())) throw new IOException("camp write verification");
     }
     public static synchronized boolean claim(String run,int depth) throws IOException {
@@ -50,6 +50,11 @@ public final class CampProfile {
     public static synchronized boolean buy(CampState.Building building) throws IOException {
         CampState s=load();
         if(!s.buy(building))return false;
+        write(s);return true;
+    }
+    public static synchronized boolean buyTalent(BastionTalents.Node node) throws IOException {
+        CampState s=load();
+        if(!s.buyTalent(node))return false;
         write(s);return true;
     }
     public static boolean startingReserve() {
