@@ -29,17 +29,17 @@ public class WndAbyssCamp extends Window {
             text.maxWidth(width);text.setPos(0,y);add(text);
             RedButton btn=new RedButton(cost==0?"Niveau maximum":"Améliorer — "+cost+" fragments"){
                 @Override protected void onClick(){
-                    final WndAbyssCamp parent=WndAbyssCamp.this;
-                    parent.parent.add(new WndOptions(NAMES[i],"Dépenser "+cost+" fragments ? "+effect(building,level+1),"Confirmer","Annuler"){
+                    final WndAbyssCamp campWindow=WndAbyssCamp.this;
+                    campWindow.parent.add(new WndOptions(NAMES[i],"Dépenser "+cost+" fragments ? "+effect(building,level+1),"Confirmer","Annuler"){
                         @Override protected void onSelect(int selected){
                             if(selected!=0)return;
                             try{
                                 CampProfile.buy(building);
-                                com.watabou.noosa.Group scene=parent.parent;
-                                parent.hide();
+                                com.watabou.noosa.Group scene=campWindow.parent;
+                                campWindow.hide();
                                 if(scene!=null)scene.add(new WndAbyssCamp());
                             }catch(IOException e){
-                                if(parent.parent!=null)parent.parent.add(new WndOptions("Camp","Échec de sauvegarde. Fermez puis rouvrez le camp pour vérifier.", "Fermer"));
+                                if(campWindow.parent!=null)campWindow.parent.add(new WndOptions("Camp","Échec de sauvegarde. Fermez puis rouvrez le camp pour vérifier.", "Fermer"));
                             }
                         }
                     });
