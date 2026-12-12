@@ -1,6 +1,6 @@
 # État du projet — 2026-12-12
 
-- Nom provisoire : Les Gardiens des Abysses. Candidat 0.1.0-alpha.4, versionCode 938, debug `fr.abyssguardians.game.indev`.
+- Nom provisoire : Les Gardiens des Abysses. Candidat 0.1.0-alpha.6, versionCode 940, debug `fr.abyssguardians.game.indev`.
 - Amont v4.0.3 : `0fbf411d7e785c4cd99e2459d5361e2c534d65f6` (https://github.com/00-Evan/shattered-pixel-dungeon).
 - Fork personnel : https://github.com/asticosse/shattered-pixel-dungeon ; branche `abyss/develop` créée depuis le SHA amont le 12/12/2026. `master` à préserver. Le tag amont n'est pas résolu dans le fork ; utiliser le SHA.
 - État distant exact : consulter `git rev-parse HEAD` et GitHub Actions ; cette note ne prétend pas qu'un build est réussi. Archive cumulative `AbyssGuardians_alpha3.zip`.
@@ -29,3 +29,8 @@
 - Premier prototype intégré limité aux nouvelles parties normales étage 1, hors quotidiennes et branches. RelayExitRoom, RelayLever (sprite provisoire, relais/levier réunis), RelayInvader, verrou REGULAR_EXIT, vagues automatiques après activation, soutien automatique provisoire de 2 dégâts portée 4, aucun coût, construction à venir. En cas de perte, levier permet nouvelle tentative sans butin/XP des assaillants. Anciennes sauvegardes sans état inchangées.
 - 21 contrôles ExitDefenseRules passés localement ; CI alpha.5 à consulter. Aucun essai Android de la défense. Risques à tester : génération sur graines, interaction, sauvegarde/reprise, perte/retry, sortie, comportement IA et cheminements alternatifs (chutes/trappes), progression/farm statistique. Déplacement diagonal du moteur conservé provisoirement ; pas de baliste/rune plaçable ni de récompense définitive.
 - Prochain P0 : tester sur appareil, corriger blocages et sauvegarde ; P1 : vrais placements, budget, portée et contrôle des accès alternatifs, adapter les étages 2+ et boss.
+
+## Alpha.6 — 12/12/2026
+- Alpha.5 CI 48964327363 réussie ; artefact APK 16612506761 (archive 35186983 octets). Aucun test réel défense communiqué.
+- Alpha.6 : menu du relais (budget, HP, vague, lancement/retry), sélection de case puis confirmation coût/effet, construction sur un tour. Budget fixe 8 par étage, baliste 5 (4 dégâts/tour, portée 4, LoS, obstacle), rune 3 (Slow 2 tours renouvelé dans rayon 1, traversable). Supports automatiques gratuits retirés. Constructions via terrain temporaire statue/socle, ledger v1 conservé dans Bundle du levier. Retry ne rembourse ni ne recharge le budget. Préparation et construction en vague active autorisées près du levier, sauf victoire. Anciennes alpha.5 sans ledger : 8 matériaux. Périmètre réservé et vérification des chemins vers relais, spawns, escalier, acteurs dans salle.
+- 31 contrôles DefenseBudget exécutés localement (RED puis GREEN), CI alpha.6 à consulter. Aucun test moteur/placement UI réel. Prochain : test Android, surbrillance des cases et portée, ressources issues de l'exploration, réparation/démontage, anti-contournement chutes/trappes, signature de test stable, généralisation progressive. Le blocage par descente directe reste celui d'alpha.5 ; Chasm et InterlevelScene.fall contournent encore potentiellement le verrou, à traiter avant généralisation.

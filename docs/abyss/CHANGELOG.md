@@ -30,3 +30,6 @@
 
 ## 0.1.0-alpha.5 — 2026-12-12
 - Concept de fin d'étage obligatoire validé par l'utilisateur ; prototype étage 1 : salle de sortie dédiée, levier, trois vagues automatiques, assaillants et verrou de descente. Soutien fixe temporaire, retry après échec, pas de butin/XP des assaillants. Tests de règles et CI. VersionCode 939.
+
+## 0.1.0-alpha.6 — 2026-12-12
+- Menu interactif du relais, budget local, sélection/confirmation de case, baliste et rune constructibles, ledger sérialisé. Suppression du soutien gratuit. 31 nouveaux contrôles autonomes, ajout en CI. VersionCode 940. Alpha.5 compilée avec succès ; alpha.6 à vérifier.
