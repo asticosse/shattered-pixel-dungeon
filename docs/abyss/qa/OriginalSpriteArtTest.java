@@ -11,7 +11,7 @@ public class OriginalSpriteArtTest {
     }
     static int[] pixels(BufferedImage i){return i.getRGB(0,0,i.getWidth(),i.getHeight(),null,0,i.getWidth());}
     static boolean frame(BufferedImage i,int x,int y,int w,int h){for(int j=y;j<y+h;j++)for(int k=x;k<x+w;k++)if((i.getRGB(k,j)>>>24)>0)return true;return false;}
-    public static void main(String[] args){
+    public static void main(String[] args) throws Exception {
         BufferedImage src=source(0xff32ff00), alt=source(0xffe000f0);
         String[] classes={"warrior","mage","rogue","huntress","duelist","cleric"};
         int[][] portraits=new int[6][];
@@ -39,6 +39,14 @@ public class OriginalSpriteArtTest {
         }
         check(!OriginalSpriteArt.supports("sprites/items.png"),"unredrawn atlas not claimed");
         check(!OriginalSpriteArt.supports("sprites/abyss_actors.png"),"existing original excluded");
+        java.nio.file.Path root=java.nio.file.Files.createTempDirectory("abyss-original-art");
+        java.nio.file.Path assets=root.resolve("assets"), output=root.resolve("output");
+        java.nio.file.Files.createDirectories(assets.resolve("sprites"));
+        javax.imageio.ImageIO.write(src,"png",assets.resolve("sprites/warrior.png").toFile());
+        check(AbyssArt.generate(assets,output)==1,"one generated asset");
+        BufferedImage actual=javax.imageio.ImageIO.read(output.resolve("abyss_hd/sprites/warrior.png.png").toFile());
+        check(Arrays.equals(pixels(actual),pixels(OriginalSpriteArt.render(src,"sprites/warrior.png"))),"actual build uses original art");
+        check(java.nio.file.Files.readString(output.resolve("abyss-art-inventory.tsv")).contains("sprites/warrior.png\toriginal_redraw"),"manifest original status");
         System.out.println("OriginalSpriteArtTest: "+checks+" checks passed");
     }
 }
