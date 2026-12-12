@@ -80,3 +80,7 @@ Vérifier sur téléphone : migration ancien camp, achat chaque niveau, refus fo
 
 ## Alpha.11
 BastionTest : coûts, prérequis, exclusivité, migration, bonus, balance partagée. Tester sur Android : navigation Camp, achat et refus, effet sur nouvelle partie et absence d'effet rétroactif, reprise des talents, baliste portée/dégâts, rune durée/rayon, réparation, quotidienne sans bonus. Vérifier affichage sur petit écran. Revue auteur, pas d'agent indépendant ni TDD RED vérifié localement.
+
+
+## Alpha.12
+Vérifier achats partagés, exclusivité, migration v3, snapshot, recherche volontaire/passive avec voleur et talent Wide Search, détection des pièges, vitesse avec pacte fardeau, esquive Stone, sauvegarde/reprise, quotidiennes. Tests ScoutTest isolés, revue auteur. Pas de test RED local.

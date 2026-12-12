@@ -45,3 +45,7 @@ Menu principal systématique au démarrage normal, même sans run, demandé par 
 
 ## Alpha.11
 Bastion permanent, monnaie fragments partagée avec bâtiments. Deux talents communs (2/3), deux branches de trois (3/4/6), finaux exclusifs, choix sans réinitialisation pour ce prototype. Coût d'un chemin final 18 fragments, tous les nœuds compatibles 25. Artillerie portée 5 dégâts 7 ; réseau rayon 2 durée 3 ; bonus hors défense +1 dégâts de base et +2 PV. Paramètres provisoires. Les autres arbres et la mobilité des balistes sont hors alpha.11.
+
+
+## Alpha.12
+Éclaireur : coût chemin 18 fragments, maximum compatible 25. Précision +2 score, vigilance +1 esquive, recherche volontaire +1 rayon, pièges +10 points de probabilité passive, explorateur +1 rayon passif, pas léger +5% vitesse, réflexes +2 esquive, voltigeur +15 points vitesse. Choix final exclusif, valeurs provisoires. Ne pas modifier le champ visuel ni la génération de cartes.

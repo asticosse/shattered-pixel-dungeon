@@ -13,7 +13,9 @@ public final class CampState {
     }
     private final Set<String> claims=new LinkedHashSet<>();
     private final int[] levels=new int[Building.values().length];
-    private int bastion;
+    private int bastion,scout;
+    public int scout(){return scout;}
+    public boolean buyScout(ScoutTalents.Node node){if(!ScoutTalents.canBuy(scout,node,balance()))return false;scout|=node.bit;return true;}
     public int bastion(){return bastion;}
     public boolean buyTalent(BastionTalents.Node node){if(!BastionTalents.canBuy(bastion,node,balance()))return false;bastion|=node.bit;return true;}
     public int level(Building b){return levels[b.ordinal()];}
@@ -25,9 +27,9 @@ public final class CampState {
     public int balance(){
         int spent=0;
         for(Building b:Building.values()) for(int i=0;i<level(b);i++)spent+=b.cost(i);
-        return claims.size()-spent-BastionTalents.cost(bastion);
+        return claims.size()-spent-BastionTalents.cost(bastion)-ScoutTalents.cost(scout);
     }
-    public int revision(){int n=claims.size();for(int l:levels)n+=l;return n+Integer.bitCount(bastion);}
+    public int revision(){int n=claims.size();for(int l:levels)n+=l;return n+Integer.bitCount(bastion)+Integer.bitCount(scout);}
     public boolean claim(String run,int depth){
         if(depth<2||depth>26||run==null||claims.size()>=100000)return false;
         try{return claims.add(UUID.fromString(run).toString()+":"+depth);}
@@ -39,7 +41,8 @@ public final class CampState {
     public int[] levels(){return levels.clone();}
     public static CampState restore(String[] ids,boolean reserve){return restore(ids,new int[]{reserve?1:0,0,0});}
     public static CampState restore(String[] ids,int[] levels){return restore(ids,levels,0);}
-    public static CampState restore(String[] ids,int[] levels,int mask){
+    public static CampState restore(String[] ids,int[] levels,int mask){return restore(ids,levels,mask,0);}
+    public static CampState restore(String[] ids,int[] levels,int mask,int scoutMask){
         if(ids==null||ids.length>100000||levels==null||levels.length!=Building.values().length)throw new IllegalArgumentException("invalid camp");
         CampState s=new CampState();
         for(String id:ids){if(id==null)throw new IllegalArgumentException("invalid claim");String[] parts=id.split(":",-1);if(parts.length!=2||!s.claim(parts[0],Integer.parseInt(parts[1])))throw new IllegalArgumentException("invalid claim");}
@@ -49,6 +52,8 @@ public final class CampState {
         }
         if(!BastionTalents.valid(mask))throw new IllegalArgumentException("invalid talents");
         for(BastionTalents.Node n:BastionTalents.Node.values())if(BastionTalents.has(mask,n)&&!s.buyTalent(n))throw new IllegalArgumentException("invalid talent purchase");
+        if(!ScoutTalents.valid(scoutMask))throw new IllegalArgumentException("invalid scout talents");
+        for(ScoutTalents.Node n:ScoutTalents.Node.values())if(ScoutTalents.has(scoutMask,n)&&!s.buyScout(n))throw new IllegalArgumentException("invalid scout purchase");
         return s;
     }
 }

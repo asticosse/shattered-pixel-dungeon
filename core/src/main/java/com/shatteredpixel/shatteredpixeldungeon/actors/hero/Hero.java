@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.abyss.progression.PactRules;
 import com.shatteredpixel.shatteredpixeldungeon.abyss.progression.BastionTalents;
+import com.shatteredpixel.shatteredpixeldungeon.abyss.progression.ScoutTalents;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
@@ -262,7 +263,7 @@ public class Hero extends Char {
 	public String abyssRunId = java.util.UUID.randomUUID().toString();
 	public boolean abyssCampReserve; // legacy save compatibility
     public int abyssCampMaterials;
-    public int abyssBastion;
+    public int abyssBastion,abyssScout;
     private PactRules.Kind abyssPact=PactRules.Kind.NONE;
     public String abyssPactDescription(){return PactRules.description(abyssPact);}
 
@@ -322,6 +323,7 @@ public class Hero extends Char {
 		bundle.put("abyss_camp_reserve", abyssCampReserve);
 		bundle.put("abyss_camp_materials",abyssCampMaterials);
 		bundle.put("abyss_bastion",abyssBastion);
+		bundle.put("abyss_scout",abyssScout);
 		bundle.put("abyss_pact",abyssPact!=PactRules.Kind.NONE);
 		bundle.put("abyss_pact_kind",abyssPact.name());
 		bundle.put( CLASS, heroClass );
@@ -352,6 +354,8 @@ public class Hero extends Char {
 		abyssCampMaterials=bundle.contains("abyss_camp_materials")?Math.max(0,Math.min(2,bundle.getInt("abyss_camp_materials"))):(abyssCampReserve?1:0);
         abyssBastion=bundle.getInt("abyss_bastion");
         if(!BastionTalents.valid(abyssBastion))abyssBastion=0;
+        abyssScout=bundle.getInt("abyss_scout");
+        if(!ScoutTalents.valid(abyssScout))abyssScout=0;
         abyssPact=PactRules.restore(bundle.getString("abyss_pact_kind"),bundle.getBoolean("abyss_pact"));
 		lvl = bundle.getInt( LEVEL );
 		exp = bundle.getInt( EXPERIENCE );
@@ -584,9 +588,9 @@ public class Hero extends Char {
 		}
 		
 		if (!RingOfForce.fightingUnarmed(this)) {
-			return Math.max(1, Math.round(attackSkill * accuracy * wep.accuracyFactor( this, target )));
+			return Math.max(1, Math.round((attackSkill+ScoutTalents.accuracy(abyssScout)) * accuracy * wep.accuracyFactor( this, target )));
 		} else {
-			return Math.max(1, Math.round(attackSkill * accuracy));
+			return Math.max(1, Math.round((attackSkill+ScoutTalents.accuracy(abyssScout)) * accuracy));
 		}
 	}
 	
@@ -604,7 +608,7 @@ public class Hero extends Char {
 			return INFINITE_EVASION;
 		}
 		
-		float evasion = defenseSkill;
+		float evasion = defenseSkill+ScoutTalents.evasion(abyssScout);
 		
 		evasion *= RingOfEvasion.evasionMultiplier( this );
 
@@ -766,7 +770,7 @@ public class Hero extends Char {
 
 		speed = AscensionChallenge.modifyHeroSpeed(speed);
 		
-		return PactRules.speed(abyssPact,speed);
+		return PactRules.speed(abyssPact,ScoutTalents.movement(abyssScout,speed));
 		
 	}
 
@@ -2547,6 +2551,7 @@ public class Hero extends Char {
 		boolean circular = pointsInTalent(Talent.WIDE_SEARCH) == 1;
 		int distance = heroClass == HeroClass.ROGUE ? 2 : 1;
 		if (hasTalent(Talent.WIDE_SEARCH)) distance++;
+        distance=Math.min(ShadowCaster.rounding.length-1,distance+ScoutTalents.searchRadius(abyssScout,intentional));
 		
 		boolean foresight = buff(Foresight.class) != null;
 		boolean foresightScan = foresight && !Dungeon.level.mapped[pos];
@@ -2620,7 +2625,7 @@ public class Hero extends Char {
 							
 						//unintentional trap detection scales from 40% at floor 0 to 30% at floor 25
 						} else if (Dungeon.level.map[curr] == Terrain.SECRET_TRAP) {
-							chance = 0.4f - (Dungeon.depth / 250f);
+							chance = ScoutTalents.trapChance(abyssScout,0.4f - (Dungeon.depth / 250f));
 							
 						//unintentional door detection scales from 20% at floor 0 to 0% at floor 20
 						} else {

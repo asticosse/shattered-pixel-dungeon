@@ -174,10 +174,11 @@ public class TitleScene extends PixelScene {
 		btnSupport = new StyledButton(GREY_TR, "Camp") {
             @Override protected void onClick() {
                 TitleScene.this.add(new WndOptions("Camp des Abysses","Investissez vos fragments permanents. Les bonus prennent effet lors de la prochaine partie.",
-                    "Bâtiments","Talents — Bastion","Fermer"){
+                    "Bâtiments","Talents — Bastion","Talents — Éclaireur","Fermer"){
                     @Override protected void onSelect(int i){
                         if(i==0)TitleScene.this.add(new com.shatteredpixel.shatteredpixeldungeon.windows.WndAbyssCamp());
                         if(i==1)com.shatteredpixel.shatteredpixeldungeon.windows.WndAbyssTalents.open(TitleScene.this);
+                        if(i==2)com.shatteredpixel.shatteredpixeldungeon.windows.WndScoutTalents.open(TitleScene.this);
                     }
                 });
             }

@@ -64,3 +64,7 @@ Camp : atelier, sanctuaire, intendance à deux niveaux, coûts 3/5, 2/4, 3/5, ef
 
 ## Alpha.11
 Alpha.10 build 48976592849 validé et publié, 371 contrôles. Bastion : 8 nœuds, 7 achetables par profil, branches artillerie et réseau glacial, finaux mutuellement exclusifs. Fragments partagés avec bâtiments. Profil v3 compatible v1/v2, snapshot héros, effets sur dégâts héros, PV, balistes, runes, réparation ; aperçu et tir utilisent mêmes valeurs. Menu Camp -> Bâtiments / Talents. Pas de respec, ni mobilité des tours, ni autres arbres pour l'instant. CI et essais Android à vérifier.
+
+
+## Alpha.12
+Alpha.11 publiée et signée, CI 48990454367 réussie. Éclaireur : 8 talents permanents, 7 compatibles, deux branches Explorateur/Voltigeur exclusives au dernier niveau. Profil v4 compatible v1–v3 et snapshot héros. Précision, esquive, recherche volontaire/passive, détection passive des pièges et vitesse. Préserve foresight, talisman maudit, pièges non détectables et règles d'esquive spéciales. Tests isolés ScoutTest, CI et essai Android requis. Gardien restant.

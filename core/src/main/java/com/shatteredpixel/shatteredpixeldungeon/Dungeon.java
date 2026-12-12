@@ -291,6 +291,7 @@ public class Dungeon {
                 hero.abyssCampMaterials=camp.reserveBonus();
                 hero.abyssCampReserve=camp.reserve();
                 hero.abyssBastion=camp.bastion();
+                hero.abyssScout=camp.scout();
                 hero.HTBoost+=camp.healthBonus()+com.shatteredpixel.shatteredpixeldungeon.abyss.progression.BastionTalents.health(hero.abyssBastion);
                 hero.updateHT(true);
                 gold+=camp.startingGold();

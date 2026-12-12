@@ -61,3 +61,7 @@ Camp à 3 bâtiments et 6 améliorations, migration du profil, trois pactes rare
 
 ## 0.1.0-alpha.11
 Premier arbre Bastion : 8 talents et deux spécialisations finales exclusives. Profil v3, bonus sauvegardés par partie, valeurs de construction et réparation dynamiques. VersionCode 947.
+
+
+## 0.1.0-alpha.12
+Arbre Éclaireur et effets exploration/mobilité, profil v4, menu de sélection des deux arbres. VersionCode 948.
