@@ -13,13 +13,15 @@ public final class CampState {
     }
     private final Set<String> claims=new LinkedHashSet<>();
     private final int[] levels=new int[Building.values().length];
-    private int bastion,scout,testGrants,revisionOffset;
+    private int bastion,scout,guardian,testGrants,revisionOffset;
+    public int guardian(){return guardian;}
+    public boolean buyGuardian(GuardianTalents.Node node){if(!GuardianTalents.canBuy(guardian,node,balance()))return false;guardian|=node.bit;return true;}
     public int revisionOffset(){return revisionOffset;}
     public boolean resetWouldRefund(){return balance()<20*testGrants;}
     public boolean resetTestFragments(){
         if(testGrants==0)return false;
         int before=revision();
-        if(resetWouldRefund()){java.util.Arrays.fill(levels,0);bastion=0;scout=0;}
+        if(resetWouldRefund()){java.util.Arrays.fill(levels,0);bastion=0;scout=0;guardian=0;}
         testGrants=0;
         revisionOffset+=before+1-revision();
         return true;
@@ -39,9 +41,9 @@ public final class CampState {
     public int balance(){
         int spent=0;
         for(Building b:Building.values()) for(int i=0;i<level(b);i++)spent+=b.cost(i);
-        return claims.size()+20*testGrants-spent-BastionTalents.cost(bastion)-ScoutTalents.cost(scout);
+        return claims.size()+20*testGrants-spent-BastionTalents.cost(bastion)-ScoutTalents.cost(scout)-GuardianTalents.cost(guardian);
     }
-    public int revision(){int n=claims.size();for(int l:levels)n+=l;return n+Integer.bitCount(bastion)+Integer.bitCount(scout)+testGrants+revisionOffset;}
+    public int revision(){int n=claims.size();for(int l:levels)n+=l;return n+Integer.bitCount(bastion)+Integer.bitCount(scout)+Integer.bitCount(guardian)+testGrants+revisionOffset;}
     public boolean claim(String run,int depth){
         if(depth<2||depth>26||run==null||claims.size()>=100000)return false;
         try{return claims.add(UUID.fromString(run).toString()+":"+depth);}
@@ -56,7 +58,8 @@ public final class CampState {
     public static CampState restore(String[] ids,int[] levels,int mask){return restore(ids,levels,mask,0);}
     public static CampState restore(String[] ids,int[] levels,int mask,int scoutMask){return restore(ids,levels,mask,scoutMask,0);}
     public static CampState restore(String[] ids,int[] levels,int mask,int scoutMask,int grants){return restore(ids,levels,mask,scoutMask,grants,0);}
-    public static CampState restore(String[] ids,int[] levels,int mask,int scoutMask,int grants,int offset){
+    public static CampState restore(String[] ids,int[] levels,int mask,int scoutMask,int grants,int offset){return restore(ids,levels,mask,scoutMask,grants,offset,0);}
+    public static CampState restore(String[] ids,int[] levels,int mask,int scoutMask,int grants,int offset,int guardianMask){
         if(ids==null||ids.length>100000||levels==null||levels.length!=Building.values().length)throw new IllegalArgumentException("invalid camp");
         CampState s=new CampState();
         if(grants<0||grants>5000)throw new IllegalArgumentException("invalid test grants");
@@ -72,6 +75,8 @@ public final class CampState {
         for(BastionTalents.Node n:BastionTalents.Node.values())if(BastionTalents.has(mask,n)&&!s.buyTalent(n))throw new IllegalArgumentException("invalid talent purchase");
         if(!ScoutTalents.valid(scoutMask))throw new IllegalArgumentException("invalid scout talents");
         for(ScoutTalents.Node n:ScoutTalents.Node.values())if(ScoutTalents.has(scoutMask,n)&&!s.buyScout(n))throw new IllegalArgumentException("invalid scout purchase");
+        if(!GuardianTalents.valid(guardianMask))throw new IllegalArgumentException("invalid guardian talents");
+        for(GuardianTalents.Node n:GuardianTalents.Node.values())if(GuardianTalents.has(guardianMask,n)&&!s.buyGuardian(n))throw new IllegalArgumentException("invalid guardian purchase");
         return s;
     }
 }

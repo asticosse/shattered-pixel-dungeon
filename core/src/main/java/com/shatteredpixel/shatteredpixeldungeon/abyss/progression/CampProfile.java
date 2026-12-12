@@ -12,9 +12,9 @@ public final class CampProfile {
         try {
             Bundle b=FileUtils.bundleFromFile(file);
             int schema=b.getInt("schema");
-            if(schema<1||schema>6)return null;
+            if(schema<1||schema>7)return null;
             CampState s=schema==1?CampState.restore(b.getStringArray("claims"),b.getBoolean("reserve"))
-                :CampState.restore(b.getStringArray("claims"),b.getIntArray("levels"),schema>=3?b.getInt("bastion"):0,schema>=4?b.getInt("scout"):0,schema>=5?b.getInt("test_grants"):0,schema>=6?b.getInt("revision_offset"):0);
+                :CampState.restore(b.getStringArray("claims"),b.getIntArray("levels"),schema>=3?b.getInt("bastion"):0,schema>=4?b.getInt("scout"):0,schema>=5?b.getInt("test_grants"):0,schema>=6?b.getInt("revision_offset"):0,schema>=7?b.getInt("guardian"):0);
             return b.getInt("revision")==s.revision()?s:null;
         } catch(Exception e) { return null; }
     }
@@ -30,11 +30,11 @@ public final class CampProfile {
     }
     private static void write(CampState s) throws IOException {
         Bundle b=new Bundle();
-        b.put("schema",6); b.put("revision_offset",s.revisionOffset()); b.put("test_grants",s.testGrants()); b.put("scout",s.scout()); b.put("bastion",s.bastion()); b.put("revision",s.revision()); b.put("claims",s.claims()); b.put("levels",s.levels());
+        b.put("schema",7); b.put("guardian",s.guardian()); b.put("revision_offset",s.revisionOffset()); b.put("test_grants",s.testGrants()); b.put("scout",s.scout()); b.put("bastion",s.bastion()); b.put("revision",s.revision()); b.put("claims",s.claims()); b.put("levels",s.levels());
         String file=s.revision()%2==0?A:B;
         FileUtils.bundleToFile(file,b);
         CampState verified=read(file);
-        if(verified==null || verified.revision()!=s.revision() || verified.bastion()!=s.bastion() || verified.scout()!=s.scout() || verified.testGrants()!=s.testGrants() || verified.revisionOffset()!=s.revisionOffset() || !java.util.Arrays.equals(verified.levels(),s.levels())
+        if(verified==null || verified.revision()!=s.revision() || verified.bastion()!=s.bastion() || verified.scout()!=s.scout() || verified.guardian()!=s.guardian() || verified.testGrants()!=s.testGrants() || verified.revisionOffset()!=s.revisionOffset() || !java.util.Arrays.equals(verified.levels(),s.levels())
                 || !java.util.Arrays.equals(verified.claims(),s.claims())) throw new IOException("camp write verification");
     }
     public static synchronized boolean claim(String run,int depth) throws IOException {
@@ -67,6 +67,9 @@ public final class CampProfile {
     }
     public static synchronized boolean resetTestFragments() throws IOException{
         CampState s=load();if(!s.resetTestFragments())return false;write(s);return true;
+    }
+    public static synchronized boolean buyGuardian(GuardianTalents.Node node) throws IOException{
+        CampState s=load();if(!s.buyGuardian(node))return false;write(s);return true;
     }
     public static boolean startingReserve() {
         try { return load().reserve(); } catch(IOException e) { return false; }

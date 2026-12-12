@@ -28,6 +28,8 @@ public class RelayLever extends NPC {
     private int[] corners(){Level l=Dungeon.level;return CornerSpawn.corners(spawnA,spawnB,l.exit(),l.width(),l.height());}
     private boolean spawnCorner(int c){for(int corner:corners())if(corner==c)return true;return false;}
     private CommandState commands=new CommandState();
+    private int guardian(){return Dungeon.hero==null?0:Dungeon.hero.abyssGuardian;}
+    private int repairAmount(){return com.shatteredpixel.shatteredpixeldungeon.abyss.progression.GuardianTalents.repair(guardian(),ClassDefenseTalents.repair(BastionTalents.repair(talents())));}
     private int talents(){return Dungeon.hero==null?0:Dungeon.hero.abyssBastion;}
     private DefenseBudget budget = new DefenseBudget();
     {
@@ -51,7 +53,7 @@ public class RelayLever extends NPC {
     @Override public void damage(int amount, Object source) {
         WaveState s = Dungeon.level.abyssRelay;
         if (s == null || !(source instanceof RelayInvader) || amount <= 0) return;
-        if (s.damageRelay(ClassDefenseTalents.relayMitigation(ClassDefenseTalents.relayDamage(amount)))) {
+        if (s.damageRelay(com.shatteredpixel.shatteredpixeldungeon.abyss.progression.GuardianTalents.relayDamage(guardian(),ClassDefenseTalents.relayMitigation(ClassDefenseTalents.relayDamage(amount)),Dungeon.hero!=null&&Dungeon.hero.isAlive()&&Dungeon.level.distance(Dungeon.hero.pos,pos)<=2))) {
             HP = Math.max(1, s.relayHp());
             if (!s.intact()) {
                 disableDefenses();
@@ -254,13 +256,13 @@ public class RelayLever extends NPC {
     }
     private void repairMenu() {
         if(!canRepair()) return;
-        int gain=Math.min(ClassDefenseTalents.repair(BastionTalents.repair(talents())),WaveState.MAX_HP-Dungeon.level.abyssRelay.relayHp());
+        int gain=Math.min(repairAmount(),WaveState.MAX_HP-Dungeon.level.abyssRelay.relayHp());
         GameScene.show(new WndOptions("Réparer le relais","Restaurer "+gain+" PV pour 1 matériau et 1 tour.",
                 "Réparer","Annuler") {
             @Override protected void onSelect(int i) {
                 if(i==0 && canRepair() && budget.spend(1)) {
                     WaveState s=Dungeon.level.abyssRelay;
-                    s.repairRelay(ClassDefenseTalents.repair(BastionTalents.repair(talents()))); HP=s.relayHp();
+                    s.repairRelay(repairAmount()); HP=s.relayHp();
                     GLog.i("Relais réparé : %d/30 PV.", HP);
                     Dungeon.hero.spendAndNext(1f);
                 }

@@ -292,7 +292,8 @@ public class Dungeon {
                 hero.abyssCampReserve=camp.reserve();
                 hero.abyssBastion=camp.bastion();
                 hero.abyssScout=camp.scout();
-                hero.HTBoost+=camp.healthBonus()+com.shatteredpixel.shatteredpixeldungeon.abyss.progression.BastionTalents.health(hero.abyssBastion);
+                hero.abyssGuardian=camp.guardian();
+                hero.HTBoost+=camp.healthBonus()+com.shatteredpixel.shatteredpixeldungeon.abyss.progression.BastionTalents.health(hero.abyssBastion)+com.shatteredpixel.shatteredpixeldungeon.abyss.progression.GuardianTalents.health(hero.abyssGuardian);
                 hero.updateHT(true);
                 gold+=camp.startingGold();
             } catch(java.io.IOException e) {

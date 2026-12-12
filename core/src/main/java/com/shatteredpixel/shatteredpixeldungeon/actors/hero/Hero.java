@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.abyss.progression.PactRules;
 import com.shatteredpixel.shatteredpixeldungeon.abyss.progression.BastionTalents;
 import com.shatteredpixel.shatteredpixeldungeon.abyss.progression.ScoutTalents;
+import com.shatteredpixel.shatteredpixeldungeon.abyss.progression.GuardianTalents;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
@@ -263,7 +264,7 @@ public class Hero extends Char {
 	public String abyssRunId = java.util.UUID.randomUUID().toString();
 	public boolean abyssCampReserve; // legacy save compatibility
     public int abyssCampMaterials;
-    public int abyssBastion,abyssScout;
+    public int abyssBastion,abyssScout,abyssGuardian;
     private PactRules.Kind abyssPact=PactRules.Kind.NONE;
     public String abyssPactDescription(){return PactRules.description(abyssPact);}
 
@@ -324,6 +325,7 @@ public class Hero extends Char {
 		bundle.put("abyss_camp_materials",abyssCampMaterials);
 		bundle.put("abyss_bastion",abyssBastion);
 		bundle.put("abyss_scout",abyssScout);
+		bundle.put("abyss_guardian",abyssGuardian);
 		bundle.put("abyss_pact",abyssPact!=PactRules.Kind.NONE);
 		bundle.put("abyss_pact_kind",abyssPact.name());
 		bundle.put( CLASS, heroClass );
@@ -356,6 +358,8 @@ public class Hero extends Char {
         if(!BastionTalents.valid(abyssBastion))abyssBastion=0;
         abyssScout=bundle.getInt("abyss_scout");
         if(!ScoutTalents.valid(abyssScout))abyssScout=0;
+        abyssGuardian=bundle.getInt("abyss_guardian");
+        if(!GuardianTalents.valid(abyssGuardian))abyssGuardian=0;
         abyssPact=PactRules.restore(bundle.getString("abyss_pact_kind"),bundle.getBoolean("abyss_pact"));
 		lvl = bundle.getInt( LEVEL );
 		exp = bundle.getInt( EXPERIENCE );
@@ -1624,6 +1628,7 @@ public class Hero extends Char {
 	@Override
 	public int defenseProc( Char enemy, int damage ) {
         damage=com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ClassDefenseTalents.defense(this,enemy,damage);
+        if(damage>0)damage=GuardianTalents.defense(abyssGuardian,damage,2L*HP<=HT);
 		
 		if (damage > 0 && subClass == HeroSubClass.BERSERKER){
 			Berserk berserk = Buff.affect(this, Berserk.class);
