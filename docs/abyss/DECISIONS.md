@@ -53,3 +53,7 @@ Bastion permanent, monnaie fragments partagée avec bâtiments. Deux talents com
 
 ## Alpha.13–14.1
 Décisions utilisateur : fin des trois vagues obligatoire même si pylône détruit ; escalier seul en cas de perte du pylône, coffre en cas de succès intact. Suppression du retry. Accès technique direct pour tests, grille de portée sans fenêtre de confirmation centrale, explication fragments au camp. Première spécialisation des six arbres de classe (12 talents existants enrichis, points acquis préservés). Choix provisoires développeur : récompense 50+25×étage or, accès technique uniquement avant lancement, double toucher pour construire, disparition des obstacles et séparation du givre des runes. Ancien ralentissement générique antérieur à alpha.14.1 peut expirer normalement. Trois propositions tactiques à arbitrer : intentions, commandes actives, ennemis spécialisés.
+
+
+## Alpha.15
+Le coffre privilégie une case libre adjacente, sinon la case disponible la plus proche ; ne supprime pas les objets existants. Exclure les salles du pylône de la génération standard d'objets, sans réduire le nombre global. Outils de test permanents dans cette alpha : compteur séparé de crédits de test, utilisables pour les achats ; ne pas assimiler à des fragments trouvés en jeu. +5 niveaux via earnExp, plafond 30. 66 talents de base et 36 sous-classe dotés d'un effet lié à la défense. Les talents d'armure restent à traiter. Valeurs provisoires.

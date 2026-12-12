@@ -96,3 +96,7 @@ Tester les six classes avec points 0/1/2, absence de bonus classe étrangère, c
 
 ## Alpha.14.1
 Vérifier destruction du pylône avec balistes bloquantes, rune active, ralentissement normal et sauvegarde/reprise. Les anciens Slow pré-migration ne sont pas distinguables.
+
+
+## Alpha.15
+Vérifier sur Android : les six classes et les sous-classes, descriptions, effets par point et conditions, anciens talents, tier 4 inchangé. Tester saboteur près/loin des tours, bélier préparation/sauvegarde, protecteur près/loin, coffre adjacent ou repli, nouvelle génération des salles, +20 fragments répétés et reprise, +5 niveaux et plafond, points de talents attribués, daily sans bouton. Tests isolés étendus pour roster et crédits de test. Aucune revue indépendante.

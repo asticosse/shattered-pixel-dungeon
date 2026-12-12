@@ -541,6 +541,7 @@ public class Hero extends Char {
 	public int attackSkill( Char target ) {
 		KindOfWeapon wep = belongings.attackingWeapon();
 		
+		int defenseAccuracy=com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ClassDefenseTalents.accuracy(this,target,!(wep instanceof MissileWeapon)&&target!=null&&Dungeon.level!=null&&Dungeon.level.adjacent(pos,target.pos));
 		float accuracy = 1;
 		accuracy *= RingOfAccuracy.accuracyMultiplier( this );
 		
@@ -588,9 +589,9 @@ public class Hero extends Char {
 		}
 		
 		if (!RingOfForce.fightingUnarmed(this)) {
-			return Math.max(1, Math.round((attackSkill+ScoutTalents.accuracy(abyssScout)) * accuracy * wep.accuracyFactor( this, target )));
+			return Math.max(1, Math.round((attackSkill+ScoutTalents.accuracy(abyssScout)+defenseAccuracy) * accuracy * wep.accuracyFactor( this, target )));
 		} else {
-			return Math.max(1, Math.round((attackSkill+ScoutTalents.accuracy(abyssScout)) * accuracy));
+			return Math.max(1, Math.round((attackSkill+ScoutTalents.accuracy(abyssScout)+defenseAccuracy) * accuracy));
 		}
 	}
 	
@@ -608,7 +609,7 @@ public class Hero extends Char {
 			return INFINITE_EVASION;
 		}
 		
-		float evasion = defenseSkill+ScoutTalents.evasion(abyssScout);
+		float evasion = defenseSkill+ScoutTalents.evasion(abyssScout)+com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ClassDefenseTalents.evasion(this,enemy);
 		
 		evasion *= RingOfEvasion.evasionMultiplier( this );
 

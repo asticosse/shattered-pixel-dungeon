@@ -80,3 +80,7 @@ Première spécialisation des six arbres de classe originaux : 12 talents exista
 
 ## Alpha.14.1
 À la destruction du pylône, les constructions deviennent du sol décoratif traversable, et le buff RelayFrost spécifique aux runes est détaché. Les autres ralentissements restent intacts ; un ancien Slow appliqué par une rune avant migration peut expirer naturellement. Vérification au tick pour les sauvegardes déjà détruites. CI et test Android requis.
+
+
+## Alpha.15
+Retour utilisateur : alpha.14.1 fonctionne, tous les essais cochés. Ajout de 90 effets supplémentaires (54 classe, 36 sous-classe), soit 66/66 talents de classe et 36/36 talents de sous-classe, anciens 12 conservés. Talent d'armure tier 4 hors périmètre. Conditions de précision/esquive/dégâts/mobilité/repair/givre ; descriptions en jeu, pas de changement identifiants. Saboteur (neutralisation rayon 2), bélier (préparation 1 tour, 5 dégâts), protecteur (réduction 2 sur voisins), composition déterministe. Coffre à distance minimale du pylône, repli si adjacent occupé. Génération standard de loot hors salle sur nouveaux étages. Commandes test +20 fragments dans Camp, +5 niveaux dans pause, limite niveau 30, hors daily. Profil v5 compteur test séparé, crédit permanent. CI et tests sur appareil nécessaires.
