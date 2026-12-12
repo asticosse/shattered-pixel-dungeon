@@ -100,3 +100,7 @@ Utilisateur valide alpha.17 sur téléphone (10 essais). Apparitions pseudo-alé
 
 ## Alpha.19 — version de test globale
 Gardien : 8 talents et deux finaux exclusifs, profil v7, remise à zéro incluse, sauvegarde héros. 58 talents T4 couverts par mapping exhaustif, effets conditionnés aux talents de l'armure choisie. Défense étendue aux 20 étages ordinaires des 5 régions (1–24, hors multiples de 5, quotidiennes et branches), anciennes cartes intactes, HP +4, dégâts +1, précision +2 par région. Fragments : profondeur d'origine sauvegardée. Pactes : menu pause avec choix préalable/refus/hasard, nouvelle variante Horde (champion au dernier assaillant, pas de boss originaux ajoutés), choix persisté. Indicateurs sur carte (cibles, charge, sabotage, protection), coins, barre PV pylône et art pixel des 3 tours. Pas de refonte complète des textures du jeu ni choix à l'instant de mort, pas de test sur téléphone. CI à vérifier.
+
+
+## Alpha.20
+Direction HD néo-rétro dark fantasy adulte validée. Les trois constructions possèdent six sprites PNG 48×48 (rang 1/2), terrain 40–45, rendu terrain = sol spécial + sprite avant héros et brouillard ; suppression des dessins superposés. FX tir ambré, arcs électriques violets, anneau de givre. Pas de modification des règles de combat. Pylône, héros, monstres, biomes et UI à refaire ensuite. Utilisateur recommence les parties à chaque alpha : compatibilité des runs non bloquante ; préserver profil permanent et signature. Vérifier sur Android zoom, brouillard, déplacement, upgrade et destruction. CI à confirmer.

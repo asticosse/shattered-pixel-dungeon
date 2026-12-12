@@ -116,3 +116,7 @@ Tester 4 angles sur nouvelle et ancienne salle, coins occupés, aucun blocage, r
 
 ## Alpha.19
 Tester Gardien : achat/exclusivité/reset/snapshot, cumul et anciennes sauvegardes. T4 : descriptions et effets selon armure. Génération étages 6–24, boss inchangés, sauvegarde/reprise, quatre angles, chutes, coffre. Pactes : refus et préférence sauvegardée, taux ~15%, ankh prioritaire, champion final Horde. Indicateurs : FOV, position, charge, héros/pylône, zoom, performance, distinction des tours. Tests isolés GuardianTest, RegionDefenseTest, CampExpansionTest ; couverture T4 vérifiée par extraction de l'enum, pas de test de moteur Android. Revue auteur, pas de sous-agent ; RED local non exécuté.
+
+
+## Alpha.20
+TowerArtTest : indices, rangs, collisions, bornes. Tester sur appareil la disparition de l'ancienne statue, rendu à différents zooms, rune sous les personnages, construction/upgrade/déplacement/démontage/destruction, FX, FOV, reprise d'une partie de la même alpha. Vérification du PNG et CI ; revue auteur sans agent indépendant.

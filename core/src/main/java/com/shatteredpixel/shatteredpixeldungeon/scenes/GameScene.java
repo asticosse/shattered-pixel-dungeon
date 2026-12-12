@@ -279,6 +279,7 @@ public class GameScene extends PixelScene {
 
 		customTerrain = new Group();
 		terrain.add(customTerrain);
+        terrain.add(new com.shatteredpixel.shatteredpixeldungeon.abyss.defense.TowerSpriteLayer());
 
 		levelVisuals = Dungeon.level.addVisuals();
 		add(levelVisuals);

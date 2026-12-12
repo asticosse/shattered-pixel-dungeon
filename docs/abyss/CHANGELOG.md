@@ -97,3 +97,7 @@ Quatre angles d'apparition aléatoires, reset des fragments techniques, bobine �
 
 ## 0.1.0-alpha.19
 Gardien, talents d'armure T4, extension des salles à toutes les régions ordinaires, difficulté régionale, pactes configurables et champion maudit, indicateurs et visuels de constructions, correction origine des fragments. Code 956.
+
+
+## 0.1.0-alpha.20
+Vrais sprites HD des trois tours, variantes rang 2, terrain dédié, FX distincts, suppression du pictogramme superposé. VersionCode 957.

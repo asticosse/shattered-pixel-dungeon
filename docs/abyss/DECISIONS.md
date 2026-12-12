@@ -73,3 +73,7 @@ Reset technique conserve fragments naturels et achats si finançables par ces fr
 
 ## Alpha.19
 Choix provisoires développeur : Gardien coûts identiques aux autres arbres, spécialisation Rempart/Survivant, effets additifs. Extension à 20 étages ordinaires, mêmes 3 vagues et 30 PV pylône, difficulté progressive à équilibrer. Pactes choisis avant la mort (sécurité du moteur), refus possible, pas de réanimation interactive ni boss supplémentaire original. Horde remplace un assaillant par un champion. Pixel art procédural sur carte sans remplacer les textures originales, indicateurs de cible probable uniquement, pas de prédiction exacte. Les anciennes cartes générées ne sont pas converties.
+
+
+## Alpha.20
+Utilisateur retient direction 3 HD néo-rétro, dark fantasy sobre adulte, FX modernes et exige véritables sprites au lieu d'icônes superposées. Les runs sont recommencés à chaque test : anciennes sauvegardes de parties ne doivent pas freiner les refontes. Ne pas effacer volontairement le profil du camp. Atlas initial trois tours × deux rangs, résolution 48×48, terrain dédié. Visuels produits par générateur original, effets courts sans modifier gameplay.

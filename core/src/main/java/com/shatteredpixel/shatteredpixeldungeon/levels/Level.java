@@ -1600,6 +1600,10 @@ public abstract class Level implements Bundlable {
 	}
 	
 	public String tileName( int tile ) {
+        if(com.shatteredpixel.shatteredpixeldungeon.abyss.defense.TowerArt.isTower(tile)){
+            int k=com.shatteredpixel.shatteredpixeldungeon.abyss.defense.TowerArt.kind(tile);
+            return (k==0?"Baliste":k==1?"Rune de givre":"Bobine électrique")+" — niveau "+com.shatteredpixel.shatteredpixeldungeon.abyss.defense.TowerArt.rank(tile);
+        }
 		
 		switch (tile) {
 			case Terrain.CHASM:
@@ -1665,6 +1669,7 @@ public abstract class Level implements Bundlable {
 	}
 	
 	public String tileDesc( int tile ) {
+        if(com.shatteredpixel.shatteredpixeldungeon.abyss.defense.TowerArt.isTower(tile))return "Construction du pylône. Consultez Gérer les tours pour ses caractéristiques.";
 		
 		switch (tile) {
 			case Terrain.CHASM:

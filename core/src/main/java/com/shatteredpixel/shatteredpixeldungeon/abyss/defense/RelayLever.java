@@ -121,11 +121,24 @@ public class RelayLever extends NPC {
         WaveState s=Dungeon.level.abyssRelay;
         return commands.available(s.phase()==WaveState.Phase.ACTIVE,s.intact());
     }
-    private static int terrainFor(DefenseBudget.Kind kind){return kind==DefenseBudget.Kind.TESLA?Terrain.STATUE:kind==DefenseBudget.Kind.BALLISTA?Terrain.STATUE_SP:Terrain.PEDESTAL;}
+    private int terrainFor(DefenseBudget.Kind kind,int cell){return TowerArt.terrain(kind.ordinal(),Math.max(1,budget.rankAt(cell)));}
+    private static int legacyTerrain(DefenseBudget.Kind kind){return kind==DefenseBudget.Kind.TESLA?Terrain.STATUE:kind==DefenseBudget.Kind.BALLISTA?Terrain.STATUE_SP:Terrain.PEDESTAL;}
+    private boolean matchesTerrain(DefenseBudget.Kind kind,int cell){
+        return kind!=null&&(Dungeon.level.map[cell]==terrainFor(kind,cell)||Dungeon.level.map[cell]==legacyTerrain(kind));
+    }
+    private void refreshTowerTerrain(){
+        for(int cell:budget.cells()){
+            if(!Dungeon.level.insideMap(cell))continue;
+            DefenseBudget.Kind k=budget.kindAt(cell);
+            if(k!=null&&Dungeon.level.map[cell]==legacyTerrain(k)){
+                Level.set(cell,terrainFor(k,cell));GameScene.updateMap(cell);
+            }
+        }
+    }
     private static String towerName(DefenseBudget.Kind kind){return kind==DefenseBudget.Kind.TESLA?"Bobine électrique":kind==DefenseBudget.Kind.BALLISTA?"Baliste":"Rune de givre";}
     private boolean operational(int cell,DefenseBudget.Kind kind){
         Level l=Dungeon.level;
-        if(!l.insideMap(cell)||budget.kindAt(cell)!=kind||l.map[cell]!=terrainFor(kind))return false;
+        if(!l.insideMap(cell)||budget.kindAt(cell)!=kind||!matchesTerrain(kind,cell))return false;
         for(Mob mob:l.mobs)if(mob instanceof RelayInvader.Saboteur&&mob.isAlive()&&l.distance(cell,mob.pos)<=2)return false;
         return true;
     }
@@ -209,7 +222,7 @@ public class RelayLever extends NPC {
         if(!commands.use(true,true,cells.size(),commandCooldown()))return;
         for(int cell:cells){
             if(!target.isAlive()||!canShoot(cell,target)||Dungeon.level.abyssRelay.phase()!=WaveState.Phase.ACTIVE)break;
-            GameScene.checkedCell(target.pos,cell);
+            TowerFx.shot(cell,target.pos,false);
             target.damage(protectedDamage(target,CommandState.focusedDamage(towerDamage(cell))),this);
         }
         GLog.i("Tir concentré ! Recharge des ordres : %d.",commands.remaining());
@@ -224,7 +237,7 @@ public class RelayLever extends NPC {
             for(int c:budget.cells())if(operational(c,DefenseBudget.Kind.FROST)&&Dungeon.level.distance(c,mob.pos)<=CommandState.surgeRadius(towerFrostRadius(c)))
                 duration=Math.max(duration,CommandState.surgeDuration(towerFrostDuration(c)));
             if(duration>0)Buff.prolong(mob,RelayFrost.class,duration);
-            GameScene.checkedCell(mob.pos,pos);
+            TowerFx.frost(mob.pos);
         }
         GLog.i("Onde de givre : %d ennemi(s) ralentis. Recharge : %d.",targets.size(),commands.remaining());
         Dungeon.hero.spendAndNext(1f);
@@ -282,7 +295,7 @@ public class RelayLever extends NPC {
     private boolean existingTower(int cell){
         if(!managementReady()||!Dungeon.level.insideMap(cell)||!Dungeon.level.heroFOV[cell])return false;
         DefenseBudget.Kind k=budget.kindAt(cell);
-        return k!=null&&Dungeon.level.map[cell]==terrainFor(k);
+        return k!=null&&matchesTerrain(k,cell);
     }
     private void selectTower(){
         if(!managementReady())return;
@@ -317,6 +330,7 @@ public class RelayLever extends NPC {
             }
             @Override protected void onSelect(int i){
                 if(i==0&&existingTower(cell)&&operational(cell,k)&&budget.upgrade(cell)){
+                    Level.set(cell,terrainFor(k,cell));GameScene.updateMap(cell);
                     GLog.i("Construction améliorée au niveau 2. "+stats(cell));
                     Dungeon.hero.spendAndNext(1f);
                 }else if(i==1&&movableTower(cell)){
@@ -347,7 +361,7 @@ public class RelayLever extends NPC {
                     if(validMove(from,cell)){
                         DefenseBudget.Kind k=budget.kindAt(from);
                         if(budget.move(from,cell)){
-                            Level.set(from,Terrain.EMPTY_SP);Level.set(cell,terrainFor(k));
+                            Level.set(from,Terrain.EMPTY_SP);Level.set(cell,terrainFor(k,cell));
                             GameScene.updateMap(from);GameScene.updateMap(cell);
                             Dungeon.observe();GameScene.updateFog();
                             GLog.i("Construction déplacée. Niveau et améliorations conservés.");
@@ -397,7 +411,7 @@ public class RelayLever extends NPC {
         return k!=null && Dungeon.level.abyssRelay.intact() && phase==WaveState.Phase.PREPARATION
             && Actor.findChar(cell)==null && Dungeon.level.heaps.get(cell)==null
             && Dungeon.level.traps.get(cell)==null && Dungeon.level.plants.get(cell)==null
-            && Dungeon.level.map[cell]==terrainFor(k);
+            && matchesTerrain(k,cell);
     }
     private void launch() {
         if (!available()) return;
@@ -491,7 +505,7 @@ public class RelayLever extends NPC {
             GLog.w("Construction impossible : les conditions ont changé.");
             return;
         }
-        Level.set(cell, terrainFor(kind));
+        Level.set(cell, terrainFor(kind,cell));
         GameScene.updateMap(cell);
         GLog.i("Construction terminée. Matériaux restants : %d.", budget.remaining());
         Dungeon.hero.spendAndNext(1f);
@@ -502,7 +516,7 @@ public class RelayLever extends NPC {
         for(int cell:budget.cells()){
             if(!l.insideMap(cell))continue;
             DefenseBudget.Kind k=budget.kindAt(cell);
-            if(l.map[cell]==terrainFor(k)){
+            if(matchesTerrain(k,cell)){
                 Level.set(cell,Terrain.EMPTY_DECO);
                 GameScene.updateMap(cell);
             }
@@ -567,7 +581,7 @@ public class RelayLever extends NPC {
                 if (s.phase() == WaveState.Phase.ACTIVE) {
                     commands.tick();
                     if (s.tick()) spawn(s);
-                    if(s.intact())fireDefenses();
+                    if(s.intact()){refreshTowerTerrain();fireDefenses();}
                 }
             }
         }
@@ -619,7 +633,7 @@ public class RelayLever extends NPC {
             for(Mob mob:Dungeon.level.mobs)if(mob instanceof RelayInvader.Saboteur&&mob.isAlive()&&Dungeon.level.distance(cell,mob.pos)<=2){jammed=true;break;}
             if(jammed)continue;
             DefenseBudget.Kind kind = budget.kindAt(cell);
-            if (kind == DefenseBudget.Kind.BALLISTA && Dungeon.level.map[cell] == Terrain.STATUE_SP) {
+            if (kind == DefenseBudget.Kind.BALLISTA && matchesTerrain(kind,cell)) {
                 RelayInvader target = null;
                 int best = towerRange(cell)+1;
                 for (Mob mob : Dungeon.level.mobs) {
@@ -632,21 +646,23 @@ public class RelayLever extends NPC {
                         target = (RelayInvader) mob;
                     }
                 }
-                if (target != null) target.damage(protectedDamage(target,towerDamage(cell)),this);
-            } else if(kind==DefenseBudget.Kind.TESLA&&Dungeon.level.map[cell]==terrainFor(kind)){
+                if (target != null){TowerFx.shot(cell,target.pos,false);target.damage(protectedDamage(target,towerDamage(cell)),this);}
+            } else if(kind==DefenseBudget.Kind.TESLA&&matchesTerrain(kind,cell)){
                 ArrayList<RelayInvader> targets=new ArrayList<>();
                 for(Mob mob:Dungeon.level.mobs)if(mob instanceof RelayInvader&&mob.isAlive()&&Dungeon.level.distance(cell,mob.pos)<=TowerRules.teslaRadius(budget.rankAt(cell)))targets.add((RelayInvader)mob);
                 targets.sort(java.util.Comparator.comparingInt((RelayInvader m)->Dungeon.level.distance(cell,m.pos)).thenComparingInt(m->m.id()));
                 for(int i=0;i<Math.min(TowerRules.TESLA_TARGETS,targets.size());i++){
                     RelayInvader mob=targets.get(i);
                     if(!mob.isAlive()||Dungeon.level.abyssRelay.phase()!=WaveState.Phase.ACTIVE)break;
-                    GameScene.checkedCell(mob.pos,cell);
+                    TowerFx.shot(cell,mob.pos,true);
                     mob.damage(TowerRules.teslaDamage(budget.rankAt(cell)),this);
                 }
-            } else if (kind == DefenseBudget.Kind.FROST && Dungeon.level.map[cell] == Terrain.PEDESTAL) {
+            } else if (kind == DefenseBudget.Kind.FROST && matchesTerrain(kind,cell)) {
                 for (Mob mob : Dungeon.level.mobs) {
-                    if (mob instanceof RelayInvader && mob.isAlive() && Dungeon.level.distance(cell, mob.pos) <= towerFrostRadius(cell))
+                    if (mob instanceof RelayInvader && mob.isAlive() && Dungeon.level.distance(cell, mob.pos) <= towerFrostRadius(cell)){
+                        if(mob.buff(RelayFrost.class)==null)TowerFx.frost(mob.pos);
                         Buff.prolong(mob, RelayFrost.class, towerFrostDuration(cell));
+                    }
                 }
             }
         }

@@ -120,6 +120,7 @@ public class Terrain {
 		flags[CUSTOM_DECO_WTR] = SOLID;
 		flags[STATUE] = SOLID;
 		flags[STATUE_SP] = flags[STATUE];
+        for(int t=40;t<=45;t++)flags[t]=com.shatteredpixel.shatteredpixeldungeon.abyss.defense.TowerArt.blocks(t)?SOLID:PASSABLE;
 
 		flags[REGION_DECO] = flags[STATUE];
 		flags[REGION_DECO_ALT] = flags[STATUE_SP];
