@@ -175,7 +175,7 @@ public class TitleScene extends PixelScene {
             @Override protected void onClick() {
                 try {
                     com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampState camp=com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampProfile.load();
-                    String msg="Fragments : "+camp.balance()+". Réserve de l'atelier : "+(camp.reserve()?"débloquée":"verrouillée")+". +1 matériau au début des nouvelles parties (prototype étage 1).";
+                    String msg="Fragments : "+camp.balance()+". Réserve de l'atelier : "+(camp.reserve()?"débloquée":"verrouillée")+". +1 matériau de base à chaque relais dans les nouvelles parties (étages 1 à 4).";
                     TitleScene.this.add(new WndOptions("Camp des Abysses",msg,"Réserve (3 fragments)","Fermer") {
                         @Override protected boolean enabled(int i) { return i!=0 || (!camp.reserve() && camp.balance()>=3); }
                         @Override protected void onSelect(int i) {

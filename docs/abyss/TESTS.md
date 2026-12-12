@@ -68,3 +68,7 @@ Alpha.6 compilation complète confirmée. ProgressionTest ajouté à CI; résult
 
 ## Alpha.8
 À tester : démarrage sans partie et avec partie, retour au menu après mort, sélection Jouer seule ouvre choix héros, installation depuis alpha.7.2 conserve sauvegarde et camp. Pulsation cases valides et portée, annulation sans coût, reconstruction/démontage et sauvegarde ledger v1/v2/v3, réparation active, impossibilité en victoire/défaite, pas de statistiques de kill pour assaillants. Tests de budget augmentés. Vérifier résultat CI avant livraison.
+
+
+## Alpha.9
+Vérifier sur Android : nouveaux étages 2–4 et boss 5; escaliers scellés, montée possible, retour même état; saut refusé avant victoire, chute forcée en cas de fin lévitation et de piège, pas de blocage scheduler, blessure et position sûre; après victoire, chute vers salle secrète intacte. Tester sauvegarde en vague mixte puis reprise, budget et camp, échantillon de graines. Contrôles Java de composition et récupération de case, pas simulation moteur.

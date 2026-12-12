@@ -19,6 +19,7 @@ public final class WaveState {
     public int pending() { return pending; }
     public int relayHp() { return hp; }
     public int activeCount() { return active.size(); }
+    public int nextSpawnOrdinal() { return phase==Phase.ACTIVE && pending>0?SIZES[wave-1]-pending:-1; }
 
     public boolean startWave() {
         if (phase != Phase.PREPARATION || wave >= SIZES.length) return false;

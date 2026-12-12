@@ -49,3 +49,7 @@ Correctif format apksigner, empreinte publique épinglée, retry Maven limité, 
 
 ## 0.1.0-alpha.8
 Menu principal au démarrage, préparation visuelle des placements, confirmation, démontage partiellement remboursé, réparation relais et coût persistant, exclusion des assaillants des statistiques normales. Code 944.
+
+
+## 0.1.0-alpha.9
+Défenses des étages 1–4, protection anti-descente, récupération après chute, assaillants rapides et lourds, matériaux liés à l'étage. Code 945.

@@ -77,7 +77,7 @@ public class RelayLever extends NPC {
         String launch = s.phase() == WaveState.Phase.DEFEAT ? "Recommencer" : "Lancer les vagues";
         String status = "Matériaux : " + budget.remaining() + "/" + budget.total() + ". Relais : " + s.relayHp()
                 + "/30 PV. Vague : " + s.wave() + "/3. Ennemis : " + (s.pending()+s.activeCount())
-                + ". Chaque action de construction consomme un tour.";
+                + (Dungeon.depth>=2?". Assaillants rapides et lourds possibles.":"") + " Chaque action de construction consomme un tour.";
         GameScene.show(new WndOptions("Défense du relais", status,
                 launch, "Construire", "Démonter", "Réparer le relais", "Fermer") {
             @Override protected boolean enabled(int index) {
@@ -318,7 +318,9 @@ public class RelayLever extends NPC {
         int second = alternate ? spawnA : spawnB;
         int cell = free(first) ? first : (free(second) ? second : -1);
         if (cell < 0) return;
-        RelayInvader mob = new RelayInvader();
+        WaveRoster.Kind kind=WaveRoster.kind(Dungeon.depth,s.wave(),s.nextSpawnOrdinal());
+        RelayInvader mob=kind==WaveRoster.Kind.SWIFT?new RelayInvader.Swift()
+                :kind==WaveRoster.Kind.GUARD?new RelayInvader.Guard():new RelayInvader();
         mob.pos = cell;
         GameScene.add(mob, 1f);
         if (s.spawn(mob.id())) {

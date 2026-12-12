@@ -5,13 +5,22 @@ public final class ExitDefenseRulesTest {
     private static void check(boolean ok) { if (!ok) throw new AssertionError("case " + (n+1)); n++; }
     public static void main(String[] args) {
         check(ExitDefenseRules.prototypeFloor(1,0,false,false));
-        check(!ExitDefenseRules.prototypeFloor(2,0,false,false));
+        check(ExitDefenseRules.prototypeFloor(2,0,false,false));
+        check(ExitDefenseRules.prototypeFloor(3,0,false,false));
+        check(ExitDefenseRules.prototypeFloor(4,0,false,false));
+        check(!ExitDefenseRules.prototypeFloor(5,0,false,false));
+        check(!ExitDefenseRules.prototypeFloor(6,0,false,false));
+        check(!ExitDefenseRules.prototypeFloor(0,0,false,false));
         check(!ExitDefenseRules.prototypeFloor(1,1,false,false));
         check(!ExitDefenseRules.prototypeFloor(1,0,true,false));
         check(!ExitDefenseRules.prototypeFloor(1,0,false,true));
         check(ExitDefenseRules.canDescend(null));
         WaveState s=new WaveState();
         check(!ExitDefenseRules.canDescend(s));
+        check(!ExitDefenseRules.canTravel(s,2,3));
+        check(ExitDefenseRules.canTravel(s,2,1));
+        check(ExitDefenseRules.canTravel(s,2,2));
+        check(ExitDefenseRules.canTravel(null,2,3));
         check(ExitDefenseRules.canPull(s));
         check(!ExitDefenseRules.autoNext(s));
         s.startWave();

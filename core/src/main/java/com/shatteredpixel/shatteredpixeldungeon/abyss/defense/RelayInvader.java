@@ -17,6 +17,17 @@ public class RelayInvader extends Mob {
         maxLvl = 0;
         state = HUNTING;
     }
+    public static class Swift extends RelayInvader {
+        { spriteClass=com.shatteredpixel.shatteredpixeldungeon.sprites.CrabSprite.class; HP=HT=5; baseSpeed=1.5f; }
+        @Override public String name(){return "Assaillant rapide";}
+        @Override public String description(){return "Plus rapide, mais fragile. Les runes de givre ralentissent sa progression.";}
+    }
+    public static class Guard extends RelayInvader {
+        { spriteClass=com.shatteredpixel.shatteredpixeldungeon.sprites.GnollSprite.class; HP=HT=10; baseSpeed=0.8f; }
+        @Override public int damageRoll(){return 3;}
+        @Override public String name(){return "Assaillant lourd";}
+        @Override public String description(){return "Plus résistant et plus dangereux au contact, mais lent.";}
+    }
     @Override public String name() { return "Assaillant du relais"; }
     @Override public String description() { return "Cherche à détruire le relais et attaque le héros à proximité."; }
     @Override public int damageRoll() { return 2; }
