@@ -183,7 +183,7 @@ final class AbyssUpdater {
             HttpURLConnection c=(HttpURLConnection)u.openConnection();
             c.setInstanceFollowRedirects(false); c.setConnectTimeout(15000); c.setReadTimeout(30000);
             c.setRequestProperty("User-Agent","AbyssGuardians-Updater");
-            c.setRequestProperty("Accept","application/octet-stream");
+            c.setRequestProperty("Accept","api.github.com".equals(u.getHost())?"application/vnd.github+json":"application/octet-stream");
             int status=c.getResponseCode();
             if(status>=300 && status<400) {
                 String location=c.getHeaderField("Location"); c.disconnect();

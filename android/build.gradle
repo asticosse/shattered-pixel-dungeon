@@ -71,6 +71,8 @@ configurations { natives }
 
 dependencies {
     implementation project(':core')
+    // FileProvider exposes only the verified update cache to Android's installer.
+    implementation 'androidx.core:core:1.13.1'
 
     implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a"

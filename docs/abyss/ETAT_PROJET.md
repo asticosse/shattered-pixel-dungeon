@@ -46,3 +46,5 @@ Alpha.7 CI 48967271971 réussie, 247 contrôles, APK temporaire 16613910928. L'u
 
 ## Alpha.7.2
 Alpha.7.1 run 48969848954 : première tentative Maven 429, seconde compilation réussie mais parsing du certificat échoué (format V2 Signer). Aucune publication. Alpha.7.2 code943 : correctif CI, certificat public épinglé, bouton updater Android natif, contrôle empreinte/paquet/version/signature et confirmation système. CI à vérifier. Pas de test Android ni de changement gameplay. Priorité P0 validation mise à jour réelle depuis première alpha signée vers prochaine, gestion de l'autorisation Android, interruption réseau; reprise jeu ensuite.
+
+- CI alpha.7.2 run 48971704169 : tests isolés et secrets OK, compilation interrompue (FileProvider absent du classpath Java). Dépendance androidx.core:core:1.13.1 ajoutée explicitement, en-tête API JSON précisé ; nouvelle compilation de la version non publiée.
