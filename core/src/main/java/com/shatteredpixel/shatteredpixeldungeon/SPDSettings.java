@@ -31,7 +31,6 @@ import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.GameSettings;
 import com.watabou.utils.Point;
 
-import java.util.Locale;
 
 public class SPDSettings extends GameSettings {
 	
@@ -435,7 +434,7 @@ public class SPDSettings extends GameSettings {
 	public static Languages language() {
 		String code = getString(KEY_LANG, null);
 		if (code == null){
-			return Languages.matchLocale(Locale.getDefault());
+			return Languages.FRENCH; // Abyss: default only; keep saved user choice.
 		} else {
 			return Languages.matchCode(code);
 		}

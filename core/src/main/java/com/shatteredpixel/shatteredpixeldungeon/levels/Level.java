@@ -108,6 +108,8 @@ import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundlable;
+import com.shatteredpixel.shatteredpixeldungeon.abyss.defense.WaveState;
+import com.shatteredpixel.shatteredpixeldungeon.abyss.defense.WaveStateCodec;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
@@ -123,6 +125,10 @@ import java.util.HashMap;
 import java.util.HashSet;
 
 public abstract class Level implements Bundlable {
+
+	// Optional encounter state; absent on legacy and ordinary levels.
+	private static final String ABYSS_RELAY = "abyss_relay_v1";
+	public WaveState abyssRelay;
 	
 	public static enum Feeling {
 		NONE,
@@ -369,6 +375,7 @@ public abstract class Level implements Bundlable {
 	
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
+		abyssRelay = bundle.contains(ABYSS_RELAY) ? WaveStateCodec.decode(bundle.getString(ABYSS_RELAY)) : null;
 
 		version = bundle.getInt( VERSION );
 		
@@ -484,6 +491,8 @@ public abstract class Level implements Bundlable {
 	
 	@Override
 	public void storeInBundle( Bundle bundle ) {
+		if (abyssRelay != null) bundle.put(ABYSS_RELAY, WaveStateCodec.encode(abyssRelay));
+		else if (bundle.contains(ABYSS_RELAY)) bundle.remove(ABYSS_RELAY);
 		bundle.put( VERSION, Game.versionCode );
 		bundle.put( WIDTH, width );
 		bundle.put( HEIGHT, height );

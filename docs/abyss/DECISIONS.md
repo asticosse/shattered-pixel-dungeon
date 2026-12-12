@@ -22,3 +22,7 @@ Ajouter les changements de cap et les conséquences de migration ; ne pas suppri
 - WaveState conserve les identifiants encore actifs lors de la défaite pour le nettoyage par l'adaptateur. L'interface récompense ne garantit pas la transaction durable : le marqueur et le gain doivent être sauvegardés ensemble. Le snapshot en mémoire ne constitue pas encore un format de sauvegarde sur disque.
 - Le fork est désormais autorisé ; conserver `master` intact, écrire uniquement sur `abyss/develop`.
 - CI : API 36 explicitement pour le candidat debug faute de paquet 37 disponible sur le runner ; référence et valeur Gradle par défaut API 37. Ne pas considérer le build API 36 comme une validation de cible API 37.
+
+## Alpha.4
+- Format WaveState v1 borné et validé, enregistré dans le Bundle de Level seulement si le relais existe. Anciennes sauvegardes sans champ : null. Données malformées/version inconnue : exception explicite (pas de réinitialisation silencieuse ni de gain dupliqué). À tester avec le moteur, notamment sauvegardes endommagées ; définir le comportement de récupération avant version publique.
+- Français par défaut en absence de préférence ; choix enregistré conservé. Pas de changement de signature ni d'API de référence.

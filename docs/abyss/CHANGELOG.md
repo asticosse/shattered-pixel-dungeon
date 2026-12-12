@@ -22,3 +22,8 @@
 - WaveState : lancement manuel de trois vagues, apparitions confirmées, suivi des identifiants, HP, victoire/défaite, droit logique à récompense et snapshot validé.
 - 26 contrôles de vagues et 15 contrôles de placement exécutés localement sous Java 11 (cible javac). Intégration jeu et sérialisation Bundle non réalisées.
 - CI exécute aussi les contrôles WaveState. Build Android non validé localement.
+
+## 0.1.0-alpha.4 — 2026-12-12
+- Alpha.3 compilée via CI API 36 ; APK de test disponible dans Actions.
+- Ajout WaveStateCodec v1, sauvegarde facultative dans Level Bundle, 24 contrôles complémentaires, inclusion en CI.
+- Français par défaut sans écraser un choix existant. VersionCode 938. Pas de salle jouable ni de transaction durable de récompense à ce stade.

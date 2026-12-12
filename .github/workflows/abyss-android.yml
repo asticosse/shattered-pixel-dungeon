@@ -35,6 +35,7 @@ jobs:
           java -version 2>&1 | tee diagnostics/java.txt
           bash docs/abyss/qa/check-placement.sh | tee diagnostics/placement.txt
           bash docs/abyss/qa/check-wave.sh | tee diagnostics/waves.txt
+          bash docs/abyss/qa/check-wave-codec.sh | tee diagnostics/wave-codec.txt
       - name: Installation des outils Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:

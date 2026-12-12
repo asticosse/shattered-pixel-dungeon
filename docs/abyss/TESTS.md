@@ -45,3 +45,8 @@ ID ; version/SHA ; appareil et Android ; scénario ; résultat attendu ; résult
 - Non testé : moteur complet, persistance Bundle, transaction de récompense, APK, téléphone ; ne pas assimiler snapshot mémoire à sauvegarde réelle.
 - CI run 48948682095 (commit 2684a4dc9a481669afc0d48c00c48b226398f260) : preflight Java réussi ; SDK en échec avant Gradle, `sdkmanager: command not found`, code 127. Correction : installation explicite des command-line tools via android-actions/setup-android v4.0.4 épinglée, journalisation du chemin/version. Nouvelle compilation à vérifier.
 - CI run 48948807806 (commit 978d8258502c41055ce60bf56a2970a6a03e0082) : tests Java et installation des outils SDK réussis ; `Warning: Failed to find package 'platforms;android-37'`. Gradle non lancé. Repli de test explicite vers API 36 par `-PabyssAndroidSdk=36`, valeur par défaut conservée à 37 ; nouvelle CI à vérifier.
+
+## Alpha.4 (2026-12-12)
+- Alpha.3, run 48948973218 : toutes les étapes CI réussies, APK et diagnostics archivés, source 22e514417624bdd3099509ad0c2866b9c5522539. API 36 uniquement. Aucun test téléphone.
+- check-wave-codec.sh : RED (fichier de production absent, javac sortie 2), GREEN 24/24 (sortie 0). Vérification des quatre phases, IDs, marqueur d'apparition, état récompense et rejet données malformées. check-wave.sh 26/26, check-placement.sh 15/15, sorties 0. SHA Git des trois fichiers codec/test/script contrôlés.
+- Level utilise Bundle facultatif ; test réel de sauvegarde/reprise et compatibilité ancien niveau NON EXÉCUTÉS, classe compilée seulement si CI réussit. Français par défaut à confirmer sur une installation neuve non francophone et choix de langue sauvegardé.

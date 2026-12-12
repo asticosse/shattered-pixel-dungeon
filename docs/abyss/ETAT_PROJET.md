@@ -1,6 +1,6 @@
 # État du projet — 2026-12-12
 
-- Nom provisoire : Les Gardiens des Abysses. Candidat 0.1.0-alpha.3, versionCode 937, debug `fr.abyssguardians.game.indev`.
+- Nom provisoire : Les Gardiens des Abysses. Candidat 0.1.0-alpha.4, versionCode 938, debug `fr.abyssguardians.game.indev`.
 - Amont v4.0.3 : `0fbf411d7e785c4cd99e2459d5361e2c534d65f6` (https://github.com/00-Evan/shattered-pixel-dungeon).
 - Fork personnel : https://github.com/asticosse/shattered-pixel-dungeon ; branche `abyss/develop` créée depuis le SHA amont le 12/12/2026. `master` à préserver. Le tag amont n'est pas résolu dans le fork ; utiliser le SHA.
 - État distant exact : consulter `git rev-parse HEAD` et GitHub Actions ; cette note ne prétend pas qu'un build est réussi. Archive cumulative `AbyssGuardians_alpha3.zip`.
@@ -18,3 +18,8 @@
 ## Synchronisation réelle
 - Premier commit distant alpha.3 : `2684a4dc9a481669afc0d48c00c48b226398f260` ; 21 fichiers synchronisés par empreintes Git, master inchangé. CI #48948682095 : échec d'installation SDK (sdkmanager absent), tests Java passés. Workflow corrigé par installation explicite des outils Android. Consulter le dernier commit et dernier run pour l'état réel.
 - Correctif SDK commit `978d8258502c41055ce60bf56a2970a6a03e0082`, CI #48948807806 : outils SDK opérationnels, API 37 indisponible sur ce runner. Repli réversible CI/debug vers API 36 (compile/target), `-PabyssAndroidSdk=36`, API 37 par défaut préservée. Aucun APK produit par ces deux premiers runs.
+
+## Alpha.4 — reprise 2026-12-12
+- Alpha.3 : CI run 48948973218, commit 22e514417624bdd3099509ad0c2866b9c5522539, compilation Gradle et génération APK confirmées (API 36). Artefact 16606395517, archive 35182611 octets, SHA256 de l'archive GitHub 3787d609a012849a3528646bad9cdfb4135f01c25d42f8145e4e38a169a58c87 (distinct de l'empreinte APK, contenue dans SHA256SUMS.txt). Installation réelle non vérifiée.
+- Alpha.4 : codec WaveState version 1, champ facultatif Level.abyssRelay, sérialisation Bundle via chaîne bornée. 24 contrôles codec, 26 vagues, 15 placements réussis localement. Pas de salle ou d'acteurs raccordés ; pas de reprise réelle vérifiée. Français par défaut si aucune préférence enregistrée. Compilation alpha.4 à vérifier dans Actions, puis test Android.
+- Priorité suivante : salle facultative et spawns internes, acteurs et horloge Actor, vérifier sauvegarde avec entités réelles, puis baliste/rune. Services amont et signature debug durable restent ouverts. Ne pas désinstaller un APK pour régler un conflit de signature sans sauvegarde/accord.
