@@ -24,7 +24,7 @@ public class RelayInvader extends Mob {
     }
     public static class Guard extends RelayInvader {
         { spriteClass=com.shatteredpixel.shatteredpixeldungeon.sprites.GnollSprite.class; HP=HT=10; baseSpeed=0.8f; }
-        @Override public int damageRoll(){return 3;}
+        @Override public int damageRoll(){return RegionDefenseRules.damage(Dungeon.depth,3);}
         @Override public String name(){return "Assaillant lourd";}
         @Override public String description(){return "Plus résistant et plus dangereux au contact, mais lent.";}
     }
@@ -37,8 +37,8 @@ public class RelayInvader extends Mob {
         { spriteClass=com.shatteredpixel.shatteredpixeldungeon.sprites.SkeletonSprite.class; HP=HT=8; baseSpeed=0.8f; }
         private int prepared=-1;
         @Override public String name(){return "Bélier";}
-        @Override public String description(){return "Prépare sa charge pendant un tour avant de frapper sa cible pour 5 dégâts de base. Éloignez-vous ou éliminez-le.";}
-        @Override public int damageRoll(){return 5;}
+        @Override public String description(){return "Prépare sa charge pendant un tour avant de frapper sa cible pour "+RegionDefenseRules.damage(Dungeon.depth,5)+" dégâts de base. Éloignez-vous ou éliminez-le.";}
+        @Override public int damageRoll(){return RegionDefenseRules.damage(Dungeon.depth,5);}
         @Override public boolean charging(){return prepared>=0;}
         @Override protected boolean doAttack(Char enemy){
             if(prepared!=enemy.id()){
@@ -77,8 +77,8 @@ public class RelayInvader extends Mob {
         return "poursuit "+target;
     }
     @Override public String info(){return super.info()+"\n\nIntention : "+tacticalIntent()+".";}
-    @Override public int damageRoll() { return 2; }
-    @Override public int attackSkill(Char target) { return 8; }
+    @Override public int damageRoll() { return RegionDefenseRules.damage(Dungeon.depth,2); }
+    @Override public int attackSkill(Char target) { return RegionDefenseRules.accuracy(Dungeon.depth,8); }
     @Override public float spawningWeight() { return 0; }
     @Override public boolean reset() { return true; }
     @Override public void rollToDropLoot() { /* No farming wave loot. */ }

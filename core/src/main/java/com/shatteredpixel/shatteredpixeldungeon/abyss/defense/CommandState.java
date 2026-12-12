@@ -7,8 +7,11 @@ public final class CommandState {
     public int remaining(){return remaining;}
     public boolean available(boolean active,boolean intact){return active&&intact&&remaining==0;}
     public boolean use(boolean active,boolean intact,int eligible){
-        if(!available(active,intact)||eligible<=0)return false;
-        remaining=COOLDOWN;return true;
+        return use(active,intact,eligible,COOLDOWN);
+    }
+    public boolean use(boolean active,boolean intact,int eligible,int cooldown){
+        if(!available(active,intact)||eligible<=0||cooldown<2||cooldown>COOLDOWN)return false;
+        remaining=cooldown;return true;
     }
     public void tick(){if(remaining>0)remaining--;}
     public static CommandState restore(int value){

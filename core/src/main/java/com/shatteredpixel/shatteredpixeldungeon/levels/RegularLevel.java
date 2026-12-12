@@ -719,9 +719,9 @@ public abstract class RegularLevel extends Level {
 				if (cell>=0) drop(new com.shatteredpixel.shatteredpixeldungeon.abyss.defense.DefenseMaterial(amount),cell);
 			}
 		}
-		if (Dungeon.depth>=2 && Dungeon.hero!=null && !Dungeon.hero.abyssRunId.isEmpty()) {
+		if (Dungeon.depth>=2 && Dungeon.hero!=null && Dungeon.hero.abyssRunId!=null && !Dungeon.hero.abyssRunId.isEmpty()) {
 			int cell=abyssResourceCell();
-			if (cell>=0) drop(new com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampFragment(),cell);
+			if (cell>=0) drop(new com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampFragment(Dungeon.depth),cell);
 		}
 	}
 	private int abyssResourceCell() {

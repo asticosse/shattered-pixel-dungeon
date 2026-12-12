@@ -9,7 +9,8 @@ public final class ExitDefenseRulesTest {
         check(ExitDefenseRules.prototypeFloor(3,0,false,false));
         check(ExitDefenseRules.prototypeFloor(4,0,false,false));
         check(!ExitDefenseRules.prototypeFloor(5,0,false,false));
-        check(!ExitDefenseRules.prototypeFloor(6,0,false,false));
+        check(ExitDefenseRules.prototypeFloor(6,0,false,false));
+        for(int d=1;d<=26;d++)check(ExitDefenseRules.prototypeFloor(d,0,false,false)==(d<=24&&d%5!=0));
         check(!ExitDefenseRules.prototypeFloor(0,0,false,false));
         check(!ExitDefenseRules.prototypeFloor(1,1,false,false));
         check(!ExitDefenseRules.prototypeFloor(1,0,true,false));

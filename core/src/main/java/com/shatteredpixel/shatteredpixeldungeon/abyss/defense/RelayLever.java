@@ -111,6 +111,7 @@ public class RelayLever extends NPC {
         });
     }
 
+    private int commandCooldown(){return CommandState.COOLDOWN-(ArmorDefenseTalents.points(Dungeon.hero,ArmorDefenseTalents.Effect.cooldown)>=2?1:0);}
     private boolean commandReady(){
         if(!available())return false;
         WaveState s=Dungeon.level.abyssRelay;
@@ -160,7 +161,7 @@ public class RelayLever extends NPC {
         if(!commandReady())return;
         boolean volley=false;for(RelayInvader mob:visibleInvaders())if(shots(mob)>0){volley=true;break;}
         final boolean canVolley=volley,canSurge=!surgeTargets().isEmpty();
-        GameScene.show(new WndOptions("Ordres tactiques","1 tour du héros, aucun matériau. Recharge commune : 4 tours du relais. Les tours sabotées ne répondent pas.",
+        GameScene.show(new WndOptions("Ordres tactiques","1 tour du héros, aucun matériau. Recharge commune : "+commandCooldown()+" tours du relais. Les tours sabotées ne répondent pas.",
             "Tir concentré","Onde de givre","Annuler"){
             @Override protected boolean enabled(int i){return i==0?canVolley:i!=1||canSurge;}
             @Override protected void onSelect(int i){
@@ -201,7 +202,7 @@ public class RelayLever extends NPC {
         if(!commandReady()||!visibleInvaders().contains(target))return;
         ArrayList<Integer> cells=new ArrayList<>();
         for(int cell:budget.cells())if(canShoot(cell,target))cells.add(cell);
-        if(!commands.use(true,true,cells.size()))return;
+        if(!commands.use(true,true,cells.size(),commandCooldown()))return;
         for(int cell:cells){
             if(!target.isAlive()||!canShoot(cell,target)||Dungeon.level.abyssRelay.phase()!=WaveState.Phase.ACTIVE)break;
             GameScene.checkedCell(target.pos,cell);
@@ -213,7 +214,7 @@ public class RelayLever extends NPC {
     private void surge(){
         if(!commandReady())return;
         ArrayList<RelayInvader> targets=surgeTargets();
-        if(!commands.use(true,true,targets.size()))return;
+        if(!commands.use(true,true,targets.size(),commandCooldown()))return;
         for(RelayInvader mob:targets){
             int duration=0;
             for(int c:budget.cells())if(operational(c,DefenseBudget.Kind.FROST)&&Dungeon.level.distance(c,mob.pos)<=CommandState.surgeRadius(towerFrostRadius(c)))
@@ -593,6 +594,7 @@ public class RelayLever extends NPC {
             case PROTECTOR:mob=new RelayInvader.Protector();break;
             default:mob=new RelayInvader();
         }
+        mob.HP=mob.HT=RegionDefenseRules.health(Dungeon.depth,mob.HT);
         mob.pos = cell;
         GameScene.add(mob, 1f);
         if (s.spawn(mob.id())) {
