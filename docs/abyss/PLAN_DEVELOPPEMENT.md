@@ -30,3 +30,7 @@ Relais 30 HP, budget 8, 3/5/7 ennemis, baliste coût 5/dégâts 4/portée 4, run
 
 ## Nouveau cycle de jeu validé le 12/12/2026
 Exploration normale → trouver salle des escaliers → préparer défenses → actionner le levier → trois vagues successives → victoire ouvre les escaliers → étage suivant. Défaite : règle définitive à arbitrer ; prototype retry au levier. Avant généralisation : tests de génération, anti-contournement des chutes et trappes, progression, gestion des boss et sauvegardes. Retirer le soutien fixe une fois les vraies tours implémentées.
+
+
+## Exigences utilisateur alpha.7
+Livrer APK compilé à chaque alpha. Mise à jour depuis le jeu sans perte de données (signature stable, téléchargement vérifié, confirmation système). Ressources de construction issues de l'exploration, préparation de sortie. Ressources dématérialisées de camp persistantes, améliorations bâtiments et talents. Événements rares ~15% sur mort, survie optionnelle avec handicap durable (pacte avec boss à chaque étage proposé). Prototype initial limité; compléter choix, événements, persistance transactionnelle, test des cas ankh/abandon/force close. Conserver progression exploration → levier → défense → escaliers.

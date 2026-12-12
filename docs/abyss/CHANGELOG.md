@@ -33,3 +33,7 @@
 
 ## 0.1.0-alpha.6 — 2026-12-12
 - Menu interactif du relais, budget local, sélection/confirmation de case, baliste et rune constructibles, ledger sérialisé. Suppression du soutien gratuit. 31 nouveaux contrôles autonomes, ajout en CI. VersionCode 940. Alpha.5 compilée avec succès ; alpha.6 à vérifier.
+
+
+## 0.1.0-alpha.7
+Économie exploratoire, fragments camp, réserve d'atelier, prototype pacte, menu Camp et mises à jour, support signature permanente. VersionCode 941.

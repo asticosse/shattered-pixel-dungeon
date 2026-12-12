@@ -380,6 +380,7 @@ public abstract class RegularLevel extends Level {
 	
 	@Override
 	protected void createItems() {
+		// Abyss resources are placed after ordinary loot, without occupying inventory.
 		
 		// drops 3/4/5 items 60%/30%/10% of the time
 		int nItems = 3 + Random.chances(new float[]{6, 3, 1});
@@ -707,8 +708,29 @@ public abstract class RegularLevel extends Level {
 			}
 		Random.popGenerator();
 
+		abyssDropResources();
 	}
 
+	private void abyssDropResources() {
+		if (Dungeon.daily || Dungeon.dailyReplay || Dungeon.branch != 0) return;
+		if (abyssRelay != null) {
+			for (int amount=1; amount<=2; amount++) {
+				int cell=abyssResourceCell();
+				if (cell>=0) drop(new com.shatteredpixel.shatteredpixeldungeon.abyss.defense.DefenseMaterial(amount),cell);
+			}
+		}
+		if (Dungeon.depth>=2 && Dungeon.hero!=null && !Dungeon.hero.abyssRunId.isEmpty()) {
+			int cell=abyssResourceCell();
+			if (cell>=0) drop(new com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampFragment(),cell);
+		}
+	}
+	private int abyssResourceCell() {
+		for(int i=0;i<100;i++) {
+			int c=randomDropCell();
+			if(c>=0 && room(c)!=roomExit && traps.get(c)==null && !pit[c]) return c;
+		}
+		return -1;
+	}
 	private static HashMap<Document, Dungeon.LimitedDrops> limitedDocs = new HashMap<>();
 	static {
 		limitedDocs.put(Document.SEWERS_GUARD, Dungeon.LimitedDrops.LORE_SEWERS);

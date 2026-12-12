@@ -284,6 +284,7 @@ public class Dungeon {
 		Badges.reset();
 		
 		GamesInProgress.selectedClass.initHero( hero );
+		hero.abyssCampReserve = !daily && !dailyReplay && com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampProfile.startingReserve();
 	}
 
 	public static boolean isChallenged( int mask ) {

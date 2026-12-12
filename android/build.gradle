@@ -23,6 +23,17 @@ android {
         targetSdkVersion appAndroidTargetSDK
     }
 
+    // Optional owner-controlled permanent signing, never store the key in Git.
+    def abyssKey = System.getenv('ABYSS_KEYSTORE')
+    if (abyssKey) {
+        signingConfigs.debug {
+            storeFile file(abyssKey)
+            storePassword System.getenv('ABYSS_STORE_PASSWORD')
+            keyAlias System.getenv('ABYSS_KEY_ALIAS')
+            keyPassword System.getenv('ABYSS_KEY_PASSWORD')
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix ".indev"

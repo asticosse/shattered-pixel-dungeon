@@ -33,3 +33,7 @@ Ajouter les changements de cap et les conséquences de migration ; ne pas suppri
 
 ## Alpha.6
 - Budget de départ fixe 8 pour tester sans dépendre des ressources du donjon. À terme matériaux gagnés pendant l'exploration. Coûts 5/3 et effets 4 dégâts/Slow rayon 1 provisoires ; aucun remboursement/recharge au retry. Construction possible durant une vague en restant adjacent au levier ; confirmation gratuite, construction un tour. Visuels terrain statue/socle provisoires ; pas de prévisualisation graphique de portée ni de réparation/démontage. Constructions non destructibles pour ce prototype. Quatre directions pour la vérification conservatrice, IA originale toujours diagonale. Chutes potentiellement contournantes non corrigées.
+
+
+## Alpha.7
+Deux monnaies séparées. Fragments crédités immédiatement hors inventaire, dès étage 2 pour réduire farm de morts immédiates; clé UUID de run + profondeur, pas de réattribution après reprise. Réserve d'atelier coût 3, +1 matériau pour nouvelles runs. Pacte initial automatique, seulement décès de combat hostile sans ankh en case sûre, une fois par run; exemple de boss à chaque étage à concevoir. 15% des UUID sur premier décès admissible, pas 15% de toutes les morts. APK compilé exigé pour qualifier une alpha. Même applicationId et clé privée propriétaire; bouton ouvre le workflow, téléchargement/installation intégrés futurs.

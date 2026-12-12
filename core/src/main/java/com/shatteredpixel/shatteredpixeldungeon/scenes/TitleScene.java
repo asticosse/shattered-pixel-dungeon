@@ -171,7 +171,23 @@ public class TitleScene extends PixelScene {
 		btnPlay.icon(Icons.get(Icons.ENTER));
 		add(btnPlay);
 
-		btnSupport = new SupportButton(GREY_TR, Messages.get(this, "support"));
+		btnSupport = new StyledButton(GREY_TR, "Camp") {
+            @Override protected void onClick() {
+                try {
+                    com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampState camp=com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampProfile.load();
+                    String msg="Fragments : "+camp.balance()+". Réserve de l'atelier : "+(camp.reserve()?"débloquée":"verrouillée")+". +1 matériau au début des nouvelles parties (prototype étage 1).";
+                    TitleScene.this.add(new WndOptions("Camp des Abysses",msg,"Réserve (3 fragments)","Fermer") {
+                        @Override protected boolean enabled(int i) { return i!=0 || (!camp.reserve() && camp.balance()>=3); }
+                        @Override protected void onSelect(int i) {
+                            if(i==0) try {
+                                if(com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampProfile.buyReserve())
+                                    TitleScene.this.add(new WndOptions("Camp","Réserve débloquée pour les nouvelles parties.","Fermer"));
+                            } catch(java.io.IOException e) { TitleScene.this.add(new WndOptions("Camp","Échec de sauvegarde du camp.","Fermer")); }
+                        }
+                    });
+                } catch(java.io.IOException e) { TitleScene.this.add(new WndOptions("Camp","Profil du camp inaccessible.","Fermer")); }
+            }
+        };
 		add(btnSupport);
 
 		btnRankings = new StyledButton(GREY_TR,Messages.get(this, "rankings")){
@@ -193,11 +209,15 @@ public class TitleScene extends PixelScene {
 		btnJournal.icon(Icons.get(Icons.JOURNAL));
 		add(btnJournal);
 
-		btnNews = new NewsButton(GREY_TR, Messages.get(this, "news"));
+		btnNews = new StyledButton(GREY_TR, "Mises à jour") {
+            @Override protected void onClick() { com.badlogic.gdx.Gdx.net.openURI("https://github.com/asticosse/shattered-pixel-dungeon/actions/workflows/abyss-android.yml"); }
+        };
 		btnNews.icon(Icons.get(Icons.NEWS));
 		add(btnNews);
 
-		btnChanges = new ChangesButton(GREY_TR, Messages.get(this, "changes"));
+		btnChanges = new StyledButton(GREY_TR, Messages.get(this, "changes")) {
+            @Override protected void onClick() { com.badlogic.gdx.Gdx.net.openURI("https://github.com/asticosse/shattered-pixel-dungeon/blob/abyss/develop/docs/abyss/CHANGELOG.md"); }
+        };
 		btnChanges.icon(Icons.get(Icons.CHANGES));
 		add(btnChanges);
 

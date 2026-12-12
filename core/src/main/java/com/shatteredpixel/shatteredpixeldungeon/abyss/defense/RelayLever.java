@@ -33,7 +33,8 @@ public class RelayLever extends NPC {
         properties.add(Property.INORGANIC);
     }
 
-    public void configure(int a, int b) { spawnA = a; spawnB = b; }
+    public void configure(int a, int b) { spawnA = a; spawnB = b; budget = new DefenseBudget(5 + (Dungeon.hero != null && Dungeon.hero.abyssCampReserve ? 1 : 0)); }
+    public boolean collectMaterial(int amount) { return budget.collect(amount); }
     @Override public String name() { return "Levier du relais"; }
     @Override public String description() { return "Préparez vos constructions, puis activez la défense des escaliers. Trois vagues à repousser."; }
     @Override public boolean reset() { return true; }
@@ -74,7 +75,7 @@ public class RelayLever extends NPC {
             return;
         }
         String launch = s.phase() == WaveState.Phase.DEFEAT ? "Recommencer" : "Lancer les vagues";
-        String status = "Matériaux : " + budget.remaining() + "/8. Relais : " + s.relayHp()
+        String status = "Matériaux : " + budget.remaining() + "/" + budget.total() + ". Relais : " + s.relayHp()
                 + "/30 PV. Vague : " + s.wave() + "/3. Ennemis : " + (s.pending()+s.activeCount())
                 + ". Chaque construction consomme un tour.";
         GameScene.show(new WndOptions("Défense du relais", status,

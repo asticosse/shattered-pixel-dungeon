@@ -257,6 +257,10 @@ public class Hero extends Char {
 		visibleEnemies = new ArrayList<>();
 	}
 	
+	public String abyssRunId = java.util.UUID.randomUUID().toString();
+	public boolean abyssCampReserve;
+	private boolean abyssPact;
+
 	public void updateHT( boolean boostHP ){
 		int curHT = HT;
 		
@@ -268,6 +272,7 @@ public class Hero extends Char {
 			HT += buff(ElixirOfMight.HTBoost.class).boost();
 		}
 		
+		if (abyssPact) HT = com.shatteredpixel.shatteredpixeldungeon.abyss.progression.PactRules.reducedHealth(HT);
 		if (boostHP){
 			HP += Math.max(HT - curHT, 0);
 		}
@@ -308,6 +313,9 @@ public class Hero extends Char {
 
 		super.storeInBundle( bundle );
 
+		bundle.put("abyss_run_id", abyssRunId);
+		bundle.put("abyss_camp_reserve", abyssCampReserve);
+		bundle.put("abyss_pact", abyssPact);
 		bundle.put( CLASS, heroClass );
 		bundle.put( SUBCLASS, subClass );
 		bundle.put( ABILITY, armorAbility );
@@ -331,6 +339,9 @@ public class Hero extends Char {
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 
+		abyssRunId = bundle.getString("abyss_run_id");
+		abyssCampReserve = bundle.getBoolean("abyss_camp_reserve");
+		abyssPact = bundle.getBoolean("abyss_pact");
 		lvl = bundle.getInt( LEVEL );
 		exp = bundle.getInt( EXPERIENCE );
 
@@ -2245,6 +2256,20 @@ public class Hero extends Char {
 			return;
 		}
 		
+		// Rare prototype: automatic rescue only on a normal hostile combat death, after ankhs.
+		if (cause instanceof Mob && ((Mob)cause).alignment == Alignment.ENEMY
+				&& !Dungeon.daily && !Dungeon.dailyReplay && Dungeon.branch == 0
+				&& Dungeon.level != null && Dungeon.level.insideMap(pos) && Dungeon.level.passable[pos] && !Dungeon.level.pit[pos]
+				&& com.shatteredpixel.shatteredpixeldungeon.abyss.progression.PactRules.offered(abyssRunId, abyssPact)) {
+			abyssPact = true;
+			interrupt();
+			updateHT(false);
+			HP = Math.max(1, HT/2);
+			PotionOfHealing.cure(this);
+			Buff.prolong(this, Invulnerability.class, Invulnerability.DURATION);
+			GLog.w("Pacte des Abysses : vous survivez, mais perdez 25 % de vos PV maximum pour cette partie.");
+			return;
+		}
 		Actor.fixTime();
 		super.die( cause );
 		reallyDie( cause );

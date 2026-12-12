@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+package com.shatteredpixel.shatteredpixeldungeon.abyss.progression;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.FileUtils;
+import java.io.IOException;
+
+/** Two alternating profile files; separate from every dungeon save. */
+public final class CampProfile {
+    private static final String A="abyss-camp-a.dat", B="abyss-camp-b.dat";
+    private CampProfile() {}
+    private static CampState read(String file) {
+        try {
+            Bundle b=FileUtils.bundleFromFile(file);
+            if(b.getInt("schema")!=1) return null;
+            CampState s=CampState.restore(b.getStringArray("claims"),b.getBoolean("reserve"));
+            return b.getInt("revision")==s.revision()?s:null;
+        } catch(Exception e) { return null; }
+    }
+    public static synchronized CampState load() throws IOException {
+        CampState a=read(A), b=read(B);
+        if(a==null && b==null) {
+            if(FileUtils.fileExists(A)||FileUtils.fileExists(B)) throw new IOException("camp unreadable");
+            return new CampState();
+        }
+        if(a==null) return b;
+        if(b==null) return a;
+        return a.revision()>=b.revision()?a:b;
+    }
+    private static void write(CampState s) throws IOException {
+        Bundle b=new Bundle();
+        b.put("schema",1); b.put("revision",s.revision()); b.put("claims",s.claims()); b.put("reserve",s.reserve());
+        String file=s.revision()%2==0?A:B;
+        FileUtils.bundleToFile(file,b);
+        CampState verified=read(file);
+        if(verified==null || verified.revision()!=s.revision() || verified.reserve()!=s.reserve()
+                || !java.util.Arrays.equals(verified.claims(),s.claims())) throw new IOException("camp write verification");
+    }
+    public static synchronized boolean claim(String run,int depth) throws IOException {
+        CampState s=load();
+        if(!s.claim(run,depth)) return false;
+        write(s); return true;
+    }
+    public static synchronized boolean buyReserve() throws IOException {
+        CampState s=load();
+        if(!s.buyReserve()) return false;
+        write(s); return true;
+    }
+    public static boolean startingReserve() {
+        try { return load().reserve(); } catch(IOException e) { return false; }
+    }
+}

@@ -38,6 +38,7 @@ jobs:
           bash docs/abyss/qa/check-wave-codec.sh | tee diagnostics/wave-codec.txt
           bash docs/abyss/qa/check-exit-defense.sh | tee diagnostics/exit-defense.txt
           bash docs/abyss/qa/check-defense-budget.sh | tee diagnostics/defense-budget.txt
+          bash docs/abyss/qa/check-progression.sh | tee diagnostics/progression.txt
       - name: Installation des outils Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
@@ -52,8 +53,30 @@ jobs:
           sdkmanager --install 'platforms;android-36' 2>&1 | tee diagnostics/sdk.txt
           test -d "$ANDROID_HOME/platforms/android-36"
           echo 36 | tee diagnostics/android-api.txt
+      - name: Préparation signature permanente (si configurée)
+        shell: bash
+        env:
+          ABYSS_KEYSTORE_B64: ${{ secrets.ABYSS_KEYSTORE_B64 }}
+          ABYSS_STORE_PASSWORD: ${{ secrets.ABYSS_STORE_PASSWORD }}
+          ABYSS_KEY_ALIAS: ${{ secrets.ABYSS_KEY_ALIAS }}
+          ABYSS_KEY_PASSWORD: ${{ secrets.ABYSS_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$ABYSS_KEYSTORE_B64" ]]; then
+            echo "debug temporaire" | tee diagnostics/signature-mode.txt
+          else
+            test -n "$ABYSS_STORE_PASSWORD" && test -n "$ABYSS_KEY_ALIAS" && test -n "$ABYSS_KEY_PASSWORD"
+            umask 077
+            printf '%s' "$ABYSS_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/abyss-signing.p12"
+            echo "ABYSS_KEYSTORE=$RUNNER_TEMP/abyss-signing.p12" >> "$GITHUB_ENV"
+            echo "permanente" | tee diagnostics/signature-mode.txt
+          fi
       - name: Compilation debug avec le wrapper
         shell: bash
+        env:
+          ABYSS_STORE_PASSWORD: ${{ secrets.ABYSS_STORE_PASSWORD }}
+          ABYSS_KEY_ALIAS: ${{ secrets.ABYSS_KEY_ALIAS }}
+          ABYSS_KEY_PASSWORD: ${{ secrets.ABYSS_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           bash gradlew --version 2>&1 | tee diagnostics/gradle.txt
@@ -72,6 +95,10 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 14
+      - name: Nettoyage clé
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/abyss-signing.p12"
       - name: Diagnostics (même en cas d'échec)
         if: always()
         uses: actions/upload-artifact@v4

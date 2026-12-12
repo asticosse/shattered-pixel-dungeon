@@ -60,3 +60,7 @@ ID ; version/SHA ; appareil et Android ; scénario ; résultat attendu ; résult
 - Alpha.5 : CI 48964327363 terminée avec succès, APK 16612506761. Pas de test téléphone défense communiqué.
 - DefenseBudgetTest : RED (classe absente, javac sortie 1), GREEN (31/31, sortie 0, Java 11). Contrôle coûts, budget, doublons, absence de mutation prévisualisation, serialization, données corrompues. Hash Git des fichiers testés vérifié lors du transfert. CI alpha.6 vérifier 117 contrôles (15+26+24+21+31).
 - QA : nouvelle partie normale, toucher relais, construire baliste puis rune sur cases visibles valides, annuler sans coût/tour, vérifier refus case occupée, bord, spawns, escalier ; budget 8→3→0, tentative supplémentaire refusée. Lancer, vérifier tirs et ralentissement, reprendre après fermeture en vague, conserver budget/constructions ; perdre puis relancer, sans recharge. Tester ancienne sauvegarde alpha.5. Tous ces scénarios moteur/téléphone NON EXÉCUTÉS. Contournement par chute non corrigé.
+
+
+## Alpha.7
+Alpha.6 compilation complète confirmée. ProgressionTest ajouté à CI; résultat à consulter. Tests réels requis : matériaux hors sac, duplication après fermeture, ancienne sauvegarde v1, fragment et achat camp sur plusieurs runs, reprise de pacte, mort avec ankh, mise à jour même clé sans désinstallation. Aucun de ces essais moteur exécuté ici. Signature permanente non vérifiée faute de secrets.
