@@ -53,3 +53,7 @@ Camp : CI 49091263152 verte, 38 nouveaux contrôles + anciennes suites. La compi
 ## Lot cavernes
 - Six atlas supplémentaires : chauve-souris, brute et brute blindée, quatre couleurs de chaman, araignée, DM-200/201 et coffre, DM-300 normal et surchargé. 133 emplacements d'animation redessinés ; total 396 sur 19 atlas. Distinction des couleurs de magie et du boss surchargé, animations natives et effets de combat inchangés. Le DM-300 réutilise ses images d'état lors de sa mort comme dans le moteur amont. Les autres variantes et créatures spécifiques (notamment fongiques) restent à auditer et redessiner.
 - Rendu raster programmé, première passe, aucune revue esthétique indépendante ni validation sur Android. Tests d'intégrité étendus aux nouveaux atlas ; aucune publication APK.
+
+## Lot cité naine
+- CI 49104171072 : 396 emplacements créatures, 1 401 114 vérifications d'intégrité et 4 224 contrôles d'ambiance, compilation réussie.
+- Six atlas supplémentaires : goule, moine, sorcier, golem, cinq types d'élémentaires (dont nouveau-né et chaos), roi nain. 142 emplacements, total 538 sur 25 atlas. Positions de chute/réanimation, coups de pied, incantation et destruction distinctes. Les couleurs signalant les types d'élémentaires sont préservées. Première passe raster programmée, effets de combat et règles inchangés. Variantes non répertoriées restent dérivées ; pas d'APK intermédiaire. Contrôles et rendu Android à confirmer.

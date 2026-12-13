@@ -491,7 +491,13 @@ final class CreatureArt {
         Map.entry("shaman",new int[]{12,15,256,64,0,11,21,11,42,11,63,11}),
         Map.entry("spinner",new int[]{16,16,256,16,0,10}),
         Map.entry("dm200",new int[]{21,18,256,64,0,12,12,12,24,12}),
-        Map.entry("dm300",new int[]{25,22,256,64,0,8,10,6})
+        Map.entry("dm300",new int[]{25,22,256,64,0,8,10,6}),
+        Map.entry("ghoul",new int[]{12,14,256,16,0,14}),
+        Map.entry("monk",new int[]{15,14,256,32,0,17}),
+        Map.entry("warlock",new int[]{12,15,256,16,0,11}),
+        Map.entry("golem",new int[]{17,19,256,32,0,14}),
+        Map.entry("elemental",new int[]{12,14,512,32,0,14,14,14,28,14,42,14,56,14}),
+        Map.entry("king",new int[]{16,16,256,16,0,16})
     );
     private static String key(String path){return path.startsWith("sprites/")&&path.endsWith(".png")?path.substring(8,path.length()-4):"";}
     static boolean supports(String path){return SPECS.containsKey(key(path));}
@@ -570,6 +576,12 @@ final class CreatureArt {
                 case "spinner":spinner(a,f);break;
                 case "dm200":miningEngine(a,f,variant,false);break;
                 case "dm300":miningEngine(a,f,variant,true);break;
+                case "ghoul":cityUndead(a,f,0);break;
+                case "monk":cityUndead(a,f,1);break;
+                case "warlock":cityUndead(a,f,2);break;
+                case "king":cityUndead(a,f,3);break;
+                case "golem":stoneGolem(a,f);break;
+                case "elemental":elemental(a,f,variant);break;
                 default:throw new IllegalArgumentException(name);
             }
             BufferedImage src=a.im;
@@ -837,6 +849,125 @@ final class CreatureArt {
         if(boss){a.poly(steel,3,17,10,9,16,17,15,30,6,34,2,26);a.line(light,2,5,18,10,12,14,18);}
         if(vent){for(int k=0;k<5;k++){int x=3+k*4,y=13+(f+k*3)%11;a.oval(core,x,y,3+k%2,3+k%2);}}
         if(boss&&v==1){a.line(core,2,12,24,18,18,22,23);a.line(core,2,42,24,47,18,53,26);a.dot(core,20,40,3);a.dot(core,43,40,3);}
+    }
+
+    /** Distinct dwarf silhouettes with native crumple, kick, cast and death slots. */
+    private static void cityUndead(Ink a,int f,int type){
+        int skin=type==0?0x887d70:type==1?0xa29379:0x9b9880;
+        int cloth=new int[]{0x48433f,0x64584d,0x3e344e,0x542f43}[type];
+        int trim=new int[]{0x877361,0x9c8060,0x8c779f,0xa18b58}[type];
+        int last=type==0?10:type==1?7:type==2?7:12;
+        boolean dead=type==1?f>=7&&f<=10:f>=last;
+        if(dead){
+            int stage=f-last,y=30+Math.min(4,stage)*6;
+            a.poly(cloth,10,y+12,21,y,33,y+4,43,y+13,55,56,9,57);
+            a.oval(skin,17+stage*3,Math.min(47,y-6),15,12);
+            a.line(trim,1,14,Math.min(55,y+13),28,Math.min(56,y+16),43,55);
+            if(type==3)a.poly(0x9d8451,40,47,44,41,48,46,53,42,55,52,40,54);
+            if(type==2)a.line(0x6d5969,3,33,51,55,44);
+            return;
+        }
+        int bob=f%2,step=(f%3-1)*4;
+        boolean walk=type==0?f>=2&&f<=7:type==1?f>=11:type==2?f>=2&&f<=4:f>=3&&f<=8;
+        if(!walk)step=0;
+        a.poly(cloth,17,18,29,13,39,20,41,36,32,46,14,55,11,45);
+        a.poly(0x36333b,21,34,30,35,27+step,49,32+step,57,20+step,58,16+step,49);
+        a.poly(type==1?0x67554a:0x4f4b4c,32,34,40,36,38-step,49,43-step,57,31-step,58);
+        if(type==1&&(f==5||f==6)){
+            a.poly(0x6f5947,32,34,38,33,46,24,55,26,60,31,53,35,42,34,38,46);
+            a.line(trim,2,39,34,48,27,56,28);
+        }
+        a.poly(cloth,18,18+bob,31,14+bob,42,20+bob,45,29,39,37,28,40,18,33);
+        a.patch(type==0?0x62584d:type==1?0x84715a:type==2?0x655775:0x70495a,22,19,30,16,39,21,35,30,26,32,20,26);
+        a.line(trim,2,22,20,27,32,23,37);a.line(trim,1,36,20,36,33);
+        a.line(0x292a31,3,19,34,40,35);a.dot(trim,29,33,4);
+        if(type==0){
+            a.poly(skin,23,8+bob,29,3+bob,38,5+bob,43,12+bob,40,21+bob,29,24+bob,22,17+bob);
+            a.patch(0x514b44,25,9+bob,29,6+bob,35,7+bob,32,11+bob);
+            a.dot(0x9bc7a2,33,12+bob,3);a.dot(INK,39,12+bob,2);
+            a.line(BONE,1,32,19+bob,39,18+bob);
+            a.line(skin,6,19,22,12,31,16,40);
+            int x=f==8?48:f==9?55:45,y=f==8?25:f==9?33:39;
+            a.line(INK,8,40,23,x,y);a.line(skin,5,40,23,x,y);
+            for(int k=0;k<3;k++)a.line(BONE,1,x,y+k,x+4,y-2+k);
+        }else if(type==1){
+            a.oval(skin,23,3+bob,20,20);a.patch(0x50443d,24,9+bob,27,5+bob,39,5+bob,42,9+bob,37,9+bob);
+            a.line(0xc3b29a,2,25,13+bob,41,13+bob);
+            a.dot(INK,29,12+bob,2);a.dot(INK,36,12+bob,2);
+            a.line(INK,8,19,23,12,31,21,35);a.line(skin,5,19,23,12,31,21,35);
+            int x=f==3?49:f==4?57:47,y=f==3?23:f==4?26:34;
+            a.line(INK,8,40,23,x,y);a.line(skin,5,40,23,x,y);a.oval(trim,x-3,y-3,7,7);
+            a.line(0xbcb2a0,1,x-3,y-1,x+2,y-1);
+        }else{
+            a.poly(type==2?cloth:0x393039,21,10+bob,26,2+bob,39,3+bob,45,11+bob,41,22+bob,30,25+bob,22,20+bob);
+            a.patch(0x20232b,25,10+bob,39,9+bob,41,16+bob,34,21+bob,26,18+bob);
+            a.dot(type==2?0xc0a1e2:0xde9176,29,13+bob,3);a.dot(type==2?0xc0a1e2:0xde9176,37,13+bob,3);
+            int y=(type==2?f>=5:f>=9)?21:35;
+            a.line(INK,8,40,23,49,y);a.line(cloth,5,40,23,49,y);
+            a.line(INK,6,53,8,50,57);a.line(trim,3,53,8,50,57);
+            if(type==2){
+                a.poly(0x675178,46,8,53,1,59,8,53,16);a.dot(0xc3a3db,51,6,4);
+                if(f>=5){a.dot(0xc3a3db,44,15,2);a.dot(0x9a8abe,60,18,2);}
+            }else{
+                a.poly(0xa58b54,22,6,21,0,28,5,33,0,38,5,44,1,43,11,23,11);
+                a.dot(0x9f4b54,32,5,3);
+                a.poly(0xa58b54,47,9,49,2,53,6,57,2,59,10,53,16);a.dot(0xd0b77a,52,7,3);
+                a.poly(0x6d4357,15,22,20,20,25,27,20,33,14,29);
+                a.line(trim,1,15,24,20,23,23,27);
+            }
+        }
+    }
+    private static void stoneGolem(Ink a,int f){
+        int stone=0x5c6664,shadow=0x333e43,edge=0x939d91,energy=0xa7d6bc;
+        if(f>=9){
+            int stage=f-9;
+            for(int k=0;k<7-stage;k++){
+                int x=5+(k*13+stage*3)%45,y=42+(k*5+stage*2)%12;
+                a.poly(stone,x,y,x+8,y-5,x+13,y+1,x+7,y+6,x+1,y+5);
+                a.line(edge,1,x+1,y,x+7,y-3);
+            }
+            if(stage<3)a.dot(energy,31,50,3-stage);
+            return;
+        }
+        int step=f>=2&&f<=5?(f%3-1)*4:0;
+        a.poly(shadow,17,36,28,36,28+step,47,31+step,57,15+step,58,11+step,49);
+        a.poly(stone,34,36,45,36,45-step,47,50-step,57,33-step,58,30-step,49);
+        a.poly(stone,13,19,23,13,42,14,51,22,47,39,36,46,22,43,12,34);
+        a.patch(edge,17,21,24,16,40,17,45,22,35,24,22,23);
+        a.poly(shadow,23,25,39,24,44,33,37,40,26,39,20,33);
+        a.poly(0x54786d,27,28,34,25,39,31,34,37,27,35);a.dot(energy,31,29,4);
+        a.line(shadow,2,21,19,27,25,22,35);a.line(shadow,2,40,19,37,26,44,34);
+        a.poly(stone,19,5,27,1,40,4,45,12,38,20,24,20,18,13);
+        a.patch(INK,23,9,40,9,39,14,25,14);a.dot(energy,27,10,3);a.dot(energy,35,10,3);
+        a.poly(stone,6,20,14,17,21,26,17,39,9,45,3,36);
+        a.line(edge,2,7,22,13,19,17,25);
+        int x=f==6?51:f==7?56:48,y=f==6?18:f==7?31:39;
+        a.poly(stone,42,19,51,20,x+4,y-4,Math.min(61,x+7),y+7,x-5,y+10,41,32);
+        a.line(edge,2,44,21,50,23,x+1,y);
+    }
+    private static void elemental(Ink a,int f,int v){
+        int[] body={0x9c4a31,0x447f65,0x476d8a,0x6f6895,0x655071};
+        int[] light={0xf0ad61,0xa2e3bc,0xb5e1ed,0xd4c0f1,0xc992c6};
+        int[] core={0xffdb9c,0xd1f3cf,0xe2f3ef,0xf0e3ff,0xe1b4e2};
+        int b=body[v],l=light[v],c=core[v];
+        if(f>=7){
+            int stage=f-7,n=Math.max(1,8-stage);
+            for(int k=0;k<n;k++){int x=10+(k*17+stage*3)%45,y=23+(k*9+stage*6)%33;a.poly(b,x,y,x+3,y-4,x+7,y+1,x+3,y+5);a.dot(l,x+3,y,2);}
+            return;
+        }
+        int sway=(f%3-1)*3,top=5+(f%2)*2;
+        a.poly(b,32,top,41,13,44,22,53+sway,30,48,43,38,48,34,58,25,48,13,42,10,30,21,20,23,11);
+        a.patch(l,31,top+7,38,17,37,26,44,34,37,43,31,49,24,39,20,30,26,23);
+        a.poly(b,22,20,28,15,37,18,41,28,34,38,25,34,20,27);
+        a.dot(c,27,24,3);a.dot(c,35,24,3);
+        a.patch(c,29,36,34,34,37,39,32,46,28,41);
+        int reach=f>=4?8:0;
+        a.poly(b,15,24,8,22,3,32,11,39,19,35);a.line(l,2,10,25,7,31,12,34);
+        a.poly(b,44,24,51,22,Math.min(61,56+reach),30,52,39,44,35);
+        a.line(l,2,50,25,Math.min(61,54+reach),30,51,34);
+        if(v==2){a.line(c,2,23,12,20,4,27,10);a.line(c,2,42,19,48,8,47,20);}
+        if(v==3){a.line(c,1,7,17,16,13,12,7,23,5);a.line(c,1,45,9,53,15,49,20,59,22);}
+        if(v==4){a.dot(c,9,11,2);a.dot(0x84a4b9,55,13,3);a.dot(0xb5aa75,20,48,2);}
     }
     private static void rat(Ink a,int f,int v){
         int fur=v==0?0x514849:0xa9a4a0,shade=v==0?0x302d36:0x77757b,light=v==0?0x897363:0xd9d3c4;
