@@ -82,6 +82,7 @@ public class Heap implements Bundlable {
 	public LinkedList<Item> items = new LinkedList<>();
 	
 	public void open( Hero hero ) {
+		boolean abyssEvent = com.shatteredpixel.shatteredpixeldungeon.abyss.events.ChestEvents.ordinary(this);
 		switch (type) {
 		case TOMB:
 			Wraith.spawnAround( hero.pos );
@@ -113,6 +114,7 @@ public class Heap implements Bundlable {
 		}
 		sprite.link();
 		sprite.drop();
+		if (abyssEvent) com.shatteredpixel.shatteredpixeldungeon.abyss.events.ChestEvents.onOpened(hero,this);
 	}
 	
 	public Heap setHauntedIfCursed(){

@@ -39,3 +39,6 @@ java -Djava.awt.headless=true -cp "$out" EngravedArmorArtTest "$root/core/src/ma
 java -Djava.awt.headless=true -cp "$out" RegionalTerrainArtTest "$root/core/src/main/assets"
 javac --release 11 -d "$out" "$root/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/abyss/art/AmbientRules.java" "$root/docs/abyss/qa/AmbientRulesTest.java"
 java -cp "$out" AmbientRulesTest
+
+javac --release 11 -d "$out" "$root/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/abyss/events/ChestEventRules.java" "$root/docs/abyss/qa/ChestEventRulesTest.java"
+java -cp "$out" ChestEventRulesTest

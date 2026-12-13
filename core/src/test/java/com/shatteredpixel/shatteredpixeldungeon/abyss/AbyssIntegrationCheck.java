@@ -44,7 +44,7 @@ public final class AbyssIntegrationCheck {
         }
         for(HeroSubClass sub:HeroClass.ARTIFICER.subClasses())for(ArmorAbility ability:HeroClass.ARTIFICER.armorAbilities()){
             Hero h=new Hero();Dungeon.hero=h;h.heroClass=HeroClass.ARTIFICER;h.subClass=sub;h.armorAbility=ability;
-            h.abyssRunId="integration-run";h.abyssKnownTraps=5;h.HP=13;h.HT=24;
+            h.abyssRunId="integration-run";h.abyssKnownTraps=5;h.abyssChestMask=(1<<2)|(1<<6);h.HP=13;h.HT=24;
             Talent.initClassTalents(h);Talent.initSubclassTalents(h);Talent.initArmorTalents(h);
             talent(h,0,Talent.TRAP_POWER,2);talent(h,1,Talent.TRAP_FROST,2);talent(h,2,Talent.TRAP_CAPACITY,3);
             talent(h,2,sub==HeroSubClass.SAPPER?Talent.SAPPER_FORCE:Talent.MECH_CYCLE,3);
@@ -54,6 +54,7 @@ public final class AbyssIntegrationCheck {
             check(restored.heroClass==HeroClass.ARTIFICER&&restored.subClass==sub,"class persists");
             check(restored.armorAbility!=null&&restored.armorAbility.getClass()==ability.getClass(),"ability persists");
             check(restored.HP==13&&restored.HT==24&&restored.abyssKnownTraps==5&&"integration-run".equals(restored.abyssRunId),"hero state persists");
+            check(restored.abyssChestMask==h.abyssChestMask,"chest budget persists");
             check(restored.talents.equals(h.talents),"all talent ranks persist");
             check(ArtificerTraits.capacity()==5&&ArtificerTraits.frost()==4,"restored talent effects");
             check(ArtificerTraits.damage(0)==(sub==HeroSubClass.SAPPER?5:3),"specialization damage");
@@ -100,8 +101,15 @@ public final class AbyssIntegrationCheck {
         check(saved.failArena()&&WaveState.restoredHealth(20,24)==6,"terminal defeat and penalty");
         check(!saved.rewardAvailable()&&!saved.startWave(),"no retry or reward on defeat");
     }
+    private static void testChestElite()throws IOException{
+        com.shatteredpixel.shatteredpixeldungeon.abyss.events.ChestElite elite=new com.shatteredpixel.shatteredpixeldungeon.abyss.events.ChestElite();
+        elite.configure(9,new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Dagger());elite.HP=12;elite.pos=43;
+        com.shatteredpixel.shatteredpixeldungeon.abyss.events.ChestElite loaded=copy(elite,com.shatteredpixel.shatteredpixeldungeon.abyss.events.ChestElite.class);
+        check(loaded.HT==45&&loaded.HP==12&&loaded.pos==43,"elite actor persists");
+        check(loaded.reward() instanceof com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Dagger,"elite loot persists");
+    }
     public static void main(String[] args)throws Exception{
-        try{testHeroes();testTraps();testArena();}
+        try{testHeroes();testTraps();testArena();testChestElite();}
         finally{Dungeon.hero=null;Actor.clear();}
         System.out.println("AbyssIntegrationCheck: "+n+" checks passed (engine objects and compressed bundles)");
     }
