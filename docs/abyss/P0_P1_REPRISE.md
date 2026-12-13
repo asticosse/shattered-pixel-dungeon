@@ -1,4 +1,11 @@
 # Lot P0/P1 après alpha.29 — développement sans APK intermédiaire
+
+## Directive de direction artistique — décision utilisateur du 13 décembre 2026 (prioritaire)
+**Toutes les textures actuelles et celles des prochains lots de couverture sont provisoires et non définitives, même lorsque les tests techniques passent.** Ne pas engager de retouches esthétiques isolées avant d'avoir effectué la première refonte de l'ensemble des familles d'assets (environnements, accessoires, objets, héros, ennemis, PNJ, interfaces, portraits, effets). Les correctifs d'intégration, de lisibilité indispensable et de régression restent autorisés.
+- Phase A : finir la couverture graphique, inventorier les éléments encore dérivés ou exclus, préserver dimensions, animations et gameplay, garder les effets d'ambiance minimes. Aucune clôture artistique d'un lot.
+- Phase B, après couverture globale : revue transversale en jeu, définition d'une charte dark fantasy adulte originale et unifiée, puis retravail de l'ensemble des textures, y compris les premières déjà réalisées. Harmoniser palette, lumière, proportions, silhouettes, matériaux, finesse, contrastes et lisibilité mobile. Comparer les cinq régions et toutes les familles ensemble, éviter des retouches incohérentes successives.
+- Phase C : contrôles sur téléphone, performances et validation utilisateur de la cohérence finale. Une CI verte ne vaut pas validation esthétique. Ne pas annoncer de textures définitives avant cette validation.
+
 - Base : alpha.29, CI 49089630150 réussite.
 - Camp : atelier converti en 1/2 pièges identifiés de départ, réserve de matériaux désactivée. Six nœuds du Bastion et trois du Gardien repurposés en précision, dégâts, PV et esquive généraux. Identifiants, prérequis, coûts, fragments, révision et fichiers du camp inchangés. Les anciennes fonctions de relais restent uniquement pour les sauvegardes historiques ; les nouvelles arènes n'utilisent pas ces bonus. Valeurs à équilibrer.
 - Test CampModernizationTest ajouté, test local RED non exécuté (réseau du conteneur indisponible). CI dédiée aux tests isolés, sans construction ni publication d'APK.
@@ -122,3 +129,7 @@ Camp : CI 49091263152 verte, 38 nouveaux contrôles + anciennes suites. La compi
 ## Rencontres rares — 7 atlas supplémentaires
 - CI 49139040160 réussie pour le lot précédent (miroirs, sentinelles, cristaux). Nouveau lot : fantôme (8), diablotin (5), marchand (2), fabricant de baguettes (4), forgeron (4), cœur putride (8), liane putride (7), total 38 images natives redessinées à 4x. Personnages et animations distincts, sans overlay ni changement moteur. Le roi des rats reste exclu (atlas de hauteurs de frame différentes selon fête). Les autres créatures et variantes rares restent à traiter.
 - Tests locaux Java 11 : échec initial attendu, puis détection/correction d'une pose du diablotin dupliquée ; 30 829 assertions réussies sur les sept vrais PNG de la branche et sur atlas synthétiques. Planche avant/après des textures générées inspectée. Test ajouté à la suite QA. Pas de compilation Android complète confirmée pour ce lot ni d'APK intermédiaire. Contrôle esthétique sur téléphone nécessaire.
+
+## Rencontres sauvages et variantes saisonnières
+- CI 49140172838 réussie pour le lot précédent. Quatre nouveaux atlas à 4x : roi des rats (28 images, quatre variantes et compatibilité des deux hauteurs de frame), mouton (4), abeille (11), noyau fongique (1), total 44 images. Aucun changement de comportement. Les emplacements hors frames sont conservés à 4x.
+- Tests locaux Java 11 : RED attendu (renderer absent), GREEN 219 361 assertions sur les quatre PNG réels, aperçu avant/après inspecté. Test intégré à la suite QA. Rendu sur appareil et compilation complète à confirmer. Graphismes provisoires conformément à la directive prioritaire ; pas de retouches générales anticipées ni d'APK intermédiaire.
