@@ -147,6 +147,7 @@ final class EngravedWarriorArt {
         for(int row=0;row<originalH/15;row++)for(int col=0;col<poses.length;col++){
             int[] p=sheet.getRGB(poses[col]*W,0,W,H,null,0,W);
             for(int i=0;i<p.length;i++){p[i]=material(p[i],row);if(!draft)p[i]=FallenPalette.shade(p[i],hero); }
+            if(draft)FallenArmorArt.apply(p,hero,poses[col],row);
             out.setRGB(col*W,row*H,W,H,p,0,W);
         }
         return out;
@@ -689,6 +690,78 @@ final class CreatureArt {
             a.line(0xadc2bb,1,x-5,y-3,x-2,y-2);a.line(0xadc2bb,1,x+3,y-3,x+6,y-4);
             a.oval(0x3b4146,x-2,y-3,5,9);a.dot(0x9d8b63,x-1,y+1,3);
             a.dot(0xdebd74,x,y-3,2);
+        }
+    }
+}
+
+/** Authored armor shapes for the three coordinate-controlled raster heroes.
+ * Fits each animation's articulated torso and never paints transparent pixels.
+ * Tier 0 bare / 1 cloth / 2 leather / 3 mail / 4 scale / 5 plate / 6 class armor.
+ * The reserved seventh row has additional etched trim, not new gameplay. */
+final class FallenArmorArt {
+    private static final int W=48,H=60;
+    private static final int[] BOB={0,-1,0,-1,0,-1,1,1,0,0,8,0};
+    private static int[] colors(String hero){
+        if(hero.equals("huntress"))return new int[]{0x202c2e,0x40504c,0x758377,0xadb9a6,0x8c6b4c,0xa59376};
+        if(hero.equals("duelist"))return new int[]{0x20232b,0x444752,0x7d8992,0xb7c4c6,0x76454b,0xb5a6a2};
+        return new int[]{0x252731,0x494850,0x797b73,0xa7a695,0x887653,0xc0ad78};
+    }
+    private static java.awt.Polygon shape(int... p){
+        int[] x=new int[p.length/2],y=x.clone();for(int i=0;i<x.length;i++){x[i]=p[2*i];y[i]=p[2*i+1];}
+        return new java.awt.Polygon(x,y,x.length);
+    }
+    private static final java.awt.Polygon CHEST=shape(16,22,23,21,27,25,25,30,21,33,16,30,15,26);
+    private static final java.awt.Polygon LEFT=shape(13,17,18,14,22,16,21,20,16,23,12,20);
+    private static final java.awt.Polygon RIGHT=shape(22,15,27,16,30,19,28,23,23,21);
+    private static final java.awt.Polygon WAIST=shape(15,35,26,35,27,39,23,41,17,40);
+    private static final java.awt.Polygon FALLEN=shape(20,49,26,48,32,51,33,55,24,55,20,53);
+    private static boolean contains(java.awt.Polygon p,int x,int y){return p.contains(x+.5,y+.5);}
+    private static boolean edge(java.awt.Polygon p,int x,int y){return !contains(p,x-1,y)||!contains(p,x,y-1)||!contains(p,x+1,y)||!contains(p,x,y+1);}
+    private static int tint(int c,int v){
+        return Math.max(0,Math.min(255,(c>>16&255)+v))<<16|Math.max(0,Math.min(255,(c>>8&255)+v))<<8|Math.max(0,Math.min(255,(c&255)+v));
+    }
+    private static int plate(java.awt.Polygon p,int x,int y,int tier,int[] c,String hero){
+        if(edge(p,x,y))return contains(p,x,y-1)&&contains(p,x-1,y)?c[0]:c[2];
+        if(tier==1)return (x+2*y)%6==0?c[4]:-1; // stitched cloth, retain underlying drawing
+        if(tier==2)return (x+2*y)%7==0?c[5]:(x+y)%5==0?c[0]:tint(c[1],-6);
+        if(tier==3){ // interlocking mail rings
+            int a=(x+2*(y/3))%4,b=y%3;
+            return b==0?c[2]:a==0?c[0]:a==1?c[2]:c[1];
+        }
+        if(tier==4){ // overlapping scales, alternating seams
+            int a=(x+2*(y/3))%5,b=y%3;
+            return b==0?c[0]:a==0?c[0]:b==1?c[2]:c[1];
+        }
+        // forged plate with a separate raised centre ridge and engraved trim
+        int ridge=hero.equals("huntress")?20:hero.equals("duelist")?21:22;
+        int result=x==ridge?c[3]:x<ridge?c[2]:c[1];
+        if((x+y)%9==0)result=tint(result,-12);
+        if(tier>=6){
+            // Distinct emblems, etched into the chest plate rather than overlaid UI icons.
+            boolean mark=hero.equals("huntress")?(y>=24&&y<=28&&Math.abs(x-21)==28-y)
+                :hero.equals("duelist")?(x==21&&y>=23&&y<=29||y==26&&x>=18&&x<=24)
+                :(x==22&&y>=22&&y<=30||y==25&&x>=18&&x<=26);
+            if(mark)result=c[5];
+            if(tier==7&&(x+y)%4==0)result=tint(result,9);
+        }
+        return result;
+    }
+    static void apply(int[] pixels,String hero,int pose,int tier){
+        if(tier<=0)return;
+        if(tier>7||pose<0||pose>=BOB.length||pixels.length!=W*H)throw new IllegalArgumentException("Invalid armor frame");
+        int dx=pose>=5&&pose<=7?1:0,dy=BOB[pose];
+        int[] c=colors(hero);
+        for(int y=1;y<H-1;y++)for(int x=1;x<W-1;x++){
+            int i=y*W+x,alpha=pixels[i]>>>24;if(alpha<170)continue;
+            int px=x-dx,py=y-dy,value=-1;
+            java.awt.Polygon p=null;
+            if(pose==11){if(contains(FALLEN,x,y))p=FALLEN;px=x;py=y;}
+            else if(contains(CHEST,px,py))p=CHEST;
+            else if(tier>=2&&contains(LEFT,px,py))p=LEFT;
+            else if(tier>=4&&contains(RIGHT,px,py))p=RIGHT;
+            else if(tier>=5&&pose!=10&&contains(WAIST,px,py))p=WAIST;
+            if(p!=null)value=plate(p,px,py,tier,c,hero);
+            if(value>=0)pixels[i]=(alpha<<24)|value;
         }
     }
 }
