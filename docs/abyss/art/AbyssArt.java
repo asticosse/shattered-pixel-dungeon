@@ -485,7 +485,13 @@ final class CreatureArt {
         Map.entry("dm100",new int[]{16,14,256,32,0,16,16,16}),
         Map.entry("guard",new int[]{12,16,256,16,0,15}),
         Map.entry("necromancer",new int[]{16,16,256,64,0,13,16,13}),
-        Map.entry("tengu",new int[]{14,16,256,16,0,11})
+        Map.entry("tengu",new int[]{14,16,256,16,0,11}),
+        Map.entry("bat",new int[]{15,15,128,16,0,7}),
+        Map.entry("brute",new int[]{12,16,256,32,0,11,21,11}),
+        Map.entry("shaman",new int[]{12,15,256,64,0,11,21,11,42,11,63,11}),
+        Map.entry("spinner",new int[]{16,16,256,16,0,10}),
+        Map.entry("dm200",new int[]{21,18,256,64,0,12,12,12,24,12}),
+        Map.entry("dm300",new int[]{25,22,256,64,0,8,10,6})
     );
     private static String key(String path){return path.startsWith("sprites/")&&path.endsWith(".png")?path.substring(8,path.length()-4):"";}
     static boolean supports(String path){return SPECS.containsKey(key(path));}
@@ -541,6 +547,7 @@ final class CreatureArt {
             case "guard":if(f>=11)death=f-11;break;
             case "necromancer":if(f>=9)death=f-9;break;
             case "tengu":if(f>=8)death=f-8;break;
+            case "brute":case "shaman":if(f>=8)death=f-8;break;
         }
         try(Ink a=new Ink()){
             switch(name){
@@ -557,11 +564,17 @@ final class CreatureArt {
                 case "guard":guard(a,death<0?f:0);break;
                 case "necromancer":necro(a,f,variant);break;
                 case "tengu":tengu(a,f);break;
+                case "bat":bat(a,f);break;
+                case "brute":brute(a,death<0?f:0,variant);break;
+                case "shaman":shaman(a,death<0?f:0,variant);break;
+                case "spinner":spinner(a,f);break;
+                case "dm200":miningEngine(a,f,variant,false);break;
+                case "dm300":miningEngine(a,f,variant,true);break;
                 default:throw new IllegalArgumentException(name);
             }
             BufferedImage src=a.im;
             // Species-specific living poses; collapse/dissolution is limited to death slots.
-            if(death>=0&&Set.of("rat","gnoll","crab","snake","thief","guard").contains(name)){
+            if(death>=0&&Set.of("rat","gnoll","crab","snake","thief","guard","brute","shaman").contains(name)){
                 BufferedImage fallen=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);
                 java.awt.Graphics2D g=fallen.createGraphics();
                 g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,java.awt.RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
@@ -708,6 +721,122 @@ final class CreatureArt {
         int x=f==6?47:f==7?56:45,y=f==6?14:f==7?26:34;
         a.line(INK,7,40,22,x,y);a.line(0x64727a,4,40,22,x,y);
         a.poly(0x9eafb4,x-5,y,x-1,y-2,x,y-6,x+2,y-2,x+6,y,x+2,y+2,x,y+6,x-2,y+2);
+    }
+
+    private static void bat(Ink a,int f){
+        int skin=0x5d4751,membrane=0x674957,fur=0x33303c,edge=0xa58381;
+        if(f>=4){
+            int d=f-4,y=43+d*4;
+            a.poly(skin,5,y+5,16,y-3,26,y,33,y+4,42,y-1,57,y+5,49,58,14,58);
+            a.oval(fur,25,y-3,14,12);a.line(edge,1,13,y+4,22,y+1,28,y+4);return;
+        }
+        int rise=f==0?0:f==1?14:f==2?5:10;
+        for(int side:new int[]{-1,1}){
+            int x=32+side*28;
+            a.poly(membrane,32,27,32+side*10,13+rise,x,4+rise,x-side*2,36+rise/2,32+side*17,29+rise,32+side*11,43,32,37);
+            a.patch(skin,32+side*3,26,32+side*10,17+rise,x-side*3,9+rise,32+side*17,27+rise,32+side*9,33);
+            a.line(edge,2,32,28,32+side*10,14+rise,x,4+rise);
+            a.line(0x392c36,2,32+side*10,15+rise,32+side*17,29+rise);
+            a.line(0x392c36,1,32,29,32+side*11,42);
+        }
+        a.oval(fur,25,24,15,24);a.poly(fur,23,22,23,10,29,18,36,17,42,10,41,23,38,31,26,31);
+        a.dot(RED,27,22,3);a.dot(RED,35,22,3);
+        if(f>=2){a.patch(INK,28,28,37,28,35,35,30,35);a.dot(BONE,29,29,2);a.dot(BONE,35,29,2);}
+        a.line(0x91746b,2,28,42,25,49);a.line(0x91746b,2,36,42,39,49);
+    }
+    private static void brute(Ink a,int f,int v){
+        int fur=0x766354,leather=0x493637,steel=0x5e6f77,edge=0xaeb4a9;
+        int step=f>=4?(f%3-1)*4:0,bob=f%2;
+        a.poly(leather,14,22,25,18,33,23,29,43,12,51,9,38);
+        a.poly(0x423e40,16,36,28,35,25+step,49,31+step,57,15+step,58);
+        a.poly(fur,33,35,46,36,42-step,50,48-step,57,33-step,58);
+        a.poly(fur,13,16+bob,24,11+bob,41,12+bob,51,23,46,37,33,43,18,37);
+        a.patch(0x96806a,18,17+bob,26,14+bob,37,15+bob,43,21,30,23,18,25);
+        a.poly(leather,17,31,44,31,45,38,32,43,20,38);
+        a.poly(steel,23,27,30,24,36,28,33,35,25,35);
+        a.poly(0x4c423c,25,9+bob,27,2+bob,34,6+bob,44,2+bob,46,13+bob,49,18+bob,44,25+bob,31,23+bob,24,16+bob);
+        a.poly(fur,28,9+bob,35,8+bob,43,13+bob,47,18+bob,43,22+bob,32,21+bob);
+        a.dot(RED,39,14+bob,3);a.dot(INK,46,18+bob,2);a.line(BONE,2,41,21,42,25);
+        if(v==1){
+            a.poly(steel,7,23,19,19,28,24,27,43,18,55,8,45,4,32);
+            a.line(edge,2,8,25,19,21,25,25);a.line(0x9a7850,2,17,26,17,44);
+            a.poly(steel,39,15,46,17,51,24,46,29,40,25);
+        }else{
+            a.line(INK,10,16,21,10,33,15,41);a.line(fur,6,16,21,10,33,15,41);
+        }
+        int hx=f==2?46:f==3?53:47,hy=f==2?22:f==3?34:39;
+        a.line(INK,12,45,23,hx,hy);a.line(fur,8,45,23,hx,hy);
+        a.line(INK,7,hx,hy,hx-5,Math.max(3,hy-19));a.line(0x725542,4,hx,hy,hx-5,Math.max(3,hy-19));
+        int y=Math.max(2,hy-24);
+        a.poly(steel,hx-12,y+6,hx-6,y,hx+3,y+1,Math.min(61,hx+6),y+9,hx-7,y+11);
+        a.line(edge,2,hx-10,y+6,hx-6,y+2,hx+2,y+3);
+    }
+    private static void shaman(Ink a,int f,int v){
+        int[] hue={0xa24b4c,0x597ca6,0x9265ab,0xb88955};
+        int[] glow={0xf0a09b,0x9fd9f4,0xd1a6f1,0xf5c38b};
+        int cloth=hue[v],energy=glow[v],bob=f%2,step=f>=4?(f%3-1)*3:0;
+        a.poly(0x332e37,23,15,35,14,44,24,39,39,48+step,56,11+step,56,20,39,15,25);
+        a.poly(cloth,22,17,35,16,38,26,34,38,40+step,53,19+step,53,24,37,18,25);
+        a.line(0x9b8064,2,22,18,26,34,22,49);a.line(energy,1,34,19,32,37,37,51);
+        a.poly(0x51483e,22,9+bob,25,2+bob,32,7+bob,40,3+bob,42,13+bob,46,20+bob,39,25+bob,27,23+bob,21,17+bob);
+        a.poly(BONE,25,10+bob,33,8+bob,41,13+bob,43,19+bob,37,23+bob,27,20+bob);
+        a.dot(INK,29,13+bob,4);a.dot(INK,37,13+bob,4);a.dot(energy,30,14+bob,2);a.dot(energy,38,14+bob,2);
+        a.line(cloth,2,28,20+bob,35,22+bob,40,19+bob);
+        a.line(0x685744,6,17,24,12,34,17,41);
+        int hx=f==3?50:46,hy=f==2?18:f==3?23:36;
+        a.line(INK,8,39,23,hx,hy);a.line(0x806a54,5,39,23,hx,hy);
+        a.line(INK,5,51,8,50,57);a.line(0x8c785a,3,51,8,50,57);
+        a.poly(cloth,46,8,51,1,57,8,51,17);a.poly(energy,48,8,51,4,54,8,51,13);
+        if(f==2||f==3){a.line(energy,1,45,8,40,4,43,1);a.dot(energy,56,18,2);a.dot(energy,43,15,2);}
+    }
+    private static void spinner(Ink a,int f){
+        int carapace=0x515c51,shade=0x303a39,edge=0x9a9e77;
+        int collapse=f>=6?f-5:0,step=f==2?-4:f==3?4:0;
+        int y0=collapse>0?36+collapse*2:29;
+        for(int side:new int[]{-1,1})for(int k=0;k<4;k++){
+            int y=y0-8+k*7,x=32+side*(11+k%2*3),tip=32+side*(24+k%2*3);
+            int joint=collapse>0?y+3:y-8+step*(k%2==0?1:-1);
+            a.line(INK,5,x,y,32+side*21,joint,tip,Math.min(60,y+7+collapse*2));
+            a.line(shade,3,x,y,32+side*21,joint,tip,Math.min(60,y+7+collapse*2));
+            a.line(edge,1,x,y,32+side*21,joint);
+        }
+        int top=collapse>0?y0-9:10;
+        a.oval(carapace,18,top,29,Math.max(12,y0-top+9));
+        a.patch(0x7d886c,23,top+4,32,top+2,40,top+6,37,top+12,26,top+10);
+        a.line(shade,2,22,top+14,31,top+17,42,top+13);
+        a.oval(shade,22,y0+1,22,16);a.dot(RED,26,y0+6,3);a.dot(RED,35,y0+6,3);
+        if(collapse==0){int bite=f==4||f==5?5:0;a.line(BONE,2,27,y0+11,24-bite,y0+17);a.line(BONE,2,38,y0+11,41+bite,y0+17);}
+    }
+    private static void miningEngine(Ink a,int f,int v,boolean boss){
+        int steel=v==0?0x58676c:v==1?0x75616a:0x696e80;
+        int light=v==0?0x9daeb1:v==1?0xc0a1a1:0xadafc6;
+        int core=boss?(v==0?0x9fca7a:0xf2a155):v==0?0xa9d28a:v==1?0xe1b078:0xc9a3df;
+        if(!boss&&f>=9){
+            int q=f-9;
+            for(int k=0;k<6-q;k++){int x=4+(k*11+q*7)%46,y=44+(k*7+q)%12;a.poly(steel,x,y,x+8,y-4,x+12,y+3,x+3,y+5);a.line(light,1,x+1,y,x+8,y-2);}
+            a.dot(core,30,49,Math.max(1,5-q*2));return;
+        }
+        int step=(f%2)*2;
+        a.poly(0x303940,5,40,18,37,26,47,23,57,5,57,2,51);
+        a.poly(0x303940,38,40,53,37,61,46,59,57,39,57,35,50);
+        for(int k=0;k<5;k++){a.line(steel,3,6+k*3,44+step,7+k*3,54);a.line(steel,3,40+k*3,44-step,41+k*3,54);}
+        int top=boss?5:12;
+        a.poly(steel,10,24,18,top+5,42,top,52,top+7,56,24,52,43,43,49,20,49,10,40);
+        a.patch(0x303c45,19,26,43,26,48,40,42,46,22,46);
+        a.line(light,2,13,24,20,top+7,40,top+3,49,top+8,54,24);
+        a.poly(steel,20,top+8,40,top+5,46,top+17,40,top+23,22,top+23,17,top+16);
+        a.patch(INK,23,top+11,39,top+10,41,top+17,23,top+18);
+        a.dot(core,28,top+12,9);a.dot(0xe4ddbd,30,top+13,3);
+        for(int k=0;k<4;k++)a.line(steel,2,24,31+k*3,41,31+k*3);
+        boolean attack=boss?f>=3&&f<=5:f>=4&&f<=6;
+        boolean vent=boss?f>=6:f>=7&&f<=8;
+        int armY=attack?20+(f%3)*8:35,armX=attack?51:45;
+        a.line(INK,10,47,27,armX,armY);a.line(steel,7,47,27,armX,armY);
+        a.poly(steel,armX-4,armY-4,armX+5,armY-6,Math.min(61,armX+10),armY+1,armX+6,armY+8,armX-4,armY+5);
+        a.line(light,2,armX-2,armY-3,armX+5,armY-4);
+        if(boss){a.poly(steel,3,17,10,9,16,17,15,30,6,34,2,26);a.line(light,2,5,18,10,12,14,18);}
+        if(vent){for(int k=0;k<5;k++){int x=3+k*4,y=13+(f+k*3)%11;a.oval(core,x,y,3+k%2,3+k%2);}}
+        if(boss&&v==1){a.line(core,2,12,24,18,18,22,23);a.line(core,2,42,24,47,18,53,26);a.dot(core,20,40,3);a.dot(core,43,40,3);}
     }
     private static void rat(Ink a,int f,int v){
         int fur=v==0?0x514849:0xa9a4a0,shade=v==0?0x302d36:0x77757b,light=v==0?0x897363:0xd9d3c4;
