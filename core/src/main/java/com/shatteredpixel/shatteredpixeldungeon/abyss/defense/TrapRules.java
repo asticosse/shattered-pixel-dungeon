@@ -12,10 +12,13 @@ public final class TrapRules {
     public static int cooldown(){return 3;}
     public static String name(int kind){validate(kind);return new String[]{"Piège perforant","Piège de givre","Piège électrique"}[kind];}
     public static int durability(int kind,int current){return Math.max(0,Math.min(hp(kind),current));}
-    public static String unknown(int kind,String run){
-        validate(kind);String[] labels={"Mécanisme de cuivre","Mécanisme de fer","Mécanisme d’os"};
+    public static int appearanceIndex(int kind,String run){
+        validate(kind);int[] ids={0,1,2};
         Random r=new Random(run==null?0:run.hashCode());
-        for(int i=labels.length-1;i>0;i--){int j=r.nextInt(i+1);String t=labels[i];labels[i]=labels[j];labels[j]=t;}
-        return labels[kind];
+        for(int i=ids.length-1;i>0;i--){int j=r.nextInt(i+1),t=ids[i];ids[i]=ids[j];ids[j]=t;}
+        return ids[kind];
+    }
+    public static String unknown(int kind,String run){
+        return new String[]{"Mécanisme de cuivre","Mécanisme de fer","Mécanisme d’os"}[appearanceIndex(kind,run)];
     }
 }

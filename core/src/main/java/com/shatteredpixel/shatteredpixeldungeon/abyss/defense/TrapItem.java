@@ -26,6 +26,10 @@ public final class TrapItem extends Item {
         if(Dungeon.hero!=null)Dungeon.hero.abyssKnownTraps|=1<<kind;
         updateQuickslot();return this;
     }
+    @Override public int image(){
+        return isIdentified()?ItemSpriteSheet.ABYSS_TRAP_IDENTIFIED+kind
+            :ItemSpriteSheet.ABYSS_TRAP_UNKNOWN+TrapRules.appearanceIndex(kind,Dungeon.hero==null?null:Dungeon.hero.abyssRunId);
+    }
     @Override public String name(){return isIdentified()?TrapRules.name(kind):TrapRules.unknown(kind,Dungeon.hero==null?null:Dungeon.hero.abyssRunId);}
     @Override public String desc(){if(!isIdentified())return "Mécanisme inconnu. Sa fonction et son intégrité seront révélées lors de son identification ou de sa pose.";
         return (kind==0?"Tire sur une cible proche.":kind==1?"Ralentit et blesse légèrement une cible.":"Frappe jusqu’à deux cibles proches.")+" Intégrité : "+integrity+"/"+TrapRules.hp(kind)+". Chaque déclenchement consomme un PV. Récupérable après la pose.";}

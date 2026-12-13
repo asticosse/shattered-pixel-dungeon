@@ -12,13 +12,16 @@ public final class TrapRulesTest{
         }
         check(TrapRules.targets(2)==2&&TrapRules.targets(0)==1,"electric group");
         for(int r=0;r<50;r++){
-            HashSet<String> labels=new HashSet<>();
+            HashSet<String> labels=new HashSet<>();HashSet<Integer> appearances=new HashSet<>();
             for(int k=0;k<3;k++){
                 String run="run-"+r;String name=TrapRules.unknown(k,run);
                 check(name.equals(TrapRules.unknown(k,run)),"stable unknown label");
                 labels.add(name);
+                int a=TrapRules.appearanceIndex(k,run);appearances.add(a);
+                check(a>=0&&a<3&&a==TrapRules.appearanceIndex(k,run),"stable appearance");
+                check(name.equals(new String[]{"Mécanisme de cuivre","Mécanisme de fer","Mécanisme d’os"}[a]),"name and icon agree");
             }
-            check(labels.size()==3,"unique labels");
+            check(labels.size()==3&&appearances.size()==3,"unique labels and skins");
         }
         check(TrapRules.MAX_PLACED==4&&TrapRules.cooldown()==3,"initial balance");
         System.out.println("TrapRulesTest: "+checks+" checks passed");

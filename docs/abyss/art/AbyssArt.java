@@ -92,6 +92,10 @@ public final class AbyssArt {
                 BufferedImage poses=ImageIO.read(source.resolve("abyss_source/"+hero+"_poses.png").toFile());
                 result=EngravedWarriorArt.render(poses,img.getWidth(),img.getHeight(),hero.equals("warrior"));
             }else result=transform(img,rel);
+            if(rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512){
+                BufferedImage towers=ImageIO.read(source.resolve("sprites/abyss_towers.png").toFile());
+                TrapInventoryArt.install(img,result,towers);
+            }
             if(!ImageIO.write(result,"png",target.toFile()))throw new IOException("PNG encoder missing");
             if(original) originals++;
             manifest.add(rel+"\t"+(original?"engraved_original":"alpha22_derivative"));
@@ -145,5 +149,56 @@ final class EngravedWarriorArt {
             r=clamp(r+lift/2);g=clamp(g+lift);b=clamp(b+lift);
         }
         return a<<24|r<<16|g<<8|b;
+    }
+}
+
+/** Three hand-drawn closed mechanisms and three existing deployed trap miniatures.
+ * Logical inventory slots 503..508, 32x32 physical pixels at 2x. */
+final class TrapInventoryArt {
+    private static final String[] CASE={
+        "................",
+        "................",
+        ".....oooooo.....",
+        "....ohhhhho.....",
+        "...oohssshoo....",
+        "..ohsssssssho...",
+        "..ohsdooodsho...",
+        "..ohsodldosho...",
+        "..ohsodddosho...",
+        "..ohsdooodsho...",
+        "..ohsssssssho...",
+        "...oddssddo.....",
+        "....ohdhoo......",
+        ".....oooo.......",
+        "................",
+        "................"
+    };
+    private static final int[][] PALETTES={
+        {0xff211c25,0xffdb9c65,0xff8a563e,0xff4b3031,0xffffdd9f},
+        {0xff18202c,0xffb5c5ce,0xff6a7b88,0xff334450,0xffe6f4f3},
+        {0xff27232e,0xffd9d4b8,0xff93907c,0xff55514e,0xfffff2cc}
+    };
+    static void install(BufferedImage source,BufferedImage out,BufferedImage towers){
+        if(source.getWidth()!=256||source.getHeight()!=512||out.getWidth()!=512||out.getHeight()!=1024)
+            throw new IllegalArgumentException("Expected 2x item atlas");
+        if(towers==null||towers.getWidth()%48!=0||towers.getHeight()%48!=0||(towers.getWidth()/48)*(towers.getHeight()/48)<6)
+            throw new IllegalArgumentException("Invalid trap atlas");
+        for(int k=0;k<6;k++){
+            int slot=503+k,x=(slot%16)*16,y=(slot/16)*16;
+            for(int j=0;j<16;j++)for(int i=0;i<16;i++)
+                if((source.getRGB(x+i,y+j)>>>24)!=0)throw new IllegalArgumentException("Reserved item slot occupied: "+slot);
+            if(k<3){
+                int[] palette=PALETTES[k];
+                for(int j=0;j<16;j++)for(int i=0;i<16;i++){
+                    int idx="ohsdl".indexOf(CASE[j].charAt(i));
+                    int c=idx<0?0:palette[idx];
+                    for(int v=0;v<2;v++)for(int u=0;u<2;u++)out.setRGB(2*(x+i)+u,2*(y+j)+v,c);
+                }
+            }else{
+                int frame=2*(k-3),cols=towers.getWidth()/48,tx=(frame%cols)*48,ty=(frame/cols)*48;
+                for(int j=0;j<32;j++)for(int i=0;i<32;i++)
+                    out.setRGB(2*x+i,2*y+j,towers.getRGB(tx+i*48/32,ty+j*48/32));
+            }
+        }
     }
 }

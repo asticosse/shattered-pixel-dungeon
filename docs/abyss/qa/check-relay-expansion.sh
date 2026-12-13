@@ -25,8 +25,9 @@ java -cp "$out" TowerArtTest
 
 java -cp "$out" ActorArtTest
 
-javac --release 11 -d "$out" "$root/docs/abyss/art/AbyssArt.java" "$root/docs/abyss/qa/AbyssArtTest.java" "$root/docs/abyss/qa/OriginalSpriteArtTest.java" "$root/docs/abyss/qa/EngravedHeroesTest.java"
+javac --release 11 -d "$out" "$root/docs/abyss/art/AbyssArt.java" "$root/docs/abyss/qa/AbyssArtTest.java" "$root/docs/abyss/qa/TrapInventoryArtTest.java" "$root/docs/abyss/qa/OriginalSpriteArtTest.java" "$root/docs/abyss/qa/EngravedHeroesTest.java"
 java -Djava.awt.headless=true -cp "$out" AbyssArtTest
+java -Djava.awt.headless=true -cp "$out" TrapInventoryArtTest "$root/core/src/main/assets"
 
 java -Djava.awt.headless=true -cp "$out" OriginalSpriteArtTest "$root/core/src/main/assets/abyss_source/warrior_poses.png" integration
 java -Djava.awt.headless=true -cp "$out" EngravedHeroesTest "$root/core/src/main/assets/abyss_source"
