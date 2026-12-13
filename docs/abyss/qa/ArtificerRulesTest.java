@@ -13,6 +13,8 @@ public final class ArtificerRulesTest{
   check(ArtificerRules.incoming(4,2,3)==1&&ArtificerRules.incoming(0,2,3)==0,"damage floor");
   check(ArtificerRules.actionTime(0,0)==1f&&ArtificerRules.actionTime(2,3)>=.5f,"time floor");
   check(ArtificerRules.repair(6,5,4)==6&&ArtificerRules.repair(6,0,4)==0,"no resurrection");
+  check(ArtificerRules.afterPulse(0,3)==3&&ArtificerRules.afterPulse(2,3)==3&&ArtificerRules.afterPulse(4,3)==4,"pulse resets cooldown without shortening it");
+  check(ArtificerRules.shieldGrant(0,4)==4&&ArtificerRules.shieldGrant(2,4)==2&&ArtificerRules.shieldGrant(8,4)==0,"ward cannot stack without limit");
   for(int i=0;i<100;i++)check(ArtificerRules.repair(8,3,i)<=8,"repair capped");
   System.out.println("ArtificerRulesTest: "+n+" checks passed");
  }

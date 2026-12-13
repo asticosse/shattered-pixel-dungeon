@@ -19,7 +19,7 @@ public final class TrapDevice extends NPC {
     public void configure(int kind,int integrity){this.kind=kind;HT=TrapRules.hp(kind);HP=TrapRules.durability(kind,integrity);selectSprite();}
     private void selectSprite(){spriteClass=kind==0?TrapDeviceSprite.Perforating.class:kind==1?TrapDeviceSprite.Frost.class:TrapDeviceSprite.Electric.class;}
     @Override public String name(){return TrapRules.name(kind);}
-    @Override public String description(){return "Piège allié récupérable. Intégrité : "+HP+"/"+HT+". Déclenchement : 1 PV consommé.";}
+    @Override public String description(){return "Piège allié récupérable. Intégrité : "+HP+"/"+HT+". Dégâts : "+ArtificerTraits.damage(kind)+". Portée : "+ArtificerTraits.range(kind)+" cases. Recharge : "+ArtificerTraits.cooldown()+" tours. Déclenchement : 1 PV consommé.";}
     @Override public int defenseSkill(Char enemy){return 0;}
     @Override public int drRoll(){return 0;}
     @Override public float spawningWeight(){return 0;}
@@ -35,7 +35,7 @@ public final class TrapDevice extends NPC {
     }
     @Override public void damage(int amount,Object source){super.damage(ArtificerTraits.incoming(amount),source);}
     public void repair(int amount){HP=ArtificerRules.repair(HT,HP,amount);}
-    public boolean trigger(){
+    private boolean trigger(){
         if(!isAlive())return false;
         ArrayList<Mob> targets=new ArrayList<>();
         for(Mob m:Dungeon.level.mobs)if(m!=this&&m.alignment==Alignment.ENEMY&&m.isAlive()&&m.invisible<=0
@@ -50,6 +50,11 @@ public final class TrapDevice extends NPC {
         }
         if(fired){HP--;if(HP<=0)die(this);}
         return fired;
+    }
+    public boolean pulse(){
+        if(!trigger())return false;
+        if(isAlive())postpone(ArtificerRules.afterPulse(cooldown(),ArtificerTraits.cooldown()));
+        return true;
     }
     @Override protected boolean act(){
         if(trigger()){if(isAlive())spend(ArtificerTraits.cooldown());}

@@ -14,3 +14,9 @@ Camp : CI 49091263152 verte, 38 nouveaux contrôles + anciennes suites. La compi
 - Six icônes de pièges dans l'atlas d'inventaire HD : trois mécanismes scellés (dessin pixel) et trois miniatures des sprites existants. Permutation par partie cohérente avec les noms; aucun emplacement d'origine réutilisé sans contrôle d'alpha. Tests sur atlas réel ajoutés.
 - CI Artificier 49091627365 : suites isolées réussies, compilation bloquée par résolution Maven/Gradle. Cache Gradle ajouté au workflow QA, sans modifier les versions des dépendances ni publier un APK.
 - Restent ouverts : compilation et essai réel de la classe, audit exhaustif, atlas dédié Artificier et autres héros, variantes d'armure, créatures et décors. Ne pas publier avant clôture.
+
+## Lot suivant — Artificier spécifique et contrôles
+- CI 49091990354 : succès complet du moteur, 111 contrôles Artificier, 317 faveurs, 514 pièges, 518 165 vérifications de l'atlas (essentiellement pixels), sans APK. Blocage des dépendances résolu pour ce run.
+- Artificier : atlas propre généré à partir de dessins raster originaux par composants, 48×60, 21 slots et 8 variantes de rang, portrait de sélection propre (sprite agrandi provisoire, pas une illustration peinte finale). Aucun emprunt au voleur. Les pièces d'armure évoluent, certaines poses partagent les mêmes composants ; la qualité visuelle reste à vérifier en jeu.
+- Impulsion : réinitialise au minimum la recharge d'un mécanisme, sans raccourcir un délai déjà plus long. Blindage et bouclier héroïque plafonnés à leur valeur cible (pas d'empilement infini). Capacités : validation de disponibilité du héros, armure équipée et capacité active. Statistiques effectives visibles sur le piège déployé.
+- QA : génération complète des assets ajoutée à la compilation sans APK. Aucun numéro de version modifié. Reste à traiter : autres héros et variantes de rang existantes, créatures, décors, icônes de talents propres et audit runtime complet. 

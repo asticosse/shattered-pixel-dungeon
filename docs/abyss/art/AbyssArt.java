@@ -101,6 +101,12 @@ public final class AbyssArt {
             manifest.add(rel+"\t"+(original?"engraved_original":"alpha22_derivative"));
             count++;
         }
+        if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
+            ForgedHeroArt.install(dest);
+            manifest.add("sprites/abyss_artificer.png\tbespoke_pixel_raster");
+            manifest.add("splashes/abyss_artificer.png\tbespoke_sprite_portrait");
+            originals++;count++;
+        }
         Files.write(dest.resolve("abyss-art-inventory.tsv"),manifest);
         System.out.println("AbyssArt: "+originals+" engraved original atlases, "+(count-originals)+" previous derivatives");
         return count;
@@ -200,5 +206,157 @@ final class TrapInventoryArt {
                     out.setRGB(2*x+i,2*y+j,towers.getRGB(tx+i*48/32,ty+j*48/32));
             }
         }
+    }
+}
+
+/** Artificer: original pixel silhouettes, articulated hammer arm, leather apron,
+ * brass respirator and individually added plates by tier. The logical atlas is
+ * emitted along with its HD companion; no other class texture is borrowed. */
+final class ForgedHeroArt {
+    private static final int W=24,H=30;
+    private static final String KEYS="odlsbhkmrgca";
+    private static final int[] COLORS={0xff161922,0xff34323b,0xff594943,0xff8a6c58,
+        0xffb49264,0xffe2c89b,0xff455760,0xff778b91,0xffbbc6c0,0xff4c7a80,
+        0xff92d0c8,0xff702f37};
+    private static final String[] HEAD={
+        ".....oooo....",
+        "...ooddddoo..",
+        "..odlssllldo.",
+        ".odssbbssldo.",
+        ".odshhbhsldo.",
+        ".odokkokoobo.",
+        ".odkcococmbo.",
+        ".odokmkmokbo.",
+        "..odmkkmmdo..",
+        "...odbbbdo...",
+        "....ooooo...."
+    };
+    private static final String[] BODY={
+        "..ooobbooo...",
+        ".osbbssbbso..",
+        "odsssoosssdo.",
+        "olbbdaldsblo.",
+        "odlbbaalsldo.",
+        ".oldaaasldo..",
+        ".olsbbbsldo..",
+        ".olbosobldo..",
+        ".oldblssldo..",
+        ".oldllbsldo..",
+        "odldslbsldo..",
+        "odldblbsldo..",
+        "odddlllsldo..",
+        ".ooooooooo..."
+    };
+    private static final String[] LEG={"odddo","odlso","odlso","odddo","okmko","okmko","okmmo","ooooo"};
+    private static final String[] ARM={"obbo","osso","olso","odlo","okmo","omro","oooo"};
+    private static final String[] HAMMER={"ooooooo","okmmmko","omrrmko","ommkmko","ooooooo","..oso..","..odo..","..odo..","..odo..","..odo.."};
+    private static final String[] BOOK={"oooooo","obbbbo","ohsbao","obsbao","obbbbo","oooooo"};
+    private static final String[] PLATE={"oooo","omro","okmo","oooo"};
+    private static final String[] GAUNTLET={"oooo","omro","omko","oooo"};
+    private static final int[] POSE={0,1,2,3,4,5,4,3,10,10,11,11,11,6,7,8,9,12,13,14,15};
+    private static int[] raster(){return new int[W*H];}
+    private static void stamp(int[] dst,String[] glyph,int x,int y,int tier){
+        for(int j=0;j<glyph.length;j++)for(int i=0;i<glyph[j].length();i++){
+            int index=KEYS.indexOf(glyph[j].charAt(i)),px=x+i,py=y+j;
+            if(index<0||px<1||px>=W-1||py<0||py>=H)continue;
+            int c=COLORS[index];
+            if(tier>=3&&(index==6||index==7||index==8)){
+                int r=c>>16&255,g=c>>8&255,b=c&255,boost=(tier-2)*4;
+                c=0xff000000|Math.min(255,r+boost)<<16|Math.min(255,g+boost)<<8|Math.min(255,b+boost);
+            }
+            dst[py*W+px]=c;
+        }
+    }
+    private static int[] standing(int pose,int tier){
+        int[] dst=raster();
+        int bob=pose==1||pose==3||pose==5?-1:0;
+        int left=pose==2||pose==4?1:0,right=pose==3||pose==5?1:0;
+        if(pose==13){bob=-2;left=1;right=1;}
+        stamp(dst,LEG,6-left,21+bob,tier);
+        stamp(dst,LEG,12+right,21+bob,tier);
+        stamp(dst,ARM,3,11+bob,tier);
+        stamp(dst,BODY,5,9+bob,tier);
+        if(tier>=1)stamp(dst,PLATE,5,10+bob,tier);
+        if(tier>=2)stamp(dst,PLATE,13,10+bob,tier);
+        if(tier>=3){stamp(dst,PLATE,8,14+bob,tier);stamp(dst,PLATE,11,14+bob,tier);}
+        if(tier>=4){stamp(dst,GAUNTLET,3,15+bob,tier);stamp(dst,PLATE,7,21+bob,tier);}
+        if(tier>=5){stamp(dst,PLATE,12,21+bob,tier);stamp(dst,GAUNTLET,16,15+bob,tier);}
+        if(tier>=6){stamp(dst,new String[]{"ooo","oro","oko"},10,11+bob,tier);}
+        stamp(dst,HEAD,5,1+bob,tier);
+        if(tier>=7)stamp(dst,new String[]{"..ooo..",".omrmo.","ommmmmo"},8,1+bob,tier);
+        if(pose==6){stamp(dst,ARM,16,8+bob,tier);stamp(dst,HAMMER,16,0,tier);}
+        else if(pose==7){stamp(dst,new String[]{"oooooo","ommrmo","okmkoo","oosdoo","..oo.."},16,13+bob,tier);}
+        else if(pose==8){stamp(dst,ARM,16,16+bob,tier);stamp(dst,HAMMER,16,19,tier);}
+        else if(pose==9||pose==12){stamp(dst,ARM,16,12+bob,tier);stamp(dst,pose==9?PLATE:GAUNTLET,17,17+bob,tier);}
+        else if(pose==14||pose==15){stamp(dst,BOOK,15,12+(pose==15?1:0),tier);stamp(dst,ARM,16,17+bob,tier);}
+        else {stamp(dst,ARM,16,11+bob,tier);stamp(dst,HAMMER,16,6+bob,tier);}
+        return dst;
+    }
+    private static int[] fallen(int pose,int tier){
+        int[] src=standing(0,tier),dst=raster();
+        if(pose==10){
+            for(int y=0;y<H;y++)for(int x=1;x<W-1;x++){int c=src[y*W+x];if(c!=0){int yy=9+y*2/3;if(yy<H)dst[yy*W+x]=c;}}
+        }else{
+            // The final pose is horizontal, not a return to the idle silhouette.
+            for(int y=0;y<H;y++)for(int x=1;x<W-1;x++){int c=src[y*W+x];if(c!=0){int xx=1+(H-1-y)*21/H,yy=15+x*13/W;if(xx<W-1&&yy<H)dst[yy*W+xx]=c;}}
+        }
+        return dst;
+    }
+    static BufferedImage frame(int slot,int tier){
+        if(slot<0||slot>=POSE.length||tier<0||tier>=8)throw new IllegalArgumentException("Invalid artificer frame");
+        int pose=POSE[slot];int[] pixels=pose==10||pose==11?fallen(pose,tier):standing(pose,tier);
+        BufferedImage out=new BufferedImage(48,60,BufferedImage.TYPE_INT_ARGB);
+        // Keep the hard pixel clusters but soften just exposed corner subpixels.
+        // Fine diagonal etching in metal/bronze clusters is authored at 48x60.
+        for(int y=0;y<H;y++)for(int x=0;x<W;x++){
+            int c=pixels[y*W+x];if(c==0)continue;
+            for(int v=0;v<2;v++)for(int u=0;u<2;u++){
+                int dx=u==0?-1:1,dy=v==0?-1:1;
+                boolean emptyX=x+dx<0||x+dx>=W||pixels[y*W+x+dx]==0;
+                boolean emptyY=y+dy<0||y+dy>=H||pixels[(y+dy)*W+x]==0;
+                int q=c;
+                if(emptyX&&emptyY)q=(c&0xffffff)|0xbf000000;
+                else if(u!=v&&(c==COLORS[4]||c==COLORS[7])&&(x+y)%3==0)
+                    q=0xff000000|((c>>16&255)*4/5)<<16|((c>>8&255)*4/5)<<8|(c&255)*4/5;
+                out.setRGB(2*x+u,2*y+v,q);
+            }
+        }
+        return out;
+    }
+    static BufferedImage atlas(){
+        BufferedImage out=new BufferedImage(1024,512,BufferedImage.TYPE_INT_ARGB);
+        for(int row=0;row<8;row++)for(int col=0;col<21;col++)
+            out.setRGB(col*48,row*60,48,60,frame(col,row).getRGB(0,0,48,60,null,0,48),0,48);
+        return out;
+    }
+    static BufferedImage logical(BufferedImage hd){
+        BufferedImage out=new BufferedImage(256,128,BufferedImage.TYPE_INT_ARGB);
+        for(int y=0;y<128;y++)for(int x=0;x<256;x++){
+            int best=0;
+            for(int v=0;v<4;v++)for(int u=0;u<4;u++){
+                int c=hd.getRGB(x*4+u,y*4+v);if((c>>>24)>(best>>>24))best=c;
+            }
+            out.setRGB(x,y,best);
+        }
+        return out;
+    }
+    static BufferedImage portrait(){
+        BufferedImage out=new BufferedImage(800,450,BufferedImage.TYPE_INT_RGB);
+        for(int y=0;y<450;y++)for(int x=0;x<800;x++){
+            int d=(int)Math.sqrt((x-470)*(x-470)+(y-230)*(y-230));
+            int l=Math.max(16,49-d/13);
+            if((x+y)%19==0)l-=3;
+            out.setRGB(x,y,0xff000000|l<<16|(l+2)<<8|(l+5));
+        }
+        java.awt.Graphics2D g=out.createGraphics();
+        g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,java.awt.RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+        g.drawImage(frame(0,5),340,27,336,420,null);g.dispose();
+        return out;
+    }
+    static void install(Path dest)throws IOException{
+        Path base=dest.resolve("sprites/abyss_artificer.png"),hd=dest.resolve("abyss_hd/sprites/abyss_artificer.png.png"),portrait=dest.resolve("splashes/abyss_artificer.png");
+        Files.createDirectories(base.getParent());Files.createDirectories(hd.getParent());Files.createDirectories(portrait.getParent());
+        BufferedImage atlas=atlas();
+        if(!ImageIO.write(logical(atlas),"png",base.toFile())||!ImageIO.write(atlas,"png",hd.toFile())||!ImageIO.write(portrait(),"png",portrait.toFile()))throw new IOException("Artificer asset encoding failed");
     }
 }

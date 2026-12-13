@@ -21,7 +21,7 @@ public abstract class ForgeAbility extends ArmorAbility {
     @Override public String shortDesc(){return effect();}
     @Override public Talent[] talents(){return new Talent[]{Talent.FORGE_RANGE,Talent.FORGE_STRENGTH,Talent.FORGE_WARD,Talent.HEROIC_ENERGY};}
     @Override protected void activate(ClassArmor armor,Hero hero,Integer target){
-        if(Dungeon.level==null||hero!=Dungeon.hero||!hero.isAlive()||armor.charge<chargeUse(hero))return;
+        if(Dungeon.level==null||hero!=Dungeon.hero||!hero.isAlive()||!hero.ready||!armor.isEquipped(hero)||hero.armorAbility!=this||armor.charge<chargeUse(hero))return;
         int range=5+hero.pointsInTalent(Talent.FORGE_RANGE),strength=hero.pointsInTalent(Talent.FORGE_STRENGTH);
         boolean done=false;
         for(Mob m:new ArrayList<Mob>(Dungeon.level.mobs))
@@ -29,7 +29,7 @@ public abstract class ForgeAbility extends ArmorAbility {
                 done=apply((TrapDevice)m,strength)||done;
         if(!done){GLog.w("Aucun mécanisme utilisable à portée.");return;}
         int shield=hero.pointsInTalent(Talent.FORGE_WARD);
-        if(shield>0)Buff.affect(hero,Barrier.class).incShield(shield);
+        if(shield>0)Buff.affect(hero,Barrier.class).setShield(shield);
         armor.charge-=chargeUse(hero);armor.updateQuickslot();Invisibility.dispel();hero.sprite.operate(hero.pos);hero.spendAndNext(1f);
     }
     public static final class Reforge extends ForgeAbility{
@@ -42,12 +42,12 @@ public abstract class ForgeAbility extends ArmorAbility {
         @Override public String name(){return "Impulsion";}
         @Override protected String effect(){return "Déclenche les pièges visibles immédiatement, avec usure normale. Mécanique renforcée leur confère un bouclier.";}
         @Override public int icon(){return HeroIcon.SHOCKWAVE;}
-        @Override protected boolean apply(TrapDevice d,int strength){boolean fired=d.trigger();if(fired&&d.isAlive()&&strength>0)Buff.affect(d,Barrier.class).incShield(strength);return fired;}
+        @Override protected boolean apply(TrapDevice d,int strength){boolean fired=d.pulse();if(fired&&d.isAlive()&&strength>0)Buff.affect(d,Barrier.class).setShield(strength);return fired;}
     }
     public static final class Ward extends ForgeAbility{
         @Override public String name(){return "Blindage runique";}
         @Override protected String effect(){return "Accorde 4 points de bouclier (+1 par point de Mécanique renforcée) aux pièges visibles.";}
         @Override public int icon(){return HeroIcon.POWER_OF_MANY;}
-        @Override protected boolean apply(TrapDevice d,int strength){Buff.affect(d,Barrier.class).incShield(4+strength);return true;}
+        @Override protected boolean apply(TrapDevice d,int strength){Barrier b=d.buff(Barrier.class);int current=b==null?0:b.shielding();int grant=com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ArtificerRules.shieldGrant(current,4+strength);if(grant==0)return false;Buff.affect(d,Barrier.class).incShield(grant);return true;}
     }
 }

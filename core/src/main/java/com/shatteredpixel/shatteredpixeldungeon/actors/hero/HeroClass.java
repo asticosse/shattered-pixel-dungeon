@@ -324,7 +324,7 @@ public enum HeroClass {
 				return Assets.Sprites.DUELIST;
 			case CLERIC:
 				return Assets.Sprites.CLERIC;
-			case ARTIFICER: return Assets.Sprites.ROGUE; // provisional art pending dedicated atlas
+			case ARTIFICER: return "sprites/abyss_artificer.png";
 		}
 	}
 
@@ -342,7 +342,7 @@ public enum HeroClass {
 				return Assets.Splashes.DUELIST;
 			case CLERIC:
 				return Assets.Splashes.CLERIC;
-			case ARTIFICER: return Assets.Splashes.ROGUE; // provisional portrait
+			case ARTIFICER: return "splashes/abyss_artificer.png";
 		}
 	}
 	

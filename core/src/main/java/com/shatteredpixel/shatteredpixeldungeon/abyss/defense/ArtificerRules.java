@@ -12,5 +12,8 @@ public final class ArtificerRules {
     public static int cooldown(int speed,int mech){return Math.max(1,TrapRules.cooldown()-rank(speed,3)/2-rank(mech,3)/2);}
     public static int incoming(int damage,int plating,int mech){return damage<=0?damage:Math.max(1,damage-rank(plating,2)/2-rank(mech,3)/2-((mech>=3)?1:0));}
     public static float actionTime(int speed,int reclaim){return Math.max(.5f,1f-.15f*rank(speed,2)-.1f*rank(reclaim,3));}
+    // Forced pulses may fire during cooldown, but postpone the next automatic shot.
+    public static float afterPulse(float remaining,int interval){return Math.max(Math.max(0,remaining),Math.max(1,interval));}
+    public static int shieldGrant(int current,int desired){return Math.max(0,Math.max(0,desired)-Math.max(0,current));}
     public static int repair(int max,int hp,int amount){return hp<=0?0:(int)Math.min(max,(long)hp+Math.max(0,amount));}
 }
