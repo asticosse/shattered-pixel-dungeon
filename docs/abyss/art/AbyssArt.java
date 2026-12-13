@@ -117,6 +117,7 @@ public final class AbyssArt {
             else if(environment){
                 result=RegionalTerrainArt.render(rel,img);
                 if(!RegionalTerrainArt.water(rel))EnvironmentDetailArt.install(rel,result);
+                if(!RegionalTerrainArt.water(rel))BarricadeArt.install(rel,result);
                 if(rel.equals("environment/tiles_sewers.png"))SewerPropsArt.install(result);
                 if(RegionalTerrainArt.special(rel))FieldRelicArt.mining(rel,result);
             }
@@ -3269,4 +3270,41 @@ final class SewerPropsArt {
   g.setColor(new Color(0x9d9f90));g.setStroke(new BasicStroke(1));g.drawArc(14,6,37,18,20,145);g.setColor(new Color(0x443a2d));g.fillOval(33,12,5,4);g.setColor(new Color(0xb29b6a));g.drawArc(33,12,4,3,20,180);
   g.dispose();return im;
  }
+}
+
+/** Original regional barricades; one drawing supplies all three native layers. */
+final class BarricadeArt {
+ private static final String[] NAMES={"sewers","prison","caves","city","halls","caves_crystal","caves_gnoll"};
+ private static final int[][] PALETTES={{0xa08251,0x443a2b,0x677675},{0x988369,0x493e34,0x82858a},{0x806a49,0x37332c,0x68737c},{0xa37e53,0x49372b,0xa18b69},{0x895748,0x422c2a,0x73565a},{0x796c56,0x34363c,0x78969b},{0x94734a,0x49382b,0x86816a}};
+ private static int region(String path){for(int i=0;i<NAMES.length;i++)if(path.equals("environment/tiles_"+NAMES[i]+".png"))return i;throw new IllegalArgumentException(path);}
+ static void install(String path,BufferedImage atlas){
+  if(atlas.getWidth()!=1024||atlas.getHeight()!=1024)throw new IllegalArgumentException("terrain size");
+  BufferedImage sprite=draw(path),ground=atlas.getSubimage(0,0,64,64);
+  for(int layer=0;layer<3;layer++){
+   BufferedImage tile=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);
+   if(layer<2){Graphics2D g=tile.createGraphics();g.drawImage(ground,0,0,null);g.drawImage(sprite,0,layer==0?0:-16,null);g.dispose();}
+   else tile.setRGB(0,48,64,16,sprite.getRGB(0,0,64,16,null,0,64),0,64);
+   int slot=layer==0?65:layer==1?121:233;
+   atlas.setRGB(slot%16*64,slot/16*64,64,64,tile.getRGB(0,0,64,64,null,0,64),0,64);
+  }
+ }
+ static BufferedImage draw(String path){
+  int r=region(path);int[] p=PALETTES[r];BufferedImage im=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);Graphics2D g=im.createGraphics();
+  g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+  g.setColor(new Color(12,14,16,92));g.fillOval(3,49,58,12);
+  for(int i=0;i<6;i++){
+   int x=4+i*9,top=5+Math.floorMod(i*7+r*3,9),bottom=54-Math.floorMod(i*3+r,5);
+   Path2D plank=shape(x,top+5,x+4,top,x+9,top+3,x+10,bottom-3,x+5,bottom,x,bottom-2);
+   g.setPaint(new GradientPaint(x,top,new Color(p[0]),x+10,bottom,new Color(p[1])));g.fill(plank);g.setColor(new Color(0x282728));g.setStroke(new BasicStroke(1.2f));g.draw(plank);
+   g.setColor(new Color(p[1]));g.setStroke(new BasicStroke(.8f));g.drawLine(x+3,top+8,x+4,bottom-8);g.drawLine(x+7,top+11,x+6,bottom-5);
+   g.setColor(new Color(p[0]));g.drawLine(x+1,top+7,x+1,bottom-5);
+  }
+  brace(g,p,4,22,58,18,59,25,5,30);brace(g,p,5,43,59,39,58,46,6,51);
+  if(r==1||r==3)brace(g,p,10,49,47,15,53,19,17,53);
+  else brace(g,p,8,15,55,45,51,51,4,21);
+  for(int x:new int[]{11,31,51})for(int y:new int[]{25,45}){g.setColor(new Color(0x25282b));g.fillOval(x-2,y-2,4,4);g.setColor(new Color(p[2]));g.fillOval(x-1,y-2,2,2);}
+  g.dispose();return im;
+ }
+ private static Path2D shape(int... v){Path2D p=new Path2D.Double();p.moveTo(v[0],v[1]);for(int i=2;i<v.length;i+=2)p.lineTo(v[i],v[i+1]);p.closePath();return p;}
+ private static void brace(Graphics2D g,int[] p,int... v){Path2D q=shape(v);g.setPaint(new GradientPaint(v[0],v[1],new Color(p[0]),v[0]+5,v[1]+13,new Color(p[1])));g.fill(q);g.setColor(new Color(0x29282a));g.setStroke(new BasicStroke(1.2f));g.draw(q);g.setColor(new Color(p[2]));g.setStroke(new BasicStroke(.65f));g.drawLine(v[0]+1,v[1]+1,v[2]-1,v[3]+1);}
 }
