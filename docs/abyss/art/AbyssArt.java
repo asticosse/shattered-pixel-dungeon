@@ -100,6 +100,7 @@ public final class AbyssArt {
             else if(WildEncounterArt.supports(rel))result=WildEncounterArt.render(rel,img);
             else if(CrystalEncounterArt.supports(rel))result=CrystalEncounterArt.render(rel,img);
             else if(SummonArt.supports(rel))result=SummonArt.render(rel,img);
+            else if(MineRaidersArt.supports(rel))result=MineRaidersArt.render(rel,img);
             else if(creature)result=CreatureArt.render(rel,img);
             else if(environment){
                 result=RegionalTerrainArt.render(rel,img);
@@ -121,7 +122,7 @@ public final class AbyssArt {
             if(original) originals++;
             if(creature) creatureAtlases++;
             if(environment) environmentAtlases++;
-            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -2889,4 +2890,62 @@ final class SummonArt {
         a.poly(0xd5be80,23,29,26,17,32,11,38,17,41,29,32,40);a.poly(0x9f804c,23,30,32,40,41,30,39,43,32,48,25,43);
         a.poly(0xf0d99c,27,27,32,15,35,27,32,34);a.oval(0xc59b48,29,34,6,6);a.line(0xf0d99c,1.5f,15,29,21,34,24,40);a.line(0xe4c57c,1.5f,49,29,43,34,40,40);
     }
+}
+
+/** Original first-pass mine raiders and larva, respecting native frame addresses. */
+final class MineRaidersArt {
+ private static final Map<String,int[]> SPECS=Map.of("sprites/gnoll_guard.png",new int[]{256,16,12,16,11,1},"sprites/gnoll_sapper.png",new int[]{256,16,12,15,11,1},"sprites/gnoll_geomancer.png",new int[]{256,32,12,16,11,2},"sprites/larva.png",new int[]{128,8,12,8,9,1});
+ static boolean supports(String p){return SPECS.containsKey(p);}
+ static BufferedImage render(String p,BufferedImage src){
+  int[] s=SPECS.get(p);if(s==null||src.getWidth()!=s[0]||src.getHeight()!=s[1])throw new IllegalArgumentException(p);
+  BufferedImage out=new BufferedImage(s[0]*4,s[1]*4,BufferedImage.TYPE_INT_ARGB);
+  for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++)out.setRGB(x,y,src.getRGB(x/4,y/4));
+  int w=s[2]*4,h=s[3]*4;
+  int kind=p.contains("guard")?0:p.contains("sapper")?1:p.contains("geomancer")?2:3;
+  for(int v=0;v<s[5];v++)for(int f=0;f<s[4];f++)try(Brush a=new Brush(w,h)){
+   if(kind==3)larva(a,f);else gnoll(a,kind,v==1,f);
+   out.setRGB(f*w,v*h,w,h,a.img.getRGB(0,0,w,h,null,0,w),0,w);
+  }
+  return out;
+ }
+ private static final class Brush implements AutoCloseable{
+  final BufferedImage img;final java.awt.Graphics2D g;
+  Brush(int w,int h){img=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);g=img.createGraphics();g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,java.awt.RenderingHints.VALUE_ANTIALIAS_ON);g.translate(2,2);g.scale((w-4)/64.0,(h-4)/64.0);}
+  void color(int c){g.setColor(new java.awt.Color(c));}
+  void poly(int c,int... p){color(c);java.awt.Polygon q=new java.awt.Polygon();for(int i=0;i<p.length;i+=2)q.addPoint(p[i],p[i+1]);g.fill(q);}
+  void line(int c,float w,int... p){color(c);g.setStroke(new java.awt.BasicStroke(w,1,1));java.awt.geom.Path2D q=new java.awt.geom.Path2D.Double();q.moveTo(p[0],p[1]);for(int i=2;i<p.length;i+=2)q.lineTo(p[i],p[i+1]);g.draw(q);}
+  void oval(int c,int x,int y,int w,int h){color(c);g.fillOval(x,y,w,h);}
+  public void close(){g.dispose();}
+ }
+ private static void gnoll(Brush a,int kind,boolean stone,int f){
+  int ink=0x242329,fur=stone?0x777b78:0xa37e59,light=stone?0xb5b8af:0xd3b18a,dark=stone?0x515854:0x614738;
+  int coat=stone?0x626963:new int[]{0x74433e,0x59604b,0x826b41}[kind],metal=stone?0x8c9189:0xa39982;
+  if(f>=8){int k=f-8; a.g.translate(32,39+k*2);a.g.rotate(Math.toRadians(-24-k*24));a.g.scale(.68,.68-k*.04);a.g.translate(-32,-32);}
+  int step=f>=4&&f<=7?new int[]{-5,-2,3,6}[f-4]:0,bob=f==1?2:0;
+  a.g.translate(0,bob);
+  a.line(ink,7,23,42,18-step,53,13-step,59);a.line(dark,4,23,42,18-step,53,13-step,59);
+  a.line(ink,7,39,42,42+step,53,48+step,59);a.line(dark,4,39,42,42+step,53,48+step,59);
+  a.poly(ink,14,32,21,24,39,24,49,32,45,46,34,50,18,46);a.poly(coat,18,33,23,27,38,27,45,33,41,43,33,47,21,43);
+  a.poly(dark,20,36,31,29,39,33,35,45,22,44);a.line(metal,2,20,42,34,45,42,41);
+  // Hyena-like ears, sloping muzzle and mane are part of every pose.
+  a.poly(ink,17,25,16,8,24,13,31,6,40,9,47,21,55,26,52,32,36,34,24,30);
+  a.poly(fur,20,24,20,12,26,17,32,10,39,12,44,22,51,27,49,30,36,31,25,27);
+  a.poly(light,31,13,40,15,43,24,50,27,38,29,33,23);a.poly(dark,21,15,28,20,26,27,19,30);
+  a.oval(ink,40,20,4,3);a.oval(ink,49,25,4,3);a.line(ink,1,42,29,47,30,50,29);
+  if(!stone)a.oval(0xd9b96f,41,20,1,1);
+  int ax=f==2?51:f==3?55:47,ay=f==2?(kind==2?22:17):f==3?31:40;
+  a.line(ink,8,41,31,ax,ay);a.line(fur,5,41,31,ax,ay);a.line(ink,8,20,32,13,42);a.line(fur,5,20,32,13,42);
+  if(kind==0){a.poly(ink,4,29,15,24,24,30,23,44,15,51,5,44);a.poly(metal,7,30,15,27,21,31,20,43,15,47,8,43);a.poly(coat,10,33,15,29,19,33,17,43,12,43);a.line(light,1.3f,8,31,15,28,20,31);a.line(ink,5,ax-2,ay+9,ax,ay-12);a.line(metal,2,ax-2,ay+9,ax,ay-12);a.poly(metal,ax,ay-14,ax+5,ay-9,ax,ay-5,ax-4,ay-9);}
+  else if(kind==1){a.poly(ink,4,26,15,24,20,30,17,46,6,46);a.poly(coat,7,28,14,27,17,32,15,43,8,43);a.line(metal,2,8,30,15,30);a.line(ink,5,ax-4,ay+12,ax,ay-10);a.line(dark,3,ax-4,ay+12,ax,ay-10);a.poly(metal,ax-10,ay-10,ax+5,ay-13,ax+7,ay-8,ax+1,ay-6);}
+  else {a.poly(coat,17,29,31,26,40,29,39,52,25,52,16,46);a.line(metal,2,20,33,25,30,30,35,35,30);a.line(ink,5,ax-3,ay+15,ax,ay-15);a.line(dark,3,ax-3,ay+15,ax,ay-15);a.poly(metal,ax,ay-20,ax+6,ay-13,ax,ay-7,ax-6,ay-13);a.poly(light,ax,ay-18,ax+3,ay-13,ax,ay-11);}
+  if(stone){a.poly(metal,15,27,21,22,26,27,23,33,17,34);a.poly(metal,34,34,42,30,45,38,40,46,34,42);a.line(dark,1.5f,18,26,21,29,19,32);a.line(dark,1.5f,40,33,38,39,42,42);}
+ }
+ private static void larva(Brush a,int f){
+  int ink=0x342c29,hi=0xbeb08a,mid=0x948560,shadow=0x5c5b40;
+  if(f==8){a.poly(ink,6,46,18,34,35,35,46,41,58,47,53,55,12,55);a.poly(shadow,10,46,20,39,34,40,49,45,54,51,13,51);a.line(hi,2,18,43,30,42,41,46);return;}
+  int stretch=f==6?5:f==7?9:0;
+  for(int i=0;i<5;i++){int x=4+i*10,y=27+(f<4?(int)Math.round(4*Math.sin((i+f)*1.5)):0)-(i==4&&(f==5||f==6)?10:0);int width=i==4?15+Math.min(4,stretch):15;
+   a.oval(ink,x,y,width,25);a.oval(mid,x+2,y+2,width-4,20);a.oval(hi,x+3,y+3,width-6,10);a.line(shadow,2,x+4,y+17,x+width-4,y+17);if(i==4){a.oval(ink,x+7,y+6,3,4);a.line(ink,2,x+width-6,y+15,x+width-2,y+16);}}
+  if(f==7)a.line(hi,2,52,30,61,23);if(f==5)a.line(shadow,2,55,24,59,19);
+ }
 }
