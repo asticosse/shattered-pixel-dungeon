@@ -16,7 +16,7 @@ public final class ArenaEscalationTest {
     public static void main(String[] args){
         for(int stop=1;stop<=4;stop++){
             WaveState s=WaveState.arena();check(!s.finishArena(),"no free reward");
-            int[] sizes={3,5,7,1};
+            int[] sizes={2,3,4,1};
             for(int w=0;w<stop;w++){clear(s,sizes[w]);s=copy(s);check(s.isArena()&&s.wave()==w+1,"persist choice");}
             check(s.finishArena()&&s.rewardAvailable(),"cash out");
             check(!s.startWave()&&s.claimReward()&&!s.claimReward(),"one reward only");
@@ -26,7 +26,18 @@ public final class ArenaEscalationTest {
         check(s.failArena()&&s.pending()==0&&s.activeCount()==0,"fail cleans wave");
         check(!s.tick()&&!s.startWave()&&!s.claimReward()&&!s.finishArena(),"terminal defeat");
         check(copy(s).phase()==WaveState.Phase.DEFEAT,"persist defeat");
-        check(WaveState.restoredHealth(7,20)==7&&WaveState.restoredHealth(25,20)==20,"restore only entry hp capped");
+        for(int hp=1;hp<=120;hp++)for(int max=1;max<=120;max++)
+            check(WaveState.restoredHealth(hp,max)==Math.max(1,Math.min(max,hp/3)),"one third entry hp, floor and cap");
+        WaveState crowd=WaveState.arena();
+        clear(crowd,2);
+        check(crowd.startWave()&&crowd.tick()&&crowd.spawn(10)&&crowd.tick()&&crowd.spawn(11),"two simultaneous");
+        check(crowd.pending()==1&&!crowd.tick()&&!crowd.spawn(12),"third spawn waits");
+        check(crowd.removeEnemy(10)&&crowd.tick()&&crowd.spawn(12),"slot frees");
+        check(crowd.removeEnemy(11)&&crowd.removeEnemy(12)&&crowd.phase()==WaveState.Phase.CHOICE,"wave ends");
+        check(copy(crowd).phase()==WaveState.Phase.CHOICE,"persist cap progression");
+        WaveState legacy=new WaveState();check(legacy.startWave()&&legacy.pending()==3,"legacy encounter unchanged");
+        WaveState old=WaveStateCodec.decode("4|ACTIVE|3|30|7|0|0|");
+        check(old.isArena()&&old.pending()==7&&old.nextSpawnOrdinal()>=0,"older arena active saves remain readable");
         System.out.println("ArenaEscalationTest: "+n+" checks passed");
     }
 }
