@@ -23,10 +23,10 @@ public final class RelayVisuals extends Group {
         WaveState s=Dungeon.level.abyssRelay;
         ArrayList<Char> chars=new ArrayList<>(Actor.chars());chars.sort(Comparator.comparingInt(Char::id));
         RelayLever lever=null;
-        StringBuilder key=new StringBuilder().append(s.phase()).append(':').append(s.relayHp());
+        StringBuilder key=new StringBuilder().append(s.isArena()).append(':').append(s.phase()).append(':').append(s.relayHp());
         for(Char ch:chars){
             if(ch instanceof RelayLever)lever=(RelayLever)ch;
-            if(ch instanceof RelayInvader&&ch.isAlive()&&ch.invisible<=0&&visibleCell(ch.pos)){
+            if(!s.isArena()&&ch instanceof RelayInvader&&ch.isAlive()&&ch.invisible<=0&&visibleCell(ch.pos)){
                 RelayInvader m=(RelayInvader)ch;
                 key.append('|').append(m.id()).append(':').append(m.pos).append(':').append(m.charging()).append(':').append(m.intendsHero());
             }
@@ -47,7 +47,7 @@ public final class RelayVisuals extends Group {
             if(hp>0)block(lever.pos,2,14,Math.max(1,12*hp/WaveState.MAX_HP),1,color);
             block(lever.pos,0,0,3,1,color);block(lever.pos,13,0,3,1,color);
         }
-        if(s.phase()==WaveState.Phase.ACTIVE)for(Char ch:chars)if(ch instanceof RelayInvader&&ch.isAlive()&&ch.invisible<=0&&visibleCell(ch.pos)){
+        if(!s.isArena()&&s.phase()==WaveState.Phase.ACTIVE)for(Char ch:chars)if(ch instanceof RelayInvader&&ch.isAlive()&&ch.invisible<=0&&visibleCell(ch.pos)){
             RelayInvader m=(RelayInvader)ch;int c=m.pos;
             // Pylon target = diamond, hero target = cross; charge = exclamation.
             int color=m.intendsHero()?0xffffb36a:0xff87d9ef;

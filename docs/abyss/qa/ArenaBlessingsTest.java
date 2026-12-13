@@ -15,8 +15,8 @@ public final class ArenaBlessingsTest {
   }
   for(boolean b:seen)check(b,"all favors available");
   for(int w=1;w<=4;w++){
-   check(ArenaBlessings.duration(w,false)==8+2*w,"regular duration");
-   check(ArenaBlessings.duration(w,true)==40,"elite duration");
+   check(ArenaBlessings.duration(w,false)==20+10*w,"regular duration");
+   check(ArenaBlessings.duration(w,true)==100,"elite duration");
   }
   check(ArenaBlessings.entry(0)==null&&ArenaBlessings.entry(999)==null,"invalid entry");
   check(ArenaBlessings.Reward.fromId(0)==ArenaBlessings.Reward.ADRENALINE,"legacy reward default");

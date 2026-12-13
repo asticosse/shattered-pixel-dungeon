@@ -10,6 +10,8 @@ public final class TrapRules {
     public static int range(int kind){validate(kind);return kind==0?3:2;}
     public static int targets(int kind){validate(kind);return kind==2?2:1;}
     public static int cooldown(){return 3;}
+    public static boolean canRecover(boolean artificer,boolean alive){return artificer&&alive;}
+    public static String deploymentLabel(boolean recovered){return recovered?"Redéployer":"Déployer";}
     public static String name(int kind){validate(kind);return new String[]{"Piège perforant","Piège de givre","Piège électrique"}[kind];}
     public static int durability(int kind,int current){return Math.max(0,Math.min(hp(kind),current));}
     public static int appearanceIndex(int kind,String run){

@@ -2,6 +2,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.abyss.defense;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Slow;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -19,7 +20,7 @@ public final class TrapDevice extends NPC {
     public void configure(int kind,int integrity){this.kind=kind;HT=TrapRules.hp(kind);HP=TrapRules.durability(kind,integrity);selectSprite();}
     private void selectSprite(){spriteClass=kind==0?TrapDeviceSprite.Perforating.class:kind==1?TrapDeviceSprite.Frost.class:TrapDeviceSprite.Electric.class;}
     @Override public String name(){return TrapRules.name(kind);}
-    @Override public String description(){return "Piège allié récupérable. Intégrité : "+HP+"/"+HT+". Dégâts : "+ArtificerTraits.damage(kind)+". Portée : "+ArtificerTraits.range(kind)+" cases. Recharge : "+ArtificerTraits.cooldown()+" tours. Déclenchement : 1 PV consommé.";}
+    @Override public String description(){return "Piège allié. Récupérable uniquement par l’Artificier. Intégrité : "+HP+"/"+HT+". Dégâts : "+ArtificerTraits.damage(kind)+". Portée : "+ArtificerTraits.range(kind)+" cases. Recharge : "+ArtificerTraits.cooldown()+" tours. Déclenchement : 1 PV consommé.";}
     @Override public int defenseSkill(Char enemy){return 0;}
     @Override public int drRoll(){return 0;}
     @Override public float spawningWeight(){return 0;}
@@ -28,7 +29,8 @@ public final class TrapDevice extends NPC {
     @Override public void rollToDropLoot(){}
     @Override public boolean interact(Char ch){
         if(ch!=Dungeon.hero||!isAlive())return true;
-        TrapItem item=new TrapItem(kind,HP);item.identify();
+        if(!TrapRules.canRecover(Dungeon.hero.heroClass==HeroClass.ARTIFICER,isAlive())){GLog.w("Seul l’Artificier peut récupérer un mécanisme déployé.");return true;}
+        TrapItem item=new TrapItem(kind,HP).markRecovered();item.identify();
         if(!item.collect()){GLog.w("Le sac est plein.");return true;}
         destroy();if(sprite!=null)sprite.killAndErase();
         GLog.i("Piège récupéré.");Dungeon.hero.spendAndNext(ArtificerTraits.recovery());return true;

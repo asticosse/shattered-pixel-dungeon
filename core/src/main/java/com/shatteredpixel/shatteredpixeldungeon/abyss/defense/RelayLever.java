@@ -190,8 +190,12 @@ public class RelayLever extends NPC {
     }
     private void chooseRewardBoon(WaveState s,boolean major){
         final int wave=s.wave(),turns=ArenaBlessings.duration(wave,major);
-        final ArenaBlessings.Reward[] options=ArenaBlessings.Reward.values();
-        GameScene.show(new WndOptions("Faveur de victoire","Choisissez un effet temporaire de "+turns+" tours. Aucun PV restauré.",
+        long seed=(((long)pos)<<32)^Dungeon.depth;
+        if(Dungeon.hero.abyssRunId!=null)seed^=Dungeon.hero.abyssRunId.hashCode();
+        final ArenaBlessings.Reward[] options=ArenaBlessings.rewardOffer(seed,wave,major);
+        StringBuilder details=new StringBuilder("Choisissez une faveur de "+turns+" tours. Aucun PV restauré.");
+        for(ArenaBlessings.Reward r:options)details.append("\n\n").append(r.label).append(" : ").append(r.description);
+        GameScene.show(new WndOptions("Faveur de victoire",details.toString(),
             options[0].label,options[1].label,options[2].label,"Retour"){
             @Override protected void onSelect(int i){
                 if(i<0||i>=options.length||!available()||s.phase()!=WaveState.Phase.CHOICE||s.wave()!=wave)return;
@@ -204,6 +208,11 @@ public class RelayLever extends NPC {
         switch(ArenaBlessings.Reward.fromId(rewardBoon)){
             case HASTE:Buff.prolong(Dungeon.hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste.class,turns);break;
             case BLESS:Buff.prolong(Dungeon.hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless.class,turns);break;
+            case STAMINA:Buff.prolong(Dungeon.hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Stamina.class,turns);break;
+            case INVISIBILITY:Buff.prolong(Dungeon.hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility.class,turns);break;
+            case LEVITATION:Buff.prolong(Dungeon.hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Levitation.class,turns);break;
+            case MIND_VISION:Buff.prolong(Dungeon.hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MindVision.class,turns);Dungeon.observe();GameScene.updateFog();break;
+            case RECHARGING:Buff.prolong(Dungeon.hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Recharging.class,turns);break;
             default:Buff.prolong(Dungeon.hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Adrenaline.class,turns);break;
         }
     }

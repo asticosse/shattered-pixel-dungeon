@@ -24,6 +24,12 @@ public final class TrapRulesTest{
             check(labels.size()==3&&appearances.size()==3,"unique labels and skins");
         }
         check(TrapRules.MAX_PLACED==4&&TrapRules.cooldown()==3,"initial balance");
+        check(TrapRules.canRecover(true,true),"living device, artificer");
+        check(!TrapRules.canRecover(false,true),"other classes cannot recover");
+        check(!TrapRules.canRecover(true,false),"destroyed device cannot recover");
+        check(!TrapRules.canRecover(false,false),"destroyed device, other classes");
+        check(TrapRules.deploymentLabel(false).equals("Déployer"),"fresh deployment");
+        check(TrapRules.deploymentLabel(true).equals("Redéployer"),"recovered deployment");
         System.out.println("TrapRulesTest: "+checks+" checks passed");
     }
 }
