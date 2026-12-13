@@ -27,6 +27,7 @@ public class RelayLever extends NPC {
     private int anchor(Level l){return rewardAnchor>=0?rewardAnchor:l.exit();}
     private int arenaDoor=-1,arenaOutside=-1,entryHp=0,arenaBoon=0;
     private boolean eliteBoon;
+    private int rewardBoon;
     public void configureArena(int door,int outside){arenaDoor=door;arenaOutside=outside;budget=new DefenseBudget(8); /* inert legacy ledger */}
     private boolean arena(){return Dungeon.level!=null&&Dungeon.level.abyssRelay!=null&&Dungeon.level.abyssRelay.isArena();}
     private boolean alternate; // retained for old saves
@@ -148,30 +149,62 @@ public class RelayLever extends NPC {
         if(s.phase()==WaveState.Phase.DEFEAT){GLog.w("Épreuve scellée.");return;}
         if(s.phase()==WaveState.Phase.ACTIVE){GLog.i("Vague %d/4 : %d ennemi(s).",s.wave(),s.pending()+s.activeCount());return;}
         if(s.phase()==WaveState.Phase.PREPARATION){
+            long seed=(((long)pos)<<32)^Dungeon.depth;
+            if(Dungeon.hero.abyssRunId!=null)seed^=Dungeon.hero.abyssRunId.hashCode();
+            final ArenaBlessings.Entry[] offer=ArenaBlessings.offer(seed);
             GameScene.show(new WndOptions("Épreuve des Abysses","Trois vagues de 2, 3 et 4 adversaires (2 simultanés maximum), puis un champion facultatif. En cas de mort : éjection avec un tiers de vos PV d’entrée (minimum 1). Choisissez une faveur.",
-                "Protection : 6 points de bouclier","Élan : hâte 8 tours","Butin : qualité améliorée","Annuler"){
+                offer[0].label,offer[1].label,offer[2].label,"Annuler"){
                 @Override protected void onSelect(int i){if(i<0||i>2||!available()||s.phase()!=WaveState.Phase.PREPARATION||!insideArena(Dungeon.hero.pos))return;
                     if(entryHp<=0)entryHp=Dungeon.hero.HP;
-                    arenaBoon=i+1;if(!s.startWave())return;
+                    arenaBoon=offer[i].id;if(!s.startWave())return;
                     seal(true);
-                    if(i==0)Buff.affect(Dungeon.hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier.class).incShield(6);
-                    if(i==1)Buff.prolong(Dungeon.hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste.class,8f);
+                    applyEntry(offer[i]);
                     GLog.i("Vague 1/4.");Dungeon.hero.spendAndNext(1f);
                 }
             });return;
         }
         if(s.wave()==4){
             GameScene.show(new WndOptions("Champion vaincu","Choisissez votre récompense élite.","Équipement amélioré","Bénédiction majeure","Plus tard"){
-                @Override protected void onSelect(int i){if(i<0||i>1||!available()||s.phase()!=WaveState.Phase.CHOICE)return;eliteBoon=i==1;finishArena(s);}
+                @Override protected void onSelect(int i){if(i<0||i>1||!available()||s.phase()!=WaveState.Phase.CHOICE)return;chooseRewardBoon(s,i==1);}
             });
         }else{
             final int wave=s.wave();
             GameScene.show(new WndOptions("Vague "+wave+" réussie","Emportez le coffre actuel ou risquez-le pour une meilleure récompense.",
                 "Encaisser et quitter",wave==3?"Défier le champion":"Vague suivante","Plus tard"){
                 @Override protected void onSelect(int i){if(!available()||s.phase()!=WaveState.Phase.CHOICE||s.wave()!=wave)return;
-                    if(i==0)finishArena(s);else if(i==1&&s.startWave()){GLog.i("Vague %d/4.",s.wave());Dungeon.hero.spendAndNext(1f);}
+                    if(i==0)chooseRewardBoon(s,false);else if(i==1&&s.startWave()){GLog.i("Vague %d/4.",s.wave());Dungeon.hero.spendAndNext(1f);}
                 }
             });
+        }
+    }
+    private void applyEntry(ArenaBlessings.Entry entry){
+        Hero hero=Dungeon.hero;
+        switch(entry){
+            case PROTECTION:Buff.affect(hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier.class).incShield(6);break;
+            case HASTE:Buff.prolong(hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste.class,8f);break;
+            case BLESS:Buff.prolong(hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless.class,12f);break;
+            case ARMOR:com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barkskin.conditionallyAppend(hero,3,3);break;
+            case ADRENALINE:Buff.prolong(hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Adrenaline.class,5f);break;
+            default:break;
+        }
+    }
+    private void chooseRewardBoon(WaveState s,boolean major){
+        final int wave=s.wave(),turns=ArenaBlessings.duration(wave,major);
+        final ArenaBlessings.Reward[] options=ArenaBlessings.Reward.values();
+        GameScene.show(new WndOptions("Faveur de victoire","Choisissez un effet temporaire de "+turns+" tours. Aucun PV restauré.",
+            options[0].label,options[1].label,options[2].label,"Retour"){
+            @Override protected void onSelect(int i){
+                if(i<0||i>=options.length||!available()||s.phase()!=WaveState.Phase.CHOICE||s.wave()!=wave)return;
+                eliteBoon=major;rewardBoon=options[i].id;finishArena(s);
+            }
+        });
+    }
+    private void applyRewardBoon(int wave){
+        float turns=ArenaBlessings.duration(wave,eliteBoon);
+        switch(ArenaBlessings.Reward.fromId(rewardBoon)){
+            case HASTE:Buff.prolong(Dungeon.hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste.class,turns);break;
+            case BLESS:Buff.prolong(Dungeon.hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless.class,turns);break;
+            default:Buff.prolong(Dungeon.hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Adrenaline.class,turns);break;
         }
     }
     private void finishArena(WaveState s){
@@ -639,10 +672,10 @@ public class RelayLever extends NPC {
             WaveState s=Dungeon.level.abyssRelay;
             int roll=new java.util.Random(seed).nextInt(6);
             int wave=s.wave(),tier=wave==4&&eliteBoon?3:wave;
-            boolean gear=tier==4||tier>=2&&roll>=3;
+            boolean gear=tier==4||tier==3&&roll>=2||tier==2&&roll>=4;
             if(gear){
                 com.shatteredpixel.shatteredpixeldungeon.items.Item item;
-                switch(roll%3){
+                switch(new java.util.Random(seed^0x9E3779B97F4A7C15L).nextInt(3)){
                     case 0:item=com.shatteredpixel.shatteredpixeldungeon.items.Generator.randomWeapon(true);break;
                     case 1:item=com.shatteredpixel.shatteredpixeldungeon.items.Generator.randomArmor();break;
                     default:item=com.shatteredpixel.shatteredpixeldungeon.items.Generator.randomUsingDefaults(com.shatteredpixel.shatteredpixeldungeon.items.Generator.Category.RING);
@@ -679,7 +712,7 @@ public class RelayLever extends NPC {
             if(heap.sprite!=null)heap.sprite.link();
             s.claimReward();
             if(s.isArena()){
-                Buff.prolong(Dungeon.hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Adrenaline.class,eliteBoon?40f:10f);
+                applyRewardBoon(s.wave());
                 GLog.i("Épreuve réussie : coffre et bénédiction !");
             }else GLog.i("Pylône intact : un coffre bonus apparaît !");
             return;
@@ -815,7 +848,7 @@ public class RelayLever extends NPC {
         bundle.put("abyss_spawn_a", spawnA);
         bundle.put("abyss_spawn_b", spawnB);
         bundle.put("abyss_reward_anchor",rewardAnchor);
-        bundle.put("abyss_arena_door",arenaDoor);bundle.put("abyss_arena_outside",arenaOutside);bundle.put("abyss_entry_hp",entryHp);bundle.put("abyss_arena_boon",arenaBoon);bundle.put("abyss_elite_boon",eliteBoon);
+        bundle.put("abyss_arena_door",arenaDoor);bundle.put("abyss_arena_outside",arenaOutside);bundle.put("abyss_entry_hp",entryHp);bundle.put("abyss_arena_boon",arenaBoon);bundle.put("abyss_elite_boon",eliteBoon);bundle.put("abyss_reward_boon",rewardBoon);
         bundle.put("abyss_alternate", alternate);
         bundle.put("abyss_commands",commands.remaining());
         bundle.put("abyss_builds", budget.encode());
@@ -825,7 +858,7 @@ public class RelayLever extends NPC {
         spawnA = bundle.contains("abyss_spawn_a") ? bundle.getInt("abyss_spawn_a") : -1;
         spawnB = bundle.contains("abyss_spawn_b") ? bundle.getInt("abyss_spawn_b") : -1;
         rewardAnchor=bundle.contains("abyss_reward_anchor")?bundle.getInt("abyss_reward_anchor"):-1;
-        arenaDoor=bundle.contains("abyss_arena_door")?bundle.getInt("abyss_arena_door"):-1;arenaOutside=bundle.contains("abyss_arena_outside")?bundle.getInt("abyss_arena_outside"):-1;entryHp=bundle.getInt("abyss_entry_hp");arenaBoon=bundle.getInt("abyss_arena_boon");eliteBoon=bundle.getBoolean("abyss_elite_boon");
+        arenaDoor=bundle.contains("abyss_arena_door")?bundle.getInt("abyss_arena_door"):-1;arenaOutside=bundle.contains("abyss_arena_outside")?bundle.getInt("abyss_arena_outside"):-1;entryHp=bundle.getInt("abyss_entry_hp");arenaBoon=bundle.getInt("abyss_arena_boon");eliteBoon=bundle.getBoolean("abyss_elite_boon");rewardBoon=bundle.getInt("abyss_reward_boon");
         alternate = bundle.getBoolean("abyss_alternate");
         commands=CommandState.restore(bundle.getInt("abyss_commands"));
         budget = bundle.contains("abyss_builds") ? DefenseBudget.decode(bundle.getString("abyss_builds")) : new DefenseBudget();
