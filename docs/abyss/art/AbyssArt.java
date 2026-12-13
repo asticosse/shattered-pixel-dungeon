@@ -7,6 +7,8 @@ import java.awt.Color;
 import java.awt.BasicStroke;
 import java.awt.GradientPaint;
 import java.awt.geom.Path2D;
+import java.awt.geom.Ellipse2D;
+import java.awt.Shape;
 import java.nio.file.*;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -115,6 +117,7 @@ public final class AbyssArt {
             else if(environment){
                 result=RegionalTerrainArt.render(rel,img);
                 if(!RegionalTerrainArt.water(rel))EnvironmentDetailArt.install(rel,result);
+                if(rel.equals("environment/tiles_sewers.png"))SewerPropsArt.install(result);
                 if(RegionalTerrainArt.special(rel))FieldRelicArt.mining(rel,result);
             }
             else if(ArchitectureArt.featureAtlas(rel)){
@@ -3193,7 +3196,7 @@ final class EnvironmentDetailArt {
  }
  private static void prop(BufferedImage out,int tile){
   int x0=tile%16*64,y0=tile/16*64;int[] p=out.getRGB(x0,y0,64,64,null,0,64);
-  boolean floor=tile==4||tile==10,barrel=tile==65||tile==121||tile==233;
+  boolean floor=tile==4||tile==10,barricade=tile==65||tile==121||tile==233;
   for(int y=2;y<62;y++)for(int x=2;x<62;x++){
    int old=p[y*64+x];if((old>>>24)==0)continue;int r=sample(old,16),g=sample(old,8),b=sample(old,0),l=(r*54+g*183+b*19)/256;
    int n=noise(x/2,y/2,tile)%7-3,col=old,weight=Math.min(100,(Math.min(Math.min(x,63-x),Math.min(y,63-y))-1)*25);
@@ -3201,7 +3204,7 @@ final class EnvironmentDetailArt {
     int row=y/16,u=Math.floorMod(x+(row%2)*32+(tile==10?16:0),64),v=y%16;
     int grain=Math.floorMod(y+((x-32)*(x-32))/160,7);int relief=v==0?-24:v==1?12:v==15?-13:u<2?-15:grain==1?-6:grain==2?4:0;
     col=rgb(0x65533b,relief+n+(row%3-1)*3);weight=weight*82/100;
-   }else if(barrel){
+   }else if(barricade){
     boolean wood=r>g+3&&g>b+3&&l>28;
     if(wood){int stave=Math.floorMod(x+(y-32)*(y-32)/150,9);int cylinder=(24-Math.abs(x-30))/3;
      col=rgb(0x967046,n+cylinder+(stave==0?-22:stave==1?12:0)+(l-110)/3);weight=weight*85/100;
@@ -3216,5 +3219,54 @@ final class EnvironmentDetailArt {
    }
    out.setRGB(x0+x,y0+y,mixed(old,col,weight));
   }
+ }
+}
+
+/** Original sewer barrels; the same drawing supplies flat, raised and overhang tiles. */
+final class SewerPropsArt {
+ static void install(BufferedImage atlas){
+  if(atlas.getWidth()!=1024||atlas.getHeight()!=1024)throw new IllegalArgumentException("sewer atlas size");
+  for(int v=0;v<2;v++){
+   BufferedImage sprite=barrel(v==1),ground=atlas.getSubimage((v==0?0:4)*64,0,64,64);
+   for(int layer=0;layer<3;layer++){
+    BufferedImage tile=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);
+    Graphics2D g=tile.createGraphics();
+    if(layer!=2)g.drawImage(ground,0,0,null);
+    if(layer==0)g.drawImage(sprite,0,0,null);
+    else if(layer==1)g.drawImage(sprite,0,-16,null);
+    else {g.setClip(0,48,64,16);g.drawImage(sprite,0,48,null);}
+    g.dispose();int slot=(layer==0?74:layer==1?130:242)+v;
+    atlas.setRGB(slot%16*64,slot/16*64,64,64,tile.getRGB(0,0,64,64,null,0,64),0,64);
+   }
+  }
+ }
+ static BufferedImage barrel(boolean damp){
+  BufferedImage im=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);
+  Graphics2D g=im.createGraphics();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+  g.setColor(new Color(10,14,16,92));g.fill(new Ellipse2D.Double(10,50,45,11));
+  Path2D body=new Path2D.Double();body.moveTo(15,13);body.curveTo(10,23,9,38,15,51);body.curveTo(22,61,44,61,51,51);body.curveTo(57,38,55,23,50,13);body.closePath();
+  g.setPaint(new GradientPaint(11,28,new Color(damp?0x69543e:0x8e6e45),52,34,new Color(0x392d27)));g.fill(body);
+  Shape old=g.getClip();g.clip(body);
+  for(int i=0;i<8;i++){
+   double x=12+i*6;Path2D seam=new Path2D.Double();seam.moveTo(x,12);seam.curveTo(x+(x-33)*.18,26,x+(x-33)*.18,42,x,58);
+   g.setStroke(new BasicStroke(1.35f));g.setColor(new Color(0x382a23));g.draw(seam);
+   g.translate(1.5,0);g.setStroke(new BasicStroke(.9f));g.setColor(new Color(0xb28b56));g.draw(seam);g.translate(-1.5,0);
+   for(int j=0;j<3;j++){g.setColor(new Color(209,171,103,43));g.setStroke(new BasicStroke(.65f));g.drawLine((int)x+3,19+j*11,(int)x+2,25+j*11);}
+  }
+  g.setClip(old);g.setColor(new Color(0x262625));g.setStroke(new BasicStroke(1.5f));g.draw(body);
+  // Three curved iron hoops, with narrow cold-metal highlights and rivets.
+  for(int y:new int[]{21,37,50}){
+   Path2D band=new Path2D.Double();band.moveTo(13,y-3);band.quadTo(33,y+5,53,y-3);band.lineTo(53,y+2);band.quadTo(33,y+11,13,y+2);band.closePath();
+   old=g.getClip();g.clip(body);g.setPaint(new GradientPaint(13,y,new Color(0x7f8882),53,y+5,new Color(0x343b3c)));g.fill(band);g.setColor(new Color(0x252d30));g.setStroke(new BasicStroke(1));g.draw(band);
+   Path2D highlight=new Path2D.Double();highlight.moveTo(14,y-2);highlight.quadTo(32,y+6,52,y-2);g.setColor(new Color(0xa6a99a));g.setStroke(new BasicStroke(.7f));g.draw(highlight);
+   for(int x:new int[]{19,33,47}){int dy=(int)Math.round(4*(1-Math.pow((x-33)/20.0,2)));g.setColor(new Color(0x282e2e));g.fillOval(x-1,y+dy,3,3);g.setColor(new Color(0xbcb8a4));g.fillOval(x-1,y+dy,1,1);}
+   g.setClip(old);
+  }
+  // Elliptical lid and inset staves, with a forged central bung.
+  Ellipse2D rim=new Ellipse2D.Double(13,5,39,20);g.setColor(new Color(0x303a39));g.fill(rim);g.setColor(new Color(0x181d20));g.setStroke(new BasicStroke(1.4f));g.draw(rim);
+  Ellipse2D lid=new Ellipse2D.Double(17,8,31,13);g.setPaint(new GradientPaint(20,7,new Color(damp?0x9a8056:0xbba071),43,23,new Color(0x705238)));g.fill(lid);
+  old=g.getClip();g.clip(lid);g.setStroke(new BasicStroke(.85f));for(int x=20;x<49;x+=6){g.setColor(new Color(0x674c35));g.drawLine(x,7,x-2,24);g.setColor(new Color(0xc5a576));g.drawLine(x+1,7,x-1,24);}g.setClip(old);
+  g.setColor(new Color(0x9d9f90));g.setStroke(new BasicStroke(1));g.drawArc(14,6,37,18,20,145);g.setColor(new Color(0x443a2d));g.fillOval(33,12,5,4);g.setColor(new Color(0xb29b6a));g.drawArc(33,12,4,3,20,180);
+  g.dispose();return im;
  }
 }

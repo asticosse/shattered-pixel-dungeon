@@ -70,6 +70,7 @@ public final class RegionalTerrainArtTest {
             check(manifest.contains(path+"\tregional_material_pass"),"accurate material manifest");
             BufferedImage expected=RegionalTerrainArt.render(path,ImageIO.read(assets.resolve(path).toFile()));
             if(!RegionalTerrainArt.water(path))EnvironmentDetailArt.install(path,expected);
+            if(path.equals("environment/tiles_sewers.png"))SewerPropsArt.install(expected);
             check(Arrays.equals(pixels(expected),
                 pixels(ImageIO.read(dest.resolve("abyss_hd").resolve(path+".png").toFile()))),"installed texture");
         }
