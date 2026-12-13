@@ -57,3 +57,7 @@ Camp : CI 49091263152 verte, 38 nouveaux contrôles + anciennes suites. La compi
 ## Lot cité naine
 - CI 49104171072 : 396 emplacements créatures, 1 401 114 vérifications d'intégrité et 4 224 contrôles d'ambiance, compilation réussie.
 - Six atlas supplémentaires : goule, moine, sorcier, golem, cinq types d'élémentaires (dont nouveau-né et chaos), roi nain. 142 emplacements, total 538 sur 25 atlas. Positions de chute/réanimation, coups de pied, incantation et destruction distinctes. Les couleurs signalant les types d'élémentaires sont préservées. Première passe raster programmée, effets de combat et règles inchangés. Variantes non répertoriées restent dérivées ; pas d'APK intermédiaire. Contrôles et rendu Android à confirmer.
+
+## Lot salles démoniaques
+- Sept atlas supplémentaires : succube, œil, scorpion, déchireur, générateur de démons, Yog et six poings de Yog. 119 emplacements, total 657 sur 32 atlas. Couleurs des six poings différenciées, œil en charge visuellement distinct, pose de saut du déchireur et pulsation du générateur conservées. Pas de changement des comportements, effets de combat et avertissements natifs préservés.
+- Première passe des cinq régions principales, pas couverture exhaustive des variantes, salles spéciales et créatures ajoutées par l'amont. Graphismes raster programmés à contrôler en jeu, pas de revue esthétique indépendante. Tests de couverture et d'intégrité étendus. Reste notamment la refonte des environnements, variantes spéciales et tests P0. Aucun APK intermédiaire.

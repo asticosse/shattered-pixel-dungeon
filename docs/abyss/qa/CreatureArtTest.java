@@ -13,7 +13,7 @@ public final class CreatureArtTest {
     public static void main(String[] args)throws Exception{
         Path assets=Paths.get(args[0]),root=Files.createTempDirectory("abyss-creature-test"),source=root.resolve("source"),dest=root.resolve("out");
         Files.createDirectories(source.resolve("sprites"));
-        String[] names={"rat","gnoll","crab","snake","slime","swarm","goo","skeleton","thief","dm100","guard","necromancer","tengu","bat","brute","shaman","spinner","dm200","dm300","ghoul","monk","warlock","golem","elemental","king"};
+        String[] names={"rat","gnoll","crab","snake","slime","swarm","goo","skeleton","thief","dm100","guard","necromancer","tengu","bat","brute","shaman","spinner","dm200","dm300","ghoul","monk","warlock","golem","elemental","king","succubus","eye","scorpio","ripper","spawner","yog","yog_fists"};
         int count=0;
         for(String name:names){
             String path="sprites/"+name+".png";
@@ -42,11 +42,11 @@ public final class CreatureArtTest {
             // At least three genuinely distinct animation frames, not one static replacement.
             check(java.util.stream.IntStream.range(0,spec[5]).mapToObj(f->Arrays.hashCode(frame(atlas,f,w,h,cols))).distinct().count()>=3,name+" movement/attack/death distinct");
             if(spec.length>6)check(!Arrays.equals(idle,frame(atlas,spec[6],w,h,cols)),name+" variant differs");
-            int death=name.equals("thief")?9:name.equals("skeleton")?13:name.equals("monk")?10:spec[5]-1;
-            check(!Arrays.equals(idle,frame(atlas,death,w,h,cols)),name.equals("dm300")?"boss vent differs":name+" death pose differs");
+            int death=name.equals("thief")?9:name.equals("skeleton")?13:name.equals("monk")?10:name.equals("yog_fists")?4:spec[5]-1;
+            check(!Arrays.equals(idle,frame(atlas,death,w,h,cols)),name.equals("dm300")||name.equals("spawner")?name+" final animation differs":name+" death pose differs");
         }
-        check(count==538,"number of authored slots");
-        check(AbyssArt.generate(source,dest)==25,"twenty-five replacement atlases");
+        check(count==657,"number of authored slots");
+        check(AbyssArt.generate(source,dest)==32,"thirty-two replacement atlases");
         String manifest=Files.readString(dest.resolve("abyss-art-inventory.tsv"));
         for(String name:names){
             String p="sprites/"+name+".png";
