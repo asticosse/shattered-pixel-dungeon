@@ -13,7 +13,7 @@ public final class CreatureArtTest {
     public static void main(String[] args)throws Exception{
         Path assets=Paths.get(args[0]),root=Files.createTempDirectory("abyss-creature-test"),source=root.resolve("source"),dest=root.resolve("out");
         Files.createDirectories(source.resolve("sprites"));
-        String[] names={"rat","gnoll","crab","snake","slime","swarm","goo"};
+        String[] names={"rat","gnoll","crab","snake","slime","swarm","goo","skeleton","thief","dm100","guard","necromancer","tengu"};
         int count=0;
         for(String name:names){
             String path="sprites/"+name+".png";
@@ -44,8 +44,8 @@ public final class CreatureArtTest {
             if(spec.length>6)check(!Arrays.equals(idle,frame(atlas,spec[6],w,h,cols)),name+" variant differs");
             check(!Arrays.equals(idle,frame(atlas,spec[5]-1,w,h,cols)),name+" terminal pose differs");
         }
-        check(count==136,"number of authored slots");
-        check(AbyssArt.generate(source,dest)==7,"seven replacement atlases");
+        check(count==263,"number of authored slots");
+        check(AbyssArt.generate(source,dest)==13,"thirteen replacement atlases");
         String manifest=Files.readString(dest.resolve("abyss-art-inventory.tsv"));
         for(String name:names){
             String p="sprites/"+name+".png";
