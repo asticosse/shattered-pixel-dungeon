@@ -1605,9 +1605,10 @@ final class RelicInventoryArt {
     private static final int[] GEMS={0x8d354b,0xd66a48,0xceae55,0x548c62,0x467f83,0x547faf,0x655b9e,0xa75a89,0x806344,0x454a52,0xaeb8bb,0xd7cfb6};
     private static final Map<Integer,int[]> SLOTS=new TreeMap<>();
     static {
-        put(18,15,13);put(21,10,9);
+        row(0,new int[][]{{8,13},{14,14},{14,12},{15,15},{14,14},{8,10},{15,15},{16,11},{15,11},{10,13},{12,14},{10,10},{15,14},{14,12},{12,14},{8,16},{15,14},{10,11}});
+        put(18,15,13);put(19,16,16);put(21,10,9);put(22,8,8);put(23,10,10);put(24,11,11);put(26,10,10);put(27,10,10);put(28,16,15);
         row(32,new int[][]{{14,11},{14,11},{14,15},{14,15},{16,14},{16,14},{16,14},{16,14}});
-        put(51,12,15);for(int k=55;k<=58;k++)put(k,8,14);
+        row(48,new int[][]{{10,16},{12,13},{13,13},{12,15},{16,15},{14,12},{14,12},{8,14},{8,14},{8,14},{8,14},{11,9},{13,7},{16,16},{13,16},{16,15},{12,12},{14,10},{9,9},{12,9},{9,9},{11,13},{12,11}});
         row(80,new int[][]{{10,13},{14,13},{13,12},{13,12},{13,12},{13,12},{10,13},{10,13},{10,13},{10,13},{10,13},{10,13}});
         row(96,new int[][]{{13,13},{15,15},{12,16},{13,14},{12,13},{15,16}});
         row(104,new int[][]{{13,13},{12,14},{16,16},{16,16},{13,14},{15,15}});
@@ -1621,10 +1622,13 @@ final class RelicInventoryArt {
         for(int i=0;i<12;i++){put(224+i,8,10);put(304+i,15,14);put(320+i,15,14);put(336+i,14,12);put(352+i,12,14);put(368+i,12,13);put(384+i,10,10);}
         row(240,new int[][]{{9,15},{16,13},{16,14},{15,13},{13,16},{15,13},{13,16},{16,16},{16,16},{15,15},{15,15},{15,15},{15,15},{12,15},{12,15},{12,15},{16,6},{16,6},{16,9},{16,14},{14,14},{14,14},{14,14},{14,16},{8,16}});
         row(272,new int[][]{{16,11},{10,14},{9,9},{15,13},{12,11},{16,12},{11,15},{13,15},{8,15},{12,11},{12,12},{12,13},{6,15},{7,14},{13,15},{16,15},{15,15}});
+        put(317,12,11);put(365,8,15);
         row(400,new int[][]{{11,13},{11,13},{12,14},{12,14},{9,11},{11,13}});
         for(int i=0;i<8;i++)put(408+i,12,14);
         row(416,new int[][]{{6,15},{12,10},{10,10},{12,13},{10,16},{10,14},{12,12},{12,13},{14,11},{8,16},{8,16},{8,16},{8,16},{8,16},{8,16}});
         row(432,new int[][]{{15,11},{15,11},{15,11},{14,11},{15,11},{16,12},{16,11},{16,12},{9,12},{14,6},{9,11},{15,11},{16,12}});
+        row(448,new int[][]{{16,12},{16,12},{16,16},{12,14},{12,14},{14,13},{16,12},{14,13},{13,16},{7,16}});
+        row(465,new int[][]{{12,11},{12,12},{12,11},{14,14},{15,15},{12,12},{10,9},{8,10},{8,16},{10,16}});
         row(480,new int[][]{{16,14},{16,16},{14,15},{16,16},{15,16},{15,16},{12,12}});
         for(int i=0;i<7;i++)put(496+i,10,11);
     }
@@ -1661,12 +1665,15 @@ final class RelicInventoryArt {
     }
     static BufferedImage frame(int slot,int w,int h){
         try(Brush a=new Brush()){
-            if(slot==18)gold(a);
+            if(slot<18)placeholder(a,slot);
+            else if(slot==18)gold(a);
+            else if(slot==19||slot==22||slot==23||slot==24||slot==26||slot==27||slot==28)resource(a,slot);
             else if(slot==21){a.poly(0x75b9cb,32,5,45,24,51,39,44,52,30,57,17,50,12,39,20,23);a.patch(0xbde3df,32,11,38,25,24,39,18,37);a.dot(0xe4f0e2,23,26,6);}
             else if(slot>=32&&slot<=35)remains(a,slot-32);
             else if(slot>=36&&slot<=39)chest(a,slot-36,0);
             else if(slot==51){a.line(INK,11,18,57,37,22);a.line(WOOD,7,18,57,37,22);a.poly(0x8a4434,27,25,22,17,32,7,37,18,44,4,50,18,45,29);a.patch(0xeab263,35,25,31,17,39,13,44,22);}
             else if(slot>=55&&slot<=58)key(a,slot-55);
+            else if(slot>=48&&slot<=70)misc(a,slot-48);
             else if(slot>=80&&slot<=91)bomb(a,slot-80);
             else if(slot>=96&&slot<=134)weapon(a,slot);
             else if(slot>=144&&slot<=159)missile(a,slot-144);
@@ -1676,6 +1683,8 @@ final class RelicInventoryArt {
             else if(slot>=224&&slot<=235)ring(a,slot-224);
             else if(slot>=240&&slot<=264)artifact(a,slot-240);
             else if(slot>=272&&slot<=288)trinket(a,slot-272);
+            else if(slot==317)trinket(a,9);
+            else if(slot==365){potion(a,10,false);}
             else if(slot>=304&&slot<=331)scroll(a,slot%16,slot>=320);
             else if(slot>=336&&slot<=347)stone(a,slot%16);
             else if(slot>=352&&slot<=379)potion(a,slot%16,slot>=368);
@@ -1683,6 +1692,8 @@ final class RelicInventoryArt {
             else if(slot>=400&&slot<=415)potion(a,slot<408?(slot-400)*2%12:(slot-408+2)%12,true);
             else if(slot>=416&&slot<=430)spell(a,slot-416);
             else if(slot>=432&&slot<=444)food(a,slot%16);
+            else if(slot>=448&&slot<=457)holiday(a,slot-448);
+            else if(slot>=465&&slot<=474)quest(a,slot-465);
             else if(slot>=480&&slot<=486)bag(a,slot%16);
             else scroll(a,slot%16,false);
             return fit(a.img,w,h);
@@ -1962,6 +1973,91 @@ final class RelicInventoryArt {
         a.patch(0x3b414b,32,27,45,14,54,30,44,45,32,56);
         rune(a,v,EDGE,22,19,20,24);
         if(v>=10)a.line(BRASS,2,12,30,32,10,52,30,32,53,12,30);
+    }
+
+    private static void placeholder(Brush a,int v){
+        // Empty-slot symbols are intentionally low contrast, not loot artwork.
+        try(Brush glyph=new Brush()){
+            switch(v){
+                case 1:sword(glyph,0,STEEL);break;
+                case 2:armor(glyph,4);break;
+                case 3:missile(glyph,0);break;
+                case 4:wand(glyph,0);break;
+                case 5:ring(glyph,0);break;
+                case 6:artifact(glyph,4);break;
+                case 7:trinket(glyph,7);break;
+                case 8:food(glyph,5);break;
+                case 9:bomb(glyph,0);break;
+                case 10:case 14:potion(glyph,0,false);break;
+                case 11:seed(glyph,2);break;
+                case 12:case 17:scroll(glyph,0,false);break;
+                case 13:stone(glyph,0);break;
+                case 15:spell(glyph,0);break;
+                case 16:remains(glyph,0);break;
+                default:glyph.line(EDGE,5,21,17,29,9,43,13,44,25,32,34,32,42);glyph.dot(EDGE,28,49,8);
+            }
+            for(int y=0;y<64;y++)for(int x=0;x<64;x++){
+                int c=glyph.img.getRGB(x,y),alpha=c>>>24;
+                if(alpha>0){int l=35+((c>>16&255)+(c>>8&255)+(c&255))/12;
+                    a.img.setRGB(x,y,(alpha*60/100)<<24|l<<16|Math.min(255,l+3)<<8|Math.min(255,l+8));}
+            }
+        }
+    }
+    private static void resource(Brush a,int slot){
+        switch(slot){
+            case 19:for(int k=0;k<4;k++){int x=8+k*11,y=15+(k%2)*16;a.poly(0x7d9eca,x,y+12,x+8,y,x+18,y+12,x+8,y+28);a.patch(0xc0d8e4,x+8,y,x+12,y+12,x+4,y+12);}break;
+            case 22:a.poly(0xa34b67,5,31,17,10,35,8,55,18,53,35,37,48,20,56,13,45);a.line(0xe4a2ae,2,13,45,29,28,46,19);break;
+            case 23:a.poly(0x9b896c,12,18,24,11,39,11,51,19,57,47,45,56,17,56,7,47);a.line(LEATHER,3,20,14,43,14);a.line(0xc7b18b,2,14,24,12,43,23,50);break;
+            case 24:a.line(INK,7,8,55,51,12);a.line(0x83aeb1,4,8,55,51,12);a.poly(0xc3e5d7,38,16,58,5,52,25);a.line(0x7ba89d,3,9,42,19,49);break;
+            case 26:bomb(a,0);break;
+            case 27:a.poly(STEEL,10,17,32,7,55,17,55,45,32,57,10,45);a.poly(0x556b82,17,21,32,13,47,21,47,40,32,49,17,40);a.line(0xc0e2e8,4,35,15,23,33,38,31,28,48);break;
+            default:a.poly(0x636e72,5,30,18,12,37,6,56,21,60,42,48,56,18,58,5,47);a.patch(0x8e9b9c,18,14,37,9,55,22,42,31,22,28);a.line(0x414951,2,22,28,33,38,27,55);
+        }
+    }
+    private static void misc(Brush a,int v){
+        switch(v){
+            case 0:a.ring(INK,9,20,4,24,26);a.ring(BRASS,5,20,4,24,26);a.line(INK,9,32,27,32,58);a.line(BRASS,5,32,27,32,58);a.line(BRASS,5,12,35,52,35);break;
+            case 1:a.line(INK,10,11,54,49,10);a.line(STEEL,6,11,54,49,10);a.poly(EDGE,42,11,58,4,51,22);a.line(BRASS,3,23,38,30,43);break;
+            case 2:case 16:a.poly(0x8c4a4b,10,12,35,5,54,18,56,44,39,58,12,51,5,33);a.ring(BRASS,2,16,16,31,32);rune(a,v==2?10:4,BRASS,24,24,16,18);break;
+            case 4:artifact(a,7);break;
+            case 5:case 6:a.poly(0x9b7041,11,21,20,15,43,15,53,23,56,48,43,57,20,57,7,46);a.poly(0xc9a069,10,17,53,17,51,26,12,26);a.line(0xe0b66f,2,16,32,22,49,39,52);
+                if(v==6){a.line(INK,3,38,23,29,34,42,42,33,56);a.poly(0x9b7041,48,28,60,26,57,45,47,43);}break;
+            case 11:a.poly(0x827c74,10,15,32,7,54,15,57,33,43,53,32,60,20,53,7,33);a.poly(INK,13,24,29,23,25,36,16,35);a.poly(INK,35,23,51,24,48,35,39,36);a.line(BRASS,2,32,14,31,41,38,47);break;
+            case 12:a.poly(BRASS,7,43,8,15,20,31,32,6,44,31,56,15,57,43,50,53,14,53);a.line(EDGE,2,13,44,51,44);a.dot(0x9b505c,28,32,8);break;
+            case 13:a.ring(BRASS,5,7,7,50,50);a.poly(0x709aab,32,9,47,25,43,43,32,56,21,43,17,25);a.patch(0xd0e0d1,32,9,32,31,20,25);break;
+            case 14:case 21:scroll(a,v==14?11:3,false);break;
+            case 15:bag(a,1);a.poly(BRASS,18,24,46,24,46,43,18,43);a.line(INK,3,32,28,32,39);a.line(INK,3,26,33,38,33);break;
+            case 17:a.line(INK,9,9,56,24,39);a.line(WOOD,6,9,56,24,39);a.line(INK,9,38,26,54,7);a.line(WOOD,6,38,26,54,7);a.line(BRASS,3,36,28,40,32);break;
+            case 18:a.poly(0x534354,8,10,49,5,56,22,43,36,52,52,31,45,12,58,17,35);a.line(0x917684,2,14,13,43,10,47,22);break;
+            case 19:a.line(WOOD,6,10,48,18,23,39,8,55,15);a.line(EDGE,2,10,48,55,15);a.line(LEATHER,3,21,23,27,29);break;
+            case 20:a.line(INK,10,10,54,24,40);a.line(LEATHER,6,10,54,24,40);a.line(BRASS,5,16,32,33,49);a.poly(STEEL,24,38,30,23,40,29,36,41);break;
+            default:a.poly(0x6d5f73,9,19,32,6,54,19,54,45,32,58,9,45);a.ring(BRASS,3,17,17,30,30);rune(a,7,EDGE,24,20,16,24);break;
+        }
+    }
+    private static void holiday(Brush a,int v){
+        switch(v){
+            case 0:case 1:a.poly(v==0?0x8a9b91:0xb5aa94,8,32,20,15,37,17,49,26,58,14,57,49,48,38,37,47,20,47);a.dot(INK,16,27,4);a.line(EDGE,2,21,25,34,22,45,29);if(v==1)a.line(INK,2,21,32,46,32);break;
+            case 2:misc(a,13);break;
+            case 3:a.oval(0x98758e,14,4,36,55);a.line(BRASS,3,16,25,47,25);a.line(EDGE,2,17,37,46,37);break;
+            case 4:potion(a,7,true);a.line(0x93c6b6,4,19,44,44,37);break;
+            case 5:case 6:case 7:food(a,v==6?7:6);a.patch(v==5?0x8a514b:v==6?0xaf8150:0xc2b59b,13,22,25,15,43,17,51,29,42,33,21,31);break;
+            case 8:a.line(INK,11,18,57,41,22,39,9,29,5,20,10);a.line(0xd0c3ab,7,18,57,41,22,39,9,29,5,20,10);for(int k=0;k<4;k++)a.line(0x9c4d58,3,18+k*6,52-k*9,24+k*6,56-k*9);break;
+            default:potion(a,11,true);break;
+        }
+    }
+    private static void quest(Brush a,int v){
+        switch(v){
+            case 0:for(int k=0;k<6;k++)a.oval(0x7b7971,6+k*7,22+(k%3)*6,18,20);a.line(0xa5a39a,1,14,33,41,29);break;
+            case 1:a.poly(0xb7aa86,21,21,41,21,45,55,18,55);a.line(INK,2,31,18,31,23);a.poly(0xb66a47,25,17,29,5,37,1,41,13,35,20);a.dot(0xe9c883,31,12,5);break;
+            case 2:a.poly(0x78473c,7,41,16,19,30,9,44,18,57,39,46,56,19,55);a.line(0xc47752,3,17,40,25,23,32,34,43,19,47,42);break;
+            case 3:a.line(INK,10,12,56,44,16);a.line(WOOD,6,12,56,44,16);a.poly(STEEL,22,12,38,5,54,11,60,24,48,19,40,13,30,15,19,24);a.line(EDGE,2,26,10,38,8,52,13);break;
+            case 4:resource(a,28);a.poly(BRASS,12,27,20,20,25,28,19,35);a.poly(BRASS,37,33,46,26,53,35,44,44);break;
+            case 5:a.oval(BRASS,7,7,50,50);a.ring(0xe4c888,2,12,12,40,40);rune(a,11,0x58493c,21,19,22,26);break;
+            case 6:a.oval(0x668878,10,14,44,43);a.patch(0x9fc8a0,15,29,21,18,36,17,46,27,32,38);a.dot(EDGE,22,24,5);break;
+            case 7:trinket(a,13);break;
+            case 8:spell(a,9);break;
+            default:a.poly(0x777d7c,20,8,41,8,46,18,39,28,45,42,51,57,13,57,20,42,25,27,18,18);a.oval(0x93988f,22,4,18,19);a.line(EDGE,2,22,30,20,48,16,53);break;
+        }
     }
     static BufferedImage mimic(BufferedImage src){
         if(src.getWidth()!=256||src.getHeight()!=64)throw new IllegalArgumentException("mimic dimensions");

@@ -98,3 +98,8 @@ Camp : CI 49091263152 verte, 38 nouveaux contrôles + anciennes suites. La compi
 ## Refonte textures — deuxième lot objets
 - Ajout des bombes (12), armes de jet (16), fléchettes (13), artefacts (25), breloques (17), concoctions/élixirs (14), sorts (15) : 112 emplacements supplémentaires, 294 au total. Anneaux : couleurs de pierres corrigées selon leur identité. Lames incurvées et d'assassin différenciées. Certaines familles utilisent une grammaire commune (fioles, runes, etc.) : finition de chaque objet encore requise.
 - Restent les objets divers/quête, nourriture saisonnière, ressources, icônes fonctionnelles et décors. Tests en cours, pas d'APK intermédiaire. Pas de validation esthétique indépendante.
+
+## Refonte textures — troisième lot objets et contrôle visuel
+- Lot initial CI 49128000064 réussi : 18 870 617 contrôles régionaux, 1 596 547 contrôles inventaire (182 emplacements), compilation complète.
+- Ajout des emplacements d'inventaire vides/indicateurs, ressources, objets de quête, objets divers et saisonniers, résine et métal liquide. Couverture des sprites d'objets nommés, plus 8 slots personnalisés déjà protégés. Inventaire des pixels upstream non traités imprimé dans le test. Des formes de famille restent partagées (pas une finition individuelle définitive).
+- Planche de contrôle générée à partir des textures réellement compilées (murs avant/après, atlas objets et mimic), exportée en artefact QA. Aucun rendu simulé ni capture Android. Prochains travaux : décors des salles spéciales, objets de terrain, créatures rares, effets et UI. Aucun APK intermédiaire.

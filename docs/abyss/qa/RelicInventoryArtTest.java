@@ -36,6 +36,13 @@ public final class RelicInventoryArtTest{
         BufferedImage mimic=RelicInventoryArt.mimic(ImageIO.read(root.resolve("sprites/mimic.png").toFile()));
         for(int v=0;v<4;v++)check(Arrays.equals(mimic.getRGB(0,v*64+4,64,56,null,0,64),
             out.getRGB((36+v)%16*64,(36+v)/16*64,64,56,null,0,64)),"hidden mimic chest match");
+        ArrayList<Integer> untouched=new ArrayList<>();
+        for(int slot=0;slot<512;slot++){
+            if(RelicInventoryArt.slots().contains(slot)||slot>=503&&slot<=510)continue;
+            int x=slot%16*16,y=slot/16*16;
+            if(Arrays.stream(src.getRGB(x,y,16,16,null,0,16)).anyMatch(c->(c>>>24)>0))untouched.add(slot);
+        }
+        System.out.println("Occupied upstream slots still derived: "+untouched);
         System.out.println("RelicInventoryArtTest: "+n+" checks passed; "+RelicInventoryArt.slots().size()+" authored slots");
     }
 }
