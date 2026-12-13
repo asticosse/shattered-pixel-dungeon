@@ -98,6 +98,7 @@ public final class AbyssArt {
             }else if(creature)result=CreatureArt.render(rel,img);
             else if(environment)result=RegionalTerrainArt.render(rel,img);
             else if(ArchitectureArt.featureAtlas(rel))result=ArchitectureArt.features(rel,img);
+            else if(SpecialRoomArt.supports(rel))result=SpecialRoomArt.render(rel,img);
             else if(rel.equals("sprites/mimic.png"))result=RelicInventoryArt.mimic(img);
             else result=transform(img,rel);
             if(rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512){
@@ -109,7 +110,7 @@ public final class AbyssArt {
             if(original) originals++;
             if(creature) creatureAtlases++;
             if(environment) environmentAtlases++;
-            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -2218,6 +2219,94 @@ final class ArchitectureArt {
                     slot>=208?64:slot%16<=5?66:slot%16==6?65:slot%16>=11?112:64;
                 int w=Math.max(0,Math.min(100,(Math.min(Math.min(u,63-u),Math.min(v,63-v))-3)*20));
                 c=pixel(r,type,u,v,c,w);
+            }
+            out.setRGB(x,y,c);
+        }
+        return out;
+    }
+}
+
+/** Special rooms: hand-defined material families and continuous woven patterns.
+ * Do not change puzzle symbols, cut-outs or the layout of any custom tilemap.
+ * Drawings are baked into the replacement texture, never attached as overlays. */
+final class SpecialRoomArt {
+    private static final String PREFIX="environment/custom_tiles/";
+    static final String[] NAMES={"carpet","weak_floor","rat_king_room","sewer_boss","prison_exit","prison_quest","caves_boss","caves_quest","city_boss","city_quest","halls_special"};
+    static boolean supports(String path){for(String n:NAMES)if(path.equals(PREFIX+n+".png"))return true;return false;}
+    static int region(String path){
+        if(path.contains("sewer")||path.contains("rat_king"))return 0;
+        if(path.contains("prison")||path.contains("weak_floor"))return 1;
+        if(path.contains("caves"))return 2;
+        if(path.contains("city")||path.contains("carpet"))return 3;
+        return 4;
+    }
+    private static int ch(int c,int shift){return c>>shift&255;}
+    private static int clamp(int x){return Math.max(0,Math.min(255,x));}
+    private static int lum(int c){return RegionalTerrainArt.luminance(c);}
+    private static int tint(int c,int d){return 0xff000000|clamp(ch(c,16)+d)<<16|clamp(ch(c,8)+d)<<8|clamp(ch(c,0)+d);}
+    private static int blend(int a,int b,int strength,int cap){
+        int r=ch(a,16),g=ch(a,8),v=ch(a,0);
+        return (a&0xff000000)|channel(r,ch(b,16),strength,cap)<<16|channel(g,ch(b,8),strength,cap)<<8|channel(v,ch(b,0),strength,cap);
+    }
+    private static int channel(int a,int b,int w,int cap){return clamp(a+Math.max(-cap,Math.min(cap,(b-a)*w/100)));}
+    private static boolean textile(String path){return path.endsWith("carpet.png")||path.contains("city_")||path.contains("caves_boss");}
+    static boolean protectedPixel(int c){
+        if((c>>>24)!=255)return true;
+        int r=ch(c,16),g=ch(c,8),b=ch(c,0),l=lum(c);
+        // Keep voids, sparks, runes, strongly colored puzzle indicators, bright gold rims.
+        return l<=20||l>=185||Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b))>105
+            ||r>g+65&&g>b+35||r>130&&g>100&&b<75;
+    }
+    private static int weave(int x,int y,int c,int region){
+        int n=RegionalTerrainArt.noise(x,y,region+77)%5-2;
+        int u=Math.floorMod(x,32),v=Math.floorMod(y,32),d=Math.abs(u-16)+Math.abs(v-16);
+        // Interlocking embroidered lozenges, interlaced narrow warp/weft.
+        int line=d==12||d==13?10:d==10?3:d==14?-7:0;
+        int thread=(x%4==0?3:-1)+(y%3==0?2:-1);
+        int r=ch(c,16),g=ch(c,8),b=ch(c,0);
+        int base=r>g+15?0x632f39:g>r+8?0x344c47:b>r+8?0x3b4058:0x514849;
+        return tint(base,n+thread+line+(lum(c)-75)/2);
+    }
+    private static int tileStone(int r,int x,int y,int old){
+        // Original fractured stone drawn in the new regional material grammar.
+        return MasonryArt.pixel(r,0,x%64,y%64,old,100);
+    }
+    private static boolean smooth(BufferedImage src,int x,int y){
+        int l=lum(src.getRGB(x,y));
+        for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++){
+            int u=x+dx,v=y+dy;if(u<0||u>=src.getWidth()||v<0||v>=src.getHeight())return false;
+            int c=src.getRGB(u,v);if((c>>>24)!=255||Math.abs(lum(c)-l)>19)return false;
+        }
+        return true;
+    }
+    static BufferedImage render(String path,BufferedImage src){
+        if(!supports(path))throw new IllegalArgumentException(path);
+        BufferedImage previous=AbyssArt.transform(src,path),out=new BufferedImage(src.getWidth()*4,src.getHeight()*4,BufferedImage.TYPE_INT_ARGB);
+        int region=region(path);
+        for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++){
+            int old=previous.getRGB(x*previous.getWidth()/out.getWidth(),y*previous.getHeight()/out.getHeight()),c=old;
+            int raw=src.getRGB(x/4,y/4);
+            if(!protectedPixel(raw)&&!protectedPixel(old)){
+                // Multi-tile artwork uses the original layout. Protect each cell
+                // perimeter so concatenated fragments cannot acquire mismatched joins.
+                int u=x%64,v=y%64,w=Math.max(0,Math.min(100,(Math.min(Math.min(u,63-u),Math.min(v,63-v))-2)*17));
+                if(w>0){
+                    int r=ch(old,16),g=ch(old,8),b=ch(old,0),l=lum(old);
+                    if(textile(path)&&smooth(src,x/4,y/4)&&Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b))>12
+                        &&(r>g+10||g>r+8||b>r+8))c=blend(old,weave(x,y,old,region),w,42);
+                    else if(path.endsWith("weak_floor.png")){
+                        int rim=Math.min(Math.min(u,63-u),Math.min(v,63-v));
+                        if(rim<16&&l>30)c=blend(old,tint(0x736c60,(rim==9?20:rim==12?-14:0)+RegionalTerrainArt.noise(u,v,11)%7-3+(l-95)/2),w,35);
+                    }else if(smooth(src,x/4,y/4)&&Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b))<38){
+                        c=blend(old,tileStone(region,x,y,old),w,32);
+                    }else if(r>g+8&&g>b+3&&l>35){
+                        int q=Math.floorMod(u+(v*v)/180,11);
+                        c=blend(old,tint(old,q==0?-12:q==1?8:RegionalTerrainArt.noise(x,y,region)%5-2),w,16);
+                    }else if(path.contains("rat_king")&&l>30&&b>r+15){
+                        int face=(u+v/2)%21;
+                        c=blend(old,tint(old,face<2?-14:face==2?10:RegionalTerrainArt.noise(x,y,11)%7-3),w,24);
+                    }
+                }
             }
             out.setRGB(x,y,c);
         }

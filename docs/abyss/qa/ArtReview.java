@@ -38,6 +38,12 @@ public final class ArtReview{
         for(String file:new String[]{"terrain_features.png","raised_terrain.png"})ImageIO.write(read(gen.resolve("environment/"+file+".png")),"png",out.resolve(file).toFile());
         ImageIO.write(read(gen.resolve("sprites/items.png.png")),"png",out.resolve("items-hd.png").toFile());
         ImageIO.write(read(gen.resolve("sprites/mimic.png.png")),"png",out.resolve("mimic-hd.png").toFile());
+        Path specials=gen.resolve("environment/custom_tiles");
+        Path reviewSpecial=out.resolve("special-rooms");Files.createDirectories(reviewSpecial);
+        try(var stream=Files.list(specials)){
+            for(Path file:stream.filter(Files::isRegularFile).sorted().toArray(Path[]::new))
+                Files.copy(file,reviewSpecial.resolve(file.getFileName()),StandardCopyOption.REPLACE_EXISTING);
+        }
         Files.copy(gen.getParent().resolve("abyss-art-inventory.tsv"),out.resolve("inventory.tsv"),StandardCopyOption.REPLACE_EXISTING);
     }
 }
