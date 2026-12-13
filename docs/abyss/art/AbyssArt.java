@@ -118,6 +118,7 @@ public final class AbyssArt {
                 result=RegionalTerrainArt.render(rel,img);
                 if(!RegionalTerrainArt.water(rel))EnvironmentDetailArt.install(rel,result);
                 if(!RegionalTerrainArt.water(rel))BarricadeArt.install(rel,result);
+                if(!RegionalTerrainArt.water(rel))AlchemyPotArt.install(rel,result);
                 if(rel.equals("environment/tiles_sewers.png"))SewerPropsArt.install(result);
                 if(RegionalTerrainArt.special(rel))FieldRelicArt.mining(rel,result);
             }
@@ -3307,4 +3308,45 @@ final class BarricadeArt {
  }
  private static Path2D shape(int... v){Path2D p=new Path2D.Double();p.moveTo(v[0],v[1]);for(int i=2;i<v.length;i+=2)p.lineTo(v[i],v[i+1]);p.closePath();return p;}
  private static void brace(Graphics2D g,int[] p,int... v){Path2D q=shape(v);g.setPaint(new GradientPaint(v[0],v[1],new Color(p[0]),v[0]+5,v[1]+13,new Color(p[1])));g.fill(q);g.setColor(new Color(0x29282a));g.setStroke(new BasicStroke(1.2f));g.draw(q);g.setColor(new Color(p[2]));g.setStroke(new BasicStroke(.65f));g.drawLine(v[0]+1,v[1]+1,v[2]-1,v[3]+1);}
+}
+
+/** Regional alchemy vessels, drawn independently of upstream pixels. */
+final class AlchemyPotArt {
+ private static final String[] NAMES={"sewers","prison","caves","city","halls","caves_crystal","caves_gnoll"};
+ private static final int[][] PALETTES={{0x788b80,0x354940,0x8db5a8},{0x998e75,0x554d42,0x9cadbd},{0x82929b,0x344351,0x93afc5},{0xb29a71,0x63503c,0xa0bac7},{0xa87966,0x4e3538,0xc0a1a1},{0x84959e,0x354552,0x98c9d4},{0x99876d,0x4a4034,0xa3b4bd}};
+ private static int region(String path){for(int i=0;i<NAMES.length;i++)if(path.equals("environment/tiles_"+NAMES[i]+".png"))return i;throw new IllegalArgumentException(path);}
+ static void install(String path,BufferedImage atlas){
+  if(atlas.getWidth()!=1024||atlas.getHeight()!=1024)throw new IllegalArgumentException("terrain size");
+  BufferedImage sprite=draw(path),ground=atlas.getSubimage(0,0,64,64);
+  for(int layer=0;layer<3;layer++){
+   BufferedImage tile=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);
+   if(layer<2){Graphics2D g=tile.createGraphics();g.drawImage(ground,0,0,null);g.drawImage(sprite,0,layer==0?0:-16,null);g.dispose();}
+   else tile.setRGB(0,48,64,16,sprite.getRGB(0,0,64,16,null,0,64),0,64);
+   int slot=layer==0?64:layer==1?120:232;
+   atlas.setRGB(slot%16*64,slot/16*64,64,64,tile.getRGB(0,0,64,64,null,0,64),0,64);
+  }
+ }
+ static BufferedImage draw(String path){
+  int r=region(path);int[] p=PALETTES[r];BufferedImage im=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);Graphics2D g=im.createGraphics();
+  g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+  g.setColor(new Color(10,14,16,85));g.fillOval(9,49,46,12);
+  // Feet and handles are integral to the vessel, not floating decorations.
+  for(int x:new int[]{17,42}){g.setColor(new Color(0x282e31));g.fillRoundRect(x,47,7,10,3,3);g.setColor(new Color(p[0]));g.drawLine(x+2,49,x+2,54);}
+  g.setStroke(new BasicStroke(3.2f));g.setColor(new Color(0x2a3033));g.drawOval(5,27,15,12);g.drawOval(44,27,15,12);
+  g.setStroke(new BasicStroke(1.3f));g.setColor(new Color(p[0]));g.drawArc(5,27,15,12,30,180);g.drawArc(44,27,15,12,30,180);
+  Path2D body=new Path2D.Double();body.moveTo(12,26);body.curveTo(7,38,12,49,22,54);body.quadTo(32,59,42,54);body.curveTo(52,49,57,38,52,26);body.closePath();
+  g.setPaint(new GradientPaint(12,30,new Color(p[0]),51,48,new Color(p[1])));g.fill(body);g.setColor(new Color(0x24272b));g.setStroke(new BasicStroke(1.4f));g.draw(body);
+  g.setColor(new Color(p[0]));g.setStroke(new BasicStroke(1.2f));g.drawArc(14,32,35,18,195,145);
+  g.setColor(new Color(p[1]));g.drawArc(16,35,32,18,190,155);
+  for(int x:new int[]{19,27,37,45}){g.setColor(new Color(0x343638));g.fillOval(x-1,39,3,3);g.setColor(new Color(p[0]));g.fillOval(x-1,39,1,1);}
+  // Recessed liquid surface retains a readable opening at native tile scale.
+  g.setColor(new Color(0x252b30));g.fill(new Ellipse2D.Double(10,16,44,23));
+  g.setPaint(new GradientPaint(15,17,new Color(p[0]),49,37,new Color(p[1])));g.fill(new Ellipse2D.Double(12,17,40,20));
+  g.setColor(new Color(0x29343a));g.fill(new Ellipse2D.Double(16,20,32,14));
+  g.setPaint(new GradientPaint(20,23,new Color(p[2]),44,32,new Color(p[1])));g.fill(new Ellipse2D.Double(18,23,28,10));
+  g.setColor(new Color(p[2]));g.setStroke(new BasicStroke(.9f));g.drawArc(20,24,23,7,15,150);g.drawArc(23,26,17,5,205,125);
+  g.setColor(new Color(0xc0c0ad));g.setStroke(new BasicStroke(1.1f));g.drawArc(12,17,40,20,28,145);
+  g.setColor(new Color(p[1]));g.drawArc(12,17,40,20,190,160);
+  g.dispose();return im;
+ }
 }
