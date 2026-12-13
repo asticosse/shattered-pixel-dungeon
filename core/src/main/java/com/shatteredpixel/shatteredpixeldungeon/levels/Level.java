@@ -1178,7 +1178,7 @@ public abstract class Level implements Bundlable {
 	}
 	
 	public void occupyCell( Char ch ){
-		if(ch==Dungeon.hero && abyssRelay!=null && abyssRelay.isArena()) com.shatteredpixel.shatteredpixeldungeon.abyss.defense.RelayLever.heroEnteredCell();
+		if(this==Dungeon.level && ch==Dungeon.hero && abyssRelay!=null && abyssRelay.isArena()) com.shatteredpixel.shatteredpixeldungeon.abyss.defense.RelayLever.heroEnteredCell();
 		if (!ch.isImmune(Web.class) && Blob.volumeAt(ch.pos, Web.class) > 0){
 			blobs.get(Web.class).clear(ch.pos);
 			Web.affectChar( ch );

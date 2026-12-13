@@ -4,9 +4,10 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 src="$root/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/abyss/defense"
-javac --release 11 -d "$out" "$src/FallRecovery.java" "$src/WaveRoster.java" "$src/WaveState.java" "$src/WaveStateCodec.java" "$src/ExitDefenseRules.java" "$src/ClassDefenseRules.java" "$src/CommandState.java" "$src/TowerRules.java" "$src/CornerSpawn.java" "$src/RegionDefenseRules.java" "$src/TowerArt.java" "$src/ActorArt.java" "$root/docs/abyss/qa/RelayExpansionTest.java" "$root/docs/abyss/qa/ArenaEscalationTest.java" "$root/docs/abyss/qa/ClassDefenseTest.java" "$root/docs/abyss/qa/CommandStateTest.java" "$root/docs/abyss/qa/TowerRulesTest.java" "$root/docs/abyss/qa/CornerSpawnTest.java" "$root/docs/abyss/qa/RegionDefenseTest.java" "$root/docs/abyss/qa/TowerArtTest.java" "$root/docs/abyss/qa/ActorArtTest.java"
+javac --release 11 -d "$out" "$src/FallRecovery.java" "$src/WaveRoster.java" "$src/WaveState.java" "$src/WaveStateCodec.java" "$src/ExitDefenseRules.java" "$src/ClassDefenseRules.java" "$src/CommandState.java" "$src/TowerRules.java" "$src/CornerSpawn.java" "$src/RegionDefenseRules.java" "$src/TowerArt.java" "$src/ActorArt.java" "$root/docs/abyss/qa/RelayExpansionTest.java" "$root/docs/abyss/qa/ArenaEscalationTest.java" "$src/TrapRules.java" "$root/docs/abyss/qa/TrapRulesTest.java" "$root/docs/abyss/qa/ClassDefenseTest.java" "$root/docs/abyss/qa/CommandStateTest.java" "$root/docs/abyss/qa/TowerRulesTest.java" "$root/docs/abyss/qa/CornerSpawnTest.java" "$root/docs/abyss/qa/RegionDefenseTest.java" "$root/docs/abyss/qa/TowerArtTest.java" "$root/docs/abyss/qa/ActorArtTest.java"
 java -cp "$out" RelayExpansionTest
 java -cp "$out" ArenaEscalationTest
+java -cp "$out" TrapRulesTest
 
 java -cp "$out" ClassDefenseTest
 

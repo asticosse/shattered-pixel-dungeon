@@ -93,6 +93,8 @@ public class RelayInvader extends Mob {
     @Override protected Char chooseEnemy() {
         WaveState wave=Dungeon.level.abyssRelay;
         if(wave!=null&&(wave.isArena()||!wave.intact())&&Dungeon.hero!=null&&Dungeon.hero.isAlive()){
+            if(wave.isArena()&&!Dungeon.level.adjacent(pos,Dungeon.hero.pos))for(Mob m:Dungeon.level.mobs)
+                if(m instanceof TrapDevice&&m.isAlive()&&Dungeon.level.adjacent(pos,m.pos)){target=m.pos;state=HUNTING;return m;}
             target=Dungeon.hero.pos;state=HUNTING;return Dungeon.hero;
         }
         if (Dungeon.hero != null && Dungeon.hero.isAlive() && Dungeon.hero.invisible <= 0

@@ -1,0 +1,26 @@
+import com.shatteredpixel.shatteredpixeldungeon.abyss.defense.TrapRules;
+import java.util.HashSet;
+public final class TrapRulesTest{
+    static int checks;
+    static void check(boolean b,String m){if(!b)throw new AssertionError(m);checks++;}
+    public static void main(String[] args){
+        for(int k=0;k<TrapRules.COUNT;k++){
+            check(TrapRules.damage(k)>=1&&TrapRules.damage(k)<=2,"low damage");
+            check(TrapRules.durability(k,100)==TrapRules.hp(k),"max durability");
+            check(TrapRules.durability(k,-1)==0,"zero durability");
+            check(TrapRules.durability(k,3)==3,"preserve partial durability");
+        }
+        check(TrapRules.targets(2)==2&&TrapRules.targets(0)==1,"electric group");
+        for(int r=0;r<50;r++){
+            HashSet<String> labels=new HashSet<>();
+            for(int k=0;k<3;k++){
+                String run="run-"+r;String name=TrapRules.unknown(k,run);
+                check(name.equals(TrapRules.unknown(k,run)),"stable unknown label");
+                labels.add(name);
+            }
+            check(labels.size()==3,"unique labels");
+        }
+        check(TrapRules.MAX_PLACED==4&&TrapRules.cooldown()==3,"initial balance");
+        System.out.println("TrapRulesTest: "+checks+" checks passed");
+    }
+}

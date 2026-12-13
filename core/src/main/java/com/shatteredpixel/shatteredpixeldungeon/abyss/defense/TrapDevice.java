@@ -1,0 +1,55 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+package com.shatteredpixel.shatteredpixeldungeon.abyss.defense;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Slow;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
+import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.TrapDeviceSprite;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.utils.Bundle;
+import java.util.ArrayList;
+import java.util.Comparator;
+/** Immobile allied mechanism, not a follower or construction budget. */
+public final class TrapDevice extends NPC {
+    private int kind;
+    { alignment=Alignment.ALLY;state=PASSIVE;properties.add(Property.IMMOVABLE);properties.add(Property.INORGANIC);EXP=0;maxLvl=0;configure(0,TrapRules.hp(0)); }
+    public void configure(int kind,int integrity){this.kind=kind;HT=TrapRules.hp(kind);HP=TrapRules.durability(kind,integrity);selectSprite();}
+    private void selectSprite(){spriteClass=kind==0?TrapDeviceSprite.Perforating.class:kind==1?TrapDeviceSprite.Frost.class:TrapDeviceSprite.Electric.class;}
+    @Override public String name(){return TrapRules.name(kind);}
+    @Override public String description(){return "Piège allié récupérable. Intégrité : "+HP+"/"+HT+". Déclenchement : 1 PV consommé.";}
+    @Override public int defenseSkill(Char enemy){return 0;}
+    @Override public int drRoll(){return 0;}
+    @Override public float spawningWeight(){return 0;}
+    @Override public boolean reset(){return true;}
+    @Override public void beckon(int cell){}
+    @Override public void rollToDropLoot(){}
+    @Override public boolean interact(Char ch){
+        if(ch!=Dungeon.hero||!isAlive())return true;
+        TrapItem item=new TrapItem(kind,HP);item.identify();
+        if(!item.collect()){GLog.w("Le sac est plein.");return true;}
+        destroy();if(sprite!=null)sprite.killAndErase();
+        GLog.i("Piège récupéré.");Dungeon.hero.spendAndNext(1f);return true;
+    }
+    @Override protected boolean act(){
+        if(!isAlive()){spend(TICK);return true;}
+        ArrayList<Mob> targets=new ArrayList<>();
+        for(Mob m:Dungeon.level.mobs)if(m!=this&&m.alignment==Alignment.ENEMY&&m.isAlive()&&m.invisible<=0
+            &&Dungeon.level.distance(pos,m.pos)<=TrapRules.range(kind)&&!m.isInvulnerable(getClass())
+            &&new Ballistica(pos,m.pos,Ballistica.PROJECTILE).collisionPos==m.pos)targets.add(m);
+        targets.sort(Comparator.comparingInt((Mob m)->Dungeon.level.distance(pos,m.pos)).thenComparingInt(Mob::id));
+        boolean fired=false;
+        for(int i=0;i<Math.min(targets.size(),TrapRules.targets(kind));i++){
+            Mob m=targets.get(i);if(!m.isAlive()||!Dungeon.level.mobs.contains(m))continue;
+            if(kind==1){TowerFx.frost(pos);Buff.prolong(m,Slow.class,2f);}else TowerFx.shot(pos,m.pos,kind==2);
+            m.damage(TrapRules.damage(kind),this);fired=true;
+        }
+        if(fired){HP--;if(HP<=0){die(this);return true;}spend(TrapRules.cooldown());}
+        else spend(TICK);
+        return true;
+    }
+    @Override public void storeInBundle(Bundle b){super.storeInBundle(b);b.put("trap_kind",kind);}
+    @Override public void restoreFromBundle(Bundle b){super.restoreFromBundle(b);kind=Math.max(0,Math.min(TrapRules.COUNT-1,b.getInt("trap_kind")));selectSprite();}
+}

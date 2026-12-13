@@ -264,6 +264,7 @@ public class Hero extends Char {
 	public String abyssRunId = java.util.UUID.randomUUID().toString();
 	public boolean abyssCampReserve; // legacy save compatibility
     public int abyssCampMaterials;
+    public int abyssKnownTraps;
     public int abyssBastion,abyssScout,abyssGuardian;
     private PactRules.Kind abyssPact=PactRules.Kind.NONE;
     private PactRules.Preference abyssPactPreference=PactRules.Preference.RANDOM;
@@ -328,6 +329,7 @@ public class Hero extends Char {
 		bundle.put("abyss_run_id", abyssRunId);
 		bundle.put("abyss_camp_reserve", abyssCampReserve);
 		bundle.put("abyss_camp_materials",abyssCampMaterials);
+		bundle.put("abyss_known_traps",abyssKnownTraps);
 		bundle.put("abyss_bastion",abyssBastion);
 		bundle.put("abyss_scout",abyssScout);
 		bundle.put("abyss_guardian",abyssGuardian);
@@ -359,6 +361,7 @@ public class Hero extends Char {
 
 		abyssRunId = bundle.getString("abyss_run_id");
 		abyssCampReserve = bundle.getBoolean("abyss_camp_reserve");
+		abyssKnownTraps=bundle.getInt("abyss_known_traps")&7;
 		abyssCampMaterials=bundle.contains("abyss_camp_materials")?Math.max(0,Math.min(2,bundle.getInt("abyss_camp_materials"))):(abyssCampReserve?1:0);
         abyssBastion=bundle.getInt("abyss_bastion");
         if(!BastionTalents.valid(abyssBastion))abyssBastion=0;

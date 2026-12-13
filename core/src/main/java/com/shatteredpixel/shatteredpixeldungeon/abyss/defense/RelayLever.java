@@ -27,7 +27,7 @@ public class RelayLever extends NPC {
     private int anchor(Level l){return rewardAnchor>=0?rewardAnchor:l.exit();}
     private int arenaDoor=-1,arenaOutside=-1,entryHp=0,arenaBoon=0;
     private boolean eliteBoon;
-    public void configureArena(int door,int outside){arenaDoor=door;arenaOutside=outside;budget=new DefenseBudget(0);}
+    public void configureArena(int door,int outside){arenaDoor=door;arenaOutside=outside;budget=new DefenseBudget(8); /* inert legacy ledger */}
     private boolean arena(){return Dungeon.level!=null&&Dungeon.level.abyssRelay!=null&&Dungeon.level.abyssRelay.isArena();}
     private boolean alternate; // retained for old saves
     public int[] visualCorners(){return corners();}
@@ -102,6 +102,7 @@ public class RelayLever extends NPC {
         for(Mob mob:Dungeon.level.mobs)if(mob instanceof RelayLever)return (RelayLever)mob;
         return null;
     }
+    public static boolean reservedArenaCell(int cell){RelayLever l=arenaLever();return l!=null&&(cell==l.arenaDoor||l.spawnCorner(cell));}
     public static void heroEnteredCell(){
         RelayLever lever=arenaLever();if(lever==null||Dungeon.hero==null)return;
         WaveState s=Dungeon.level.abyssRelay;
