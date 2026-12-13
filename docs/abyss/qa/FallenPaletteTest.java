@@ -21,7 +21,8 @@ public final class FallenPaletteTest {
             }
             check(mid>100,"sample middle tones");
             check(after<before*.95&&after>before*.75,"bounded darkening, not black silhouette");
-            check(highlight>0,"highlight sample");
+            // Warrior source has no opaque pixel at luminance >=208. Test actual bright samples where present and a synthetic high light for every class.
+            check(light(FallenPalette.shade(0xffe6e3df,hero))>=light(0xffe6e3df)-6,"synthetic highlight retained");
             check(FallenPalette.shade(0xff5d7cbd,hero)>>>24==255,"opaque magic retained");
         }
         check(FallenPalette.shade(0,"mage")==0,"transparent pixel");
