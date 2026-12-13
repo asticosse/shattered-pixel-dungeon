@@ -612,7 +612,7 @@ final class CreatureArt {
         a.poly(fur,29,9+bob,36,8+bob,43,14+bob,47,19+bob,43,24+bob,34,22+bob,28,17+bob);
         a.line(highlight,2,29,10+bob,35,9+bob,40,13+bob);
         a.dot(RED,40,15+bob,3);a.dot(INK,47,19+bob,3);a.line(BONE,2,43,23,45,26);
-        int hx=f==2?44:f==3?52:47,hy=f==2?14:f==3?31:37;
+        int hx=f==2?44:f==3?51:47,hy=f==2?28:f==3?31:37;
         a.poly(fur,38,23,42,23,45,28,hx+2,hy,hx,hy+5,41,hy+3,36,29);
         if(v==0){
             a.line(INK,5,hx,hy+2,hx-2,hy-19);a.line(0x8b6a49,3,hx,hy+2,hx-2,hy-19);
@@ -638,7 +638,7 @@ final class CreatureArt {
         a.patch(light,18,28,23,22,32,20,39,23,33,25,27,24,21,30);
         for(int k=0;k<3;k++){a.line(dark,2,19+k*6,33+k,24+k*5,36+k,29+k*5,35+k);a.line(light,1,20+k*6,32+k,25+k*5,35+k);}
         for(int side:new int[]{-1,1}){
-            int x=32+side*23,y=25-claw+(side==1?v*2:0);
+            int x=32+side*21,y=25-claw+(side==1?v*2:0);
             a.line(INK,7,32+side*15,34,x,y+8);a.line(shell,4,32+side*15,34,x,y+8);
             a.poly(shell,x-8,y+7,x-8,y-2,x-3,y-9,x+1,y-4,x+2,y+2,x+7,y-6,x+9,y,x+7,y+9,x+1,y+13);
             a.line(light,2,x-6,y-2,x-3,y-7,x,y-3);a.line(light,1,x+6,y-3,x+7,y+1);
