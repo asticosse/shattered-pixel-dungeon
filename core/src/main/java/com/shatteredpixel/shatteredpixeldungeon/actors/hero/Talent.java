@@ -200,7 +200,8 @@ public enum Talent {
 	//universal T4
 	HEROIC_ENERGY(26, 4), //See icon() and title() for special logic for this one
 	//Ratmogrify T4
-	RATSISTANCE(215, 4), RATLOMACY(216, 4), RATFORCEMENTS(217, 4);
+	RATSISTANCE(215, 4), RATLOMACY(216, 4), RATFORCEMENTS(217, 4),
+	TRAP_POWER(7, 2), TRAP_SIGHT(8, 2), IRON_HAND(9, 2), IRON_STEP(10, 2), TRAP_SPEED(38, 2), TRAP_RECLAIM(39, 2), TRAP_FROST(40, 2), TRAP_ARC(41, 2), TRAP_PLATING(42, 2), TRAP_CAPACITY(73, 3), TRAP_CYCLE(74, 3), SAPPER_FORCE(75, 3), SAPPER_SNARE(76, 3), SAPPER_SWEEP(77, 3), MECH_PLATING(78, 3), MECH_CYCLE(79, 3), MECH_RECLAIM(80, 3), FORGE_RANGE(145, 4), FORGE_STRENGTH(146, 4), FORGE_WARD(147, 4);
 
 	public static class ImprovisedProjectileCooldown extends FlavourBuff{
 		public int icon() { return BuffIndicator.TIME; }
@@ -474,6 +475,29 @@ public enum Talent {
 	}
 
 	public String title(){
+		switch(this){
+            case TRAP_POWER:return "Percussion";
+            case TRAP_SIGHT:return "Optique";
+            case IRON_HAND:return "Main de fer";
+            case IRON_STEP:return "Pas d'acier";
+            case TRAP_SPEED:return "Déploiement";
+            case TRAP_RECLAIM:return "Récupération";
+            case TRAP_FROST:return "Givre profond";
+            case TRAP_ARC:return "Arc double";
+            case TRAP_PLATING:return "Blindage";
+            case TRAP_CAPACITY:return "Inventaire tactique";
+            case TRAP_CYCLE:return "Cadence";
+            case SAPPER_FORCE:return "Charge perforante";
+            case SAPPER_SNARE:return "Entrave";
+            case SAPPER_SWEEP:return "Couverture";
+            case MECH_PLATING:return "Acier trempé";
+            case MECH_CYCLE:return "Transmission";
+            case MECH_RECLAIM:return "Démontage rapide";
+            case FORGE_RANGE:return "Rayonnement";
+            case FORGE_STRENGTH:return "Mécanique renforcée";
+            case FORGE_WARD:return "Protection de l’artificier";
+            default:break;
+        }
 		if (this == HEROIC_ENERGY && Ratmogrify.useRatroicEnergy){
 			return Messages.get(this, name() + ".rat_title");
 		}
@@ -485,6 +509,29 @@ public enum Talent {
 	}
 
 	public String desc(boolean metamorphed){
+		switch(this){
+            case TRAP_POWER:return "Au rang 2, +1 dégât des pièges.";
+            case TRAP_SIGHT:return "Au rang 2, +1 case de portée.";
+            case IRON_HAND:return "+1 dégât des attaques du héros par point.";
+            case IRON_STEP:return "+1 au score d'esquive par point.";
+            case TRAP_SPEED:return "Pose des pièges : -0,15 tour par point.";
+            case TRAP_RECLAIM:return "Récupération des pièges : -0,15 tour par point.";
+            case TRAP_FROST:return "+1 tour de ralentissement par point.";
+            case TRAP_ARC:return "Au rang 2, le piège électrique frappe une cible de plus.";
+            case TRAP_PLATING:return "Au rang 2, -1 dégât subi par les pièges, minimum 1.";
+            case TRAP_CAPACITY:return "Au rang 2, +1 piège déployé par étage.";
+            case TRAP_CYCLE:return "Au rang 2, -1 tour entre activations.";
+            case SAPPER_FORCE:return "Au rang 2, +1 dégât des pièges.";
+            case SAPPER_SNARE:return "+1 tour de ralentissement par point.";
+            case SAPPER_SWEEP:return "Au rang 2, +1 case de portée.";
+            case MECH_PLATING:return "Aux rangs 2 et 3, -1 dégât subi par les pièges, minimum 1.";
+            case MECH_CYCLE:return "Au rang 2, -1 tour entre activations, minimum 1.";
+            case MECH_RECLAIM:return "Récupération : -0,1 tour par point, minimum 0,5 tour.";
+            case FORGE_RANGE:return "+1 case de portée des capacités par point.";
+            case FORGE_STRENGTH:return "+1 unité d'effet de la capacité par point.";
+            case FORGE_WARD:return "+1 point de bouclier pour le héros par point.";
+            default:break;
+        }
 		if (metamorphed){
 			String metaDesc = Messages.get(this, name() + ".meta_desc");
 			if (!metaDesc.equals(Messages.NO_TEXT_FOUND)){
@@ -997,6 +1044,9 @@ public enum Talent {
 			case CLERIC:
 				Collections.addAll(tierTalents, SATIATED_SPELLS, HOLY_INTUITION, SEARING_LIGHT, SHIELD_OF_LIGHT);
 				break;
+			case ARTIFICER:
+				Collections.addAll(tierTalents, TRAP_POWER, TRAP_SIGHT, IRON_HAND, IRON_STEP);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			if (replacements.containsKey(talent)){
@@ -1026,6 +1076,9 @@ public enum Talent {
 			case CLERIC:
 				Collections.addAll(tierTalents, ENLIGHTENING_MEAL, RECALL_INSCRIPTION, SUNRAY, DIVINE_SENSE, BLESS);
 				break;
+			case ARTIFICER:
+				Collections.addAll(tierTalents, TRAP_SPEED, TRAP_RECLAIM, TRAP_FROST, TRAP_ARC, TRAP_PLATING);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			if (replacements.containsKey(talent)){
@@ -1054,6 +1107,9 @@ public enum Talent {
 				break;
 			case CLERIC:
 				Collections.addAll(tierTalents, CLEANSE, LIGHT_READING);
+				break;
+			case ARTIFICER:
+				Collections.addAll(tierTalents, TRAP_CAPACITY, TRAP_CYCLE);
 				break;
 		}
 		for (Talent talent : tierTalents){
@@ -1119,6 +1175,10 @@ public enum Talent {
 			case PALADIN:
 				Collections.addAll(tierTalents, LAY_ON_HANDS, AURA_OF_PROTECTION, WALL_OF_LIGHT);
 				break;
+			case SAPPER:
+				Collections.addAll(tierTalents,SAPPER_FORCE,SAPPER_SNARE,SAPPER_SWEEP);break;
+			case MECHANIST:
+				Collections.addAll(tierTalents,MECH_PLATING,MECH_CYCLE,MECH_RECLAIM);break;
 		}
 		for (Talent talent : tierTalents){
 			talents.get(2).put(talent, 0);

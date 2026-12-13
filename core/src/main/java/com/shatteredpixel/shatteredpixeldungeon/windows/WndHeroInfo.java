@@ -76,6 +76,7 @@ public class WndHeroInfo extends WndTabbed {
 			case CLERIC:
 				tabIcon = new ItemSprite(ItemSpriteSheet.ARTIFACT_TOME, null);
 				break;
+			case ARTIFICER:tabIcon=new ItemSprite(ItemSpriteSheet.SEAL_SHARD,null);break;
 		}
 
 		int finalHeight = MIN_HEIGHT;
@@ -207,6 +208,7 @@ public class WndHeroInfo extends WndTabbed {
 							new ItemSprite(ItemSpriteSheet.CUDGEL),
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
 					break;
+				case ARTIFICER:icons=new Image[]{new ItemSprite(ItemSpriteSheet.SEAL_SHARD),new ItemSprite(ItemSpriteSheet.CUDGEL),new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};break;
 			}
 			for (Image im : icons) {
 				add(im);

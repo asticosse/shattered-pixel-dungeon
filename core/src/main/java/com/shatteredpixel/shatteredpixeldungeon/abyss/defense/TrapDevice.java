@@ -31,22 +31,28 @@ public final class TrapDevice extends NPC {
         TrapItem item=new TrapItem(kind,HP);item.identify();
         if(!item.collect()){GLog.w("Le sac est plein.");return true;}
         destroy();if(sprite!=null)sprite.killAndErase();
-        GLog.i("Piège récupéré.");Dungeon.hero.spendAndNext(1f);return true;
+        GLog.i("Piège récupéré.");Dungeon.hero.spendAndNext(ArtificerTraits.recovery());return true;
     }
-    @Override protected boolean act(){
-        if(!isAlive()){spend(TICK);return true;}
+    @Override public void damage(int amount,Object source){super.damage(ArtificerTraits.incoming(amount),source);}
+    public void repair(int amount){HP=ArtificerRules.repair(HT,HP,amount);}
+    public boolean trigger(){
+        if(!isAlive())return false;
         ArrayList<Mob> targets=new ArrayList<>();
         for(Mob m:Dungeon.level.mobs)if(m!=this&&m.alignment==Alignment.ENEMY&&m.isAlive()&&m.invisible<=0
-            &&Dungeon.level.distance(pos,m.pos)<=TrapRules.range(kind)&&!m.isInvulnerable(getClass())
+            &&Dungeon.level.distance(pos,m.pos)<=ArtificerTraits.range(kind)&&!m.isInvulnerable(getClass())
             &&new Ballistica(pos,m.pos,Ballistica.PROJECTILE).collisionPos==m.pos)targets.add(m);
         targets.sort(Comparator.comparingInt((Mob m)->Dungeon.level.distance(pos,m.pos)).thenComparingInt(Mob::id));
         boolean fired=false;
-        for(int i=0;i<Math.min(targets.size(),TrapRules.targets(kind));i++){
+        for(int i=0;i<Math.min(targets.size(),ArtificerTraits.targets(kind));i++){
             Mob m=targets.get(i);if(!m.isAlive()||!Dungeon.level.mobs.contains(m))continue;
-            if(kind==1){TowerFx.frost(pos);Buff.prolong(m,Slow.class,2f);}else TowerFx.shot(pos,m.pos,kind==2);
-            m.damage(TrapRules.damage(kind),this);fired=true;
+            if(kind==1){TowerFx.frost(pos);Buff.prolong(m,Slow.class,ArtificerTraits.frost());}else TowerFx.shot(pos,m.pos,kind==2);
+            m.damage(ArtificerTraits.damage(kind),this);fired=true;
         }
-        if(fired){HP--;if(HP<=0){die(this);return true;}spend(TrapRules.cooldown());}
+        if(fired){HP--;if(HP<=0)die(this);}
+        return fired;
+    }
+    @Override protected boolean act(){
+        if(trigger()){if(isAlive())spend(ArtificerTraits.cooldown());}
         else spend(TICK);
         return true;
     }

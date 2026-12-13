@@ -623,7 +623,7 @@ public class Hero extends Char {
 			return INFINITE_EVASION;
 		}
 		
-		float evasion = defenseSkill+ScoutTalents.evasion(abyssScout)+BastionTalents.combatEvasion(abyssBastion)+GuardianTalents.combatEvasion(abyssGuardian)+com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ClassDefenseTalents.evasion(this,enemy);
+		float evasion = defenseSkill+com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ArtificerTraits.heroEvasion(this)+ScoutTalents.evasion(abyssScout)+BastionTalents.combatEvasion(abyssBastion)+GuardianTalents.combatEvasion(abyssGuardian)+com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ClassDefenseTalents.evasion(this,enemy);
 		
 		evasion *= RingOfEvasion.evasionMultiplier( this );
 
@@ -747,7 +747,7 @@ public class Hero extends Char {
 		}
 
 		if (dmg < 0) dmg = 0;
-		return PactRules.damage(abyssPact,dmg+BastionTalents.combatDamage(abyssBastion));
+		return PactRules.damage(abyssPact,dmg+BastionTalents.combatDamage(abyssBastion)+com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ArtificerTraits.heroDamage(this));
 	}
 
 	//damage rolls that come from the hero can have their RNG influenced by clover

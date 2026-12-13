@@ -89,7 +89,8 @@ public enum HeroClass {
 	ROGUE( HeroSubClass.ASSASSIN, HeroSubClass.FREERUNNER ),
 	HUNTRESS( HeroSubClass.SNIPER, HeroSubClass.WARDEN ),
 	DUELIST( HeroSubClass.CHAMPION, HeroSubClass.MONK ),
-	CLERIC( HeroSubClass.PRIEST, HeroSubClass.PALADIN );
+	CLERIC( HeroSubClass.PRIEST, HeroSubClass.PALADIN ),
+	ARTIFICER( HeroSubClass.SAPPER, HeroSubClass.MECHANIST );
 
 	private HeroSubClass[] subClasses;
 
@@ -140,6 +141,9 @@ public enum HeroClass {
 			case CLERIC:
 				initCleric( hero );
 				break;
+			case ARTIFICER:
+				initArtificer(hero);
+				break;
 		}
 
 		if (SPDSettings.quickslotWaterskin()) {
@@ -167,11 +171,22 @@ public enum HeroClass {
 				return Badges.Badge.MASTERY_DUELIST;
 			case CLERIC:
 				return Badges.Badge.MASTERY_CLERIC;
+			case ARTIFICER:
+				return Badges.Badge.MASTERY_ARTIFICER;
 		}
 		return null;
 	}
 
-	private static void initWarrior( Hero hero ) {
+	private static void initArtificer(Hero hero){
+        (hero.belongings.weapon=new Cudgel()).identify();
+        hero.belongings.weapon.activate(hero);
+        for(int k=0;k<3;k++){
+            com.shatteredpixel.shatteredpixeldungeon.abyss.defense.TrapItem item=new com.shatteredpixel.shatteredpixeldungeon.abyss.defense.TrapItem(k,com.shatteredpixel.shatteredpixeldungeon.abyss.defense.TrapRules.hp(k));
+            if(!Challenges.isItemBlocked(item)&&item.identify().collect()&&k<QuickSlot.SIZE)Dungeon.quickslot.setSlot(k,item);
+        }
+        new PotionOfPurity().identify();new ScrollOfMagicMapping().identify();
+    }
+    private static void initWarrior( Hero hero ) {
 		(hero.belongings.weapon = new WornShortsword()).identify();
 		ThrowingStone stones = new ThrowingStone();
 		stones.identify().collect();
@@ -261,15 +276,15 @@ public enum HeroClass {
 	}
 
 	public String title() {
-		return Messages.get(HeroClass.class, name());
+		return this==ARTIFICER?"Artificier déchu":Messages.get(HeroClass.class, name());
 	}
 
 	public String desc(){
-		return Messages.get(HeroClass.class, name()+"_desc");
+		return this==ARTIFICER?"L’artificier déchu utilise des mécanismes transportables, qui s’usent à chaque activation.\n\nIl commence avec trois pièges identifiés et une massue.\n\nIl connaît les potions de pureté et les parchemins de cartographie.":Messages.get(HeroClass.class, name()+"_desc");
 	}
 
 	public String shortDesc(){
-		return Messages.get(HeroClass.class, name()+"_desc_short");
+		return this==ARTIFICER?"Spécialiste des pièges portables et de leur entretien.":Messages.get(HeroClass.class, name()+"_desc_short");
 	}
 
 	public HeroSubClass[] subClasses() {
@@ -290,6 +305,8 @@ public enum HeroClass {
 				return new ArmorAbility[]{new Challenge(), new ElementalStrike(), new Feint()};
 			case CLERIC:
 				return new ArmorAbility[]{new AscendedForm(), new Trinity(), new PowerOfMany()};
+			case ARTIFICER:
+				return new ArmorAbility[]{new com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.artificer.ForgeAbility.Reforge(),new com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.artificer.ForgeAbility.Pulse(),new com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.artificer.ForgeAbility.Ward()};
 		}
 	}
 
@@ -307,6 +324,7 @@ public enum HeroClass {
 				return Assets.Sprites.DUELIST;
 			case CLERIC:
 				return Assets.Sprites.CLERIC;
+			case ARTIFICER: return Assets.Sprites.ROGUE; // provisional art pending dedicated atlas
 		}
 	}
 
@@ -324,6 +342,7 @@ public enum HeroClass {
 				return Assets.Splashes.DUELIST;
 			case CLERIC:
 				return Assets.Splashes.CLERIC;
+			case ARTIFICER: return Assets.Splashes.ROGUE; // provisional portrait
 		}
 	}
 	
@@ -344,6 +363,7 @@ public enum HeroClass {
 				return Badges.isUnlocked(Badges.Badge.UNLOCK_DUELIST);
 			case CLERIC:
 				return Badges.isUnlocked(Badges.Badge.UNLOCK_CLERIC);
+			case ARTIFICER: return true;
 		}
 	}
 	

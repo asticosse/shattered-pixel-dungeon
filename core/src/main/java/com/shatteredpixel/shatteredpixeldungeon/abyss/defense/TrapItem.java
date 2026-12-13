@@ -39,13 +39,13 @@ public final class TrapItem extends Item {
             ||l.traps.get(cell)!=null||l.plants.get(cell)!=null||l.heaps.get(cell)!=null||Actor.findChar(cell)!=null||RelayLever.reservedArenaCell(cell))return false;
         int terrain=l.map[cell];if(terrain!=Terrain.EMPTY&&terrain!=Terrain.EMPTY_SP&&terrain!=Terrain.EMPTY_DECO)return false;
         int count=0;for(Mob m:l.mobs)if(m instanceof TrapDevice)count++;
-        return count<TrapRules.MAX_PLACED;
+        return count<ArtificerTraits.capacity();
     }
     @Override public void execute(final Hero hero,String action){
         if(!PLACE.equals(action)){super.execute(hero,action);return;}
         if(!hero.belongings.backpack.contains(this))return;
         GameScene.selectCell(new CellSelector.Listener(){
-            @Override public String prompt(){return "Choisissez une case libre adjacente (4 pièges maximum par étage).";}
+            @Override public String prompt(){return "Choisissez une case libre adjacente ("+ArtificerTraits.capacity()+" pièges maximum par étage).";}
             @Override public void onSelect(Integer cell){
                 if(cell==null)return;
                 if(!valid(hero,cell)){GLog.w("Placement du mécanisme impossible.");return;}
@@ -54,7 +54,7 @@ public final class TrapItem extends Item {
                 if(detach(hero.belongings.backpack)==null)return;
                 GameScene.add(device,1f);
                 GLog.i("Mécanisme identifié : "+TrapRules.name(kind)+".");
-                hero.spendAndNext(1f);
+                hero.spendAndNext(ArtificerTraits.placement());
             }
         });
     }

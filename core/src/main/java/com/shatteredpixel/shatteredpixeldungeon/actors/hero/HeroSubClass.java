@@ -48,7 +48,8 @@ public enum HeroSubClass {
 	MONK(HeroIcon.MONK),
 
 	PRIEST(HeroIcon.PRIEST),
-	PALADIN(HeroIcon.PALADIN);
+	PALADIN(HeroIcon.PALADIN),
+	SAPPER(HeroIcon.SNIPER), MECHANIST(HeroIcon.PALADIN);
 
 	int icon;
 
@@ -57,14 +58,16 @@ public enum HeroSubClass {
 	}
 	
 	public String title() {
-		return Messages.get(this, name());
+		return this==SAPPER?"Sapeur":this==MECHANIST?"Mécaniste":Messages.get(this, name());
 	}
 
 	public String shortDesc() {
-		return Messages.get(this, name()+"_short_desc");
+		return this==SAPPER?"Contrôle et dégâts des pièges.":this==MECHANIST?"Résistance et cadence des mécanismes.":Messages.get(this, name()+"_short_desc");
 	}
 
 	public String desc() {
+		if(this==SAPPER)return "Le Sapeur ajoute 1 dégât aux pièges et spécialise ses talents dans le contrôle de zone, la portée et la puissance.";
+		if(this==MECHANIST)return "Le Mécaniste perfectionne la cadence, la résistance et la récupération des pièges grâce à ses talents.";
 		//Include the staff effect description in the battlemage's desc if possible
 		if (this == BATTLEMAGE){
 			String desc = Messages.get(this, name() + "_desc");
