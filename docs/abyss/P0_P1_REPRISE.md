@@ -110,3 +110,7 @@ Camp : CI 49091263152 verte, 38 nouveaux contrôles + anciennes suites. La compi
 
 ## Décors spéciaux — première passe matériaux
 - Onze atlas custom_tiles traités à 4x, y compris les tapis, sol fragile, salle du roi des rats, arènes de boss et salles de quête. Broderies géométriques propres aux tissus, nouvelles matières de pierre/bois et facettes localisées. Les masques, la forme des passages, couleurs saturées, bordures et symboles de puzzle sont maintenus. Il s'agit d'une première passe de matériaux dans les silhouettes existantes, pas de 11 salles entièrement redessinées. Planche des textures réelles exportée par CI, tests en cours. Aucun APK intermédiaire.
+
+## Terrain interactif — plantes, mécanismes et mines
+- CI 49132746544 réussie : 10 669 507 contrôles salles spéciales, 6 068 883 contrôles architecture, compilation et archive de planches 16682944916.
+- 63 sprites de pièges dessinés (7 formes × 9 couleurs, indices natifs conservés, noir désactivé), 13 plantes redessinées individuellement avec silhouettes botaniques, aucun overlay. Les pièges invisibles restent gérés par le moteur ; pas de changement de logique. Facettes des 9 miniatures de minerais et des couches cristal/rocher des deux atlas miniers, transparence, bords et couleurs distinctives préservés. Nouvelles formes originales pour mécanismes et plantes, facettes des minerais dans les silhouettes existantes. Aucun APK intermédiaire. Tests en cours, rendu esthétique et lisibilité réelle sur appareil à vérifier.

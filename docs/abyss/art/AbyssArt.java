@@ -96,8 +96,14 @@ public final class AbyssArt {
                 BufferedImage poses=ImageIO.read(source.resolve("abyss_source/"+hero+"_poses.png").toFile());
                 result=EngravedWarriorArt.render(poses,img.getWidth(),img.getHeight(),hero);
             }else if(creature)result=CreatureArt.render(rel,img);
-            else if(environment)result=RegionalTerrainArt.render(rel,img);
-            else if(ArchitectureArt.featureAtlas(rel))result=ArchitectureArt.features(rel,img);
+            else if(environment){
+                result=RegionalTerrainArt.render(rel,img);
+                if(RegionalTerrainArt.special(rel))FieldRelicArt.mining(rel,result);
+            }
+            else if(ArchitectureArt.featureAtlas(rel)){
+                result=ArchitectureArt.features(rel,img);
+                if(rel.equals("environment/terrain_features.png"))FieldRelicArt.install(result);
+            }
             else if(SpecialRoomArt.supports(rel))result=SpecialRoomArt.render(rel,img);
             else if(rel.equals("sprites/mimic.png"))result=RelicInventoryArt.mimic(img);
             else result=transform(img,rel);
@@ -1641,7 +1647,7 @@ final class RelicInventoryArt {
     static Set<Integer> slots(){return Collections.unmodifiableSet(SLOTS.keySet());}
     static int[] rect(int slot){return SLOTS.get(slot).clone();}
     private static int rgb(int c){return 0xff000000|c;}
-    private static final class Brush implements AutoCloseable{
+    static final class Brush implements AutoCloseable{
         final BufferedImage img=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);
         final java.awt.Graphics2D g=img.createGraphics();
         Brush(){g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,java.awt.RenderingHints.VALUE_ANTIALIAS_ON);g.setStroke(new java.awt.BasicStroke(2));}
@@ -2311,5 +2317,173 @@ final class SpecialRoomArt {
             out.setRGB(x,y,c);
         }
         return out;
+    }
+}
+
+/** Hand-authored floor mechanisms and botanical specimens. Trap shape and
+ * color indices are the actual engine indices, not a random cosmetic palette.
+ * Minerals use continuous faceting in the existing multilayer silhouette. */
+final class FieldRelicArt {
+    private static final int INK=0x23252c,IRON=0x565e63,EDGE=0x9ca39e;
+    private static final int[] TRAPS={0xb74b45,0xc97945,0xc1aa4f,0x67965b,0x559d9f,0x8c6da9,0xc9cebf,0x848d90,0x34383d};
+    static boolean authored(int tile){return tile>=0&&tile<112&&tile%16<9||tile>=112&&tile<=124;}
+    static boolean mineralFeature(int tile){return tile>=210&&tile<=218;}
+    static boolean mineTile(String path,int t){
+        if(!RegionalTerrainArt.special(path))return false;
+        if(path.endsWith("crystal.png"))return t>=76&&t<=78||t>=132&&t<=137||t>=244&&t<=246;
+        return t>=76&&t<=78||t>=132&&t<=134||t>=244&&t<=246;
+    }
+    static void install(BufferedImage out){
+        if(out.getWidth()!=1024||out.getHeight()!=1024)throw new IllegalArgumentException("terrain feature atlas");
+        for(int tile=0;tile<125;tile++)if(authored(tile)){
+            BufferedImage f=tile<112?trap(tile/16,tile%16):plant(tile-112);
+            out.setRGB(tile%16*64,tile/16*64,64,64,f.getRGB(0,0,64,64,null,0,64),0,64);
+        }
+        for(int t=210;t<=218;t++)facetTile(out,t,t<=215,t>=216?0:(t-210)/2,0);
+    }
+    static void mining(String path,BufferedImage out){
+        if(out.getWidth()!=1024||out.getHeight()!=1024)throw new IllegalArgumentException("mine atlas");
+        for(int t=0;t<256;t++)if(mineTile(path,t)){
+            int variant=t>=244?t-244:t>=132?(t-132)/2:t-76;
+            // Shift upper fragment coordinates to match the lower material's facet slope.
+            facetTile(out,t,path.endsWith("crystal.png"),variant,t>=244?-64:0);
+        }
+    }
+    private static int clamp(int x){return Math.max(0,Math.min(255,x));}
+    private static int color(int c,int shift){return c>>shift&255;}
+    static int mineralPixel(int c,int x,int y,boolean crystal,int kind){
+        if((c>>>24)!=255)return c;
+        int r=color(c,16),g=color(c,8),b=color(c,0);
+        int l=(54*r+183*g+19*b)/256;
+        if(l<25||l>235)return c;
+        // Only the luminous crystal, not the stone foot or the surrounding floor.
+        int max=Math.max(r,Math.max(g,b)),min=Math.min(r,Math.min(g,b));
+        if(crystal&&max-min<32)return c;
+        int x0=Math.floorMod(x+(y/3),23),x1=Math.floorMod(x-y/2,31);
+        int cut=crystal?(x0<=1?-26:x0==2?19:x1<2?-14:x0<10?11:-5):
+            (x0<=1||x1==0?-17:x0==2||x1==1?10:4);
+        int n=RegionalTerrainArt.noise(x,y,kind+83)%7-3;
+        return 0xff000000|clamp(r+cut+n)<<16|clamp(g+cut+n)<<8|clamp(b+cut+n);
+    }
+    private static void facetTile(BufferedImage out,int tile,boolean crystal,int kind,int dy){
+        int x0=tile%16*64,y0=tile/16*64;
+        for(int y=4;y<60;y++)for(int x=4;x<60;x++){
+            int old=out.getRGB(x0+x,y0+y),v=mineralPixel(old,x,y+dy,crystal,kind);
+            out.setRGB(x0+x,y0+y,v);
+        }
+    }
+    private static BufferedImage finish(RelicInventoryArt.Brush a){
+        // No bleed into adjacent slots or hidden trap tiles.
+        for(int i=0;i<64;i++){a.img.setRGB(i,0,0);a.img.setRGB(i,63,0);a.img.setRGB(0,i,0);a.img.setRGB(63,i,0);}
+        return a.img;
+    }
+    private static void mark(RelicInventoryArt.Brush a,int c,int width,int... pts){
+        a.line(INK,width+4,pts);a.line(c,width,pts);
+    }
+    static BufferedImage trap(int shape,int hue){
+        if(shape<0||shape>6||hue<0||hue>8)throw new IllegalArgumentException();
+        int c=TRAPS[hue],light=hue==8?0x64666a:0xc2bdb0;
+        try(RelicInventoryArt.Brush a=new RelicInventoryArt.Brush()){
+            // Discrete iron brackets, not a filled tile that could obscure the floor.
+            for(int[] q:new int[][]{{7,7,17,7,7,17},{47,7,57,7,57,17},{7,47,7,57,17,57},{47,57,57,57,57,47}}){
+                mark(a,IRON,3,q);a.dot(hue==8?IRON:EDGE,q[0]-1,q[1]-1,3);
+            }
+            switch(shape){
+                case 0:
+                    for(int y:new int[]{17,32,47})for(int x:new int[]{17,32,47}){
+                        a.oval(c,x-4,y-4,8,8);a.dot(light,x-2,y-2,2);
+                    }break;
+                case 1:
+                    for(int k=0;k<3;k++){
+                        int y=16+k*15;mark(a,c,4,12,y+4,20,y-3,28,y+4,36,y-3,44,y+4,52,y-3);
+                    }break;
+                case 2:
+                    for(int x:new int[]{17,32,47})mark(a,c,4,x,12,x,52);
+                    mark(a,IRON,3,12,22,52,22);mark(a,IRON,3,12,42,52,42);
+                    for(int x:new int[]{17,32,47})a.dot(light,x-1,12,3);
+                    break;
+                case 3:
+                    for(int[] q:new int[][]{{20,20},{44,20},{20,44},{44,44}}){
+                        int x=q[0],y=q[1];a.poly(c,x,y-9,x+3,y-3,x+9,y,x+3,y+3,x,y+9,x-3,y+3,x-9,y,x-3,y-3);
+                        a.dot(light,x-1,y-2,3);
+                    }break;
+                case 4:
+                    mark(a,c,5,32,10,53,32,32,54,11,32,32,10);
+                    mark(a,c,2,32,23,41,32,32,41,23,32,32,23);a.dot(light,30,30,4);break;
+                case 5:
+                    mark(a,c,4,32,9,32,24);mark(a,c,4,32,40,32,55);
+                    mark(a,c,4,9,32,24,32);mark(a,c,4,40,32,55,32);
+                    a.ring(INK,7,18,18,28,28);a.ring(c,3,18,18,28,28);a.dot(light,30,30,4);break;
+                default:
+                    a.oval(IRON,11,11,42,42);a.oval(c,18,18,28,28);
+                    a.ring(light,2,20,20,24,24);a.dot(hue==8?IRON:light,25,24,6);
+                    break;
+            }
+            return finish(a);
+        }
+    }
+    private static void stem(RelicInventoryArt.Brush a,int x,int y,int tx,int ty,int c){
+        mark(a,c,3,x,y,(x+tx)/2+2,(y+ty)/2,tx,ty);
+    }
+    private static void leaf(RelicInventoryArt.Brush a,int x,int y,int ex,int ey,int c){
+        int dx=ex-x,dy=ey-y,mx=(x+ex)/2,my=(y+ey)/2;
+        a.poly(c,x,y,mx-dy/5,my+dx/5,ex,ey,mx+dy/5,my-dx/5);
+        a.line(0x9b9d6d,1,x,y,ex,ey);
+    }
+    private static void bloom(RelicInventoryArt.Brush a,int x,int y,int n,int c,int heart,int radius){
+        for(int k=0;k<n;k++){
+            double ang=2*Math.PI*k/n;int px=x+(int)(Math.cos(ang)*radius),py=y+(int)(Math.sin(ang)*radius);
+            a.poly(c,x,y,px-(int)(Math.sin(ang)*4),py+(int)(Math.cos(ang)*4),px,py,px+(int)(Math.sin(ang)*4),py-(int)(Math.cos(ang)*4));
+        }
+        a.oval(heart,x-4,y-4,8,8);
+    }
+    static BufferedImage plant(int v){
+        if(v<0||v>12)throw new IllegalArgumentException();
+        int green=0x657b52,light=0x8b9b69,dark=0x3f5846;
+        try(RelicInventoryArt.Brush a=new RelicInventoryArt.Brush()){
+            switch(v){
+                case 0: // rotberry: tangled bramble, red berries
+                case 12: // blandfruit: broader dull green fruit
+                    for(int k=0;k<5;k++){
+                        int x=9+k*11,y=25+(k%2)*8;stem(a,32,57,x,y,dark);
+                        leaf(a,32,44,x,y-9,green);a.oval(v==0?0x8f4b51:0x9b9a64,x-3,y-3,v==0?9:13,v==0?9:14);
+                        a.dot(v==0?0xc47870:0xc4be83,x-1,y-1,3);
+                    }break;
+                case 1: // firebloom: pointed copper-red bloom
+                    stem(a,32,57,32,22,green);leaf(a,31,45,11,34,dark);leaf(a,31,39,49,28,green);
+                    bloom(a,32,23,7,0xc26c40,0xd4b16a,21);break;
+                case 2: // swiftthistle: serrated upright blue-green sprigs
+                    for(int k=0;k<3;k++){int x=17+k*14;stem(a,32,57,x,15+4*(k%2),green);
+                        for(int j=0;j<3;j++){int y=26+j*8;leaf(a,x,y,x-9,y-6,0x779b84);leaf(a,x,y+3,x+9,y-2,0x4f827d);}
+                        bloom(a,x,14+4*(k%2),5,0xa0c0b1,0x566e60,8);
+                    }break;
+                case 3: // sungrass: tall yellow-green blades
+                    for(int k=0;k<9;k++){int x=7+k*6,y=11+(k*7)%23;leaf(a,32+(k%3-1)*5,57,x,y,k%2==0?0x9aab63:0x687d45);}break;
+                case 4: // icecap: pale clustered crystalline fungus
+                    for(int k=0;k<3;k++){int x=17+k*15,y=15+(k%2)*9;stem(a,x,54,x,y+12,0x92afb4);
+                        a.poly(0x7ca9c6,x-12,y+12,x-8,y+3,x,y-2,x+8,y+4,x+12,y+12);a.line(0xd0e6e2,2,x-7,y+6,x,y+1,x+6,y+5);}
+                    break;
+                case 5: // stormvine: looping vines, lavender buds
+                    for(int k=0;k<3;k++){int x=13+k*18;mark(a,0x58877a,3,30,57,x,45,x+5,30,x-3,20,x+4,11);
+                        leaf(a,x+3,32,x+11,21,0x81a998);a.oval(0x8b79ad,x,8,8,8);}
+                    break;
+                case 6: // sorrowmoss: flattened carpet of moss and purple spores
+                    for(int k=0;k<9;k++){int x=6+k*6,y=31+(k*7)%12;a.oval(k%3==0?0x665c82:0x567566,x,y,17,19);a.dot(k%3==0?0x9c83a8:0x86a48a,x+4,y+3,4);}break;
+                case 7: // mageroyal: violet rosette
+                    stem(a,32,57,32,25,green);leaf(a,31,45,10,30,dark);leaf(a,32,44,53,32,green);
+                    bloom(a,32,25,8,0x936b9d,0xc9a8b8,20);break;
+                case 8: // earthroot: exposed knotted roots and broad leaves
+                    for(int k=0;k<5;k++){int x=8+k*11;mark(a,0x8d7154,4,32,38,x,46,x+(k%2==0?4:-4),56);}
+                    a.oval(0x76614a,21,27,22,20);for(int k=0;k<4;k++)leaf(a,32,32,9+k*15,7+(k%2)*8,green);break;
+                case 9: // starflower: ivory star on two dark blades
+                    stem(a,32,57,32,24,dark);leaf(a,32,46,9,29,green);leaf(a,32,40,53,32,dark);
+                    bloom(a,32,23,5,0xd9d3b1,0xb79a57,24);break;
+                case 10: // fadeleaf: pale translucent-looking pointed leaves
+                    for(int k=0;k<5;k++){int x=9+k*11;stem(a,32,57,x,21+(k%2)*7,dark);leaf(a,32,47,x,9+(k%2)*12,0x9db6a2);}break;
+                case 11: // blindweed: dark reed with black seed pods
+                    for(int k=0;k<5;k++){int x=10+k*11,y=13+(k*5)%16;stem(a,31,57,x,y,green);a.oval(0x454451,x-4,y-4,10,17);a.line(0x897e82,1,x-1,y,x+2,y+7);}break;
+            }
+            return finish(a);
+        }
     }
 }
