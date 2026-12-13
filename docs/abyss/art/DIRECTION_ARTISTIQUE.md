@@ -24,3 +24,7 @@ Gothique gravé : hachures, silhouettes adultes, matériaux dessinés et contras
 
 ## Alpha.25
 Retour utilisateur : héros trop petit, ambiances imperceptibles. Échelle monde uniforme 1,65 et effets plus visibles, halos additifs avant brouillard, 8 sources principales + 4 sols et 5 motes/source. Le style A+D reste inchangé. Aucun nouveau redessin livré dans ce correctif.
+
+
+## Alpha.27 — mage et voleur A+D
+Deux nouveaux atlas raster originaux (24 poses au total), robe bleu ardoise et bâton cristallin pour mage, cuir sombre et dagues pour voleur. Extraction manuelle par cellules, suppression fond chroma, palette 32 couleurs, transparence, 48×60 par pose, ancrage bas. Sources 256×128 vérifiées; atlas runtime 1024×512, huit rangs de tier et 21 slots, échelle 165% conservée. Mort des deux nouveaux héros: agenouillement puis chute, pas de retour à la pose debout. RED local sur copie du générateur alpha.26 : mage native 4x atlas; GREEN : 30 768 contrôles. Les variantes d'armures restent des changements de palette, certaines poses sont répétées (voleur manipule une clé dans le slot de lecture). 3 atlas gravés sur 145 remplacés; 142 dérivés provisoires, hors tours/assaillants/pylône spécifiques. Alpha.26 CI 49080034100 terminée avec succès, pas de validation sur téléphone. Aucun nouveau gameplay. Pas de sous-agent de revue; CI alpha.27 et validation visuelle à confirmer.

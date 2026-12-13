@@ -85,11 +85,12 @@ public final class AbyssArt {
             }
             BufferedImage img=ImageIO.read(p.toFile()); if(img==null)throw new IOException("Unreadable asset: "+rel);
             Path target=dest.resolve("abyss_hd").resolve(rel+".png");Files.createDirectories(target.getParent());
-            boolean original=rel.equals("sprites/warrior.png");
+            boolean original=Set.of("sprites/warrior.png","sprites/mage.png","sprites/rogue.png").contains(rel);
             BufferedImage result;
             if(original){
-                BufferedImage poses=ImageIO.read(source.resolve("abyss_source/warrior_poses.png").toFile());
-                result=EngravedWarriorArt.render(poses,img.getWidth(),img.getHeight());
+                String hero=rel.substring(8,rel.length()-4);
+                BufferedImage poses=ImageIO.read(source.resolve("abyss_source/"+hero+"_poses.png").toFile());
+                result=EngravedWarriorArt.render(poses,img.getWidth(),img.getHeight(),hero.equals("warrior"));
             }else result=transform(img,rel);
             if(!ImageIO.write(result,"png",target.toFile()))throw new IOException("PNG encoder missing");
             if(original) originals++;
@@ -97,7 +98,7 @@ public final class AbyssArt {
             count++;
         }
         Files.write(dest.resolve("abyss-art-inventory.tsv"),manifest);
-        System.out.println("AbyssArt: "+originals+" engraved original atlas, "+(count-originals)+" previous derivatives");
+        System.out.println("AbyssArt: "+originals+" engraved original atlases, "+(count-originals)+" previous derivatives");
         return count;
     }
     public static void main(String[] args)throws IOException {
@@ -114,11 +115,16 @@ public final class AbyssArt {
 final class EngravedWarriorArt {
     private static final int W=48,H=60;
     private static final int[] POSES={0,1,2,3,4,3,2,4,10,7,11,11,11,5,6,7,8,8,7,9,9};
+    private static final int[] NEW_POSES={0,1,2,3,4,3,2,4,10,10,11,11,11,5,6,7,8,8,7,9,9};
     static java.awt.image.BufferedImage render(java.awt.image.BufferedImage sheet,int originalW,int originalH){
+        return render(sheet,originalW,originalH,true);
+    }
+    static java.awt.image.BufferedImage render(java.awt.image.BufferedImage sheet,int originalW,int originalH,boolean warrior){
+        int[] poses=warrior?POSES:NEW_POSES;
         if(sheet==null||sheet.getWidth()!=W*12||sheet.getHeight()!=H||originalW!=256||originalH!=128)throw new IllegalArgumentException("Expected 12 original poses and 256x128 logical atlas");
         java.awt.image.BufferedImage out=new java.awt.image.BufferedImage(originalW*4,originalH*4,java.awt.image.BufferedImage.TYPE_INT_ARGB);
-        for(int row=0;row<originalH/15;row++)for(int col=0;col<POSES.length;col++){
-            int[] p=sheet.getRGB(POSES[col]*W,0,W,H,null,0,W);
+        for(int row=0;row<originalH/15;row++)for(int col=0;col<poses.length;col++){
+            int[] p=sheet.getRGB(poses[col]*W,0,W,H,null,0,W);
             for(int i=0;i<p.length;i++)p[i]=material(p[i],row);
             out.setRGB(col*W,row*H,W,H,p,0,W);
         }
