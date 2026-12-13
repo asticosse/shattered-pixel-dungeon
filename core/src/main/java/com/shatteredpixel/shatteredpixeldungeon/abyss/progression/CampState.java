@@ -35,7 +35,8 @@ public final class CampState {
     public int level(Building b){return levels[b.ordinal()];}
     public int nextCost(Building b){return b.cost(level(b));}
     public boolean reserve(){return reserveBonus()>0;}
-    public int reserveBonus(){return level(Building.WORKSHOP);}
+    public int startingTraps(){return level(Building.WORKSHOP);}
+    public int reserveBonus(){return level(Building.WORKSHOP);} // legacy profile API
     public int healthBonus(){return 2*level(Building.SANCTUARY);}
     public int startingGold(){return 40*level(Building.QUARTERMASTER);}
     public int balance(){

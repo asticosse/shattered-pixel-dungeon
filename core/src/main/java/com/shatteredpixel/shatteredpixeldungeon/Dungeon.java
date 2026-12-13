@@ -288,12 +288,16 @@ public class Dungeon {
             try {
                 com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampState camp=
                     com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampProfile.load();
-                hero.abyssCampMaterials=camp.reserveBonus();
-                hero.abyssCampReserve=camp.reserve();
+                hero.abyssCampMaterials=0;
+                hero.abyssCampReserve=false;
+                for(int k=0;k<camp.startingTraps();k++){
+                    com.shatteredpixel.shatteredpixeldungeon.abyss.defense.TrapItem trap=new com.shatteredpixel.shatteredpixeldungeon.abyss.defense.TrapItem(k,com.shatteredpixel.shatteredpixeldungeon.abyss.defense.TrapRules.hp(k));
+                    if(!Challenges.isItemBlocked(trap))trap.identify().collect();
+                }
                 hero.abyssBastion=camp.bastion();
                 hero.abyssScout=camp.scout();
                 hero.abyssGuardian=camp.guardian();
-                hero.HTBoost+=camp.healthBonus()+com.shatteredpixel.shatteredpixeldungeon.abyss.progression.BastionTalents.health(hero.abyssBastion)+com.shatteredpixel.shatteredpixeldungeon.abyss.progression.GuardianTalents.health(hero.abyssGuardian);
+                hero.HTBoost+=camp.healthBonus()+com.shatteredpixel.shatteredpixeldungeon.abyss.progression.BastionTalents.combatHealth(hero.abyssBastion)+com.shatteredpixel.shatteredpixeldungeon.abyss.progression.GuardianTalents.combatHealth(hero.abyssGuardian);
                 hero.updateHT(true);
                 gold+=camp.startingGold();
             } catch(java.io.IOException e) {

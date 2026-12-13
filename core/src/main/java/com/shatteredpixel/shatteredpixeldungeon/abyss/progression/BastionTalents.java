@@ -6,12 +6,12 @@ public final class BastionTalents {
     public enum Node {
         TRAINING(1,2,0,0,"Entraînement","+1 dégât de base des attaques du héros"),
         ENDURANCE(2,3,1,0,"Endurance","+2 PV maximum au départ"),
-        SIGHT(4,3,2,0,"Visée","Balistes : +1 case de portée"),
-        FORCE(8,4,4,0,"Puissance","Balistes : +1 dégât"),
-        ARTILLERY(16,6,8,128,"Artillerie","Balistes : +2 dégâts supplémentaires"),
-        FROST(32,3,2,0,"Givre durable","Runes : ralentissement de 3 tours au lieu de 2"),
-        REPAIR(64,4,32,0,"Maintenance","Réparation du relais : +2 PV"),
-        NETWORK(128,6,64,16,"Réseau glacial","Runes : rayon de 2 cases au lieu de 1");
+        SIGHT(4,3,2,0,"Visée","+2 au score de base de précision"),
+        FORCE(8,4,4,0,"Puissance","+1 dégât de base des attaques"),
+        ARTILLERY(16,6,8,128,"Artillerie","+2 dégâts de base supplémentaires"),
+        FROST(32,3,2,0,"Vigilance","+1 au score de base d’esquive"),
+        REPAIR(64,4,32,0,"Constitution","+2 PV maximum au départ"),
+        NETWORK(128,6,64,16,"Ombre","+2 supplémentaires au score de base d’esquive");
         public final int bit,cost,requires,excludes;
         public final String label,effect;
         Node(int bit,int cost,int requires,int excludes,String label,String effect){
@@ -32,6 +32,11 @@ public final class BastionTalents {
         if(!valid(mask))throw new IllegalArgumentException("invalid bastion mask");
         int total=0;for(Node n:Node.values())if(has(mask,n))total+=n.cost;return total;
     }
+    // New permanent benefits, independent of arena state. Legacy APIs below remain for old saves.
+    public static int combatAccuracy(int mask){return has(mask,Node.SIGHT)?2:0;}
+    public static int combatDamage(int mask){return heroDamage(mask)+(has(mask,Node.FORCE)?1:0)+(has(mask,Node.ARTILLERY)?2:0);}
+    public static int combatHealth(int mask){return health(mask)+(has(mask,Node.REPAIR)?2:0);}
+    public static int combatEvasion(int mask){return (has(mask,Node.FROST)?1:0)+(has(mask,Node.NETWORK)?2:0);}
     public static int heroDamage(int mask){return has(mask,Node.TRAINING)?1:0;}
     public static int health(int mask){return has(mask,Node.ENDURANCE)?2:0;}
     public static int ballistaRange(int mask){return 4+(has(mask,Node.SIGHT)?1:0);}

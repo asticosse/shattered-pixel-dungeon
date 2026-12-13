@@ -6,9 +6,9 @@ public final class GuardianTalents {
     public enum Node {
         RESOLVE(1,2,0,0,"Résolution","+2 PV maximum"),
         ARMOR(2,3,1,0,"Armure","+1 réduction des dégâts d'attaque"),
-        REPAIR(4,3,2,0,"Réparateur","+2 PV par réparation du pylône"),
-        GUARD(8,4,4,0,"Sentinelle","À 2 cases du pylône : -1 dégât subi par celui-ci, minimum 1"),
-        BULWARK(16,6,8,128,"Rempart","À 2 cases du pylône : -1 dégât supplémentaire, minimum 1"),
+        REPAIR(4,3,2,0,"Robustesse","+2 PV maximum au départ"),
+        GUARD(8,4,4,0,"Sentinelle","+1 au score de base d’esquive"),
+        BULWARK(16,6,8,128,"Rempart","+2 supplémentaires au score de base d’esquive"),
         VITALITY(32,3,2,0,"Vitalité","+3 PV maximum"),
         RESILIENCE(64,4,32,0,"Résilience","Sous la moitié des PV : -1 dégât d'attaque supplémentaire"),
         SURVIVOR(128,6,64,16,"Survivant","Sous la moitié des PV : -2 dégâts d'attaque supplémentaires");
@@ -32,6 +32,8 @@ public final class GuardianTalents {
         if(!valid(mask))throw new IllegalArgumentException("invalid guardian mask");
         int total=0;for(Node n:Node.values())if(has(mask,n))total+=n.cost;return total;
     }
+    public static int combatHealth(int mask){return health(mask)+(has(mask,Node.REPAIR)?2:0);}
+    public static int combatEvasion(int mask){return (has(mask,Node.GUARD)?1:0)+(has(mask,Node.BULWARK)?2:0);}
     public static int health(int mask){return (has(mask,Node.RESOLVE)?2:0)+(has(mask,Node.VITALITY)?3:0);}
     public static int repair(int mask,int base){return base+(has(mask,Node.REPAIR)?2:0);}
     public static int relayDamage(int mask,int damage,boolean near){

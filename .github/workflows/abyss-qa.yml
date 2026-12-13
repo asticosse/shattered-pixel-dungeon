@@ -1,0 +1,27 @@
+name: Abyss - contrôles sans publication
+on:
+  push:
+    branches: ['abyss/develop']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[qa only]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Tests Java isolés
+        run: |
+          set -euo pipefail
+          for script in docs/abyss/qa/check-*.sh; do
+            echo "=== $script ==="
+            bash "$script"
+          done

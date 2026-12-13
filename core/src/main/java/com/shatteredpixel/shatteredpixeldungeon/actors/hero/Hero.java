@@ -603,9 +603,9 @@ public class Hero extends Char {
 		}
 		
 		if (!RingOfForce.fightingUnarmed(this)) {
-			return Math.max(1, Math.round((attackSkill+ScoutTalents.accuracy(abyssScout)+defenseAccuracy) * accuracy * wep.accuracyFactor( this, target )));
+			return Math.max(1, Math.round((attackSkill+ScoutTalents.accuracy(abyssScout)+BastionTalents.combatAccuracy(abyssBastion)+defenseAccuracy) * accuracy * wep.accuracyFactor( this, target )));
 		} else {
-			return Math.max(1, Math.round((attackSkill+ScoutTalents.accuracy(abyssScout)+defenseAccuracy) * accuracy));
+			return Math.max(1, Math.round((attackSkill+ScoutTalents.accuracy(abyssScout)+BastionTalents.combatAccuracy(abyssBastion)+defenseAccuracy) * accuracy));
 		}
 	}
 	
@@ -623,7 +623,7 @@ public class Hero extends Char {
 			return INFINITE_EVASION;
 		}
 		
-		float evasion = defenseSkill+ScoutTalents.evasion(abyssScout)+com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ClassDefenseTalents.evasion(this,enemy);
+		float evasion = defenseSkill+ScoutTalents.evasion(abyssScout)+BastionTalents.combatEvasion(abyssBastion)+GuardianTalents.combatEvasion(abyssGuardian)+com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ClassDefenseTalents.evasion(this,enemy);
 		
 		evasion *= RingOfEvasion.evasionMultiplier( this );
 
@@ -747,7 +747,7 @@ public class Hero extends Char {
 		}
 
 		if (dmg < 0) dmg = 0;
-		return PactRules.damage(abyssPact,dmg+BastionTalents.heroDamage(abyssBastion));
+		return PactRules.damage(abyssPact,dmg+BastionTalents.combatDamage(abyssBastion));
 	}
 
 	//damage rolls that come from the hero can have their RNG influenced by clover

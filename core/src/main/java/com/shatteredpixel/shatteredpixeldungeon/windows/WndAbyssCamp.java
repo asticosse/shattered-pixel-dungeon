@@ -53,7 +53,7 @@ public class WndAbyssCamp extends Window {
     }
     private static String effect(CampState.Building b,int level){
         switch(b){
-            case WORKSHOP:return "+"+level+" matériau(x) par relais";
+            case WORKSHOP:return "+"+level+" piège(s) identifié(s) au départ (perforant, puis givre)";
             case SANCTUARY:return "+"+(2*level)+" PV maximum";
             default:return "+"+(40*level)+" pièces d'or au départ";
         }
