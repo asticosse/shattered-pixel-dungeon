@@ -22,3 +22,10 @@ tasks.register('generateAbyssArt', Exec) {
         commandLine javaExe.absolutePath, '-Djava.awt.headless=true', abyssArtGenerator.absolutePath, abyssArtSource.absolutePath, abyssArtOutput.get().asFile.absolutePath
     }
 }
+
+/* Runs real Java engine objects and production bundle serialization, no APK or GL. */
+tasks.register('abyssIntegrationCheck', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.shatteredpixel.shatteredpixeldungeon.abyss.AbyssIntegrationCheck'
+}
