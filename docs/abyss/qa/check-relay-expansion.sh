@@ -25,7 +25,7 @@ java -cp "$out" TowerArtTest
 
 java -cp "$out" ActorArtTest
 
-javac --release 11 -d "$out" "$root/docs/abyss/art/AbyssArt.java" "$root/docs/abyss/qa/AbyssArtTest.java" "$root/docs/abyss/qa/TrapInventoryArtTest.java" "$root/docs/abyss/qa/OriginalSpriteArtTest.java" "$root/docs/abyss/qa/EngravedHeroesTest.java" "$root/docs/abyss/qa/ForgedHeroArtTest.java" "$root/docs/abyss/qa/FallenPaletteTest.java"
+javac --release 11 -d "$out" "$root/docs/abyss/art/AbyssArt.java" "$root/docs/abyss/qa/AbyssArtTest.java" "$root/docs/abyss/qa/TrapInventoryArtTest.java" "$root/docs/abyss/qa/OriginalSpriteArtTest.java" "$root/docs/abyss/qa/EngravedHeroesTest.java" "$root/docs/abyss/qa/ForgedHeroArtTest.java" "$root/docs/abyss/qa/FallenPaletteTest.java" "$root/docs/abyss/qa/CreatureArtTest.java"
 java -Djava.awt.headless=true -cp "$out" AbyssArtTest
 java -Djava.awt.headless=true -cp "$out" TrapInventoryArtTest "$root/core/src/main/assets"
 
@@ -33,5 +33,6 @@ java -Djava.awt.headless=true -cp "$out" OriginalSpriteArtTest "$root/core/src/m
 java -Djava.awt.headless=true -cp "$out" EngravedHeroesTest "$root/core/src/main/assets/abyss_source"
 java -Djava.awt.headless=true -cp "$out" ForgedHeroArtTest
 java -Djava.awt.headless=true -cp "$out" FallenPaletteTest "$root/core/src/main/assets/abyss_source"
+java -Djava.awt.headless=true -cp "$out" CreatureArtTest "$root/core/src/main/assets"
 javac --release 11 -d "$out" "$root/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/abyss/art/AmbientRules.java" "$root/docs/abyss/qa/AmbientRulesTest.java"
 java -cp "$out" AmbientRulesTest
