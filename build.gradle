@@ -20,8 +20,8 @@ allprojects {
         appPackageName = 'fr.abyssguardians.game'
 
         // Preserve the upstream compatibility floor (v4.0.3 = 932).
-        appVersionCode = 967
-        appVersionName = '0.1.0-alpha.30'
+        appVersionCode = 968
+        appVersionName = '0.1.0-alpha.31'
 
         appJavaCompatibility = JavaVersion.VERSION_11
 
