@@ -616,7 +616,7 @@ final class CreatureArt {
         for(int k=0;k<4;k++)a.line(bone,2,24,21+k*3,29,23+k*3,37,23+k*3,41,20+k*3);
         a.poly(bone,26,34,39,34,40,39,34,42,25,39);
         a.line(bone,5,23,21,15,30,18,39);
-        int hx=f>=14?48+(f-14)*3:44,hy=f==14?14:f==15?27:36;
+        int hx=f>=14?48+(f-14)*3:44,hy=f==14?23:f==15?27:36;
         a.line(INK,7,40,22,43,28,hx,hy);a.line(bone,4,40,22,43,28,hx,hy);
         a.line(INK,5,hx,hy,hx-6,hy-19);a.line(iron,3,hx,hy,hx-6,hy-19);a.line(0xa6b8bf,1,hx-1,hy-4,hx-6,hy-19);
         a.oval(bone,23,4+bob,21,18);a.poly(bone,28,17+bob,40,16+bob,38,23+bob,30,23+bob);
@@ -639,7 +639,7 @@ final class CreatureArt {
         a.dot(0xddbc90,33,12+bob,2);
         a.line(leather,6,22,23,15,32,19,39);
         a.oval(0x8c785f,12,35,13,14);a.line(0xc3ac83,1,16,37,22,37);
-        int hx=f==10?44:f==11?55:46,hy=f==10?14:f==11?28:37;
+        int hx=f==10?44:f==11?53:f==12?49:46,hy=f==10?14:f==11?28:f==12?42:37;
         a.line(INK,7,39,24,42,30,hx,hy);a.line(skin,4,39,24,42,30,hx,hy);
         a.line(0xb7b8b2,3,hx,hy,Math.min(61,hx+8),Math.max(3,hy-12));
         if(v==1)a.line(0xbfb5aa,1,22,6,31,5,37,10);

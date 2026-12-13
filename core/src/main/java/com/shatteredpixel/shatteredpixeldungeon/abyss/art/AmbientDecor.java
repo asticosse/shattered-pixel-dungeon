@@ -55,14 +55,14 @@ public final class AmbientDecor extends Group {
             boolean primary=eligible(s.cell);
             float k=AmbientRules.intensity(s.cell,elapsed,primary);
             float radius=AmbientRules.radius(depth,primary);
-            s.halo.radius(radius+(k-(primary?.73f:.40f))*8);
+            s.halo.radius(radius+(k-(primary?.13f:.052f))*2);
             s.halo.point(p.x,p.y+(primary&&depth>=6&&depth<=15?1:0));
             s.halo.alpha(k);
             for(int i=0;i<s.motes.length;i++){
-                float phase=(AmbientRules.phase(s.cell,i+1)+elapsed*(.19f+i*.045f))%1f;
-                float drift=(float)Math.sin(phase*Math.PI*2+AmbientRules.phase(s.cell,i+2)*6.28)*5;
-                ColorBlock b=s.motes[i];b.x=p.x+drift+(i-2)*1.8f;b.y=p.y+5-phase*16;
-                b.alpha((float)Math.sin(phase*Math.PI)*(primary?1f:.82f));
+                float phase=(AmbientRules.phase(s.cell,i+1)+elapsed*.10f)%1f;
+                float drift=(float)Math.sin(phase*Math.PI*2+AmbientRules.phase(s.cell,i+2)*6.28)*2;
+                ColorBlock b=s.motes[i];b.x=p.x+drift;b.y=p.y+3-phase*6;
+                b.alpha(AmbientRules.moteAlpha(phase,primary));
             }
         }
         super.update();
@@ -72,8 +72,8 @@ public final class AmbientDecor extends Group {
         final Halo halo;
         final ColorBlock[] motes=new ColorBlock[AmbientRules.MOTES_PER_SOURCE];
         Source(int color,int moteColor){
-            visible=false;halo=new Halo(23,color,.73f);add(halo);
-            for(int i=0;i<motes.length;i++){float size=i==1?2.2f:i==3?1.8f:1.4f;motes[i]=new ColorBlock(size,size,0xff000000|moteColor);add(motes[i]);}
+            visible=false;halo=new Halo(10,color,.13f);add(halo);
+            for(int i=0;i<motes.length;i++){float size=AmbientRules.MOTE_SIZE;motes[i]=new ColorBlock(size,size,0xff000000|moteColor);add(motes[i]);}
         }
         @Override public synchronized void draw(){
             // Light adds to scene instead of washing it out with a translucent color.

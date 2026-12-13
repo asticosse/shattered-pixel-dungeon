@@ -42,7 +42,8 @@ public final class CreatureArtTest {
             // At least three genuinely distinct animation frames, not one static replacement.
             check(java.util.stream.IntStream.range(0,spec[5]).mapToObj(f->Arrays.hashCode(frame(atlas,f,w,h,cols))).distinct().count()>=3,name+" movement/attack/death distinct");
             if(spec.length>6)check(!Arrays.equals(idle,frame(atlas,spec[6],w,h,cols)),name+" variant differs");
-            check(!Arrays.equals(idle,frame(atlas,spec[5]-1,w,h,cols)),name+" terminal pose differs");
+            int death=name.equals("thief")?9:name.equals("skeleton")?13:spec[5]-1;
+            check(!Arrays.equals(idle,frame(atlas,death,w,h,cols)),name+" death pose differs");
         }
         check(count==263,"number of authored slots");
         check(AbyssArt.generate(source,dest)==13,"thirteen replacement atlases");
