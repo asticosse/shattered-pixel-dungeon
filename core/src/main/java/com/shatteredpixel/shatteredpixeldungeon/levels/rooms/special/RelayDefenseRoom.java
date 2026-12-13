@@ -39,10 +39,14 @@ public class RelayDefenseRoom extends SpecialRoom {
         Painter.set(level, b, Terrain.PEDESTAL);
         Painter.set(level,level.pointToCell(new Point(left+1,bottom-1)),Terrain.PEDESTAL);
         Painter.set(level,level.pointToCell(new Point(right-1,bottom-1)),Terrain.PEDESTAL);
-        level.abyssRelay = new WaveState();
+        level.abyssRelay = WaveState.arena();
         RelayLever lever = new RelayLever();
         lever.pos = relay;
-        lever.configure(a, b, rewardAnchor);
+        lever.configure(a,b,rewardAnchor);
+        Room.Door door=entrance();
+        int outsideX=door.x+(door.x==left?-1:door.x==right?1:0);
+        int outsideY=door.y+(door.y==top?-1:door.y==bottom?1:0);
+        lever.configureArena(level.pointToCell(door),level.pointToCell(new Point(outsideX,outsideY)));
         level.mobs.add(lever);
     }
 }

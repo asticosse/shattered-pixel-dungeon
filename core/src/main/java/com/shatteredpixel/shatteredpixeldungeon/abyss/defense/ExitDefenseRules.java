@@ -17,6 +17,6 @@ public final class ExitDefenseRules {
         return state != null && state.intact() && state.phase() == WaveState.Phase.PREPARATION && state.wave() == 0;
     }
     public static boolean autoNext(WaveState state) {
-        return state != null && state.intact() && state.phase() == WaveState.Phase.PREPARATION && state.wave() > 0;
+        return state != null && !state.isArena() && state.intact() && state.phase() == WaveState.Phase.PREPARATION && state.wave() > 0;
     }
 }

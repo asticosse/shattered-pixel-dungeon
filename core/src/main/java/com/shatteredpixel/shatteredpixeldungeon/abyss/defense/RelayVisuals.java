@@ -41,7 +41,7 @@ public final class RelayVisuals extends Group {
             block(c,1,1,3,1,0xffd98b72);block(c,1,1,1,3,0xffd98b72);
             block(c,12,14,3,1,0xffd98b72);block(c,14,12,1,3,0xffd98b72);
         }
-        if(visibleCell(lever.pos)){
+        if(!s.isArena()&&visibleCell(lever.pos)){
             int hp=s.relayHp(),color=hp>15?0xff7dd9c2:hp>0?0xffffa961:0xff9a716e;
             block(lever.pos,1,13,14,3,0xff20242c);
             if(hp>0)block(lever.pos,2,14,Math.max(1,12*hp/WaveState.MAX_HP),1,color);

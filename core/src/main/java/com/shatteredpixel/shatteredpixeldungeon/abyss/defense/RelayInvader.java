@@ -70,9 +70,9 @@ public class RelayInvader extends Mob {
         @Override public String description(){return "Réduit de 2 les dégâts des balistes sur les autres assaillants à une case (minimum 1).";}
     }
     @Override public String name() { return "Assaillant du relais"; }
-    @Override public String description() { return "Cherche à détruire le relais et attaque le héros à proximité."; }
+    @Override public String description() { return Dungeon.level!=null&&Dungeon.level.abyssRelay!=null&&Dungeon.level.abyssRelay.isArena()?"Assaillant de l’arène : traque le héros.":"Cherche à détruire le relais et attaque le héros à proximité."; }
     public boolean charging(){return false;}
-    public boolean intendsHero(){WaveState wave=Dungeon.level.abyssRelay;return wave!=null&&!wave.intact()||Dungeon.hero!=null&&Dungeon.hero.isAlive()&&Dungeon.hero.invisible<=0&&Dungeon.level.adjacent(pos,Dungeon.hero.pos);}
+    public boolean intendsHero(){WaveState wave=Dungeon.level.abyssRelay;return wave!=null&&(wave.isArena()||!wave.intact())||Dungeon.hero!=null&&Dungeon.hero.isAlive()&&Dungeon.hero.invisible<=0&&Dungeon.level.adjacent(pos,Dungeon.hero.pos);}
     public String tacticalIntent(){
         WaveState wave=Dungeon.level.abyssRelay;
         boolean heroTarget=intendsHero();
@@ -92,7 +92,7 @@ public class RelayInvader extends Mob {
 
     @Override protected Char chooseEnemy() {
         WaveState wave=Dungeon.level.abyssRelay;
-        if(wave!=null&&!wave.intact()&&Dungeon.hero!=null&&Dungeon.hero.isAlive()){
+        if(wave!=null&&(wave.isArena()||!wave.intact())&&Dungeon.hero!=null&&Dungeon.hero.isAlive()){
             target=Dungeon.hero.pos;state=HUNTING;return Dungeon.hero;
         }
         if (Dungeon.hero != null && Dungeon.hero.isAlive() && Dungeon.hero.invisible <= 0
@@ -115,7 +115,10 @@ public class RelayInvader extends Mob {
     @Override public void destroy() {
         WaveState s = Dungeon.level.abyssRelay;
         boolean victory = false;
-        if (s != null && s.removeEnemy(id())) victory = s.phase() == WaveState.Phase.VICTORY;
+        if (s != null && s.removeEnemy(id())) {
+            victory = s.phase() == WaveState.Phase.VICTORY;
+            if(s.isArena()&&s.phase()==WaveState.Phase.CHOICE)GLog.i("Vague terminée. Revenez à l’autel pour choisir votre récompense ou continuer.");
+        }
         // Relay waves are not a source of normal monster kills, badges or Monk energy.
         alignment = Alignment.NEUTRAL;
         super.destroy();

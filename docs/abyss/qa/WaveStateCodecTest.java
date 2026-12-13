@@ -38,7 +38,7 @@ public final class WaveStateCodecTest {
         WaveState lost = new WaveState(); lost.startWave(); lost.tick(); lost.spawn(8); lost.damageRelay(30);
         lost = roundTrip(lost, "defeat");
         check(lost.activeCount() == 0 && lost.pending()==0 && !lost.claimReward(), "defeat terminal and empty");
-        invalid(null); invalid(""); invalid("4|PREPARATION|0|30|0|0|0|");
+        invalid(null); invalid(""); invalid("5|PREPARATION|0|30|0|0|0|");
         invalid("3|DEFEAT|1|0|1|0|0|");
         invalid("3|ACTIVE|1|0|1|0|0|");
         check(WaveStateCodec.decode("1|DEFEAT|1|0|2|0|0|8").phase()==WaveState.Phase.DEFEAT,"legacy defeat migrated");

@@ -715,7 +715,7 @@ public abstract class RegularLevel extends Level {
 
 	private void abyssDropResources() {
 		if (Dungeon.daily || Dungeon.dailyReplay || Dungeon.branch != 0) return;
-		if (abyssRelay != null) {
+		if (abyssRelay != null && !abyssRelay.isArena()) {
 			for (int amount=1; amount<=2; amount++) {
 				int cell=abyssResourceCell();
 				if (cell>=0) drop(new com.shatteredpixel.shatteredpixeldungeon.abyss.defense.DefenseMaterial(amount),cell);

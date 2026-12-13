@@ -2222,6 +2222,7 @@ public class Hero extends Char {
 
 	@Override
 	public void die( Object cause ) {
+		if(com.shatteredpixel.shatteredpixeldungeon.abyss.defense.RelayLever.rescueArena(this))return;
 		
 		curAction = null;
 
