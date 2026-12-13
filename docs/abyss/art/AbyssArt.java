@@ -1,5 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import java.awt.image.BufferedImage;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.RadialGradientPaint;
+import java.awt.Color;
+import java.awt.BasicStroke;
+import java.awt.GradientPaint;
+import java.awt.geom.Path2D;
 import java.nio.file.*;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -107,6 +114,7 @@ public final class AbyssArt {
             else if(creature)result=CreatureArt.render(rel,img);
             else if(environment){
                 result=RegionalTerrainArt.render(rel,img);
+                if(!RegionalTerrainArt.water(rel))EnvironmentDetailArt.install(rel,result);
                 if(RegionalTerrainArt.special(rel))FieldRelicArt.mining(rel,result);
             }
             else if(ArchitectureArt.featureAtlas(rel)){
@@ -131,7 +139,7 @@ public final class AbyssArt {
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
             ForgedHeroArt.install(dest);
             manifest.add("sprites/abyss_artificer.png\tbespoke_pixel_raster");
-            manifest.add("splashes/abyss_artificer.png\tbespoke_sprite_portrait");
+            manifest.add("splashes/abyss_artificer.png\tbespoke_centered_portrait");
             manifest.add("interfaces/abyss_forge_icons.png\tbespoke_pixel_raster");
             originals+=2;count+=2;
         }
@@ -378,19 +386,7 @@ final class ForgedHeroArt {
         }
         return out;
     }
-    static BufferedImage portrait(){
-        BufferedImage out=new BufferedImage(800,450,BufferedImage.TYPE_INT_RGB);
-        for(int y=0;y<450;y++)for(int x=0;x<800;x++){
-            int d=(int)Math.sqrt((x-470)*(x-470)+(y-230)*(y-230));
-            int l=Math.max(16,49-d/13);
-            if((x+y)%19==0)l-=3;
-            out.setRGB(x,y,0xff000000|l<<16|(l+2)<<8|(l+5));
-        }
-        java.awt.Graphics2D g=out.createGraphics();
-        g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,java.awt.RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-        g.drawImage(frame(0,5),340,27,336,420,null);g.dispose();
-        return out;
-    }
+    static BufferedImage portrait(){return ArtificerPortrait.render();}
     static void install(Path dest)throws IOException{
         Path base=dest.resolve("sprites/abyss_artificer.png"),hd=dest.resolve("abyss_hd/sprites/abyss_artificer.png.png"),portrait=dest.resolve("splashes/abyss_artificer.png");
         Files.createDirectories(base.getParent());Files.createDirectories(hd.getParent());Files.createDirectories(portrait.getParent());
@@ -3095,5 +3091,130 @@ final class StatueArt {
   int ax=f==8?46:f==9?53:f==10?53:47,ay=f==8?22:f==9?30:f==10?44:39+step/3;
   a.line(INK,8,42,31,ax,ay);a.line(STONE,5,42,31,ax,ay);a.line(INK,8,20,31,12,42-step/2);a.line(STONE,5,20,31,12,42-step/2);
   a.line(INK,5,ax-3,ay+10,ax,ay-12);a.line(h,2.4f,ax-3,ay+10,ax,ay-12);a.poly(c,ax-5,ay-4,ax+5,ay-3,ax+4,ay,ax-5,ay);a.poly(h,ax-2,ay-12,ax,ay-18,ax+2,ay-12,ax,ay-7);
+ }
+}
+
+/** Independent selection art, composed inside the narrow mobile crop. */
+final class ArtificerPortrait {
+ static BufferedImage render(){
+  BufferedImage im=new BufferedImage(800,450,BufferedImage.TYPE_INT_RGB);
+  Graphics2D g=im.createGraphics();
+  g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+  g.setPaint(new RadialGradientPaint(400,200,395,new float[]{0,.5f,1},new Color[]{new Color(59,60,62),new Color(33,34,36),new Color(16,17,19)}));g.fillRect(0,0,800,450);
+  g.setColor(new Color(70,70,70,32));g.setStroke(new BasicStroke(1));
+  for(int i=0;i<5;i++)g.drawOval(400-88-i*9,205-145-i*9,176+i*18,290+i*18);
+  g.translate(310,27);
+  g.setColor(new Color(9,10,12,100));g.fillOval(7,347,163,27);
+  // Long coat, articulated boots and leather apron.
+  plate(g,0x554240,0x27242b,34,102,65,84,110,88,139,112,150,275,139,335,104,311,86,280,52,327,27,340,36,241);
+  plate(g,0x776b59,0x35312d,53,229,83,225,85,284,72,329,75,351,52,357,39,350,49,323,50,279);
+  plate(g,0x716457,0x332c2c,96,226,125,231,124,286,136,331,145,346,133,355,111,351,109,327,99,286);
+  plate(g,0x7d8a8b,0x28353c,48,314,72,310,73,333,78,349,69,355,40,354,39,347,49,339);
+  plate(g,0x819091,0x2d3940,112,312,134,316,137,337,149,348,143,356,113,354,107,345,112,332);
+  plate(g,0x6a5650,0x33282a,61,169,117,166,124,232,115,288,93,307,58,286,53,234);
+  plate(g,0x997655,0x4c3730,67,178,109,176,112,218,101,271,91,288,69,272,60,224);
+  line(g,0xb7956f,1.4f,68,186,63,224,72,270,91,285,100,266,108,218,106,183);
+  for(int i=0;i<5;i++)line(g,0x5d4838,1,69+i*6,205,70+i*6,253);
+  // Torso, overlapping plates and chest harness.
+  plate(g,0x8a9b9b,0x333e47,46,99,67,85,110,86,132,103,127,148,114,172,89,181,64,172,48,148);
+  plate(g,0x76888b,0x40525a,53,105,73,95,88,107,83,133,66,143,51,134);
+  plate(g,0xa1adab,0x35434a,91,108,106,96,124,105,126,133,110,145,94,134);
+  plate(g,0x6c8081,0x2c363d,67,147,89,139,112,148,113,164,89,175,65,165);
+  line(g,0xb3b6a6,1.5f,52,109,72,99,83,108);line(g,0xc0c4ba,1.6f,95,108,107,99,121,108);
+  plate(g,0x94714b,0x553b2b,58,99,69,95,114,161,110,172,100,170);
+  plate(g,0xb08a58,0x4f3f32,56,173,118,173,121,186,55,187);
+  plate(g,0xcbb080,0x695335,81,170,98,170,101,185,80,188);plate(g,0x30333a,0x25282c,85,174,94,174,96,181,85,183);
+  // Left pauldron and raised gauntlet holding a forged hammer.
+  plate(g,0x859799,0x333d46,32,104,45,91,65,95,67,115,51,135,32,132,23,120);
+  plate(g,0x63544a,0x342d2f,30,133,49,130,48,158,35,180,21,169,20,151);
+  plate(g,0x879a9b,0x31444c,20,153,37,156,35,176,26,184,15,178,12,166);
+  line(g,0xb6bbb2,2,28,107,46,99,59,103);line(g,0xb4bbb0,1.2f,19,159,31,162,28,174);
+  plate(g,0x7c5e40,0x453526,14,169,20,166,28,235,23,240);
+  plate(g,0x9fadb0,0x3c474e,5,143,9,130,37,126,43,136,41,151,12,157);
+  plate(g,0xc7b68a,0x7a6648,8,133,15,130,39,129,42,136,15,141,7,141);
+  line(g,0xd1d4c6,1.2f,12,144,36,140);line(g,0x2b3136,1.5f,17,143,18,151);
+  // Right shoulder and equipment satchel.
+  plate(g,0x9daaaa,0x3f4a50,117,97,135,92,151,107,154,124,141,136,124,128);
+  plate(g,0x716154,0x363032,137,132,153,129,159,161,151,180,138,178,139,156);
+  plate(g,0x9aabab,0x384950,139,156,157,154,163,166,157,183,146,187,136,178);
+  plate(g,0x886548,0x3b302b,127,181,148,180,157,190,154,220,139,230,121,219,121,196);
+  plate(g,0xaa8459,0x5a4130,122,186,146,183,153,192,146,202,123,199);
+  line(g,0xbda577,1.3f,129,203,127,216,139,224,150,217);
+  // Hood, respirator, distinct copper-and-glass lenses.
+  plate(g,0x584b42,0x2f2c30,56,80,51,55,59,34,75,19,103,19,121,34,128,56,121,80,112,94,68,94);
+  plate(g,0x967555,0x504139,58,54,65,37,79,27,99,27,113,38,120,56,113,71,63,71);
+  plate(g,0xa08c74,0x635343,65,46,80,34,99,33,111,47,114,57,65,58);
+  plate(g,0x3c4b50,0x252930,61,59,72,53,107,53,118,61,114,75,103,91,77,91,64,76);
+  plate(g,0x939fa1,0x40545b,68,71,81,66,99,66,110,72,108,85,96,92,81,91,70,83);
+  plate(g,0xb59769,0x574836,62,54,82,52,87,59,83,67,64,67,59,61);
+  plate(g,0xb59769,0x574836,95,52,115,54,120,61,115,67,96,67,91,60);
+  plate(g,0x95c1bd,0x35565e,65,56,79,55,83,59,79,64,66,64,63,60);
+  plate(g,0x95c1bd,0x35565e,99,55,113,56,116,60,113,64,99,64,96,59);
+  line(g,0xcee0d4,1,67,57,78,57);line(g,0xcee0d4,1,101,57,112,57);
+  plate(g,0x9faba6,0x40535a,85,67,94,67,99,78,95,87,85,87,80,79);
+  for(int i=0;i<3;i++){line(g,0x293941,1.5f,84,75+i*3,96,75+i*3);}
+  line(g,0xa4a8a0,1.5f,72,76,73,84,80,88);line(g,0xa4a8a0,1.5f,107,75,105,84,98,88);
+  // Rivets and engraved lines are native resolution rather than enlarged pixels.
+  for(int[] p:new int[][]{{40,107},{55,112},{132,104},{143,115},{64,152},{114,152},{62,181},{113,181},{130,190},{145,190},{70,34},{108,34},{74,83},{104,83},{47,342},{133,343}}){g.setColor(new Color(0x282b2e));g.fillOval(p[0]-2,p[1]-2,5,5);g.setColor(new Color(0xb7b29d));g.fillOval(p[0]-1,p[1]-1,2,2);}
+  g.dispose();return im;
+ }
+ private static void plate(Graphics2D g,int top,int bottom,int... p){
+  Path2D q=new Path2D.Double();q.moveTo(p[0],p[1]);int lo=p[1],hi=p[1];for(int i=2;i<p.length;i+=2){q.lineTo(p[i],p[i+1]);lo=Math.min(lo,p[i+1]);hi=Math.max(hi,p[i+1]);}q.closePath();
+  g.setPaint(new GradientPaint(0,lo,new Color(top),0,Math.max(lo+1,hi),new Color(bottom)));g.fill(q);g.setColor(new Color(0x1b2026));g.setStroke(new BasicStroke(1.5f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(q);
+ }
+ private static void line(Graphics2D g,int c,float w,int... p){Path2D q=new Path2D.Double();q.moveTo(p[0],p[1]);for(int i=2;i<p.length;i+=2)q.lineTo(p[i],p[i+1]);g.setColor(new Color(c));g.setStroke(new BasicStroke(w,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(q);}
+}
+
+/** Refine old shoreline silhouettes and sewer props without moving atlas addresses. */
+final class EnvironmentDetailArt {
+ static void install(String path,BufferedImage out){
+  if(!path.startsWith("environment/tiles_")||!path.endsWith(".png")||out.getWidth()!=1024||out.getHeight()!=1024)throw new IllegalArgumentException(path);
+  for(int tile=32;tile<=47;tile++)shore(out,tile);
+  if(path.equals("environment/tiles_sewers.png"))for(int tile:new int[]{4,10,65,121,233,49,53,84,85,86,87,100,101,102,103})prop(out,tile);
+ }
+ private static int clamp(int x){return Math.max(0,Math.min(255,x));}
+ private static int blend(int a,int b,int w){return (a*(100-w)+b*w)/100;}
+ private static int sample(int c,int shift){return c>>shift&255;}
+ private static int rgb(int color,int amount){return clamp(sample(color,16)+amount)<<16|clamp(sample(color,8)+amount)<<8|clamp(sample(color,0)+amount);}
+ private static int mixed(int old,int target,int weight){return old&0xff000000|blend(sample(old,16),sample(target,16),weight)<<16|blend(sample(old,8),sample(target,8),weight)<<8|blend(sample(old,0),sample(target,0),weight);}
+ private static int noise(int x,int y,int t){int v=(x*374761393+y*668265263+t*1274126177);v=(v^(v>>>13))*1274126177;return (v^(v>>>16))&255;}
+ private static void shore(BufferedImage out,int tile){
+  int x0=tile%16*64,y0=tile/16*64;int[] p=out.getRGB(x0,y0,64,64,null,0,64);
+  for(int y=4;y<60;y++)for(int x=4;x<60;x++){
+   double sx=(x+.5)/4-.5,sy=(y+.5)/4-.5;int ix=(int)Math.floor(sx),iy=(int)Math.floor(sy);double fx=sx-ix,fy=sy-iy;
+   int[] cs={p[(iy*4+2)*64+ix*4+2],p[(iy*4+2)*64+(ix+1)*4+2],p[((iy+1)*4+2)*64+ix*4+2],p[((iy+1)*4+2)*64+(ix+1)*4+2]};double[] ws={(1-fx)*(1-fy),fx*(1-fy),(1-fx)*fy,fx*fy};
+   int min=255,max=0;double a=0,r=0,g=0,b=0;for(int i=0;i<4;i++){int alpha=cs[i]>>>24;min=Math.min(min,alpha);max=Math.max(max,alpha);double w=ws[i]*alpha;a+=w;r+=w*sample(cs[i],16);g+=w*sample(cs[i],8);b+=w*sample(cs[i],0);}
+   if(min==max||a<=0)continue; // do not soften opaque stone or alter pure water
+   int old=p[y*64+x];int weight=Math.min(100,(Math.min(Math.min(x,63-x),Math.min(y,63-y))-3)*25);
+   int alpha=blend(old>>>24,(int)Math.round(a),weight);
+   int col=rgb(clamp((int)Math.round(r/a))<<16|clamp((int)Math.round(g/a))<<8|clamp((int)Math.round(b/a)),a>110&&a<245?3:0);
+   out.setRGB(x0+x,y0+y,alpha==0?0:alpha<<24|col);
+  }
+ }
+ private static void prop(BufferedImage out,int tile){
+  int x0=tile%16*64,y0=tile/16*64;int[] p=out.getRGB(x0,y0,64,64,null,0,64);
+  boolean floor=tile==4||tile==10,barrel=tile==65||tile==121||tile==233;
+  for(int y=2;y<62;y++)for(int x=2;x<62;x++){
+   int old=p[y*64+x];if((old>>>24)==0)continue;int r=sample(old,16),g=sample(old,8),b=sample(old,0),l=(r*54+g*183+b*19)/256;
+   int n=noise(x/2,y/2,tile)%7-3,col=old,weight=Math.min(100,(Math.min(Math.min(x,63-x),Math.min(y,63-y))-1)*25);
+   if(floor){
+    int row=y/16,u=Math.floorMod(x+(row%2)*32+(tile==10?16:0),64),v=y%16;
+    int grain=Math.floorMod(y+((x-32)*(x-32))/160,7);int relief=v==0?-24:v==1?12:v==15?-13:u<2?-15:grain==1?-6:grain==2?4:0;
+    col=rgb(0x65533b,relief+n+(row%3-1)*3);weight=weight*82/100;
+   }else if(barrel){
+    boolean wood=r>g+3&&g>b+3&&l>28;
+    if(wood){int stave=Math.floorMod(x+(y-32)*(y-32)/150,9);int cylinder=(24-Math.abs(x-30))/3;
+     col=rgb(0x967046,n+cylinder+(stave==0?-22:stave==1?12:0)+(l-110)/3);weight=weight*85/100;
+    }else if(l>12&&l<110){int rim=(y%17==0?16:y%17==1?8:0);col=rgb(0x41494b,rim+n+(l-65)/3);weight=weight*58/100;}
+    else continue;
+   }else{
+    // Sewage openings: retain the position of the existing aperture and wall joins,
+    // but give the stone ring its own fine concentric bevel and masonry texture.
+    if(l<35){col=rgb(0x182528,n+(l-16)/2);weight=weight*60/100;}
+    else if(l>104&&Math.abs(r-g)<26&&Math.abs(g-b)<26){int dx=x-32,dy=y-31;int ring=(int)Math.sqrt(dx*dx+dy*dy);col=rgb(0x88978d,n+(ring%7==0?10:ring%7==1?-5:0)+(l-145)/2+(dy<0?6:-4));weight=weight*75/100;}
+    else{col=rgb(0x52665d,n+(l-80)/2);weight=weight*34/100;}
+   }
+   out.setRGB(x0+x,y0+y,mixed(old,col,weight));
+  }
  }
 }

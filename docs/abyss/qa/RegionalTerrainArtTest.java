@@ -68,7 +68,9 @@ public final class RegionalTerrainArtTest {
         for(int r=0;r<5;r++)for(String f:new String[]{"tiles_"+names[r]+".png","water"+r+".png"}){
             String path="environment/"+f;
             check(manifest.contains(path+"\tregional_material_pass"),"accurate material manifest");
-            check(Arrays.equals(pixels(RegionalTerrainArt.render(path,ImageIO.read(assets.resolve(path).toFile()))),
+            BufferedImage expected=RegionalTerrainArt.render(path,ImageIO.read(assets.resolve(path).toFile()));
+            if(!RegionalTerrainArt.water(path))EnvironmentDetailArt.install(path,expected);
+            check(Arrays.equals(pixels(expected),
                 pixels(ImageIO.read(dest.resolve("abyss_hd").resolve(path+".png").toFile()))),"installed texture");
         }
         for(String mask:new String[]{"wall_blocking.png","visual_grid.png","occlusion_shadows.png"})
