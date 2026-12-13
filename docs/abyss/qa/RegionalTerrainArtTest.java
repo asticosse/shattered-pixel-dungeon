@@ -28,11 +28,12 @@ public final class RegionalTerrainArtTest {
             for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++){
                 int a=out.getRGB(x,y),b=prior.getRGB(x*prior.getWidth()/out.getWidth(),y*prior.getHeight()/out.getHeight());
                 check((a>>>24)==(b>>>24),"alpha invariant");
-                check(delta(a,b)<=(!water&&MasonryArt.owns(y/64*16+x/64)?86:24),"bounded visual contrast");
+                int slot=y/64*16+x/64;
+                check(delta(a,b)<=(!water&&ArchitectureArt.owns(path,slot)?100:!water&&MasonryArt.owns(slot)?86:24),"bounded visual contrast");
                 int tile=y/64*16+x/64;
                 boolean edge=water?Math.min(Math.min(x,out.getWidth()-1-x),Math.min(y,out.getHeight()-1-y))<=3:
                     Math.min(Math.min(x%64,63-x%64),Math.min(y%64,63-y%64))<=3;
-                if(edge||!water&&!RegionalTerrainArt.materialTile(tile))check(a==b,"stitches and protected tile unchanged");
+                if(edge||!water&&!RegionalTerrainArt.materialTile(tile)&&!ArchitectureArt.owns(path,tile))check(a==b,"stitches and protected tile unchanged");
                 if(a!=b){changed++;if(!water&&RegionalTerrainArt.plainFloor(tile))plain++;}
             }
             check(changed>30,"new material visible "+file);
@@ -55,9 +56,9 @@ public final class RegionalTerrainArtTest {
             int changed=0;
             for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++){
                 int a=out.getRGB(x,y),b=prior.getRGB(x*prior.getWidth()/out.getWidth(),y*prior.getHeight()/out.getHeight());
-                check((a>>>24)==(b>>>24)&&delta(a,b)<=86,"mining alpha and contrast");
+                check((a>>>24)==(b>>>24)&&delta(a,b)<=100,"mining alpha and contrast");
                 int tile=y/64*16+x/64;
-                if(!MasonryArt.owns(tile)||Math.min(Math.min(x%64,63-x%64),Math.min(y%64,63-y%64))<=3)check(a==b,"ore and transitions protected");
+                if(!MasonryArt.owns(tile)&&!ArchitectureArt.owns(path,tile)||Math.min(Math.min(x%64,63-x%64),Math.min(y%64,63-y%64))<=3)check(a==b,"ore and transitions protected");
                 if(a!=b)changed++;
             }
             check(changed>30,"mining floor relief");

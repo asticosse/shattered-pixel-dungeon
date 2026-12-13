@@ -23,6 +23,19 @@ public final class ArtReview{
             }
         }
         g.dispose();ImageIO.write(wall,"png",out.resolve("regional-masonry.png").toFile());
+        int[] props={16,17,18,19,20,50,56,57,58,59,64,65,66,72,73,112,113,114,115,128,129,224};
+        BufferedImage architecture=new BufferedImage(1024,7*310,BufferedImage.TYPE_INT_RGB);
+        g=architecture.createGraphics();g.setColor(new Color(26,29,35));g.fillRect(0,0,architecture.getWidth(),architecture.getHeight());g.setFont(new Font("SansSerif",Font.PLAIN,14));
+        for(int r=0;r<regions.length;r++){
+            String f="environment/tiles_"+regions[r]+".png";BufferedImage old=read(source.resolve(f)),img=read(gen.resolve(f+".png"));
+            g.setColor(Color.WHITE);g.drawString(regions[r]+"   original above / generated below",8,r*310+16);
+            for(int k=0;k<props.length;k++){int slot=props[k],sx=slot%16,sy=slot/16,dx=8+(k%11)*84,dy=r*310+24+(k/11)*140;
+                g.drawImage(old,dx,dy,dx+64,dy+64,sx*16,sy*16,sx*16+16,sy*16+16,null);
+                g.drawImage(img,dx,dy+68,dx+64,dy+132,sx*64,sy*64,sx*64+64,sy*64+64,null);
+            }
+        }
+        g.dispose();ImageIO.write(architecture,"png",out.resolve("regional-architecture.png").toFile());
+        for(String file:new String[]{"terrain_features.png","raised_terrain.png"})ImageIO.write(read(gen.resolve("environment/"+file+".png")),"png",out.resolve(file).toFile());
         ImageIO.write(read(gen.resolve("sprites/items.png.png")),"png",out.resolve("items-hd.png").toFile());
         ImageIO.write(read(gen.resolve("sprites/mimic.png.png")),"png",out.resolve("mimic-hd.png").toFile());
         Files.copy(gen.getParent().resolve("abyss-art-inventory.tsv"),out.resolve("inventory.tsv"),StandardCopyOption.REPLACE_EXISTING);

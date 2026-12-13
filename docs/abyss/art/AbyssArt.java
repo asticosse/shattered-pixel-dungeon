@@ -97,6 +97,7 @@ public final class AbyssArt {
                 result=EngravedWarriorArt.render(poses,img.getWidth(),img.getHeight(),hero);
             }else if(creature)result=CreatureArt.render(rel,img);
             else if(environment)result=RegionalTerrainArt.render(rel,img);
+            else if(ArchitectureArt.featureAtlas(rel))result=ArchitectureArt.features(rel,img);
             else if(rel.equals("sprites/mimic.png"))result=RelicInventoryArt.mimic(img);
             else result=transform(img,rel);
             if(rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512){
@@ -108,7 +109,7 @@ public final class AbyssArt {
             if(original) originals++;
             if(creature) creatureAtlases++;
             if(environment) environmentAtlases++;
-            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":creature?"bespoke_creature_frames":environment?"regional_material_pass":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -1508,7 +1509,9 @@ final class RegionalTerrainArt {
                 }else{
                     int tile=y/CELL*16+x/CELL,tx=x%CELL,ty=y%CELL;
                     int weight=edgeWeight(tx,ty,CELL,CELL);
-                    if(weight>0&&MasonryArt.owns(tile)&&(!special(path)||plainFloor(tile)||MasonryArt.plainWall(tile))){
+                    if(weight>0&&ArchitectureArt.owns(path,tile)){
+                        c=ArchitectureArt.pixel(r,tile,tx,ty,old,weight);
+                    }else if(weight>0&&MasonryArt.owns(tile)&&(!special(path)||plainFloor(tile)||MasonryArt.plainWall(tile))){
                         c=MasonryArt.pixel(r,tile,tx,ty,old,weight);
                     }else if(weight>0&&materialTile(tile)&&(!special(path)||plainFloor(tile))){
                         if(plainFloor(tile)&&means[tile]!=null){
@@ -2080,6 +2083,143 @@ final class RelicInventoryArt {
             for(int j=0;j<64;j++)for(int i=0;i<64;i++)out.setRGB(x+i,y+j,0);
             int dy=f<=2?4:0;
             out.setRGB(x,y+dy,64,im.getHeight(),im.getRGB(0,0,64,im.getHeight(),null,0,64),0,64);
+        }
+        return out;
+    }
+}
+
+/** New architectural material drawings on the original engine-owned silhouette.
+ * Floor/raised/overhang slots retain their exact alpha and stitching borders.
+ * Lock glyphs and crystal colors remain semantically distinct. */
+final class ArchitectureArt {
+    private static final int[][] P={
+        {0x3c4740,0x718078,0x4b3b32,0x775c44,0x86988b,0x637b50},
+        {0x504a42,0x9b8d77,0x523c30,0x826348,0xa6a198,0x70764a},
+        {0x343b45,0x79878c,0x414044,0x706057,0x8c9fa6,0x657969},
+        {0x45495b,0x8f8b96,0x46363a,0x74535a,0xa59c83,0x747f61},
+        {0x45323b,0x8e7069,0x50373b,0x79504c,0x9d8a82,0x93634f}
+    };
+    static boolean featureAtlas(String p){return p.equals("environment/terrain_features.png")||p.equals("environment/raised_terrain.png");}
+    static boolean stair(int t){return t==16||t==17||t==22;}
+    static boolean fountain(int t){return t>=18&&t<=20;}
+    static boolean door(int t){return t>=56&&t<=61||t>=112&&t<=116||t>=208&&t<=230;}
+    static boolean shelf(int t){return t==50||t==54||t>=92&&t<=95||t>=108&&t<=111||t>=176&&t<=191||t>=200&&t<=203;}
+    static boolean grass(int t){return t==2||t==8||t==66||t==67||t==69||t==70||t==122||t==123||t==125||t==126||t==234||t==235||t==237||t==238;}
+    static boolean prop(int t){return t==64||t==65||t>=72&&t<=75||t==120||t==121||t>=128&&t<=131||t==232||t==233||t>=240&&t<=243;}
+    static boolean owns(String path,int t){
+        return stair(t)||fountain(t)||door(t)||shelf(t)||grass(t)||prop(t)
+            ||t==88||t==89||t==90||t==91;
+    }
+    private static int ch(int c,int shift){return c>>shift&255;}
+    private static int lum(int c){return RegionalTerrainArt.luminance(c);}
+    private static int clamp(int x){return Math.max(0,Math.min(255,x));}
+    private static int shade(int c,int d){return 0xff000000|clamp(ch(c,16)+d)<<16|clamp(ch(c,8)+d)<<8|clamp(ch(c,0)+d);}
+    private static int blend(int old,int target,int weight,int cap){
+        int[] v=new int[3];int k=0;
+        for(int shift:new int[]{16,8,0}){
+            int c=ch(old,shift),n=ch(target,shift);
+            v[k++]=clamp(c+Math.max(-cap,Math.min(cap,(n-c)*weight/100)));
+        }
+        return old&0xff000000|v[0]<<16|v[1]<<8|v[2];
+    }
+    private static int grain(int x,int y,int r){return RegionalTerrainArt.noise(x,y,r)%9-4;}
+    // New perspective stone stair. The aperture and the direction of the steps
+    // are constructed geometrically, rather than sampled from the old stairs.
+    private static int stairPixel(int r,int t,int x,int y,int old){
+        int[] p=P[r];int n=grain(x,y,31+r);
+        int half=19+(y-8)/5;
+        int dx=Math.abs(x-32);
+        if(y<8||y>55||dx>half)return shade(MasonryArt.pixel(r,0,x,y,old,100),0);
+        if(dx>=half-4||y<13||y>=52)return shade(p[1],n+(dx>=half-2?-17:7));
+        if(t==17){
+            int d=(y-13)%9;
+            return shade(p[0],n-24+(y-13)/3+(d==0?25:d==1?10:d>=7?-15:0));
+        }else{
+            int d=(y-13)%9;
+            return shade(p[1],n-24+(52-y)/4+(d==0?19:d==1?7:d>=7?-25:0)+(t==22?7:0));
+        }
+    }
+    private static int fountainPixel(int r,int t,int x,int y,int old){
+        int[] p=P[r];int n=grain(x,y,r+17),dx=x-32,dy=y-33;
+        int d=dx*dx+dy*dy*2;
+        if(t==20){
+            if(Math.abs(dx)>23||y<11||y>53)return MasonryArt.pixel(r,0,x,y,old,100);
+            if(y>=47||y<16||Math.abs(dx)>=20)return shade(p[1],n+(y<16?12:-12));
+            if(Math.abs(dx)<=15&&y>20&&y<42){
+                int z=Math.abs(dx)+Math.abs(y-31);
+                return shade(p[0],n+(z==12||z==13?26:0));
+            }
+            return shade(p[0],n+9);
+        }
+        if(d>620)return MasonryArt.pixel(r,0,x,y,old,100);
+        if(d>395)return shade(p[1],n+(dy<0?17:-14)+(d>560?-10:0));
+        if(d>325)return shade(p[0],n-20);
+        int water=r==4?0x5e343c:r==2?0x345868:0x34594f;
+        int wave=(int)Math.round(4*Math.sin(x*.29+y*.6)+3*Math.cos(y*.43));
+        return t==19?shade(p[0],n-22):shade(water,n+wave+(dy<0?4:-5));
+    }
+    private static boolean chromatic(int c){
+        int r=ch(c,16),g=ch(c,8),b=ch(c,0);return Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b))>32;
+    }
+    private static int timber(int r,int x,int y,int old,boolean horizontal){
+        int[] p=P[r];int l=lum(old),n=grain(x,y,r+41),u=horizontal?y:x,v=horizontal?x:y;
+        int plank=Math.floorMod(u,13),curve=Math.floorMod(u+((v-20)*(v-20))/180,8);
+        int relief=plank<=1?-24:plank==2?12:plank==12?-9:curve==1?-8:curve==2?4:0;
+        if((v==13||v==14||v==46||v==47)&&plank>3&&plank<6)relief+=16;
+        return shade(p[3],n+relief+(l-110)/3);
+    }
+    static int pixel(int r,int t,int x,int y,int old,int weight){
+        if((old>>>24)!=255||weight==0)return old;
+        int l=lum(old),red=ch(old,16),green=ch(old,8),blue=ch(old,0),n=grain(x,y,r+19),target=old;
+        int[] p=P[r];
+        if(stair(t))target=stairPixel(r,t,x,y,old);
+        else if(fountain(t))target=fountainPixel(r,t,x,y,old);
+        else if(door(t)||shelf(t)){
+            // Keep dark apertures, bright locks, cyan crystals and book colors.
+            if(l<33||l>181||blue>red+20&&blue>green+8||green>red+20||red>green+42)return old;
+            boolean wood=red>=green+5&&green>=blue+3&&l>38;
+            if(wood)target=timber(r,x,y,old,shelf(t));
+            else if(chromatic(old))return old;
+            else{
+                int line=x%16==1||y%21==1?10:x%16==0||y%21==0?-12:0;
+                target=shade(p[4],n+line+(l-110)*2/3);
+            }
+        }else if(grass(t)){
+            if(green>red+5||green>blue+10||r==4&&red>blue+15){
+                int u=Math.floorMod(x+(64-y)/3,7),v=Math.floorMod(x-y/4,13);
+                target=shade(p[5],n+(u==1?15:u==0?-17:v==0?8:0)+(l-110)/2);
+            }else return old;
+        }else if(prop(t)){
+            if(l<28||l>190)return old;
+            if(red>=green+8&&green>=blue+4)target=timber(r,x,y,old,t==65||t==121||t==233);
+            else if(chromatic(old))return old;
+            else{
+                int bevel=(x+y/3)%23==0?-15:(x+y/3)%23==1?9:0;
+                int band=y%18==1?11:y%18==0?-10:0;
+                target=shade(p[1],n+bevel+band+(l-128)*2/3);
+            }
+        }else target=shade(p[0],n+(l-80)/2);
+        return blend(old,target,weight,stair(t)||fountain(t)?100:54);
+    }
+    static boolean featureOwns(String path,int tile){
+        if(path.equals("environment/raised_terrain.png"))return tile>=0&&tile<40&&(tile%8<=4);
+        // Trap shape/color rows 0..6 and plant-specific symbols row 7 untouched.
+        return tile>=128&&tile<208&&tile%16<=13||tile==208||tile==209;
+    }
+    static BufferedImage features(String path,BufferedImage src){
+        BufferedImage old=AbyssArt.transform(src,path),out=new BufferedImage(src.getWidth()*4,src.getHeight()*4,BufferedImage.TYPE_INT_ARGB);
+        int cols=src.getWidth()/16;
+        for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++){
+            int c=old.getRGB(x*old.getWidth()/out.getWidth(),y*old.getHeight()/out.getHeight());
+            int slot=y/64*cols+x/64,u=x%64,v=y%64;
+            if((c>>>24)==255&&featureOwns(path,slot)){
+                int r=path.equals("environment/raised_terrain.png")?Math.min(4,slot/8):slot>=208?4:Math.min(4,(slot-128)/16);
+                int type=path.equals("environment/raised_terrain.png")?(slot%8<4?66:112):
+                    slot>=208?64:slot%16<=5?66:slot%16==6?65:slot%16>=11?112:64;
+                int w=Math.max(0,Math.min(100,(Math.min(Math.min(u,63-u),Math.min(v,63-v))-3)*20));
+                c=pixel(r,type,u,v,c,w);
+            }
+            out.setRGB(x,y,c);
         }
         return out;
     }

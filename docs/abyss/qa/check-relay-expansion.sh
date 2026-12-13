@@ -25,7 +25,7 @@ java -cp "$out" TowerArtTest
 
 java -cp "$out" ActorArtTest
 
-javac --release 11 -d "$out" "$root/docs/abyss/art/AbyssArt.java" "$root/docs/abyss/qa/AbyssArtTest.java" "$root/docs/abyss/qa/TrapInventoryArtTest.java" "$root/docs/abyss/qa/OriginalSpriteArtTest.java" "$root/docs/abyss/qa/EngravedHeroesTest.java" "$root/docs/abyss/qa/ForgedHeroArtTest.java" "$root/docs/abyss/qa/FallenPaletteTest.java" "$root/docs/abyss/qa/CreatureArtTest.java" "$root/docs/abyss/qa/FallenArmorArtTest.java" "$root/docs/abyss/qa/EngravedArmorArtTest.java" "$root/docs/abyss/qa/RegionalTerrainArtTest.java" "$root/docs/abyss/qa/RelicInventoryArtTest.java"
+javac --release 11 -d "$out" "$root/docs/abyss/art/AbyssArt.java" "$root/docs/abyss/qa/AbyssArtTest.java" "$root/docs/abyss/qa/TrapInventoryArtTest.java" "$root/docs/abyss/qa/OriginalSpriteArtTest.java" "$root/docs/abyss/qa/EngravedHeroesTest.java" "$root/docs/abyss/qa/ForgedHeroArtTest.java" "$root/docs/abyss/qa/FallenPaletteTest.java" "$root/docs/abyss/qa/CreatureArtTest.java" "$root/docs/abyss/qa/FallenArmorArtTest.java" "$root/docs/abyss/qa/EngravedArmorArtTest.java" "$root/docs/abyss/qa/RegionalTerrainArtTest.java" "$root/docs/abyss/qa/RelicInventoryArtTest.java" "$root/docs/abyss/qa/ArchitectureArtTest.java"
 java -Djava.awt.headless=true -cp "$out" AbyssArtTest
 java -Djava.awt.headless=true -cp "$out" TrapInventoryArtTest "$root/core/src/main/assets"
 
@@ -38,6 +38,7 @@ java -Djava.awt.headless=true -cp "$out" FallenArmorArtTest "$root/core/src/main
 java -Djava.awt.headless=true -cp "$out" EngravedArmorArtTest "$root/core/src/main/assets/abyss_source"
 java -Djava.awt.headless=true -cp "$out" RegionalTerrainArtTest "$root/core/src/main/assets"
 java -Djava.awt.headless=true -cp "$out" RelicInventoryArtTest "$root/core/src/main/assets"
+java -Djava.awt.headless=true -cp "$out" ArchitectureArtTest "$root/core/src/main/assets"
 javac --release 11 -d "$out" "$root/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/abyss/art/AmbientRules.java" "$root/docs/abyss/qa/AmbientRulesTest.java"
 java -cp "$out" AmbientRulesTest
 
