@@ -127,3 +127,7 @@ Un premier atlas original du guerrier (12 poses 48×60, 21 slots, échelle +12 %
 
 ### Vérification CI alpha.24
 Run 49024333533, jobs 150793177940 et 150793954419 : succès. OriginalSpriteArtTest 40 626 vérifications (dont pixels de bord), AmbientRulesTest 4 008 vérifications, autres suites préflight réussies. 145 textures générées : 1 atlas original gravé + 144 dérivés alpha.22. BUILD SUCCESSFUL ; signature permanente APK v2 vérifiée ; publication de v0.1.0-alpha.24 confirmée. Source 5dfcc56a5fec391dc7a7e415dae11d5ab638a01b. https://github.com/asticosse/shattered-pixel-dungeon/releases/tag/v0.1.0-alpha.24. Test visuel Android non exécuté ; planche des autres sujets reste référence artistique et n'est pas intégrée.
+
+
+## Alpha.25
+Retour alpha.24 : héros trop petit et ambiance invisible. Échelle des six héros 1,65, 12 sources/60 motes, fallback sols, halos additifs plus larges et brillants après murs avant fog. Tests locaux isolés 4029, CI à confirmer. Pas de nouveaux atlas ni de salle facultative dans ce lot.

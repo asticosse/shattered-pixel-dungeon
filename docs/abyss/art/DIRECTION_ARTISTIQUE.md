@@ -20,3 +20,7 @@ Le style alpha.23 est rejeté : héros trop petits, textures trop lisses et gén
 
 ## Direction approuvée — A + D (12/12/2026)
 Gothique gravé : hachures, silhouettes adultes, matériaux dessinés et contrastes nets ; couleurs D : acier froid, pierre bleutée, cuir brun, bordeaux, reflets ambre et accents froids. Pilotage : guerrier 48x60 par pose, 12 dessins originaux en planche raster et palette 24 couleurs avec alpha, remappés aux slots existants ; +12% de taille logique visible. Autres sprites alpha.23 retirés du rendu. Ambiances : halos pulsés, poussière/motes, nuances propres aux cinq régions ; pas de modification de la FOV ni de la logique. Reste à dessiner chaque armure et tous les autres assets.
+
+
+## Alpha.25
+Retour utilisateur : héros trop petit, ambiances imperceptibles. Échelle monde uniforme 1,65 et effets plus visibles, halos additifs avant brouillard, 8 sources principales + 4 sols et 5 motes/source. Le style A+D reste inchangé. Aucun nouveau redessin livré dans ce correctif.

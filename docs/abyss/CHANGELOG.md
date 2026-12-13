@@ -123,3 +123,9 @@ Sprites HD des sept assaillants et du pylône, animations distinctes et état du
 - Désactivation du lot alpha.23 rejeté, ressources alpha.22 provisoires.
 - Halos et particules d'ambiance dynamiques, adaptés aux cinq régions, budget fixe et FOV.
 - Salle tower defense facultative : chantier distinct non implémenté.
+
+
+## 0.1.0-alpha.25 (962)
+- Héros agrandis à 165 % de l'échelle logique originale, y compris les cinq autres classes.
+- Ambiances : halos additifs plus visibles, sources de sol, 12 sources et 60 motes maximum, couche après murs avant brouillard.
+- Aucun changement gameplay ni nouvel atlas.

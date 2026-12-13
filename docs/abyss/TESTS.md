@@ -144,3 +144,7 @@ Tests locaux isolés : atlas 40623 contrôles (dont pixels de bord), règles amb
 
 ### Vérification CI alpha.24
 Run 49024333533, jobs 150793177940 et 150793954419 : succès. OriginalSpriteArtTest 40 626 vérifications (dont pixels de bord), AmbientRulesTest 4 008 vérifications, autres suites préflight réussies. 145 textures générées : 1 atlas original gravé + 144 dérivés alpha.22. BUILD SUCCESSFUL ; signature permanente APK v2 vérifiée ; publication de v0.1.0-alpha.24 confirmée. Source 5dfcc56a5fec391dc7a7e415dae11d5ab638a01b. https://github.com/asticosse/shattered-pixel-dungeon/releases/tag/v0.1.0-alpha.24. Test visuel Android non exécuté ; planche des autres sujets reste référence artistique et n'est pas intégrée.
+
+
+## Alpha.25
+RED local observé : test strong flicker bound/determinism échoue avec règles alpha.24. GREEN : 4029 contrôles de sélection, intensité, limites, FOV, fallback et échelle. CI Android à vérifier. Tester sur appareil la taille et l'ancrage en marche, attaque et saut, les sols secs et les zones d'eau, les cinq biomes, la lisibilité et les performances. Pas de reproduction sur appareil ni de revue indépendante.

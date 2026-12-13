@@ -1,0 +1,6 @@
+# Alpha.25 — corrections visuelles après test alpha.24
+Retour utilisateur : héros trop petit face aux monstres ; ambiances non perçues. Analyse du code : échelle 1,12 seulement pour guerrier, 1 autres classes ; sources limitées à certains terrains, halo égouts alpha ~0,09, couche avant murs susceptible d'occlusion. Pas de reproduction sur appareil.
+- Échelle uniforme 1,65 en jeu pour les six héros, avatar UI inchangé. Le calcul existant worldToCamera utilise les dimensions multipliées, garde l'ancrage en bas et au centre. Taille logique 19,8 × 24,75 vs 13,44 × 16,8 guerrier alpha.24. Les collisions restent sur la case.
+- Ambiances : 8 sources primaires + 4 sols visibles (fallback même sans eau/décor spécial), rayon 23 égouts/27 autres/15 sol, alpha primaire .52–.94, sol .286–.517, blend additif, motes 1.4–2.2, 60 maximum. Après murs et avant brouillard, aucun changement FOV. Retenir possibilité de surbrillance/recouvrement visuel à évaluer.
+- RED local : test d'intensité échoue sur AmbientRules alpha.24. GREEN local : 4029 contrôles sur règles pures. CI Android complète à vérifier.
+- Pas de nouveaux atlas dans ce lot ciblé. Refonte A+D et défense facultative restent au programme. Aucun changement de sauvegarde/camp/signature.

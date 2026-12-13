@@ -78,3 +78,7 @@ Ne plus comptabiliser un filtre/résolution comme redessin. Lot 1 : six héros e
 
 ## Alpha.24 — direction A + D choisie
 Priorité P0 fonctionnelle : salle de défense facultative (non traitée dans ce lot). P1 artistique : premier atlas guerrier de dessin gravé en pixels HD, palette D, 12 poses à 48x60 ; remplacer progressivement tous les autres sprites, notamment armures par tier, monstres et boss, objets, décors et interfaces. Ne pas réutiliser les silhouettes génériques alpha.23. Ajouter FX d'ambiance plafonnés, vérifier sur téléphone et conserver inventaire de couverture. Voir ALPHA24_PLAN.md.
+
+
+## Alpha.25
+P0 : corriger retour visuel alpha.24 (héros 1,65, ambiances renforcées et fallback sols). Vérifier chevauchements, zoom, lisibilité et performance Android. P0 fonctionnel non traité : défense facultative. P1 : cinq autres héros, armures originales, créatures, objets, tuiles, UI et FX A+D.
