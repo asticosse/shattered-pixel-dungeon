@@ -99,6 +99,7 @@ public final class AbyssArt {
             else if(RareEncounterArt.supports(rel))result=RareEncounterArt.render(rel,img);
             else if(WildEncounterArt.supports(rel))result=WildEncounterArt.render(rel,img);
             else if(CrystalEncounterArt.supports(rel))result=CrystalEncounterArt.render(rel,img);
+            else if(SummonArt.supports(rel))result=SummonArt.render(rel,img);
             else if(creature)result=CreatureArt.render(rel,img);
             else if(environment){
                 result=RegionalTerrainArt.render(rel,img);
@@ -120,7 +121,7 @@ public final class AbyssArt {
             if(original) originals++;
             if(creature) creatureAtlases++;
             if(environment) environmentAtlases++;
-            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -2841,5 +2842,51 @@ final class CrystalEncounterArt {
         a.oval(p[2],20,13,26,31);a.oval(p[0],23,13,20,23);a.poly(p[1],24,22,30,16,38,17,41,23,33,21,26,27);
         for(int i=0;i<4;i++){int x=24+i*5,y=23+(i%2)*9;a.oval(0x9ca86b,x,y,5,5);a.oval(p[1],x+1,y,2,2);}
         a.oval(p[0],23+shift,40,20,15);a.oval(INK,27+shift,45,3,3);a.oval(INK,36+shift,45,3,3);a.line(p[1],2,27+shift,51,24+shift,58);a.line(p[1],2,37+shift,51,40+shift,58);
+    }
+}
+
+/** First-pass original summoned entities; preserve the engine's frame addresses. */
+final class SummonArt {
+    static boolean supports(String p){return p.equals("sprites/wraith.png")||p.equals("sprites/lotus.png");}
+    static BufferedImage render(String p,BufferedImage src){
+        if(!supports(p))throw new IllegalArgumentException(p);
+        boolean wraith=p.endsWith("wraith.png");int sw=wraith?128:32,sh=wraith?32:16,w=wraith?56:76,h=wraith?60:64;
+        if(src.getWidth()!=sw||src.getHeight()!=sh)throw new IllegalArgumentException(p);
+        BufferedImage out=new BufferedImage(sw*4,sh*4,BufferedImage.TYPE_INT_ARGB);
+        for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++)out.setRGB(x,y,src.getRGB(x/4,y/4));
+        for(int f=0;f<(wraith?8:1);f++)try(Brush a=new Brush(w,h)){
+            if(wraith)wraith(a,f);else lotus(a);
+            out.setRGB(f*w,0,w,h,a.img.getRGB(0,0,w,h,null,0,w),0,w);
+        }
+        return out;
+    }
+    private static final class Brush implements AutoCloseable{
+        final BufferedImage img;final java.awt.Graphics2D g;
+        Brush(int w,int h){img=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);g=img.createGraphics();g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,java.awt.RenderingHints.VALUE_ANTIALIAS_ON);g.scale(w/64.0,h/64.0);}
+        void color(int c){g.setColor(new java.awt.Color(c));}
+        void poly(int c,int... p){color(c);java.awt.Polygon q=new java.awt.Polygon();for(int i=0;i<p.length;i+=2)q.addPoint(p[i],p[i+1]);g.fill(q);}
+        void line(int c,float w,int... p){color(c);g.setStroke(new java.awt.BasicStroke(w,1,1));java.awt.geom.Path2D q=new java.awt.geom.Path2D.Double();q.moveTo(p[0],p[1]);for(int i=2;i<p.length;i+=2)q.lineTo(p[i],p[i+1]);g.draw(q);}
+        void oval(int c,int x,int y,int w,int h){color(c);g.fillOval(x,y,w,h);}
+        void alpha(float a){g.setComposite(java.awt.AlphaComposite.getInstance(java.awt.AlphaComposite.SRC_OVER,a));}
+        public void close(){g.dispose();}
+    }
+    private static void wraith(Brush a,int f){
+        if(f>=4){int k=f-4;a.alpha(.78f-k*.14f);for(int i=0;i<5-k;i++){int x=13+i*9+k*2,y=18+(i*7+k*4)%30;a.poly(0x59616d,x-4,y,x+2,y-8,x+6,y+4,x,y+11);a.line(0x9ca5ae,1,x+1,y-5,x+2,y+2);}return;}
+        int bob=f==1?-3:0;a.g.translate(0,bob);a.alpha(.88f);
+        a.poly(0x252731,7,48,13,28,21,13,31,7,43,13,49,26,52,43,58,50,45,48,39,57,30,51,17,56);
+        a.poly(0x414753,12,46,19,25,24,16,31,10,40,16,45,26,44,41,50,48,39,47,34,52,27,45,19,50);
+        a.poly(0x191b25,24,20,31,14,39,20,41,29,34,37,26,31);
+        a.line(0x777e89,2,20,27,24,17,31,12,38,16);a.line(0xa6b2b6,2,28,25,31,26);a.line(0xa6b2b6,2,35,26,38,24);
+        a.line(0x555c69,2,24,35,21,46,28,42);a.line(0x555c69,2,39,34,42,45,36,49);
+        int x=f==2?54:f==3?59:49,y=f==2?16:f==3?26:39;a.line(0x262b35,7,42,32,x,y);a.line(0x727d89,2,42,31,x,y-1);
+    }
+    private static void lotus(Brush a){
+        a.poly(0x293d32,3,47,11,34,25,37,32,28,41,35,52,32,61,44,55,55,39,60,21,58,8,54);
+        a.poly(0x52735a,6,46,15,37,30,43,21,53,10,51);a.poly(0x627d5e,35,45,48,36,58,44,51,53,39,55);
+        a.line(0x94a57c,1.5f,12,44,28,48,21,52);a.line(0x94a57c,1.5f,51,43,40,48,44,53);
+        a.poly(0x8c7040,10,34,7,22,22,29,25,17,32,10,39,17,42,29,57,22,54,35,46,44,32,50,18,44);
+        a.poly(0xb69b58,14,32,10,24,24,32,28,44,19,40);a.poly(0xc9ae66,50,32,54,24,40,32,36,44,45,40);
+        a.poly(0xd5be80,23,29,26,17,32,11,38,17,41,29,32,40);a.poly(0x9f804c,23,30,32,40,41,30,39,43,32,48,25,43);
+        a.poly(0xf0d99c,27,27,32,15,35,27,32,34);a.oval(0xc59b48,29,34,6,6);a.line(0xf0d99c,1.5f,15,29,21,34,24,40);a.line(0xe4c57c,1.5f,49,29,43,34,40,40);
     }
 }

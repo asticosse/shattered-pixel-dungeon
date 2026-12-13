@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.sprites;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroDisguise;
+import com.shatteredpixel.shatteredpixeldungeon.abyss.art.HeroMotionRules;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -42,7 +43,7 @@ public class HeroSprite extends CharSprite {
 	private static final int FRAME_WIDTH	= 12;
 	private static final int FRAME_HEIGHT	= 15;
 	
-	private static final int RUN_FRAMERATE	= 20;
+	private static final int RUN_FRAMERATE	= HeroMotionRules.RUN_FRAMERATE;
 	
 	private static TextureFilm tiers;
 	
@@ -110,6 +111,11 @@ public class HeroSprite extends CharSprite {
 	}
 
 	@Override
+	protected float movementDuration() {
+		return HeroMotionRules.stepDuration(super.movementDuration());
+	}
+
+	@Override
 	public void move( int from, int to ) {
 		super.move( from, to );
 		if (ch != null && ch.flying) {
@@ -164,7 +170,7 @@ public class HeroSprite extends CharSprite {
 	}
 	
 	public void sprint( float speed ) {
-		run.delay = 1f / speed / RUN_FRAMERATE;
+		run.delay = HeroMotionRules.runFrameDelay(speed);
 	}
 	
 	public static TextureFilm tiers() {

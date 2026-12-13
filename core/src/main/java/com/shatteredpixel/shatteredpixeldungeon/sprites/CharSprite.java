@@ -221,7 +221,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 
 		play( run );
 		
-		motion = new PosTweener( this, worldToCamera( to ), moveInterval );
+		motion = new PosTweener( this, worldToCamera( to ), movementDuration() );
 		motion.listener = this;
 		parent.add( motion );
 
@@ -233,6 +233,10 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 
 	}
 	
+	protected float movementDuration(){
+		return moveInterval;
+	}
+
 	public static void setMoveInterval( float interval){
 		moveInterval = interval;
 	}
