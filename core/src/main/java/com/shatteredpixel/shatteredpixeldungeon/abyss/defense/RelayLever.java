@@ -140,7 +140,7 @@ public class RelayLever extends NPC {
         Buff.prolong(hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invulnerability.class,3f);
         com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation.appear(hero,destination);
         Dungeon.observe();GameScene.updateFog();
-        GLog.w("L’épreuve vous rejette. Vos PV d’entrée sont restaurés. La salle est scellée.");
+        GLog.w("L’épreuve vous rejette. Vous conservez seulement un tiers de vos PV d’entrée. La salle est scellée.");
         return true;
     }
     private void openArenaMenu(WaveState s){
@@ -148,7 +148,7 @@ public class RelayLever extends NPC {
         if(s.phase()==WaveState.Phase.DEFEAT){GLog.w("Épreuve scellée.");return;}
         if(s.phase()==WaveState.Phase.ACTIVE){GLog.i("Vague %d/4 : %d ennemi(s).",s.wave(),s.pending()+s.activeCount());return;}
         if(s.phase()==WaveState.Phase.PREPARATION){
-            GameScene.show(new WndOptions("Épreuve des Abysses","Trois vagues, puis un champion facultatif. Choisissez une faveur avant de commencer. En cas de mort : retour devant la salle avec vos PV d’entrée.",
+            GameScene.show(new WndOptions("Épreuve des Abysses","Trois vagues de 2, 3 et 4 adversaires (2 simultanés maximum), puis un champion facultatif. En cas de mort : éjection avec un tiers de vos PV d’entrée (minimum 1). Choisissez une faveur.",
                 "Protection : 6 points de bouclier","Élan : hâte 8 tours","Butin : qualité améliorée","Annuler"){
                 @Override protected void onSelect(int i){if(i<0||i>2||!available()||s.phase()!=WaveState.Phase.PREPARATION||!insideArena(Dungeon.hero.pos))return;
                     if(entryHp<=0)entryHp=Dungeon.hero.HP;
@@ -744,7 +744,7 @@ public class RelayLever extends NPC {
         if(Dungeon.hero!=null&&Dungeon.hero.abyssRunId!=null)seed^=Dungeon.hero.abyssRunId.hashCode();
         int cell=CornerSpawn.choose(points,available,seed,s.wave(),s.nextSpawnOrdinal());
         if (cell < 0) return;
-        WaveRoster.Kind kind=WaveRoster.kind(Dungeon.depth,s.wave(),s.nextSpawnOrdinal());
+        WaveRoster.Kind kind=s.isArena()?WaveRoster.arenaKind(Dungeon.depth,s.wave(),s.nextSpawnOrdinal()):WaveRoster.kind(Dungeon.depth,s.wave(),s.nextSpawnOrdinal());
         RelayInvader mob;
         switch(kind){
             case SWIFT:mob=new RelayInvader.Swift();break;

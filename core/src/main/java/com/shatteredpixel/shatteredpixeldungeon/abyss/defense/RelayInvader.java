@@ -62,7 +62,7 @@ public class RelayInvader extends Mob {
         { spriteClass=AbyssInvaderSprite.Champion.class; HP=HT=18; baseSpeed=0.9f; }
         @Override public int damageRoll(){return RegionDefenseRules.damage(Dungeon.depth,6);}
         @Override public String name(){return "Champion maudit";}
-        @Override public String description(){return "Dernier assaillant renforcé du pacte de la horde. Ne donne pas de récompense supplémentaire.";}
+        @Override public String description(){return Dungeon.level!=null&&Dungeon.level.abyssRelay!=null&&Dungeon.level.abyssRelay.isArena()?"Champion de l’épreuve ultime. Sa défaite ouvre le choix de récompense élite.":"Dernier assaillant renforcé du pacte de la horde. Ne donne pas de récompense supplémentaire.";}
     }
     public static class Protector extends RelayInvader {
         { spriteClass=AbyssInvaderSprite.Protector.class; HP=HT=12; baseSpeed=0.8f; }

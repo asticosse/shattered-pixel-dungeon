@@ -38,6 +38,9 @@ public final class ArenaEscalationTest {
         WaveState legacy=new WaveState();check(legacy.startWave()&&legacy.pending()==3,"legacy encounter unchanged");
         WaveState old=WaveStateCodec.decode("4|ACTIVE|3|30|7|0|0|");
         check(old.isArena()&&old.pending()==7&&old.nextSpawnOrdinal()>=0,"older arena active saves remain readable");
+        check(WaveRoster.arenaKind(3,3,2)==WaveRoster.Kind.CHARGER,"late charger retained");
+        check(WaveRoster.arenaKind(2,3,3)==WaveRoster.Kind.GUARD,"late guard retained");
+        for(int d=1;d<=24;d++)for(int w=1;w<=3;w++)for(int i=0;i<4;i++)check(WaveRoster.arenaKind(d,w,i)!=WaveRoster.Kind.SABOTEUR,"no obsolete tower specialist");
         System.out.println("ArenaEscalationTest: "+n+" checks passed");
     }
 }

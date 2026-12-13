@@ -9,13 +9,17 @@ public final class WaveState {
     public enum Phase { PREPARATION, ACTIVE, VICTORY, DEFEAT, CHOICE }
     public static final int MAX_HP = 30;
     private static final int[] SIZES = {3, 5, 7, 1};
+    private static final int[] ARENA_SIZES = {2,3,4,1};
+    public static final int ARENA_ACTIVE_LIMIT=2;
+    private int size(int waveIndex){return (arena?ARENA_SIZES:SIZES)[waveIndex];}
+    private boolean spawnSlot(){return !arena||active.size()<ARENA_ACTIVE_LIMIT;}
     private boolean arena;
     public static WaveState arena(){WaveState s=new WaveState();s.arena=true;return s;}
     public boolean isArena(){return arena;}
     private int maxWaves(){return arena?4:3;}
     public boolean finishArena(){if(!arena||phase!=Phase.CHOICE)return false;phase=Phase.VICTORY;return true;}
     public boolean failArena(){if(!arena||(phase!=Phase.ACTIVE&&phase!=Phase.CHOICE))return false;phase=Phase.DEFEAT;hp=0;pending=0;spawnReady=false;active.clear();return true;}
-    public static int restoredHealth(int entryHp,int maxHp){return Math.max(1,Math.min(entryHp,maxHp));}
+    public static int restoredHealth(int entryHp,int maxHp){return Math.max(1,Math.min(entryHp/3,maxHp));}
     private Phase phase = Phase.PREPARATION;
     private int wave, pending, hp = MAX_HP;
     private boolean spawnReady, rewardClaimed;
@@ -28,25 +32,25 @@ public final class WaveState {
     public boolean intact() { return hp>0; }
     public boolean rewardAvailable(){return phase==Phase.VICTORY&&intact()&&!rewardClaimed;}
     public int activeCount() { return active.size(); }
-    public int nextSpawnOrdinal() { return phase==Phase.ACTIVE && pending>0?SIZES[wave-1]-pending:-1; }
+    public int nextSpawnOrdinal() { return phase==Phase.ACTIVE && pending>0?Math.max(0,size(wave-1)-pending):-1; }
 
     public boolean startWave() {
         if ((phase != Phase.PREPARATION && !(arena&&phase==Phase.CHOICE)) || wave >= maxWaves()) return false;
-        pending = SIZES[wave++];
+        pending = size(wave++);
         phase = Phase.ACTIVE;
         return true;
     }
 
     /** Called once per game tick; blocked spawns may retry without losing enemies. */
     public boolean tick() {
-        if (phase != Phase.ACTIVE || pending == 0) return false;
+        if (phase != Phase.ACTIVE || pending == 0 || !spawnSlot()) return false;
         spawnReady = true;
         return true;
     }
 
     /** Confirm only after the actual enemy has been successfully placed. */
     public boolean spawn(int id) {
-        if (phase != Phase.ACTIVE || !spawnReady || pending == 0 || id <= 0 || !active.add(id)) return false;
+        if (phase != Phase.ACTIVE || !spawnReady || pending == 0 || !spawnSlot() || id <= 0 || !active.add(id)) return false;
         pending--;
         spawnReady = false;
         return true;

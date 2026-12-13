@@ -27,8 +27,8 @@ public final class TrapItem extends Item {
         updateQuickslot();return this;
     }
     @Override public String name(){return isIdentified()?TrapRules.name(kind):TrapRules.unknown(kind,Dungeon.hero==null?null:Dungeon.hero.abyssRunId);}
-    @Override public String desc(){return (isIdentified()?(kind==0?"Tire sur une cible proche.":kind==1?"Ralentit et blesse légèrement une cible.":"Frappe jusqu’à deux cibles proches."):
-        "Mécanisme inconnu. Sa fonction sera révélée lors de son identification ou de sa pose.")+" Intégrité : "+integrity+"/"+TrapRules.hp(kind)+". Chaque déclenchement consomme un PV. Récupérable après la pose.";}
+    @Override public String desc(){if(!isIdentified())return "Mécanisme inconnu. Sa fonction et son intégrité seront révélées lors de son identification ou de sa pose.";
+        return (kind==0?"Tire sur une cible proche.":kind==1?"Ralentit et blesse légèrement une cible.":"Frappe jusqu’à deux cibles proches.")+" Intégrité : "+integrity+"/"+TrapRules.hp(kind)+". Chaque déclenchement consomme un PV. Récupérable après la pose.";}
     @Override public boolean isUpgradable(){return false;}
     @Override public ArrayList<String> actions(Hero hero){ArrayList<String> a=super.actions(hero);a.add(0,PLACE);return a;}
     @Override public String actionName(String action,Hero hero){return PLACE.equals(action)?"Poser":super.actionName(action,hero);}
