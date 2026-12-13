@@ -6,7 +6,10 @@ import com.watabou.noosa.TextureFilm;
 /** Actual HD character sprites; native engine movement, attack and death callbacks. */
 public class AbyssInvaderSprite extends MobSprite {
     protected AbyssInvaderSprite(int row){
-        texture(ActorArt.ATLAS);
+        this(ActorArt.ATLAS,row);
+    }
+    protected AbyssInvaderSprite(String atlas,int row){
+        texture(atlas);
         TextureFilm film=new TextureFilm(texture,ActorArt.SIZE,ActorArt.SIZE);
         scale.set(1f/3f);
         int f=ActorArt.frame(row,0);
@@ -25,4 +28,5 @@ public class AbyssInvaderSprite extends MobSprite {
     public static class Charger extends AbyssInvaderSprite {public Charger(){super(4);}}
     public static class Protector extends AbyssInvaderSprite {public Protector(){super(5);}}
     public static class Champion extends AbyssInvaderSprite {public Champion(){super(6);}}
+    public static class ChestChampion extends AbyssInvaderSprite {public ChestChampion(){super(ActorArt.CHEST_CHAMPION_ATLAS,0);}}
 }

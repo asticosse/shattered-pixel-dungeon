@@ -16,7 +16,7 @@ public class ChestElite extends Mob {
     private Item equipment;
     private boolean paid;
     {
-        spriteClass=AbyssInvaderSprite.Champion.class;
+        spriteClass=AbyssInvaderSprite.ChestChampion.class;
         EXP=0;maxLvl=0;state=HUNTING;alignment=Alignment.ENEMY;
         HP=HT=ChestEventRules.eliteHealth(depth);
     }

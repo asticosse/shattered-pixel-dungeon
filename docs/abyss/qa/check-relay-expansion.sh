@@ -54,3 +54,6 @@ java -cp "$out" ChestEventRulesTest
 
 javac --release 11 -d "$out" "$root/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/abyss/art/HeroMotionRules.java" "$root/docs/abyss/qa/HeroMotionRulesTest.java"
 java -cp "$out" HeroMotionRulesTest
+
+javac --release 11 -d "$out" "$root/docs/abyss/qa/ChestChampionArtTest.java"
+java -Djava.awt.headless=true -cp "$out" ChestChampionArtTest "$root/core/src/main/assets" "$root/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon"

@@ -2,6 +2,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.abyss.defense;
 public final class ActorArt {
     public static final String ATLAS="sprites/abyss_actors.png";
+    public static final String CHEST_CHAMPION_ATLAS="sprites/abyss_chest_champion.png";
     public static final int SIZE=48, PYLON=7;
     private ActorArt(){}
     public static int frame(int row,int pose){
