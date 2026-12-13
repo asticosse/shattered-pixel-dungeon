@@ -10,20 +10,20 @@ public final class EngravedHeroesTest {
     public static void main(String[] args)throws Exception{
         Path root=Files.createTempDirectory("abyss-heroes-test"),src=root.resolve("assets"),dest=root.resolve("output");
         Files.createDirectories(src.resolve("sprites"));Files.createDirectories(src.resolve("abyss_source"));
-        String[] classes={"warrior","mage","rogue"};
+        String[] classes={"warrior","mage","rogue","huntress","duelist","cleric"};
         for(String name:classes){
             Files.copy(Paths.get(args[0],name+"_poses.png"),src.resolve("abyss_source/"+name+"_poses.png"));
             BufferedImage fixture=new BufferedImage(256,128,BufferedImage.TYPE_INT_ARGB);
             fixture.setRGB(1,1,0xffff00ff);
             ImageIO.write(fixture,"png",src.resolve("sprites/"+name+".png").toFile());
         }
-        check(AbyssArt.generate(src,dest)==3,"three replacement atlases");
+        check(AbyssArt.generate(src,dest)==6,"six replacement atlases");
         String manifest=Files.readString(dest.resolve("abyss-art-inventory.tsv"));
         BufferedImage previous=null;
         for(String name:classes){
             BufferedImage atlas=ImageIO.read(dest.resolve("abyss_hd/sprites/"+name+".png.png").toFile());
             check(atlas.getWidth()==1024&&atlas.getHeight()==512,name+" native 4x atlas");
-            check(manifest.contains("sprites/"+name+".png\tengraved_original"),name+" manifest original");
+            check(manifest.contains("sprites/"+name+".png\t"+(Arrays.asList("warrior","mage","rogue").contains(name)?"engraved_original":"bespoke_pixel_raster")),name+" manifest status");
             for(int row=0;row<8;row++)for(int col=0;col<21;col++){
                 int[] p=frame(atlas,col,row);int count=0;for(int x:p)if((x>>>24)>170)count++;
                 check(count>80,name+" nonempty frame "+row+":"+col);

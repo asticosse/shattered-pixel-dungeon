@@ -85,12 +85,14 @@ public final class AbyssArt {
             }
             BufferedImage img=ImageIO.read(p.toFile()); if(img==null)throw new IOException("Unreadable asset: "+rel);
             Path target=dest.resolve("abyss_hd").resolve(rel+".png");Files.createDirectories(target.getParent());
-            boolean original=Set.of("sprites/warrior.png","sprites/mage.png","sprites/rogue.png").contains(rel);
+            boolean engraved=Set.of("sprites/warrior.png","sprites/mage.png","sprites/rogue.png").contains(rel);
+            boolean fallen=Set.of("sprites/huntress.png","sprites/duelist.png","sprites/cleric.png").contains(rel);
+            boolean original=engraved||fallen;
             BufferedImage result;
             if(original){
                 String hero=rel.substring(8,rel.length()-4);
                 BufferedImage poses=ImageIO.read(source.resolve("abyss_source/"+hero+"_poses.png").toFile());
-                result=EngravedWarriorArt.render(poses,img.getWidth(),img.getHeight(),hero.equals("warrior"));
+                result=EngravedWarriorArt.render(poses,img.getWidth(),img.getHeight(),hero);
             }else result=transform(img,rel);
             if(rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512){
                 BufferedImage towers=ImageIO.read(source.resolve("sprites/abyss_towers.png").toFile());
@@ -98,7 +100,7 @@ public final class AbyssArt {
             }
             if(!ImageIO.write(result,"png",target.toFile()))throw new IOException("PNG encoder missing");
             if(original) originals++;
-            manifest.add(rel+"\t"+(original?"engraved_original":"alpha22_derivative"));
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -131,12 +133,17 @@ final class EngravedWarriorArt {
         return render(sheet,originalW,originalH,true);
     }
     static java.awt.image.BufferedImage render(java.awt.image.BufferedImage sheet,int originalW,int originalH,boolean warrior){
-        int[] poses=warrior?POSES:NEW_POSES;
+        return render(sheet,originalW,originalH,warrior?"warrior":"rogue");
+    }
+    private static final int[] FALLEN_POSES={0,1,2,3,4,3,2,4,10,10,11,11,11,5,6,7,8,8,0,9,9};
+    static java.awt.image.BufferedImage render(java.awt.image.BufferedImage sheet,int originalW,int originalH,String hero){
+        boolean draft=Set.of("huntress","duelist","cleric").contains(hero);
+        int[] poses=hero.equals("warrior")?POSES:draft?FALLEN_POSES:NEW_POSES;
         if(sheet==null||sheet.getWidth()!=W*12||sheet.getHeight()!=H||originalW!=256||originalH!=128)throw new IllegalArgumentException("Expected 12 original poses and 256x128 logical atlas");
         java.awt.image.BufferedImage out=new java.awt.image.BufferedImage(originalW*4,originalH*4,java.awt.image.BufferedImage.TYPE_INT_ARGB);
         for(int row=0;row<originalH/15;row++)for(int col=0;col<poses.length;col++){
             int[] p=sheet.getRGB(poses[col]*W,0,W,H,null,0,W);
-            for(int i=0;i<p.length;i++)p[i]=material(p[i],row);
+            for(int i=0;i<p.length;i++){p[i]=material(p[i],row);if(!draft)p[i]=FallenPalette.shade(p[i],hero); }
             out.setRGB(col*W,row*H,W,H,p,0,W);
         }
         return out;
@@ -430,5 +437,27 @@ final class ForgeIconArt {
         Path base=dest.resolve("interfaces/abyss_forge_icons.png"),hd=dest.resolve("abyss_hd/interfaces/abyss_forge_icons.png.png");
         Files.createDirectories(base.getParent());Files.createDirectories(hd.getParent());
         if(!ImageIO.write(atlas(1),"png",base.toFile())||!ImageIO.write(atlas(2),"png",hd.toFile()))throw new IOException("Forge icons encoding failed");
+    }
+}
+
+/** Retouch of existing engraved drawings, not a new sprite or a global darkness filter.
+ * Preserve the original alpha and the brightest weapon/magic highlights.
+ * Lower middle tones, slightly mute warm materials, keep class-specific cool accents. */
+final class FallenPalette {
+    private static int clamp(int n){return Math.max(0,Math.min(255,n));}
+    static int light(int r,int g,int b){return (54*r+183*g+19*b)/256;}
+    static int shade(int c,String hero){
+        int a=c>>>24;if(a==0)return 0;
+        int r=c>>16&255,g=c>>8&255,b=c&255,y=light(r,g,b);
+        int gain=y<64?84:y<128?84+(y-64)*6/64:y<208?90+(y-128)*9/80:99;
+        int chroma=Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b));
+        boolean energy=b>r+22&&g>r+12&&y>115;
+        if(energy)gain=Math.max(gain,97);
+        int saturation=energy?100:hero.equals("rogue")?94:91;
+        int cool=y>=208||energy?0:Math.min(7,(208-y)/20);
+        r=clamp((y+(r-y)*saturation/100)*gain/100-cool);
+        g=clamp((y+(g-y)*saturation/100)*gain/100);
+        b=clamp((y+(b-y)*saturation/100)*gain/100+cool);
+        return a<<24|r<<16|g<<8|b;
     }
 }
