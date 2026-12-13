@@ -95,7 +95,8 @@ public final class AbyssArt {
                 String hero=rel.substring(8,rel.length()-4);
                 BufferedImage poses=ImageIO.read(source.resolve("abyss_source/"+hero+"_poses.png").toFile());
                 result=EngravedWarriorArt.render(poses,img.getWidth(),img.getHeight(),hero);
-            }else if(creature)result=CreatureArt.render(rel,img);
+            }else if(SceneRelicArt.supports(rel))result=SceneRelicArt.render(rel,img);
+            else if(creature)result=CreatureArt.render(rel,img);
             else if(environment){
                 result=RegionalTerrainArt.render(rel,img);
                 if(RegionalTerrainArt.special(rel))FieldRelicArt.mining(rel,result);
@@ -116,7 +117,7 @@ public final class AbyssArt {
             if(original) originals++;
             if(creature) creatureAtlases++;
             if(environment) environmentAtlases++;
-            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -2485,5 +2486,110 @@ final class FieldRelicArt {
             }
             return finish(a);
         }
+    }
+}
+
+/** Original scene props. Frame grid and unused source pixels remain unchanged. */
+final class SceneRelicArt {
+    private static final String MIRROR="sprites/vault_mirror.png", SENTRY="sprites/sentry.png",
+        FUNGUS="sprites/fungal_sentry.png", SPIRE="sprites/crystal_spire.png";
+    static boolean supports(String p){return Set.of(MIRROR,SENTRY,FUNGUS,SPIRE).contains(p);}
+    static BufferedImage render(String p,BufferedImage src){
+        int w,h,sw,sh; int[] frames;
+        switch(p){
+            case MIRROR:sw=256;sh=32;w=16;h=23;frames=new int[]{0,1,2,3,4,5,6,7,8,9};break;
+            case SENTRY:sw=32;sh=16;w=8;h=15;frames=new int[]{0,1,2};break;
+            case FUNGUS:sw=128;sh=32;w=18;h=18;frames=new int[]{0};break;
+            case SPIRE:sw=256;sh=128;w=29;h=40;frames=new int[]{0,1,2,3,4,8,9,10,11,12,16,17,18,19,20};break;
+            default:throw new IllegalArgumentException(p);
+        }
+        if(src.getWidth()!=sw||src.getHeight()!=sh)throw new IllegalArgumentException("Unexpected atlas: "+p);
+        BufferedImage out=new BufferedImage(sw*4,sh*4,BufferedImage.TYPE_INT_ARGB);
+        for(int y=0;y<sh*4;y++)for(int x=0;x<sw*4;x++)out.setRGB(x,y,src.getRGB(x/4,y/4));
+        int cols=sw/w;w*=4;h*=4;
+        for(int f:frames){
+            try(Brush a=new Brush(w,h)){
+                switch(p){
+                    case MIRROR:mirror(a,f);break;
+                    case SENTRY:sentry(a,f);break;
+                    case FUNGUS:fungus(a);break;
+                    default:spire(a,f/8,f%8);
+                }
+                out.setRGB(f%cols*w,f/cols*h,w,h,a.img.getRGB(0,0,w,h,null,0,w),0,w);
+            }
+        }
+        return out;
+    }
+    private static final class Brush implements AutoCloseable{
+        final BufferedImage img;final java.awt.Graphics2D g;
+        Brush(int w,int h){
+            img=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);g=img.createGraphics();
+            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g.scale(w/64.0,h/64.0);
+        }
+        void color(int c){g.setColor(new java.awt.Color(c));}
+        void poly(int c,int... p){color(c);java.awt.Polygon q=new java.awt.Polygon();for(int i=0;i<p.length;i+=2)q.addPoint(p[i],p[i+1]);g.fill(q);}
+        void line(int c,float w,int... p){color(c);g.setStroke(new java.awt.BasicStroke(w,1,1));java.awt.geom.Path2D q=new java.awt.geom.Path2D.Double();q.moveTo(p[0],p[1]);for(int i=2;i<p.length;i+=2)q.lineTo(p[i],p[i+1]);g.draw(q);}
+        void oval(int c,int x,int y,int w,int h){color(c);g.fillOval(x,y,w,h);}
+        public void close(){g.dispose();}
+    }
+    private static void mirror(Brush a,int f){
+        a.poly(0x211c23,2,58,2,18,12,6,22,1,42,1,52,6,62,18,62,58,57,62,7,62);
+        a.poly(0x84694a,5,57,5,19,15,8,25,4,39,4,49,8,59,19,59,57,54,60,10,60);
+        a.poly(0x302d38,10,55,10,21,19,12,27,8,37,8,45,12,54,21,54,55);
+        a.poly(0x151b27,13,53,13,23,22,14,32,10,42,14,51,23,51,53);
+        a.poly(0x253447,15,48,15,24,24,16,32,13,40,16,47,24,28,47);
+        a.line(0xb6a17b,1.8f,7,55,7,20,16,10,25,6,39,6,48,10);
+        a.line(0x544331,2,57,22,57,55,52,58,12,58);
+        for(int y:new int[]{21,43}){a.oval(0x4c3b32,4,y,5,6);a.oval(0xbb9a60,5,y+1,2,3);a.oval(0x4c3b32,55,y,5,6);}
+        a.poly(0xb39a69,28,7,32,2,36,7,32,12);
+        a.line(0x686b78,1,17,50,45,24);
+        if(f>0){
+            java.awt.Shape clip=a.g.getClip();
+            a.g.clip(new java.awt.Polygon(new int[]{13,13,22,32,42,51,51},new int[]{53,23,14,10,14,23,53},7));
+            int x=-13+f*10;a.line(0x536e83,5,x-11,56,x+19,8);a.line(0xa6c2c8,1.5f,x-8,56,x+22,8);a.g.setClip(clip);
+            // A tiny travelling highlight stays on the engraved border even at the ends.
+            a.oval(0xc9bb90,7+f*5,56,2,2);
+        }
+    }
+    private static void sentry(Brush a,int v){
+        int[] mid={0x9b4850,0x5377a7,0x8c5aab},bright={0xe88d79,0x9bd6eb,0xd1a6ed};
+        a.poly(0x25212b,32,1,49,12,54,25,62,32,54,39,49,52,32,63,15,52,10,39,2,32,10,25,15,12);
+        a.poly(0x6e6974,32,4,45,14,50,30,45,50,32,59,19,50,14,30,19,14);
+        a.poly(mid[v],32,8,44,24,46,34,32,54,18,34,20,24);
+        a.poly(bright[v],32,8,32,31,20,24);
+        a.poly(0x343043,32,31,46,34,32,54);
+        a.poly(0xc1b3a5,2,32,15,25,15,39);a.poly(0x827c7d,62,32,49,25,49,39);
+        a.oval(bright[v],27,26,10,10);a.oval(0x292831,30,29,4,4);
+        if(v==1)a.line(bright[v],1.6f,19,42,32,48,45,42);
+        if(v==2)a.line(bright[v],2,32,14,32,24);
+    }
+    private static void fungus(Brush a){
+        a.poly(0x303b27,25,62,25,42,12,48,5,43,9,30,3,27,7,15,22,5,40,1,54,7,62,19,58,33,45,42,35,46,39,61);
+        a.poly(0x73845a,27,59,29,36,18,40,15,33,24,23,40,17,50,22,42,39,33,44,36,59);
+        a.poly(0x536b42,6,26,10,14,24,7,40,3,54,10,59,20,50,30,31,32,16,37);
+        a.poly(0x9cb276,10,17,24,9,40,5,52,11,43,16,27,17,18,24);
+        a.poly(0x384a30,15,31,30,23,44,21,52,25,44,31,25,35);
+        for(int k=0;k<5;k++)a.line(0x89985f,1.6f,20+k*6,28-k,25+k*5,32-k);
+        a.oval(0xb7cb84,30,19,12,9);a.oval(0x344126,34,21,5,5);
+        a.line(0xa6b17c,2,30,43,30,54,28,59);a.line(0x4c5f3d,2,33,47,36,57);
+    }
+    private static void shard(Brush a,int x,int base,int tip,int width,int c,int hi,int dark){
+        a.poly(0x292e36,x-width,base,x-width+1,tip+9,x,tip,x+width,tip+10,x+width,base-2,x+2,base+2);
+        a.poly(c,x-width+2,base-2,x-width+3,tip+10,x,tip+2,x+width-2,tip+11,x+width-2,base-4,x+2,base);
+        a.poly(hi,x,tip+2,x-width+3,tip+10,x-2,base-4,x+1,base-7);
+        a.poly(dark,x+1,base-7,x+width-2,tip+11,x+width-2,base-4,x+2,base);
+        a.line(hi,1,x-1,tip+6,x-2,base-8);
+    }
+    private static void spire(Brush a,int v,int damage){
+        int[] mid={0x508bb4,0x5b9c68,0xb96e3f},hi={0xa2d8e6,0xb5e1a1,0xefd18a},dark={0x34516d,0x3e6750,0x794534};
+        int c=mid[v],h=hi[v],d=dark[v];
+        a.poly(0x34313a,2,58,12,51,29,50,49,52,61,58,55,62,11,62);
+        if(damage==4){shard(a,15,59,46,7,c,h,d);shard(a,33,58,42,8,c,h,d);shard(a,51,59,49,7,c,h,d);return;}
+        shard(a,11,58,28+damage*5,8,c,h,d);shard(a,52,58,23+damage*7,8,c,h,d);
+        shard(a,22,58,19+damage*5,9,c,h,d);
+        shard(a,35,58,1+damage*9,13,c,h,d);
+        if(damage>0)a.line(0x39404a,1.8f,25,24+damage*7,34,31+damage*5,29,39+damage*3,40,47);
+        if(damage>1)a.line(0x39404a,1.5f,42,43,49,46,45,52);
     }
 }
