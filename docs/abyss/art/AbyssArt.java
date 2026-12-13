@@ -74,7 +74,7 @@ public final class AbyssArt {
         if(dest.startsWith(source)||source.startsWith(dest)) throw new IOException("Asset output must be separate from source");
         List<Path> paths;
         try(var stream=Files.walk(source)){paths=stream.filter(Files::isRegularFile).sorted().collect(Collectors.toList());}
-        int count=0, originals=0, creatureAtlases=0;
+        int count=0, originals=0, creatureAtlases=0, environmentAtlases=0;
         List<String> manifest=new ArrayList<>();
         manifest.add("asset\tstatus");
         for(Path p:paths){
@@ -88,6 +88,7 @@ public final class AbyssArt {
             boolean engraved=Set.of("sprites/warrior.png","sprites/mage.png","sprites/rogue.png").contains(rel);
             boolean fallen=Set.of("sprites/huntress.png","sprites/duelist.png","sprites/cleric.png").contains(rel);
             boolean creature=CreatureArt.supports(rel);
+            boolean environment=RegionalTerrainArt.supports(rel);
             boolean original=engraved||fallen;
             BufferedImage result;
             if(original){
@@ -95,6 +96,7 @@ public final class AbyssArt {
                 BufferedImage poses=ImageIO.read(source.resolve("abyss_source/"+hero+"_poses.png").toFile());
                 result=EngravedWarriorArt.render(poses,img.getWidth(),img.getHeight(),hero);
             }else if(creature)result=CreatureArt.render(rel,img);
+            else if(environment)result=RegionalTerrainArt.render(rel,img);
             else result=transform(img,rel);
             if(rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512){
                 BufferedImage towers=ImageIO.read(source.resolve("sprites/abyss_towers.png").toFile());
@@ -103,7 +105,8 @@ public final class AbyssArt {
             if(!ImageIO.write(result,"png",target.toFile()))throw new IOException("PNG encoder missing");
             if(original) originals++;
             if(creature) creatureAtlases++;
-            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":creature?"bespoke_creature_frames":"alpha22_derivative"));
+            if(environment) environmentAtlases++;
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":creature?"bespoke_creature_frames":environment?"regional_material_pass":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -114,7 +117,7 @@ public final class AbyssArt {
             originals+=2;count+=2;
         }
         Files.write(dest.resolve("abyss-art-inventory.tsv"),manifest);
-        System.out.println("AbyssArt: "+originals+" authored hero/interface atlases, "+creatureAtlases+" creature atlases (known frames redrawn), "+(count-originals-creatureAtlases)+" other derivatives");
+        System.out.println("AbyssArt: "+originals+" authored hero/interface atlases, "+creatureAtlases+" creature atlases (known frames redrawn), "+environmentAtlases+" regional terrain/water atlases, "+(count-originals-creatureAtlases-environmentAtlases)+" other derivatives");
         return count;
     }
     public static void main(String[] args)throws IOException {
@@ -1354,5 +1357,168 @@ final class EngravedArmorArt {
                 p[i]=a<<24|r<<16|g<<8|b;
             }
         }
+    }
+}
+
+/** Regional material pass. Native 16x16 tile geometry and all alpha masks survive.
+ * New stonework is drawn in the interiors of plain-floor tiles; wall materials
+ * retain the original shape and relief. No decorations are rendered at runtime.
+ * Stair, door, trap, chasm, water-edge and statue tiles are not repainted.
+ */
+final class RegionalTerrainArt {
+    private static final String[] NAMES={"sewers","prison","caves","city","halls"};
+    // Muted wet stone, limestone, slate, blue granite, corrupted basalt.
+    private static final int[][] TINT={{-3,3,2},{3,0,-3},{-2,0,3},{-2,1,4},{3,-2,1}};
+    private static final int SCALE=4, CELL=64;
+    static int region(String path){
+        for(int i=0;i<NAMES.length;i++)
+            if(path.equals("environment/tiles_"+NAMES[i]+".png")||path.equals("environment/water"+i+".png"))return i;
+        return -1;
+    }
+    static boolean supports(String path){return region(path)>=0;}
+    static boolean water(String path){return path.startsWith("environment/water");}
+    static boolean plainFloor(int tile){return tile==0||tile==6||tile==12;}
+    static boolean materialTile(int tile){
+        return plainFloor(tile)||tile==4||tile==10||
+            tile==48||tile==49||tile==52||tile==53||
+            tile>=80&&tile<=87||tile>=96&&tile<=103||
+            tile>=144&&tile<=175||tile>=192&&tile<=199;
+    }
+    static int clamp(int x){return Math.max(0,Math.min(255,x));}
+    static int luminance(int c){return (54*(c>>16&255)+183*(c>>8&255)+19*(c&255))/256;}
+    static int rgb(int c,int shift){return c>>shift&255;}
+    static int mix(int a,int b,int weight){return (a*(100-weight)+b*weight)/100;}
+    static int noise(int x,int y,int seed){
+        int n=x*374761393+y*668265263+seed*1274126177;
+        n=(n^(n>>>13))*1274126177;
+        return (n^(n>>>16))&255;
+    }
+    private static int edgeWeight(int x,int y,int w,int h){
+        int d=Math.min(Math.min(x,w-1-x),Math.min(y,h-1-y));
+        return Math.max(0,Math.min(100,(d-3)*20));
+    }
+    // A flat-floor material drawn with its own geometry at 64x64:
+    // brick, flagstone, fractured rock, chiselled pavers, basalt plates.
+    static int floorRelief(int region,int x,int y,int tile){
+        int v=0;
+        switch(region){
+            case 0:{
+                int course=y/20, yy=y%20,xx=Math.floorMod(x+(course%2)*16,32);
+                if(yy<=1||xx<=1)v=-17;
+                else if(yy==2||xx==2)v=8;
+                else if(yy==19||xx==31)v=-5;
+                if(tile!=0&&noise(x/3,y/3,tile)%13==0)v+=5;
+                break;
+            }
+            case 1:{
+                int yy=y%32,xx=Math.floorMod(x+(y/32)*32,64);
+                if(yy<2||xx<2)v=-18;
+                else if(yy==2||xx==2)v=8;
+                else if((x+2*y)%19==0)v=-5;
+                break;
+            }
+            case 2:{
+                // Irregular diagonal fractures, not a regular masonry grid.
+                int a=Math.floorMod(x+y/2+(y/13)*3,31);
+                int b=Math.floorMod(y-x/3+(x/17)*2,35);
+                if(a==0||b==0)v=-15;
+                else if(a==1||b==1)v=7;
+                else if((x+3*y)%23==0)v=4;
+                break;
+            }
+            case 3:{
+                int xx=x%32,yy=y%32;
+                if(xx==0||yy==0)v=-15;
+                else if(xx==1||yy==1)v=8;
+                else if(xx==30||yy==30)v=-6;
+                // Faint inset engraving in the alternate flagstones only.
+                else if(tile!=0&&(Math.abs(xx-16)+Math.abs(yy-16)==9))v=4;
+                break;
+            }
+            default:{
+                int a=Math.floorMod(x+y/3+(y/19)*4,32);
+                int b=Math.floorMod(y-x/4,27);
+                if(a==0||b==0)v=-16;
+                else if(a==1||b==1)v=6;
+                // Veins in the basalt; no glowing line or false trap marking.
+                else if(Math.abs(x-32-y/5)==1&&y>16&&y<45&&tile!=0)v=-5;
+            }
+        }
+        return v+(noise(x/2,y/2,region*7+tile)%7-3);
+    }
+    private static int wallRelief(int region,int x,int y,int tile){
+        int grain=noise(x/2,y/2,region*11+tile)%9-4;
+        int line=0;
+        if(region==0){if(y%14==0&&x%7>1)line=-5;else if(y%14==1)line=4;}
+        else if(region==1){if((x+y*2)%23==0)line=-5;}
+        else if(region==2){if((x*2-y)%17==0)line=-7;else if((x*2-y-1)%17==0)line=5;}
+        else if(region==3){if((x+2*y)%31==0)line=5;}
+        else {if(Math.floorMod(x+y/3,23)==0)line=-6;else if(Math.floorMod(x+y/3,23)==1)line=4;}
+        return grain+line;
+    }
+    private static int range(BufferedImage source,int x,int y){
+        int lo=255,hi=0;
+        for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++){
+            int nx=x+dx,ny=y+dy;
+            if(nx<0||nx>=source.getWidth()||ny<0||ny>=source.getHeight()||nx/16!=x/16||ny/16!=y/16)return 255;
+            int c=source.getRGB(nx,ny);
+            if((c>>>24)!=255)return 255;
+            int l=luminance(c);lo=Math.min(lo,l);hi=Math.max(hi,l);
+        }
+        return hi-lo;
+    }
+    private static int detail(int old,int targetR,int targetG,int targetB,int weight,int cap){
+        int a=old>>>24;if(a!=255||weight==0)return old;
+        int r=rgb(old,16),g=rgb(old,8),b=rgb(old,0);
+        int nr=r+Math.max(-cap,Math.min(cap,mix(r,targetR,weight)-r));
+        int ng=g+Math.max(-cap,Math.min(cap,mix(g,targetG,weight)-g));
+        int nb=b+Math.max(-cap,Math.min(cap,mix(b,targetB,weight)-b));
+        return a<<24|clamp(nr)<<16|clamp(ng)<<8|clamp(nb);
+    }
+    private static int[] floorMean(BufferedImage source,int tile){
+        int x0=tile%16*16,y0=tile/16*16,n=0;int[] avg=new int[3];
+        for(int y=1;y<15;y++)for(int x=1;x<15;x++){
+            int c=source.getRGB(x0+x,y0+y);if((c>>>24)!=255)continue;
+            avg[0]+=rgb(c,16);avg[1]+=rgb(c,8);avg[2]+=rgb(c,0);n++;
+        }
+        if(n==0)return null;
+        for(int i=0;i<3;i++)avg[i]/=n;
+        return avg;
+    }
+    static BufferedImage render(String path,BufferedImage source){
+        int r=region(path);if(r<0)throw new IllegalArgumentException("Unknown regional texture");
+        int sw=source.getWidth(),sh=source.getHeight(),w=sw*SCALE,h=sh*SCALE;
+        if(!water(path)&&(sw!=256||sh!=256))throw new IllegalArgumentException("Unexpected terrain dimensions: "+path);
+        BufferedImage previous=AbyssArt.transform(source,path);
+        BufferedImage out=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);
+        int[][] means=new int[13][];
+        if(!water(path))for(int tile:new int[]{0,6,12})means[tile]=floorMean(source,tile);
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+            int old=previous.getRGB(x*previous.getWidth()/w,y*previous.getHeight()/h),c=old;
+            if((old>>>24)==255){
+                if(water(path)){
+                    // Periodic ripples, edge samples retain the original texture.
+                    int weight=edgeWeight(x,y,w,h);
+                    int ripple=(int)Math.round(3*Math.sin(2*Math.PI*(x/(double)w*2+y/(double)h*3))
+                        +2*Math.sin(2*Math.PI*(x/(double)w*3-y/(double)h*2)));
+                    c=detail(old,rgb(old,16)+ripple+TINT[r][0],rgb(old,8)+ripple+TINT[r][1],rgb(old,0)+ripple+TINT[r][2],weight,8);
+                }else{
+                    int tile=y/CELL*16+x/CELL,tx=x%CELL,ty=y%CELL;
+                    int weight=edgeWeight(tx,ty,CELL,CELL);
+                    if(weight>0&&materialTile(tile)){
+                        if(plainFloor(tile)&&means[tile]!=null){
+                            int[] m=means[tile];int relief=floorRelief(r,tx,ty,tile);
+                            c=detail(old,m[0]+relief+TINT[r][0],m[1]+relief+TINT[r][1],m[2]+relief+TINT[r][2],weight,24);
+                        }else if(range(source,x/SCALE,y/SCALE)<=22){
+                            // Only smooth opaque material, never structural seams or highlights.
+                            int relief=wallRelief(r,tx,ty,tile);
+                            c=detail(old,rgb(old,16)+relief+TINT[r][0],rgb(old,8)+relief+TINT[r][1],rgb(old,0)+relief+TINT[r][2],weight,12);
+                        }
+                    }
+                }
+            }
+            out.setRGB(x,y,c);
+        }
+        return out;
     }
 }
