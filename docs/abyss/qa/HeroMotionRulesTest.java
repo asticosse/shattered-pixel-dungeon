@@ -7,8 +7,9 @@ public final class HeroMotionRulesTest {
         try{rules=Class.forName("com.shatteredpixel.shatteredpixeldungeon.abyss.art.HeroMotionRules");}
         catch(ClassNotFoundException e){throw new AssertionError("hero-specific motion policy missing");}
         Method duration=rules.getMethod("stepDuration",float.class), delay=rules.getMethod("runFrameDelay",float.class);
-        near(.15f,(Float)duration.invoke(null,.1f),"normal step");
-        near(.075f,(Float)duration.invoke(null,.05f),"preserve global speed factor");
+        near(.1f,(Float)duration.invoke(null,.1f),"normal step restored");
+        near(.05f,(Float)duration.invoke(null,.05f),"preserve global speed factor");
+        near(.2f,(Float)duration.invoke(null,.2f),"preserve slower global interval");
         near(0f,(Float)duration.invoke(null,0f),"instant movement preserved");
         near(1f/12f,(Float)delay.invoke(null,1f),"normal cadence");
         near(1f/18f,(Float)delay.invoke(null,1.5f),"freerunning cadence");
