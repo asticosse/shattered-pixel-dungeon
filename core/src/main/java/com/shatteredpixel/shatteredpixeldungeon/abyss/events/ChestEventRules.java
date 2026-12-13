@@ -4,7 +4,7 @@ package com.shatteredpixel.shatteredpixeldungeon.abyss.events;
 /** Stable independent roll per run/depth/chest; no gameplay RNG consumed. */
 public final class ChestEventRules {
     private ChestEventRules(){}
-    public enum Kind { NONE, MIMIC, CHOICE, ELITE, CACHE }
+    public enum Kind { NONE, MIMIC, CHOICE, ELITE, CACHE, CURSED, MAP, SACRIFICE, SHRINE, ALCHEMIST, DESTINY }
     public static final int CHANCE=6, MAX_EVENTS=3, MIN_GAP=3;
     private static final int VALID_MASK=0x1fffffe;
     public static boolean validDepth(int d){return d>=2&&d<=24&&d%5!=0;}
@@ -26,10 +26,14 @@ public final class ChestEventRules {
         long seed=mix(((long)run.hashCode()<<32)^((long)depth<<20)^pos);
         if(Math.floorMod(seed,100L)>=CHANCE)return Kind.NONE;
         int kind=(int)Math.floorMod(mix(seed),100L);
-        return kind<25?Kind.MIMIC:kind<50?Kind.CHOICE:kind<80?Kind.ELITE:Kind.CACHE;
+        return kind<18?Kind.MIMIC:kind<28?Kind.CHOICE:kind<48?Kind.ELITE:kind<55?Kind.CACHE:
+            kind<63?Kind.CURSED:kind<70?Kind.MAP:kind<78?Kind.SACRIFICE:kind<86?Kind.SHRINE:kind<93?Kind.ALCHEMIST:Kind.DESTINY;
     }
     public static int eliteHealth(int depth){return 18+3*Math.max(0,Math.min(24,depth));}
     public static int eliteDamageMin(int depth){return 2+Math.max(0,Math.min(24,depth))/3;}
     public static int eliteDamageMax(int depth){return 5+Math.max(0,Math.min(24,depth))/2;}
+    public static int sacrificeCost(int maxHp){return Math.max(1,(Math.max(1,maxHp)+4)/5);}
+    public static boolean canSacrifice(int hp,int maxHp){return hp>sacrificeCost(maxHp);}
+    public static int blessingTurns(int depth){return 8+Math.max(0,Math.min(24,depth))/3;}
     public static int gold(int depth){return 25+5*Math.max(0,Math.min(24,depth));}
 }

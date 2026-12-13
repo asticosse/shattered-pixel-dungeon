@@ -11,6 +11,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.abyss.defense.WaveState;
 import com.shatteredpixel.shatteredpixeldungeon.items.*;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHaste;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfInvisibility;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Adrenaline;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.Key;
 import com.shatteredpixel.shatteredpixeldungeon.items.journal.DocumentPage;
 import com.shatteredpixel.shatteredpixeldungeon.items.journal.Guidebook;
@@ -76,6 +83,109 @@ public final class ChestEvents {
         }
         return null;
     }
+    private static Item equipment(Hero hero,int cell){
+        return ((hero.abyssRunId.hashCode()^cell)&1)==0?Generator.randomWeapon(true):Generator.randomArmor();
+    }
+    private static void drop(Level level,int cell,Item item){
+        if(item!=null&&!Challenges.isItemBlocked(item))level.drop(item,cell).sprite.drop();
+    }
+    private static Potion exchangeable(Hero hero){
+        for(Item item:hero.belongings){
+            if(item instanceof Potion&&((Potion)item).isKnown()&&item.quantity()>0
+                &&!(item instanceof PotionOfHaste)&&!(item instanceof PotionOfInvisibility)
+                &&hero.belongings.backpack.contains(item))return (Potion)item;
+        }
+        return null;
+    }
+    private static int cacheCell(RegularLevel l,Hero h){
+        int best=-1,dist=0;
+        for(int c=0;c<l.length();c++){
+            int d=l.distance(h.pos,c);
+            if(d<4||d>10||d<=dist||!vacant(l,c)||l.heroFOV[c])continue;
+            Room room=l.room(c);
+            if(!(room instanceof StandardRoom)||room==l.room(l.entrance())||room==l.room(l.exit()))continue;
+            if(connected(l,h.pos,c)){best=c;dist=d;}
+        }
+        return best;
+    }
+    private static String direction(Level l,int from,int to){
+        int dx=to%l.width()-from%l.width(),dy=to/l.width()-from/l.width();
+        String vertical=dy<0?"nord":dy>0?"sud":"";
+        String horizontal=dx<0?"ouest":dx>0?"est":"";
+        return vertical.isEmpty()?horizontal:horizontal.isEmpty()?vertical:vertical+"-"+horizontal;
+    }
+    private interface Choice {void apply(int choice);}
+    private static void choice(Hero hero,RegularLevel level,String title,String message,Choice action,String... labels){
+        Game.runOnRenderThread(new Callback(){
+            @Override public void call(){
+                if(Dungeon.hero!=hero||Dungeon.level!=level||!hero.isAlive())return;
+                GameScene.show(new WndOptions(title,message,labels){
+                    private boolean resolved;
+                    @Override protected void onSelect(int i){
+                        if(resolved||Dungeon.hero!=hero||Dungeon.level!=level||!hero.isAlive())return;
+                        resolved=true;
+                        if(i>=0&&i<labels.length-1)action.apply(i);
+                    }
+                });
+            }
+        });
+    }
+    private static boolean special(ChestEventRules.Kind kind,Hero hero,RegularLevel level,int cell,int depth){
+        final int amount=ChestEventRules.gold(depth);
+        switch(kind){
+            case CURSED:
+                choice(hero,level,"Coffre maudit","Une présence propose un équipement amélioré mais maudit, ou de l’or sans danger. Le butin initial reste disponible.",i->{
+                    if(i==0){Item reward=equipment(hero,cell);if(reward!=null){reward.upgrade();reward.cursed=true;reward.cursedKnown=true;drop(level,cell,reward);}}
+                    else drop(level,cell,new Gold().quantity(amount));
+                },"Équipement +1 maudit",amount+" pièces d’or","Renoncer");
+                return true;
+            case MAP:{
+                int target=cacheCell(level,hero);
+                if(target<0)return false;
+                drop(level,target,new Gold().quantity(amount*2));
+                GLog.i("Carte oubliée : une cache vous attend au "+direction(level,hero.pos,target)+".");
+                return true;
+            }
+            case SACRIFICE:{
+                int cost=ChestEventRules.sacrificeCost(hero.HT);
+                choice(hero,level,"Coffre du sacrifice","Offrez "+cost+" PV pour recevoir un équipement supplémentaire. Le sacrifice ne peut pas vous tuer.",i->{
+                    if(i==0&&hero.HP>cost){
+                        Item reward=equipment(hero,cell);
+                        if(reward!=null&&!Challenges.isItemBlocked(reward)){hero.HP-=cost;drop(level,cell,reward);GLog.w("Le coffre prélève "+cost+" PV.");}
+                    }else if(i==0)GLog.w("PV insuffisants. Aucun sacrifice.");
+                },"Offrir "+cost+" PV","Renoncer");
+                return true;
+            }
+            case SHRINE:{
+                int turns=ChestEventRules.blessingTurns(depth);
+                choice(hero,level,"Sanctuaire oublié","Choisissez une faveur temporaire de "+turns+" tours. Aucun coût en PV.",i->{
+                    if(i==0)Buff.prolong(hero,Bless.class,turns);
+                    else if(i==1)Buff.prolong(hero,Haste.class,turns);
+                    else if(i==2)Buff.prolong(hero,Adrenaline.class,turns);
+                },"Bénédiction","Hâte","Adrénaline","Renoncer");
+                return true;
+            }
+            case ALCHEMIST:{
+                Potion offered=exchangeable(hero);
+                if(offered==null)return false;
+                choice(hero,level,"Coffre de l’alchimiste","Échangez une unité de "+offered.name()+" contre une potion de hâte ou d’invisibilité.",i->{
+                    if(offered.quantity()<=0||!hero.belongings.backpack.contains(offered))return;
+                    Potion reward=i==0?new PotionOfHaste():new PotionOfInvisibility();
+                    if(Challenges.isItemBlocked(reward))return;
+                    if(offered.detach(hero.belongings.backpack)!=null)drop(level,cell,reward);
+                },"Potion de hâte","Potion d’invisibilité","Renoncer");
+                return true;
+            }
+            case DESTINY:
+                choice(hero,level,"Coffre du destin","Choisissez "+amount+" pièces d’or garanties ou un butin inconnu : équipement ou ration.",i->{
+                    if(i==0)drop(level,cell,new Gold().quantity(amount));
+                    else if(((hero.abyssRunId.hashCode()^cell^depth)&3)==0)drop(level,cell,new Food());
+                    else drop(level,cell,equipment(hero,cell));
+                },amount+" pièces d’or","Butin mystère","Renoncer");
+                return true;
+            default:return false;
+        }
+    }
     public static void onOpened(Hero hero,Heap heap){
         if(hero!=Dungeon.hero||!hero.isAlive()||Dungeon.daily||Dungeon.dailyReplay||Dungeon.branch!=0
             ||!(Dungeon.level instanceof RegularLevel))return;
@@ -131,7 +241,8 @@ public final class ChestEvents {
             });
             return;
         }
-        // Cache, or safe fallback if the mimic/teleport cannot be placed.
+        if(special(kind,hero,level,heap.pos,depth))return;
+        // Cache, or safe fallback if the mimic/teleport or exchange cannot be placed.
         level.drop(new Gold().quantity(ChestEventRules.gold(depth)),heap.pos).sprite.drop();
         GLog.i("Une cache secrète contient quelques pièces supplémentaires.");
     }

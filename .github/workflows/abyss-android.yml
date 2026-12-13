@@ -86,11 +86,11 @@ jobs:
         run: |
           set -euo pipefail
           bash gradlew --version 2>&1 | tee diagnostics/gradle.txt
-          if ! bash gradlew :android:assembleDebug -PabyssAndroidSdk=36 --stacktrace --console=plain 2>&1 | tee diagnostics/build.txt; then
+          if ! bash gradlew :core:abyssIntegrationCheck :android:assembleDebug -PabyssAndroidSdk=36 --stacktrace --console=plain 2>&1 | tee diagnostics/build.txt; then
             if ! grep -Eq 'status code (429|503)|Too Many Requests' diagnostics/build.txt; then exit 1; fi
             echo "Dépendance temporairement indisponible : une nouvelle tentative."
             sleep 15
-            bash gradlew :android:assembleDebug -PabyssAndroidSdk=36 --stacktrace --console=plain 2>&1 | tee diagnostics/build-retry.txt
+            bash gradlew :core:abyssIntegrationCheck :android:assembleDebug -PabyssAndroidSdk=36 --stacktrace --console=plain 2>&1 | tee diagnostics/build-retry.txt
           fi
           test -s android/build/outputs/apk/debug/android-debug.apk
           mkdir -p dist
