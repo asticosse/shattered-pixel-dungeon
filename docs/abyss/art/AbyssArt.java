@@ -105,7 +105,8 @@ public final class AbyssArt {
             ForgedHeroArt.install(dest);
             manifest.add("sprites/abyss_artificer.png\tbespoke_pixel_raster");
             manifest.add("splashes/abyss_artificer.png\tbespoke_sprite_portrait");
-            originals++;count++;
+            manifest.add("interfaces/abyss_forge_icons.png\tbespoke_pixel_raster");
+            originals+=2;count+=2;
         }
         Files.write(dest.resolve("abyss-art-inventory.tsv"),manifest);
         System.out.println("AbyssArt: "+originals+" engraved original atlases, "+(count-originals)+" previous derivatives");
@@ -189,7 +190,7 @@ final class TrapInventoryArt {
             throw new IllegalArgumentException("Expected 2x item atlas");
         if(towers==null||towers.getWidth()%48!=0||towers.getHeight()%48!=0||(towers.getWidth()/48)*(towers.getHeight()/48)<6)
             throw new IllegalArgumentException("Invalid trap atlas");
-        for(int k=0;k<6;k++){
+        for(int k=0;k<8;k++){
             int slot=503+k,x=(slot%16)*16,y=(slot/16)*16;
             for(int j=0;j<16;j++)for(int i=0;i<16;i++)
                 if((source.getRGB(x+i,y+j)>>>24)!=0)throw new IllegalArgumentException("Reserved item slot occupied: "+slot);
@@ -200,10 +201,13 @@ final class TrapInventoryArt {
                     int c=idx<0?0:palette[idx];
                     for(int v=0;v<2;v++)for(int u=0;u<2;u++)out.setRGB(2*(x+i)+u,2*(y+j)+v,c);
                 }
-            }else{
+            }else if(k<6){
                 int frame=2*(k-3),cols=towers.getWidth()/48,tx=(frame%cols)*48,ty=(frame/cols)*48;
                 for(int j=0;j<32;j++)for(int i=0;i<32;i++)
                     out.setRGB(2*x+i,2*y+j,towers.getRGB(tx+i*48/32,ty+j*48/32));
+            }else{
+                BufferedImage icon=ForgeIconArt.item(k-6);
+                out.setRGB(2*x,2*y,32,32,icon.getRGB(0,0,32,32,null,0,32),0,32);
             }
         }
     }
@@ -358,5 +362,73 @@ final class ForgedHeroArt {
         Files.createDirectories(base.getParent());Files.createDirectories(hd.getParent());Files.createDirectories(portrait.getParent());
         BufferedImage atlas=atlas();
         if(!ImageIO.write(logical(atlas),"png",base.toFile())||!ImageIO.write(atlas,"png",hd.toFile())||!ImageIO.write(portrait(),"png",portrait.toFile()))throw new IOException("Artificer asset encoding failed");
+        ForgeIconArt.install(dest);
+    }
+}
+
+/** Dedicated icon raster atlas. No icon aliases to upstream classes. */
+final class ForgeIconArt {
+    private static final String[] GLYPHS={
+        "...#####.../...#++*#.../...#+::#.../...#####.../.....##..../.....+#..../.....+#..../.....+#..../.....##....", // percussion
+        "....###..../..##@@@##../.##@...@##./.#@.***.@#./.#@.*@*.@#./.#@.***.@#./.##@...@##./..##@@@##../....###....", // optique
+        "...##.##.../..#+##+#.../.##+#+##.../.#+#+++#.../.#+++++#.../.#++::+#.../..#::::#.../...####....", // main de fer
+        "..#####..../..#:::#+.../..#:::+#.../..#:::+#.../..#:::+##../..#::::+##./..#++++++#./..########.", // pas d'acier
+        ".....#...../....#+#..../...#+*+#.../..#++*++#../.####*####./.....#...../..########./..#::::::#./..########.", // déploiement
+        "....###..../...#+*+#.../..#++*++#../.####*####./.....#...../.....#...../..##...##../..#+++++#../..#######..", // récupération
+        ".....@...../.@...@...@./..@..@..@../...@.@.@.../@@@@@*@@@@@/...@.@.@.../..@..@..@../.@...@...@./.....@.....", // givre
+        "..@@....@@./.@@....@@../.@@...@@.../..@@@@@..../.....@@..../....@@...../...@@....../..@@......./..@........", // arc double
+        "..#######../..#+*+++#../..#:::::#../..#:###:#../..#:#*#:#../..#:::::#../...#:::#.../....#:#..../.....#.....", // blindage
+        "..#######../..#+#*#+#../..#######../.##:::::##./.#:###:::#./.#:###+::#./.#:::::::#./.#########.", // inventaire tactique
+        "....###..../...#+*+#.../..#+++++#../.#++###++#./.#++#*#++#./.#++###+*#./..#+++++#../...#####...", // cadence
+        ".......##../.....##*#../...##*+#.../.##*++#..../.#+*+#...../..#+#....../...#......./..##......./.##........", // charge perforante
+        "..###.###../.#+##.##+#./.#++###++#./..#++#++#../...#+*+#.../..#++#++#../.#++###++#./.#+##.##+#./..###.###..", // entrave
+        "....###..../..##...##../.#...@...#./.#..@@@..#./#..@@*@@..#/.#..@@@..#./.#...@...#./..##...##../....###....", // couverture
+        "...#####.../..#::+::#../.#:::*:::#./.#::###::#./.#::#@#::#./..#:::::#../...#:::#.../....#:#..../.....#.....", // acier trempé
+        "..#..#..#../..#######../.#+*+*+*+#./.#++###++#./##++#@#++##/.#++###++#./.#+*+*+*+#./..#######../..#..#..#..", // transmission
+        "..##...##../..#++#+#.../...#++#..../....##...../....+#...../...+#....../..+#......./.+#......../##.........", // démontage rapide
+        "....@@@..../..@@...@@../.@...*...@./.@..***..@./@..**@**..@/.@..***..@./.@...*...@./..@@...@@../....@@@....", // rayonnement
+        "..###.###../.#++###++#./.#+*+#+*+#./..#++#++#../...#*+#..../..#++#++#../.#+*+#+*+#./.#++###++#./..###.###..", // mécanique renforcée
+        "..#######../..#@@*@@#../..#@:::@@../..#@:@:@#../..#@:::@@../...#@@@#.../....#@#..../.....#.....", // protection
+        ".....#...../....#@#..../...#@@@#.../..#@@*@@#../.###***###./...#***#.../..#@@@#..../.#@@@#...../..###......", // énergie héroïque
+        "...#####.../..#++*++#../.#++###++#./.#++#@#++#./.#+##@##+#./..#@***@#../...#####.../..#:::::#../..#######..", // sapeur
+        "..#..#..#../..#######../.#+*+*+*+#./.#++###++#./##++#*#++##/.#++###++#./.#+*+*+*+#./..#######../.....#.....", // mécaniste
+        "..#####..../..#++*#..../..#####..../....+#...../....+#...../....+#...../..#@*@@@#../..#@@@@@#../..#######..", // reforge
+        "...@...@.../..@.....@../.@..@@@..@./.@.@...@.@./@.@..*..@.@/.@.@...@.@./.@..@@@..@./..@.....@../...@...@...", // impulsion
+        "..#######../..#@@*@@#../..#@#:#@#../..#@#@#@#../..#@#:#@#../..#@@*@@#../...#@@@#.../....#@#..../.....#.....", // blindage runique
+    };
+    private static final String[] ITEMS={"..##.....##./.#+##...##+#/.#++#####++#/##+:::*:::+#/#::+::+::+:#/#::+::+::+:#/.#::#@#:::#./.#::###:::#./.#::+::+::#./.#::+::+::#./.##+++++###./..########..","...###....../..#+*#....../.#+##+##..../.#++##++#.../..##+##++#../...#@@#++#../...#@@#++#../..##+##+##../.#++#..##.../.###......../............"};
+    private static final String KEY="#+*:@~";
+    private static final int[] COLOR={0xff161c25,0xff9f845c,0xffe6d9ac,0xff667c8b,0xff8ad1ce,0xff9e4a4b};
+    static BufferedImage draw(String glyph,int scale){
+        String[] rows=glyph.split("/");
+        int width=0;for(String r:rows)width=Math.max(width,r.length());
+        if(width>16||rows.length>16)throw new IllegalArgumentException("Invalid icon grid");
+        int x0=(16-width)/2,y0=(16-rows.length)/2;
+        BufferedImage out=new BufferedImage(16*scale,16*scale,BufferedImage.TYPE_INT_ARGB);
+        for(int y=0;y<rows.length;y++)for(int x=0;x<rows[y].length();x++){
+            int key=KEY.indexOf(rows[y].charAt(x));if(key<0)continue;
+            int c=COLOR[key];
+            for(int v=0;v<scale;v++)for(int u=0;u<scale;u++){
+                int q=c;
+                if(scale==2&&key==1&&u==v&&(x+y)%3==0)q=0xffbea171;
+                out.setRGB((x0+x)*scale+u,(y0+y)*scale+v,q);
+            }
+        }
+        return out;
+    }
+    static BufferedImage icon(int id,int scale){return draw(GLYPHS[id],scale);}
+    static BufferedImage item(int id){return draw(ITEMS[id],2);}
+    static BufferedImage atlas(int scale){
+        BufferedImage out=new BufferedImage(96*scale,80*scale,BufferedImage.TYPE_INT_ARGB);
+        for(int i=0;i<GLYPHS.length;i++){
+            int size=16*scale;
+            out.setRGB(i%6*size,i/6*size,size,size,icon(i,scale).getRGB(0,0,size,size,null,0,size),0,size);
+        }
+        return out;
+    }
+    static void install(Path dest)throws IOException{
+        Path base=dest.resolve("interfaces/abyss_forge_icons.png"),hd=dest.resolve("abyss_hd/interfaces/abyss_forge_icons.png.png");
+        Files.createDirectories(base.getParent());Files.createDirectories(hd.getParent());
+        if(!ImageIO.write(atlas(1),"png",base.toFile())||!ImageIO.write(atlas(2),"png",hd.toFile()))throw new IOException("Forge icons encoding failed");
     }
 }

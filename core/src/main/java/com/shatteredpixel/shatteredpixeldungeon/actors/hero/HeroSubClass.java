@@ -49,7 +49,7 @@ public enum HeroSubClass {
 
 	PRIEST(HeroIcon.PRIEST),
 	PALADIN(HeroIcon.PALADIN),
-	SAPPER(HeroIcon.SNIPER), MECHANIST(HeroIcon.PALADIN);
+	SAPPER(HeroIcon.SAPPER), MECHANIST(HeroIcon.MECHANIST);
 
 	int icon;
 

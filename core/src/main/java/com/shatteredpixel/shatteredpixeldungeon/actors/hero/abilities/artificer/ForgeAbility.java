@@ -35,19 +35,19 @@ public abstract class ForgeAbility extends ArmorAbility {
     public static final class Reforge extends ForgeAbility{
         @Override public String name(){return "Reforge";}
         @Override protected String effect(){return "Répare 2 PV (+1 par point de Mécanique renforcée) aux pièges visibles.";}
-        @Override public int icon(){return HeroIcon.ENDURE;}
+        @Override public int icon(){return HeroIcon.REFORGE;}
         @Override protected boolean apply(TrapDevice d,int strength){if(d.HP>=d.HT)return false;d.repair(2+strength);return true;}
     }
     public static final class Pulse extends ForgeAbility{
         @Override public String name(){return "Impulsion";}
         @Override protected String effect(){return "Déclenche les pièges visibles immédiatement, avec usure normale. Mécanique renforcée leur confère un bouclier.";}
-        @Override public int icon(){return HeroIcon.SHOCKWAVE;}
+        @Override public int icon(){return HeroIcon.FORGE_PULSE;}
         @Override protected boolean apply(TrapDevice d,int strength){boolean fired=d.pulse();if(fired&&d.isAlive()&&strength>0)Buff.affect(d,Barrier.class).setShield(strength);return fired;}
     }
     public static final class Ward extends ForgeAbility{
         @Override public String name(){return "Blindage runique";}
         @Override protected String effect(){return "Accorde 4 points de bouclier (+1 par point de Mécanique renforcée) aux pièges visibles.";}
-        @Override public int icon(){return HeroIcon.POWER_OF_MANY;}
+        @Override public int icon(){return HeroIcon.FORGE_WARD;}
         @Override protected boolean apply(TrapDevice d,int strength){Barrier b=d.buff(Barrier.class);int current=b==null?0:b.shielding();int grant=com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ArtificerRules.shieldGrant(current,4+strength);if(grant==0)return false;Buff.affect(d,Barrier.class).incShield(grant);return true;}
     }
 }

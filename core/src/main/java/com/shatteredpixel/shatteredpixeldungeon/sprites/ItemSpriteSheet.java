@@ -810,6 +810,7 @@ public class ItemSpriteSheet {
 	public static final int HALLS_PAGE  = DOCUMENTS+6;
 	public static final int ABYSS_TRAP_UNKNOWN = DOCUMENTS+7;
 	public static final int ABYSS_TRAP_IDENTIFIED = DOCUMENTS+10;
+    public static final int ABYSS_FORGE_ARMOR=DOCUMENTS+13,ABYSS_REMAINS=DOCUMENTS+14;
 	static{
 		assignItemRect(GUIDE_PAGE,  10, 11);
 		assignItemRect(ALCH_PAGE,   10, 11);
@@ -818,7 +819,7 @@ public class ItemSpriteSheet {
 		assignItemRect(CAVES_PAGE,  10, 11);
 		assignItemRect(CITY_PAGE,   10, 11);
 		assignItemRect(HALLS_PAGE,  10, 11);
-		for(int k=0;k<6;k++)assignItemRect(ABYSS_TRAP_UNKNOWN+k,16,16);
+		for(int k=0;k<8;k++)assignItemRect(ABYSS_TRAP_UNKNOWN+k,16,16);
 	}
 
 	//for smaller 8x8 icons that often accompany an item sprite

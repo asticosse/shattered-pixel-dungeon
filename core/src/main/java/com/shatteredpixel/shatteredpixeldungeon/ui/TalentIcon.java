@@ -28,7 +28,7 @@ import com.watabou.noosa.TextureFilm;
 
 public class TalentIcon extends Image {
 
-	private static TextureFilm film;
+	private static TextureFilm film, forgeFilm;
 	private static final int SIZE = 16;
 
 	public TalentIcon(Talent talent){
@@ -36,11 +36,14 @@ public class TalentIcon extends Image {
 	}
 
 	public TalentIcon(int icon){
-		super( Assets.Interfaces.TALENT_ICONS );
-
-		if (film == null) film = new TextureFilm(texture, SIZE, SIZE);
-
-		frame(film.get(icon));
+		super(icon>=1000&&icon<=1020?"interfaces/abyss_forge_icons.png":Assets.Interfaces.TALENT_ICONS);
+        if(icon>=1000&&icon<=1020){
+            if(forgeFilm==null)forgeFilm=new TextureFilm(texture,SIZE,SIZE);
+            frame(forgeFilm.get(icon-1000));
+        }else{
+            if(film==null)film=new TextureFilm(texture,SIZE,SIZE);
+            frame(film.get(icon));
+        }
 	}
 
 }

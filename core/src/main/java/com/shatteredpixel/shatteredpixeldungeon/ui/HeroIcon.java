@@ -31,7 +31,8 @@ import com.watabou.noosa.TextureFilm;
 //icons for hero subclasses and abilities atm, maybe add classes?
 public class HeroIcon extends Image {
 
-	private static TextureFilm film;
+	private static TextureFilm film,forgeFilm;
+    public static final int SAPPER=1021,MECHANIST=1022,REFORGE=1023,FORGE_PULSE=1024,FORGE_WARD=1025;
 	private static final int SIZE = 16;
 
 	//transparent icon
@@ -113,36 +114,18 @@ public class HeroIcon extends Image {
 	public static final int WEAPON_SWAP     = 109;
 	public static final int MONK_ABILITIES  = 110;
 
-	public HeroIcon(HeroSubClass subCls){
-		super( Assets.Interfaces.HERO_ICONS );
-		if (film == null){
-			film = new TextureFilm(texture, SIZE, SIZE);
-		}
-		frame(film.get(subCls.icon()));
-	}
-
-	public HeroIcon(ArmorAbility abil){
-		super( Assets.Interfaces.HERO_ICONS );
-		if (film == null){
-			film = new TextureFilm(texture, SIZE, SIZE);
-		}
-		frame(film.get(abil.icon()));
-	}
-
-	public HeroIcon(ActionIndicator.Action action){
-		super( Assets.Interfaces.HERO_ICONS );
-		if (film == null){
-			film = new TextureFilm(texture, SIZE, SIZE);
-		}
-		frame(film.get(action.actionIcon()));
-	}
-
-	public HeroIcon(ClericSpell spell){
-		super( Assets.Interfaces.HERO_ICONS );
-		if (film == null){
-			film = new TextureFilm(texture, SIZE, SIZE);
-		}
-		frame(film.get(spell.icon()));
-	}
-
+    private HeroIcon(int icon){
+        super(icon>=1021&&icon<=1025?"interfaces/abyss_forge_icons.png":Assets.Interfaces.HERO_ICONS);
+        if(icon>=1021&&icon<=1025){
+            if(forgeFilm==null)forgeFilm=new TextureFilm(texture,SIZE,SIZE);
+            frame(forgeFilm.get(icon-1000));
+        }else{
+            if(film==null)film=new TextureFilm(texture,SIZE,SIZE);
+            frame(film.get(icon));
+        }
+    }
+    public HeroIcon(HeroSubClass subCls){this(subCls.icon());}
+    public HeroIcon(ArmorAbility abil){this(abil.icon());}
+    public HeroIcon(ActionIndicator.Action action){this(action.actionIcon());}
+    public HeroIcon(ClericSpell spell){this(spell.icon());}
 }

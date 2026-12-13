@@ -27,13 +27,23 @@ public final class ForgedHeroArtTest{
   check(max-min>=50&&max>=56,"full-sized hero");
   Path root=Files.createTempDirectory("abyss-forged-test"),source=root.resolve("source"),dest=root.resolve("output");
   Files.createDirectories(source.resolve("abyss_source"));Files.writeString(source.resolve("abyss_source/artificer.design"),"test");
-  check(AbyssArt.generate(source,dest)==1,"one bespoke atlas");
+  check(AbyssArt.generate(source,dest)==2,"two bespoke atlases");
   BufferedImage logical=ImageIO.read(dest.resolve("sprites/abyss_artificer.png").toFile());
   check(logical.getWidth()==256&&logical.getHeight()==128,"logical dimensions");
   check(Arrays.equals(pixels(atlas),pixels(ImageIO.read(dest.resolve("abyss_hd/sprites/abyss_artificer.png.png").toFile()))),"installed replacement");
   BufferedImage portrait=ImageIO.read(dest.resolve("splashes/abyss_artificer.png").toFile());
   check(portrait.getWidth()==800&&portrait.getHeight()==450,"selection portrait");
   check(Files.readString(dest.resolve("abyss-art-inventory.tsv")).contains("bespoke_pixel_raster"),"manifest");
+  BufferedImage icons=ImageIO.read(dest.resolve("abyss_hd/interfaces/abyss_forge_icons.png.png").toFile());
+  check(icons.getWidth()==192&&icons.getHeight()==160,"HD icon atlas");
+  BufferedImage logicalIcons=ImageIO.read(dest.resolve("interfaces/abyss_forge_icons.png").toFile());
+  check(logicalIcons.getWidth()==96&&logicalIcons.getHeight()==80,"logical icons");
+  int[][] glyphs=new int[26][];
+  for(int k=0;k<26;k++){
+   glyphs[k]=icons.getRGB(k%6*32,k/6*32,32,32,null,0,32);
+   check(Arrays.stream(glyphs[k]).anyMatch(c->(c>>>24)>0),"icon "+k);
+   for(int j=0;j<k;j++)check(!Arrays.equals(glyphs[k],glyphs[j]),"unique icon "+k+":"+j);
+  }
   System.out.println("ForgedHeroArtTest: "+n+" checks passed");
  }
 }
