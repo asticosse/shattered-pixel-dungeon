@@ -1608,14 +1608,22 @@ final class RelicInventoryArt {
         put(18,15,13);put(21,10,9);
         row(32,new int[][]{{14,11},{14,11},{14,15},{14,15},{16,14},{16,14},{16,14},{16,14}});
         put(51,12,15);for(int k=55;k<=58;k++)put(k,8,14);
+        row(80,new int[][]{{10,13},{14,13},{13,12},{13,12},{13,12},{13,12},{10,13},{10,13},{10,13},{10,13},{10,13},{10,13}});
         row(96,new int[][]{{13,13},{15,15},{12,16},{13,14},{12,13},{15,16}});
         row(104,new int[][]{{13,13},{12,14},{16,16},{16,16},{13,14},{15,15}});
         row(112,new int[][]{{14,14},{15,15},{13,16},{16,16},{16,16},{14,14}});
         row(120,new int[][]{{15,15},{16,16},{14,14},{14,14},{14,15},{15,15},{15,16}});
         row(128,new int[][]{{16,16},{16,16},{16,16},{12,16},{12,16},{13,15},{14,15}});
+        row(144,new int[][]{{16,16},{11,10},{12,13},{12,10},{11,11},{12,12},{12,12},{13,13},{15,14},{15,15},{16,16},{13,13},{14,14},{16,16},{12,12},{11,12}});
+        for(int i=0;i<13;i++)put(160+i,15,15);
         row(176,new int[][]{{15,12},{14,13},{14,12},{14,11},{12,12},{12,12},{15,15},{14,12},{13,15},{12,13},{13,14}});
         for(int i=0;i<13;i++)put(208+i,14,14);
         for(int i=0;i<12;i++){put(224+i,8,10);put(304+i,15,14);put(320+i,15,14);put(336+i,14,12);put(352+i,12,14);put(368+i,12,13);put(384+i,10,10);}
+        row(240,new int[][]{{9,15},{16,13},{16,14},{15,13},{13,16},{15,13},{13,16},{16,16},{16,16},{15,15},{15,15},{15,15},{15,15},{12,15},{12,15},{12,15},{16,6},{16,6},{16,9},{16,14},{14,14},{14,14},{14,14},{14,16},{8,16}});
+        row(272,new int[][]{{16,11},{10,14},{9,9},{15,13},{12,11},{16,12},{11,15},{13,15},{8,15},{12,11},{12,12},{12,13},{6,15},{7,14},{13,15},{16,15},{15,15}});
+        row(400,new int[][]{{11,13},{11,13},{12,14},{12,14},{9,11},{11,13}});
+        for(int i=0;i<8;i++)put(408+i,12,14);
+        row(416,new int[][]{{6,15},{12,10},{10,10},{12,13},{10,16},{10,14},{12,12},{12,13},{14,11},{8,16},{8,16},{8,16},{8,16},{8,16},{8,16}});
         row(432,new int[][]{{15,11},{15,11},{15,11},{14,11},{15,11},{16,12},{16,11},{16,12},{9,12},{14,6},{9,11},{15,11},{16,12}});
         row(480,new int[][]{{16,14},{16,16},{14,15},{16,16},{15,16},{15,16},{12,12}});
         for(int i=0;i<7;i++)put(496+i,10,11);
@@ -1659,14 +1667,21 @@ final class RelicInventoryArt {
             else if(slot>=36&&slot<=39)chest(a,slot-36,0);
             else if(slot==51){a.line(INK,11,18,57,37,22);a.line(WOOD,7,18,57,37,22);a.poly(0x8a4434,27,25,22,17,32,7,37,18,44,4,50,18,45,29);a.patch(0xeab263,35,25,31,17,39,13,44,22);}
             else if(slot>=55&&slot<=58)key(a,slot-55);
+            else if(slot>=80&&slot<=91)bomb(a,slot-80);
             else if(slot>=96&&slot<=134)weapon(a,slot);
+            else if(slot>=144&&slot<=159)missile(a,slot-144);
+            else if(slot>=160&&slot<=172)dart(a,slot-160);
             else if(slot>=176&&slot<=186)armor(a,slot-176);
             else if(slot>=208&&slot<=220)wand(a,slot-208);
             else if(slot>=224&&slot<=235)ring(a,slot-224);
+            else if(slot>=240&&slot<=264)artifact(a,slot-240);
+            else if(slot>=272&&slot<=288)trinket(a,slot-272);
             else if(slot>=304&&slot<=331)scroll(a,slot%16,slot>=320);
             else if(slot>=336&&slot<=347)stone(a,slot%16);
             else if(slot>=352&&slot<=379)potion(a,slot%16,slot>=368);
             else if(slot>=384&&slot<=395)seed(a,slot%16);
+            else if(slot>=400&&slot<=415)potion(a,slot<408?(slot-400)*2%12:(slot-408+2)%12,true);
+            else if(slot>=416&&slot<=430)spell(a,slot-416);
             else if(slot>=432&&slot<=444)food(a,slot%16);
             else if(slot>=480&&slot<=486)bag(a,slot%16);
             else scroll(a,slot%16,false);
@@ -1766,8 +1781,16 @@ final class RelicInventoryArt {
         }
         if(slot==116){for(int k=0;k<2;k++){int x=k*17;a.line(STEEL,4,12+x,52,36+x,12);a.line(STEEL,3,24+x,35,19+x,20,22+x,15);a.line(BRASS,3,9+x,49,17+x,56);}return;}
         if(slot==117){a.line(LEATHER,5,8,53,23,40);a.line(INK,4,23,40,40,48,55,35,54,16,37,8,22,15,18,24,28,31,44,26);a.line(0xaa8468,2,23,40,40,48,55,35,54,16,37,8,22,15,18,24,28,31,44,26);return;}
-        int style=slot==99?3:slot==100||slot==108||slot==124?4:slot==123?5:slot==128?6:slot==114||slot==126?3:0;
-        sword(a,style,r==6?0x8b908c:r>=8?0x9cabb2:STEEL);
+        if(slot==114||slot==126||slot==124){
+            a.line(INK,10,9,56,22,42);a.line(LEATHER,6,9,56,22,42);a.line(BRASS,5,16,36,32,49);
+            if(slot==124){a.poly(STEEL,23,38,29,30,26,25,40,17,37,11,56,5,52,21,44,28,45,34,32,44);a.line(EDGE,2,23,38,29,30,26,25,40,17,37,11,56,5);}
+            else{a.poly(STEEL,23,38,35,28,43,17,46,7,58,4,56,18,47,33,32,44);a.line(EDGE,2,25,38,36,27,45,16,48,7,58,4);}
+            return;
+        }
+        int style=slot==99?3:slot==100||slot==108?4:slot==123?5:slot==128?6:slot==120?5:0;
+        sword(a,style,slot==96?0x777e7f:slot==104?0x9b9d92:r>=8?0x9cabb2:STEEL);
+        if(slot==96){a.line(0x44474a,2,43,13,47,17,43,20);a.line(0x795b49,2,27,33,30,30);}
+        if(slot==112)a.dot(BRASS,18,39,4);
     }
     private static void armor(Brush a,int v){
         int[] c={0x8b8170,0x795b46,0x78858c,0x697e83,0x87979e,0x777e81,0x485a76,0x4f444e,0x57674e,0x8a7772,0x9e937a};
@@ -1796,7 +1819,7 @@ final class RelicInventoryArt {
         if(v%3==2)a.line(STEEL,2,38,13,41,24,52,28);
     }
     private static void ring(Brush a,int v){
-        int c=GEMS[v];
+        int c=new int[]{0x84334a,0xc44a4d,0xc5a35b,0x498d67,0x3e4148,0xc5cdc1,0x487f6f,0x436d9f,0x8663ad,0xb9c5c6,0xa37a50,0xe1e0cf}[v];
         a.ring(INK,13,13,24,38,31);a.ring(BRASS,8,13,24,38,31);a.ring(EDGE,1,15,26,34,27);
         a.poly(c,17,14,24,6,40,6,48,14,40,25,24,25);
         a.patch(0xe1d7bc,23,11,31,7,39,9,30,16);a.line(0x3d3a43,1,31,16,40,24);
@@ -1856,6 +1879,89 @@ final class RelicInventoryArt {
         a.line(0xa48d6d,2,14,20,22,12,42,12,50,20);
         for(int x:new int[]{18,43}){a.line(LEATHER,5,x,17,x,49);a.poly(BRASS,x-4,33,x+4,33,x+4,41,x-4,41);}
         a.line(0x4b4340,2,11,44,20,51,45,51,53,44);
+    }
+
+    private static void bomb(Brush a,int v){
+        int c=new int[]{0x51525a,0x51474c,0x9e583b,0x648e9d,0x657d51,0x68636e,0xb6b0a0,0x9c865a,0xa99f8c,0x68626a,0x75648f,0x776b5e}[v];
+        if(v==1){a.oval(c,4,23,30,34);a.oval(c,29,18,30,34);}
+        else{a.oval(c,10,16,44,43);a.patch(0x37383f,15,40,22,51,40,53,49,41,46,54,23,57);}
+        a.line(0xb5a490,2,18,26,23,20,34,19);a.poly(BRASS,25,8,39,8,42,18,22,18);
+        a.line(0x9d8b63,3,33,8,39,4,47,6);a.dot(0xe4aa67,46,4,5);
+        if(v>=2){a.ring(BRASS,2,19,29,26,20);rune(a,v-2,EDGE,25,32,14,13);}
+        if(v==11)for(int k=0;k<4;k++)a.dot(STEEL,15+k*10,48-(k%2)*4,4);
+    }
+    private static void missile(Brush a,int v){
+        if(v==0||v==12){a.line(INK,6,10,48,18,23,35,7,54,10,58,29,48,48);a.line(WOOD,4,10,48,18,23,35,7,54,10,58,29,48,48);a.line(EDGE,1,10,48,54,10);return;}
+        if(v==3){a.poly(0x777d7d,9,26,20,14,40,10,55,26,52,44,37,54,16,49);a.patch(0xa6a79b,13,26,22,17,39,14,47,24,31,34);return;}
+        if(v==5){a.poly(STEEL,32,4,39,23,60,25,43,38,48,58,32,44,15,58,20,38,4,25,25,23);a.oval(INK,26,26,12,12);return;}
+        if(v==8){a.line(LEATHER,3,14,17,30,37,51,16,30,37,32,53);for(int[] q:new int[][]{{5,8},{42,7},{24,44}})a.oval(0x777476,q[0],q[1],19,18);return;}
+        if(v==15){a.poly(0x5e7182,8,19,31,7,56,19,56,44,31,58,8,44);a.patch(0x9bb7c0,8,19,31,7,56,19,31,33);a.patch(0x3c465c,31,33,56,19,56,44,31,58);a.line(EDGE,1,31,9,31,57);return;}
+        a.line(INK,8,9,56,47,17);a.line(v==1||v==2||v==9?STEEL:WOOD,5,9,56,47,17);
+        if(v==6||v==14){a.poly(v==6?WOOD:STEEL,34,8,48,4,59,15,52,31,38,26,32,18);a.line(EDGE,2,35,9,47,6,57,15);}
+        else if(v==11){a.poly(STEEL,30,11,46,5,58,9,54,25,45,30,40,18);a.line(EDGE,2,46,7,56,10,52,24);}
+        else if(v==13){for(int k=0;k<3;k++)a.line(STEEL,4,43,20,40+k*6,7+k*3);a.line(STEEL,3,40,20,55,26);}
+        else {a.poly(STEEL,39,19,45,5,58,5,54,18,43,27);a.patch(EDGE,45,5,58,5,48,17);}
+        if(v==9)a.ring(BRASS,3,5,48,12,12);
+        if(v==4||v==7||v==10)a.line(BRASS,2,36,26,44,34);
+    }
+    private static void dart(Brush a,int v){
+        int c=v==0?0xa9a18b:GEMS[(v-1)%12];
+        a.line(INK,7,10,54,48,16);a.line(STEEL,4,10,54,48,16);
+        a.poly(STEEL,40,17,56,6,54,22,43,27);a.patch(EDGE,43,17,56,6,48,22);
+        a.poly(c,8,39,22,36,25,44,14,57,6,57);a.line(c,4,35,25,45,15);
+    }
+    private static void artifact(Brush a,int v){
+        if(v==24){key(a,1);a.dot(0x9d7bb1,31,13,5);return;}
+        if(v==0||v==2){
+            int c=v==0?0x3f384b:0x674451;
+            a.poly(c,23,4,41,4,49,17,54,47,59,58,34,54,15,58,5,50,16,28,16,15);
+            a.patch(v==0?0x66576b:0x9c6870,24,9,34,8,29,34,19,52,13,49,23,23);
+            a.line(BRASS,2,19,16,32,23,45,16);a.dot(BRASS,29,18,6);return;
+        }
+        if(v==1||v==3){a.ring(INK,15,9,13,46,37);a.ring(v==1?BRASS:STEEL,10,9,13,46,37);a.poly(0x77628c,20,16,32,8,44,16,42,30,32,36,22,30);a.line(EDGE,2,22,16,32,11,41,16);return;}
+        if(v==4){
+            a.poly(0x78999c,15,10,49,10,42,25,34,32,43,40,49,54,15,54,22,40,30,32,21,24);
+            a.poly(BRASS,11,5,53,5,53,12,11,12);a.poly(BRASS,11,52,53,52,53,59,11,59);
+            a.poly(0xc8ad6e,23,19,41,19,32,31);a.poly(0xc8ad6e,21,49,32,38,43,49);
+            a.line(EDGE,1,17,13,23,24,29,30);return;
+        }
+        if(v==5){bag(a,3);a.line(STEEL,5,16,28,45,44);a.line(BRASS,4,43,26,23,46);return;}
+        if(v==6||v==23){a.poly(v==6?0x6a4e57:0x4c6372,10,9,45,5,55,14,52,55,15,59,7,49);a.patch(0xb5a68b,15,13,47,10,49,48,17,53);a.poly(v==6?0x6a4e57:0x4c6372,15,9,48,6,48,47,15,52);a.line(BRASS,3,12,12,12,50);rune(a,v,BRASS,25,20,15,18);return;}
+        if(v==7){a.poly(STEEL,11,49,20,23,32,5,44,23,53,49,41,58,23,58);a.poly(0x6caaaa,25,15,39,15,43,36,32,47,21,36);a.line(EDGE,2,30,17,26,31,32,42);return;}
+        if(v==8){for(int k=0;k<5;k++)a.ring(k%2==0?STEEL:BRASS,5,6+k*9,8+k*8,20,16);return;}
+        if(v>=9&&v<=12){a.poly(0x9e8569,6,13,22,9,37,16,49,30,56,43,58,54,43,55,32,40,23,31,13,29);a.line(BRASS,7,11,13,17,29);for(int k=0;k<=v-9;k++)a.line(BRASS,3,25+k*6,18+k*7,33+k*6,22+k*7);a.line(EDGE,2,22,13,36,19,45,31);return;}
+        if(v>=13&&v<=15){int c=v==15?0x9a6b60:BRASS;a.poly(c,9,10,55,10,51,31,40,39,35,42,35,51,49,54,49,59,15,59,15,54,29,51,29,42,24,39,13,31);a.line(EDGE,2,14,14,50,14);a.dot(v==13?0x9e5963:0xc3a3b6,25,20,14);return;}
+        if(v>=16&&v<=19){for(int k=0;k<2;k++){int x=4+k*29,y=v==19?7:v==18?18:32;a.poly(v==19?STEEL:LEATHER,x+5,y,x+19,y,x+21,42,x+27,49,x+25,57,x,57,x,47);a.line(BRASS,2,x+7,y+6,x+18,y+6);a.line(EDGE,1,x+5,51,x+23,51);}return;}
+        a.line(0x53704f,4,12,57,33,24);a.poly(0x748c63,18,43,8,30,25,34,33,26,44,29,35,42);int c=v==20?0x8f4b60:v==21?0xb67482:0xd9a5a4;
+        for(int k=0;k<6;k++){double ang=k*Math.PI/3;a.oval(c,24+(int)(Math.cos(ang)*9),13+(int)(Math.sin(ang)*9),17,17);}a.oval(BRASS,29,18,10,10);
+    }
+    private static void trinket(Brush a,int v){
+        switch(v){
+            case 0:remains(a,0);break;
+            case 1:scroll(a,2,false);break;
+            case 2:seed(a,8);break;
+            case 3:case 13:
+                for(int k=0;k<(v==13?1:3);k++){int x=10+k*15,y=10+(k%2)*10;a.poly(v==13?0x63567e:GEMS[5+k],x,y+20,x+7,y,x+17,y+8,x+13,54,x+3,57);a.line(EDGE,1,x+7,y+2,x+6,49);}break;
+            case 4:case 6:case 15:
+                for(int k=0;k<5;k++)a.oval(v==15?0x9c8472:0x657950,9+k*8,17+(k%2)*11,21,29);a.line(v==15?0x5e4d44:0x8e9b69,2,12,49,47,20);break;
+            case 5:a.oval(BRASS,7,17,50,38);a.ring(EDGE,2,12,22,40,28);a.poly(STEEL,29,23,38,11,39,38,29,43);for(int k=0;k<4;k++)a.dot(INK,16+k*9,43,3);break;
+            case 7:a.oval(STEEL,9,9,46,46);a.ring(BRASS,4,15,15,34,34);for(int k=0;k<8;k++){double t=k*Math.PI/4;int x=32+(int)(Math.cos(t)*20),y=32+(int)(Math.sin(t)*20);a.dot(EDGE,x-3,y-3,6);}a.dot(INK,27,27,10);break;
+            case 8:a.poly(0xb8ab94,14,7,45,5,52,21,40,38,32,59,21,39,13,22);a.line(EDGE,2,21,10,35,9,28,38);break;
+            case 9:stone(a,9);break;
+            case 10:a.oval(0xa18b77,6,11,52,42);a.oval(0x8d9f6b,19,18,26,26);a.oval(INK,27,22,10,19);a.dot(EDGE,23,23,5);break;
+            case 11:a.poly(0xd0c8b7,9,17,32,5,55,17,54,43,31,58,9,44);a.patch(0xf0e3c9,9,17,32,5,55,17,31,31);a.patch(0x9f9994,31,31,55,17,54,43,31,58);break;
+            case 12:potion(a,0,false);break;
+            case 14:a.poly(BRASS,10,32,54,32,50,49,40,57,24,57,14,49);a.line(STEEL,2,15,32,32,5,49,32);a.ring(BRASS,3,27,2,10,10);for(int k=0;k<3;k++)a.dot(INK,21+k*10,39,5);break;
+            default:a.line(INK,18,13,51,49,14);a.line(BRASS,13,13,51,49,14);a.line(STEEL,7,22,43,40,23);a.oval(0x8caeb3,39,5,18,18);a.line(EDGE,2,15,46,46,12);break;
+        }
+    }
+    private static void spell(Brush a,int v){
+        int c=GEMS[v%12];
+        a.poly(c,7,30,18,13,32,5,45,13,57,30,46,47,32,59,18,47);
+        a.patch(0xaaa6a0,13,30,22,17,32,8,32,27,23,35);
+        a.patch(0x3b414b,32,27,45,14,54,30,44,45,32,56);
+        rune(a,v,EDGE,22,19,20,24);
+        if(v>=10)a.line(BRASS,2,12,30,32,10,52,30,32,53,12,30);
     }
     static BufferedImage mimic(BufferedImage src){
         if(src.getWidth()!=256||src.getHeight()!=64)throw new IllegalArgumentException("mimic dimensions");
