@@ -96,6 +96,7 @@ public final class AbyssArt {
                 BufferedImage poses=ImageIO.read(source.resolve("abyss_source/"+hero+"_poses.png").toFile());
                 result=EngravedWarriorArt.render(poses,img.getWidth(),img.getHeight(),hero);
             }else if(SceneRelicArt.supports(rel))result=SceneRelicArt.render(rel,img);
+            else if(RareEncounterArt.supports(rel))result=RareEncounterArt.render(rel,img);
             else if(creature)result=CreatureArt.render(rel,img);
             else if(environment){
                 result=RegionalTerrainArt.render(rel,img);
@@ -117,7 +118,7 @@ public final class AbyssArt {
             if(original) originals++;
             if(creature) creatureAtlases++;
             if(environment) environmentAtlases++;
-            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -2591,5 +2592,105 @@ final class SceneRelicArt {
         shard(a,35,58,1+damage*9,13,c,h,d);
         if(damage>0)a.line(0x39404a,1.8f,25,24+damage*7,34,31+damage*5,29,39+damage*3,40,47);
         if(damage>1)a.line(0x39404a,1.5f,42,43,49,46,45,52);
+    }
+}
+
+/** Original encounter sprites: independent artwork inside existing engine frames. */
+final class RareEncounterArt {
+    private static final Map<String,int[]> SPECS=Map.of(
+        "ghost",new int[]{128,16,14,15,8},"imp",new int[]{64,16,12,14,5},
+        "shopkeeper",new int[]{32,16,14,14,2},"wandmaker",new int[]{64,16,12,14,4},
+        "blacksmith",new int[]{64,16,13,16,4},"rot_heart",new int[]{128,16,16,16,8},
+        "rot_lasher",new int[]{128,16,12,16,7});
+    private static String key(String p){return p.startsWith("sprites/")&&p.endsWith(".png")?p.substring(8,p.length()-4):"";}
+    static boolean supports(String p){return SPECS.containsKey(key(p));}
+    static BufferedImage render(String p,BufferedImage src){
+        int[] s=SPECS.get(key(p));if(s==null||src.getWidth()!=s[0]||src.getHeight()!=s[1])throw new IllegalArgumentException(p);
+        BufferedImage out=new BufferedImage(s[0]*4,s[1]*4,BufferedImage.TYPE_INT_ARGB);
+        for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++)out.setRGB(x,y,src.getRGB(x/4,y/4));
+        int w=s[2]*4,h=s[3]*4;
+        for(int f=0;f<s[4];f++)try(Brush a=new Brush(w,h)){
+            switch(key(p)){
+                case "ghost":ghost(a,f);break;
+                case "imp":imp(a,f);break;
+                case "shopkeeper":merchant(a,f);break;
+                case "wandmaker":sage(a,f);break;
+                case "blacksmith":smith(a,f);break;
+                case "rot_heart":heart(a,f);break;
+                case "rot_lasher":lasher(a,f);break;
+                default:throw new AssertionError(p);
+            }
+            out.setRGB(f*w,0,w,h,a.img.getRGB(0,0,w,h,null,0,w),0,w);
+        }
+        return out;
+    }
+    private static final int INK=0x202129,BRASS=0xb99b65,STEEL=0x9ca6a6;
+    private static final class Brush implements AutoCloseable{
+        final BufferedImage img;final java.awt.Graphics2D g;
+        Brush(int w,int h){img=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);g=img.createGraphics();g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,java.awt.RenderingHints.VALUE_ANTIALIAS_ON);g.scale(w/64.0,h/64.0);}
+        void color(int c){g.setColor(new java.awt.Color(c));}
+        void poly(int c,int... p){color(c);java.awt.Polygon q=new java.awt.Polygon();for(int i=0;i<p.length;i+=2)q.addPoint(p[i],p[i+1]);g.fill(q);}
+        void line(int c,float w,int... p){color(c);g.setStroke(new java.awt.BasicStroke(w,1,1));java.awt.geom.Path2D q=new java.awt.geom.Path2D.Double();q.moveTo(p[0],p[1]);for(int i=2;i<p.length;i+=2)q.lineTo(p[i],p[i+1]);g.draw(q);}
+        void oval(int c,int x,int y,int w,int h){color(c);g.fillOval(x,y,w,h);}
+        void alpha(float a){g.setComposite(java.awt.AlphaComposite.getInstance(java.awt.AlphaComposite.SRC_OVER,a));}
+        public void close(){g.dispose();}
+    }
+    private static void ghost(Brush a,int f){
+        if(f>=4){int k=f-4;a.alpha(1f-k*.2f);for(int i=0;i<5-k;i++){int x=14+i*8,y=22+(i*11+k*7)%27;a.poly(0x9bb7b8,x,y-5,x+5,y,x+1,y+8,x-3,y+1);}return;}
+        a.g.translate(0,f==1?-3:0);a.alpha(.88f);
+        a.poly(0x40535e,8,47,14,24,21,9,33,5,45,11,51,27,54,46,46,51,40,44,30,57,23,49,12,55);
+        a.poly(0x91acaf,13,46,19,23,26,10,35,9,45,18,47,35,50,45,41,43,33,49,25,42,18,49);
+        a.poly(0x607a86,19,47,23,29,30,26,30,47,27,50);a.poly(0xbfd2ce,23,21,27,13,35,12,41,19,39,29,27,30);
+        a.poly(0x394550,27,20,36,19,39,24,35,29,28,27);a.oval(0xe4e9d8,29,22,3,3);a.oval(0xe4e9d8,35,21,3,3);
+        int x=f==2?56:f==3?60:47,y=f==2?18:f==3?28:40;a.line(0x91acaf,5,40,30,x,y);a.line(0xc8d7ce,2,40,28,x,y-2);
+    }
+    private static void imp(Brush a,int f){
+        int y=f==1?2:f==3?-2:0;
+        a.line(INK,6,40,45,52,43,58,32,55,26);a.line(0x96534b,3,40,45,52,43,58,32,55,26);a.poly(0xbb7862,51,22,60,26,55,31);
+        a.poly(INK,17,47,19,33,14,20,20,8,27,13,35,11,44,6,48,20,43,34,48,50,43,60,32,57,21,60);
+        a.poly(0x9a514a,20,46,23,32,18,20,24,13,39,13,44,20,39,35,44,48,40,55,25,55);
+        a.poly(0xc3ac85,18,19,16,5,25,15,27,20);a.poly(0xc3ac85,36,17,46,4,44,19,40,23);
+        a.poly(0xbe7763,23,20,34,16,41,23,35,33,26,30);a.line(INK,2,24,23,29,24);a.line(INK,2,34,24,39,22);a.oval(0xf1c77d,26,23,3,2);a.oval(0xf1c77d,35,23,3,2);
+        a.poly(0x5a3942,21,37,42,36,43,47,31,52,20,47);a.line(BRASS,2,22,39,40,39);
+        a.line(INK,7,23,48,17+y,59);a.line(0x98514b,4,23,48,17+y,59);a.line(INK,7,38,48,45-y,59);a.line(0x98514b,4,38,48,45-y,59);
+        if(f==4){a.line(0x9d6459,6,42,35,47,20,39,17);a.oval(0xd0a780,37,14,6,6);}else{a.line(0xa16054,5,22,35,10,40-y*3);a.line(0xa16054,5,42,35,49,39+y*2);if(f==2)a.oval(BRASS,7,34,6,5);}
+    }
+    private static void merchant(Brush a,int f){
+        a.poly(INK,8,54,11,30,18,19,18,10,28,4,40,5,49,14,48,26,56,39,56,58,43,62,20,62);
+        a.poly(0x465b55,12,53,16,32,24,25,40,25,50,36,52,55,40,58,22,58);
+        a.poly(0x896e50,19,33,27,28,37,29,45,35,42,55,24,55);a.line(BRASS,3,24,40,42,40);a.oval(0xe0bb76,31,37,7,7);
+        a.oval(0xb88f71,23,12,23,19);a.poly(0x675447,17,16,20,8,30,4,41,7,49,15,36,13,25,16);a.line(0x9a8b72,2,21,9,39,9);
+        a.line(INK,2,27,20,30,20);a.line(INK,2,37,20,40,20);a.poly(0x6a483d,26,24,41,24,34,31,28,30);
+        a.poly(0x57463c,6,42,18,36,24,45,20,57,8,57);a.line(BRASS,2,8,43,19,43);a.line(0xc2a086,6,45,35,49,45-f*5);a.oval(BRASS,47,42-f*5,7,7);
+        a.line(INK,5,22,58,17,61);a.line(INK,5,42,58,47,61);
+    }
+    private static void sage(Brush a,int f){
+        a.poly(INK,13,60,15,37,20,27,18,16,27,3,38,5,48,17,43,30,49,42,52,60);
+        a.poly(0x67474c,17,58,20,36,28,28,39,29,46,40,48,58);a.poly(0x9a6d61,23,37,29,29,34,33,29,58,19,58);
+        a.poly(0x9d8871,20,19,27,5,39,7,46,18,39,14,29,13);a.oval(0xb69274,26,16,17,18);a.poly(0xc6beb0,24,23,30,26,34,23,43,23,39,39,30,43,25,33);
+        a.line(INK,2,28,21,31,21);a.line(INK,2,37,21,40,21);a.line(0x857a70,1.5f,33,30,32,38);a.line(BRASS,2,21,45,43,45);
+        int y=24-f*5;a.line(INK,7,52,60,49,y);a.line(0x79614b,4,52,60,49,y);a.poly(0x6c9b9b,43,y,49,y-7,55,y,49,y+7);a.line(0xc4d8c6,1.5f,49,y-5,46,y);
+        a.line(0xb69274,5,41,34,49,39-f*3);a.line(0x7d5558,6,23,34,15,43);
+    }
+    private static void smith(Brush a,int f){
+        a.poly(INK,6,58,8,33,16,22,17,10,26,4,42,6,49,17,46,27,56,34,58,56,47,61,17,61);
+        a.poly(0x788454,12,34,19,25,45,25,52,36,48,50,17,50);a.poly(0x57623d,18,14,26,8,41,9,46,17,40,28,24,28);a.poly(0xa0a371,22,15,31,12,40,14,38,23,27,24);
+        a.line(INK,2,25,17,29,18);a.line(INK,2,35,18,39,17);a.poly(0xd7cab0,24,22,28,21,29,27,25,27);a.poly(0xd7cab0,37,21,41,22,40,27,36,27);
+        a.poly(0x4d4647,16,32,27,29,37,29,48,32,45,56,20,56);a.poly(0x7e7773,23,36,40,36,42,50,21,50);a.line(STEEL,2,24,38,39,38);a.line(BRASS,2,19,52,45,52);
+        a.line(INK,7,21,56,17,61);a.line(INK,7,43,56,47,61);
+        int x=f==0?53:f==1?56:f==2?52:46,y=f==0?42:f==1?28:f==2?9:35;
+        a.line(0x899664,8,45,34,x,y+5);a.line(0x695141,4,x,y+10,x,y-5);a.poly(INK,x-8,y-7,x+7,y-7,x+7,y+1,x-8,y+1);a.poly(STEEL,x-7,y-6,x+6,y-6,x+6,y-1,x-7,y-1);a.line(0xc9cbc0,1.3f,x-6,y-5,x+5,y-5);
+        a.line(0x87915d,7,17,33,10,45);
+    }
+    private static void heart(Brush a,int f){
+        if(f==0){for(int i=0;i<6;i++)a.line(0x525b3d,4,32,44,8+i*9,58-(i%2)*5);a.poly(INK,5,44,7,26,18,11,33,7,48,14,58,30,57,45,46,55,18,55);a.poly(0x783c49,10,40,13,25,22,14,32,12,47,18,53,31,50,44,43,49,20,49);a.poly(0x9f4d57,15,33,20,20,30,16,40,19,47,26,39,31,29,27,23,38);a.line(0xca8281,2,18,29,25,23,33,25);a.line(0x452a37,3,35,17,32,31,43,39,43,48);a.line(0x543b42,3,19,45,29,36,38,42);a.oval(0xb96966,27,29,8,8);return;}
+        int size=48-f*5;int x=32-size/2,y=57-size;a.poly(0x4a4645,x,56,x+2,y+5,32,y,x+size-2,y+5,x+size,56,32,59);a.poly(0x716661,x+3,53,x+4,y+6,32,y+3,x+size-4,y+7,32,54);a.line(0x3c393b,2,32,y+4,29,y+size/2,36,53);if(f<=2)a.oval(0x8e4a50,30,y+7,6,6);else a.oval(0x9d9990,31,y+5,3,3);
+    }
+    private static void lasher(Brush a,int f){
+        for(int i=0;i<4;i++)a.line(0x4b533b,4,32,54,9+i*15,60-i%2*4);
+        if(f>=3){int k=f-3;int y=24+k*9;a.line(0x45473c,7,32,55,24,y+10,35,y);a.line(0x777d57,4,32,55,24,y+10,35,y);a.poly(0x747267,27,y,36,y-3,42,y+2,37,y+7,28,y+5);return;}
+        int x=f==0?30:f==1?42:52,y=f==0?10:f==1?16:30;
+        a.line(INK,11,32,56,23,41,34,28,x,y);a.line(0x66784a,7,32,56,23,41,34,28,x,y);a.line(0x9ca76a,2,29,54,21,41,32,27,x-2,y);
+        a.poly(0x52603d,22,43,9,30,22,34,30,39);a.poly(0x7d8956,28,43,41,36,47,43,36,49);a.poly(INK,x-11,y+4,x-8,y-5,x+4,y-8,x+11,y-1,x+6,y+9,x-3,y+10);a.poly(0x87965b,x-8,y+2,x-6,y-4,x+4,y-5,x+8,y,x+3,y+7);a.poly(0x693e43,x-4,y+2,x+7,y,x+2,y+7);a.line(0xc7bc89,1.5f,x-3,y+2,x+2,y+5,x+5,y+1);
     }
 }
