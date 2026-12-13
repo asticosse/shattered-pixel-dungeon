@@ -45,8 +45,24 @@ public final class RegionalTerrainArtTest {
             Files.copy(assets.resolve(p),source.resolve(p));
             check(!RegionalTerrainArt.supports(p)&&!AbyssArt.eligible(p),"engine mask protected");
         }
-        check(!RegionalTerrainArt.supports("environment/tiles_caves_crystal.png"),"special mining atlas not silently changed");
-        check(AbyssArt.generate(source,dest)==10,"ten regional textures");
+        for(String file:new String[]{"tiles_caves_crystal.png","tiles_caves_gnoll.png"}){
+            String path="environment/"+file;
+            check(RegionalTerrainArt.supports(path)&&RegionalTerrainArt.special(path),"explicit mining atlas");
+            Files.copy(assets.resolve(path),source.resolve(path));
+            BufferedImage src=ImageIO.read(assets.resolve(path).toFile());
+            BufferedImage out=RegionalTerrainArt.render(path,src),prior=AbyssArt.transform(src,path);
+            check(out.getWidth()==4*src.getWidth()&&out.getHeight()==4*src.getHeight(),"mining dimensions");
+            int changed=0;
+            for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++){
+                int a=out.getRGB(x,y),b=prior.getRGB(x*prior.getWidth()/out.getWidth(),y*prior.getHeight()/out.getHeight());
+                check((a>>>24)==(b>>>24)&&delta(a,b)<=24,"mining alpha and contrast");
+                int tile=y/64*16+x/64;
+                if(!RegionalTerrainArt.plainFloor(tile)||Math.min(Math.min(x%64,63-x%64),Math.min(y%64,63-y%64))<=3)check(a==b,"ore and transitions protected");
+                if(a!=b)changed++;
+            }
+            check(changed>30,"mining floor relief");
+        }
+        check(AbyssArt.generate(source,dest)==12,"twelve regional textures");
         String manifest=Files.readString(dest.resolve("abyss-art-inventory.tsv"));
         for(int r=0;r<5;r++)for(String f:new String[]{"tiles_"+names[r]+".png","water"+r+".png"}){
             String path="environment/"+f;
@@ -56,6 +72,6 @@ public final class RegionalTerrainArtTest {
         }
         for(String mask:new String[]{"wall_blocking.png","visual_grid.png","occlusion_shadows.png"})
             check(!Files.exists(dest.resolve("abyss_hd/environment/"+mask+".png")),"no replacement mask");
-        System.out.println("RegionalTerrainArtTest: "+n+" checks passed; 10 textures");
+        System.out.println("RegionalTerrainArtTest: "+n+" checks passed; 12 textures");
     }
 }

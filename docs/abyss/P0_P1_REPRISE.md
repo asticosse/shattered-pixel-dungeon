@@ -70,3 +70,7 @@ Camp : CI 49091263152 verte, 38 nouveaux contrôles + anciennes suites. La compi
 
 ## P0 — intégration moteur et sauvegardes
 - Nouvelle tâche Gradle :core:abyssIntegrationCheck. Tests sur les vrais objets du moteur, arbres des sept classes, six combinaisons Artificier (deux sous-classes × trois capacités), sérialisation/désérialisation des héros et talents avec Bundle JSON compressé, pièges inconnus/connus et déployés, état du levier et vague active, défaite terminale. Pas de backend GL, de combat réel, de boucle d'acteurs ni de test Android. Les contrôles de scènes, placement tactile, mort réelle, transitions de niveau restent ouverts. CI à confirmer.
+
+## Lot mines spéciales
+- CI 49107555616 réussie : 14 883 284 contrôles terrain (10 textures), 193 contrôles d'intégration moteur/Bundle compressé, compilation réussie.
+- Ajout des deux atlas miniers cristal et gnoll au traitement 4x, relief distinct des sols ordinaires seulement. Minerais, autres tuiles, raccords et alpha protégés. Tests étendus à 12 textures. Pas de modification de l'ambiance dynamique. CI et rendu Android à confirmer. Aucun APK intermédiaire.

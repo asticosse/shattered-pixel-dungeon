@@ -1375,7 +1375,8 @@ final class RegionalTerrainArt {
             if(path.equals("environment/tiles_"+NAMES[i]+".png")||path.equals("environment/water"+i+".png"))return i;
         return -1;
     }
-    static boolean supports(String path){return region(path)>=0;}
+    static boolean supports(String path){return region(path)>=0||special(path);}
+    static boolean special(String path){return path.equals("environment/tiles_caves_crystal.png")||path.equals("environment/tiles_caves_gnoll.png");}
     static boolean water(String path){return path.startsWith("environment/water");}
     static boolean plainFloor(int tile){return tile==0||tile==6||tile==12;}
     static boolean materialTile(int tile){
@@ -1486,7 +1487,7 @@ final class RegionalTerrainArt {
         return avg;
     }
     static BufferedImage render(String path,BufferedImage source){
-        int r=region(path);if(r<0)throw new IllegalArgumentException("Unknown regional texture");
+        int r=special(path)?2:region(path);if(r<0)throw new IllegalArgumentException("Unknown regional texture");
         int sw=source.getWidth(),sh=source.getHeight(),w=sw*SCALE,h=sh*SCALE;
         if(!water(path)&&(sw!=256||sh!=256))throw new IllegalArgumentException("Unexpected terrain dimensions: "+path);
         BufferedImage previous=AbyssArt.transform(source,path);
@@ -1505,9 +1506,14 @@ final class RegionalTerrainArt {
                 }else{
                     int tile=y/CELL*16+x/CELL,tx=x%CELL,ty=y%CELL;
                     int weight=edgeWeight(tx,ty,CELL,CELL);
-                    if(weight>0&&materialTile(tile)){
+                    if(weight>0&&materialTile(tile)&&(!special(path)||plainFloor(tile))){
                         if(plainFloor(tile)&&means[tile]!=null){
                             int[] m=means[tile];int relief=floorRelief(r,tx,ty,tile);
+                            if(special(path)){
+                                boolean crystal=path.endsWith("crystal.png");
+                                int seam=Math.floorMod(tx+(crystal?ty/2:-ty/3),crystal?23:29);
+                                relief+=seam==0?-5:seam==1?4:0;
+                            }
                             c=detail(old,m[0]+relief+TINT[r][0],m[1]+relief+TINT[r][1],m[2]+relief+TINT[r][2],weight,24);
                         }else if(range(source,x/SCALE,y/SCALE)<=22){
                             // Only smooth opaque material, never structural seams or highlights.
