@@ -82,3 +82,7 @@ Priorité P0 fonctionnelle : salle de défense facultative (non traitée dans ce
 
 ## Alpha.25
 P0 : corriger retour visuel alpha.24 (héros 1,65, ambiances renforcées et fallback sols). Vérifier chevauchements, zoom, lisibilité et performance Android. P0 fonctionnel non traité : défense facultative. P1 : cinq autres héros, armures originales, créatures, objets, tuiles, UI et FX A+D.
+
+
+## Alpha.26 — salle Tower Defense facultative
+Une salle spéciale indépendante à accès unique est générée sur les étages ordinaires éligibles (1–24 hors boss, branches et défis quotidiens). Les sorties natives reviennent ; progression libre à tous les états. Coordonnées internes persistées et distinctes de la sortie. Destruction du pylône : DEFEAT terminal, annulation des spawns, retrait des assaillants sans butin/XP, démontage des tours, aucun coffre. Victoire : un coffre unique, tirage provisoire 50% or, 1/6 arme, 1/6 armure, 1/6 bague, niveau du donjon. Si le joueur quitte l'étage en cours de défense, la rencontre reste enregistrée et reprend à son retour. Anciennes salles conservées pour lecture, états détruits migrés vers DEFEAT. Tests des règles et sérialisation adaptés ; CI et test Android à confirmer. Pas de RED local exécuté ni de revue indépendante. Aucun nouveau redessin, alpha.25 visuel conservé.

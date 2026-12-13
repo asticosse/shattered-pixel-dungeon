@@ -129,3 +129,7 @@ Sprites HD des sept assaillants et du pylône, animations distinctes et état du
 - Héros agrandis à 165 % de l'échelle logique originale, y compris les cinq autres classes.
 - Ambiances : halos additifs plus visibles, sources de sol, 12 sources et 60 motes maximum, couche après murs avant brouillard.
 - Aucun changement gameplay ni nouvel atlas.
+
+
+## Alpha.26 — salle Tower Defense facultative
+Une salle spéciale indépendante à accès unique est générée sur les étages ordinaires éligibles (1–24 hors boss, branches et défis quotidiens). Les sorties natives reviennent ; progression libre à tous les états. Coordonnées internes persistées et distinctes de la sortie. Destruction du pylône : DEFEAT terminal, annulation des spawns, retrait des assaillants sans butin/XP, démontage des tours, aucun coffre. Victoire : un coffre unique, tirage provisoire 50% or, 1/6 arme, 1/6 armure, 1/6 bague, niveau du donjon. Si le joueur quitte l'étage en cours de défense, la rencontre reste enregistrée et reprend à son retour. Anciennes salles conservées pour lecture, états détruits migrés vers DEFEAT. Tests des règles et sérialisation adaptés ; CI et test Android à confirmer. Pas de RED local exécuté ni de revue indépendante. Aucun nouveau redessin, alpha.25 visuel conservé.

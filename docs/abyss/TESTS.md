@@ -148,3 +148,7 @@ Run 49024333533, jobs 150793177940 et 150793954419 : succès. OriginalSpriteArtT
 
 ## Alpha.25
 RED local observé : test strong flicker bound/determinism échoue avec règles alpha.24. GREEN : 4029 contrôles de sélection, intensité, limites, FOV, fallback et échelle. CI Android à vérifier. Tester sur appareil la taille et l'ancrage en marche, attaque et saut, les sols secs et les zones d'eau, les cinq biomes, la lisibilité et les performances. Pas de reproduction sur appareil ni de revue indépendante.
+
+
+## Alpha.26 — salle Tower Defense facultative
+Une salle spéciale indépendante à accès unique est générée sur les étages ordinaires éligibles (1–24 hors boss, branches et défis quotidiens). Les sorties natives reviennent ; progression libre à tous les états. Coordonnées internes persistées et distinctes de la sortie. Destruction du pylône : DEFEAT terminal, annulation des spawns, retrait des assaillants sans butin/XP, démontage des tours, aucun coffre. Victoire : un coffre unique, tirage provisoire 50% or, 1/6 arme, 1/6 armure, 1/6 bague, niveau du donjon. Si le joueur quitte l'étage en cours de défense, la rencontre reste enregistrée et reprend à son retour. Anciennes salles conservées pour lecture, états détruits migrés vers DEFEAT. Tests des règles et sérialisation adaptés ; CI et test Android à confirmer. Pas de RED local exécuté ni de revue indépendante. Aucun nouveau redessin, alpha.25 visuel conservé.

@@ -58,7 +58,12 @@ public final class WaveState {
         if (damage < 0) throw new IllegalArgumentException("negative damage");
         if (phase != Phase.ACTIVE || damage == 0 || !intact()) return false;
         hp = Math.max(0, hp - damage);
-        // Destruction is irreversible but the encounter continues.
+        if(hp==0){
+            phase=Phase.DEFEAT;
+            pending=0;
+            spawnReady=false;
+            active.clear();
+        }
         return true;
     }
 
@@ -97,14 +102,14 @@ public final class WaveState {
 
     public static WaveState restore(Snapshot s) {
         if (s == null || s.phase == null || s.wave < 0 || s.wave > SIZES.length || s.hp < 0 || s.hp > MAX_HP || s.pending < 0
-                || (s.phase == Phase.DEFEAT) || (s.hp==0 && s.wave==0) || (s.rewardClaimed && (s.phase != Phase.VICTORY || s.hp==0))
+                || (s.hp==0 && s.phase!=Phase.DEFEAT) || (s.hp>0 && s.phase==Phase.DEFEAT) || (s.rewardClaimed && (s.phase != Phase.VICTORY || s.hp==0))
                 || (s.spawnReady && (s.phase != Phase.ACTIVE || s.pending == 0))) throw new IllegalArgumentException("invalid snapshot");
         int size = s.wave == 0 ? 0 : SIZES[s.wave - 1];
         if ((long)s.pending + s.ids.length > size
                 || (s.phase == Phase.PREPARATION && (s.wave == SIZES.length || s.pending != 0 || s.ids.length != 0))
                 || (s.phase == Phase.ACTIVE && (s.wave == 0 || s.pending + s.ids.length == 0))
                 || (s.phase == Phase.VICTORY && (s.wave != SIZES.length || s.pending != 0 || s.ids.length != 0))
-                || (s.phase == Phase.DEFEAT && s.wave == 0)) throw new IllegalArgumentException("invalid wave counts");
+                || (s.phase == Phase.DEFEAT && (s.wave == 0 || s.pending != 0 || s.ids.length != 0))) throw new IllegalArgumentException("invalid wave counts");
         WaveState state = new WaveState();
         for (int id : s.ids) if (id <= 0 || !state.active.add(id)) throw new IllegalArgumentException("invalid enemy id");
         state.phase = s.phase; state.wave = s.wave; state.hp = s.hp; state.pending = s.pending;

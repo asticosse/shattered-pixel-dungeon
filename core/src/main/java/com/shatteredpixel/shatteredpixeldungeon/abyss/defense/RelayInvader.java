@@ -106,6 +106,12 @@ public class RelayInvader extends Mob {
         }
         return super.chooseEnemy();
     }
+    public void dismiss(){
+        if(!Dungeon.level.mobs.contains(this))return;
+        destroy();
+        if(sprite!=null)sprite.killAndErase();
+        next();
+    }
     @Override public void destroy() {
         WaveState s = Dungeon.level.abyssRelay;
         boolean victory = false;
@@ -114,7 +120,7 @@ public class RelayInvader extends Mob {
         alignment = Alignment.NEUTRAL;
         super.destroy();
         if (victory) {
-            GLog.i(s.intact()?"Troisième vague repoussée ! Les escaliers sont ouverts.":"Vagues terminées sans pylône. Escaliers ouverts, aucun coffre bonus.");
+            GLog.i("Troisième vague repoussée ! Coffre de défense obtenu.");
             for(Mob mob:Dungeon.level.mobs)if(mob instanceof RelayLever)((RelayLever)mob).ensureReward();
         }
     }

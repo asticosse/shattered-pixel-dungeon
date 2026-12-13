@@ -23,13 +23,14 @@ import com.watabou.utils.Bundle;
 
 /** Relay has a dedicated stateful sprite. The existing Actor scheduler owns time. */
 public class RelayLever extends NPC {
-    private int spawnA = -1, spawnB = -1;
+    private int spawnA = -1, spawnB = -1, rewardAnchor = -1;
+    private int anchor(Level l){return rewardAnchor>=0?rewardAnchor:l.exit();}
     private boolean alternate; // retained for old saves
     public int[] visualCorners(){return corners();}
     public int[] visualTowers(){return budget.cells();}
     public int visualRank(int cell){return budget.rankAt(cell);}
     public DefenseBudget.Kind visualKind(int cell){return budget.kindAt(cell);}
-    private int[] corners(){Level l=Dungeon.level;return CornerSpawn.corners(spawnA,spawnB,l.exit(),l.width(),l.height());}
+    private int[] corners(){Level l=Dungeon.level;return CornerSpawn.corners(spawnA,spawnB,anchor(l),l.width(),l.height());}
     private boolean spawnCorner(int c){for(int corner:corners())if(corner==c)return true;return false;}
     private CommandState commands=new CommandState();
     private int guardian(){return Dungeon.hero==null?0:Dungeon.hero.abyssGuardian;}
@@ -43,10 +44,11 @@ public class RelayLever extends NPC {
         properties.add(Property.INORGANIC);
     }
 
-    public void configure(int a, int b) { spawnA = a; spawnB = b; budget = new DefenseBudget(5 + (Dungeon.hero != null ? Dungeon.hero.abyssCampMaterials : 0)); }
+    public void configure(int a, int b) { configure(a,b,-1); }
+    public void configure(int a,int b,int anchor) { spawnA=a;spawnB=b;rewardAnchor=anchor;budget=new DefenseBudget(5+(Dungeon.hero!=null?Dungeon.hero.abyssCampMaterials:0)); }
     public boolean collectMaterial(int amount) { return budget.collect(amount); }
     @Override public String name() { return "Pylône des Abysses"; }
-    @Override public String description() { return "Préparez vos constructions, puis activez la défense des escaliers. Trois vagues à repousser."; }
+    @Override public String description() { return "Rencontre facultative : repoussez trois vagues pour obtenir un coffre. Les escaliers restent accessibles."; }
     @Override public boolean reset() { return true; }
     @Override public float spawningWeight() { return 0; }
     @Override public boolean add(Buff buff) { return false; }
@@ -60,8 +62,8 @@ public class RelayLever extends NPC {
         if (s.damageRelay(com.shatteredpixel.shatteredpixeldungeon.abyss.progression.GuardianTalents.relayDamage(guardian(),ClassDefenseTalents.relayMitigation(ClassDefenseTalents.relayDamage(amount)),Dungeon.hero!=null&&Dungeon.hero.isAlive()&&Dungeon.level.distance(Dungeon.hero.pos,pos)<=2))) {
             HP = Math.max(1, s.relayHp());
             if (!s.intact()) {
-                disableDefenses();
-                GLog.w("Pylône détruit ! Les tours sont hors service. Terminez les vagues sans coffre bonus.");
+                finishDefeat();
+                GLog.w("Pylône détruit : défense perdue, assaillants dissipés. Aucun coffre.");
             }
         }
     }
@@ -85,10 +87,10 @@ public class RelayLever extends NPC {
         WaveState s = Dungeon.level.abyssRelay;
         if (s.phase() == WaveState.Phase.VICTORY) {
             ensureReward();
-            GLog.i(s.intact()?"Défense réussie : escaliers ouverts.":"Vagues terminées : escaliers ouverts, aucun coffre bonus.");
+            GLog.i("Défense réussie : coffre bonus.");
             return;
         }
-        if(!s.intact()){GLog.w("Pylône détruit : terminez les vagues au combat.");return;}
+        if(!s.intact()){GLog.w("Défense terminée : pylône détruit. Aucun coffre.");return;}
         String launch = "Lancer les vagues";
         String status = "Matériaux : " + budget.remaining() + "/" + budget.total() + ". Relais : " + s.relayHp()
                 + "/30 PV. Vague : " + s.wave() + "/3. Ennemis : " + (s.pending()+s.activeCount())
@@ -383,7 +385,7 @@ public class RelayLever extends NPC {
         int range=kind==DefenseBudget.Kind.TESLA?TowerRules.teslaRadius(budget.rankAt(from)):kind==DefenseBudget.Kind.BALLISTA?towerRange(from):towerFrostRadius(from);
         int w=l.width();
         int left=Math.min(spawnA%w,spawnB%w),right=Math.max(spawnA%w,spawnB%w);
-        for(int y=spawnA/w;y<=l.exit()/w+1;y++)for(int x=left;x<=right;x++){
+        for(int y=spawnA/w;y<=anchor(l)/w+1;y++)for(int x=left;x<=right;x++){
             int c=y*w+x;
             if(!l.insideMap(c)||!l.heroFOV[c])continue;
             boolean valid=validMove(from,c);
@@ -449,7 +451,7 @@ public class RelayLever extends NPC {
         Level l=Dungeon.level;
         int w=l.width();
         int left=Math.min(spawnA%w,spawnB%w),right=Math.max(spawnA%w,spawnB%w);
-        int top=spawnA/w,bottom=l.exit()/w+1;
+        int top=spawnA/w,bottom=anchor(l)/w+1;
         int range=kind==DefenseBudget.Kind.TESLA?TowerRules.teslaRadius(1):kind==DefenseBudget.Kind.BALLISTA?ballistaRange():frostRadius();
         for(int y=top;y<=bottom;y++)for(int x=left;x<=right;x++){
             int c=y*w+x;
@@ -470,7 +472,7 @@ public class RelayLever extends NPC {
                 || l.heaps.get(cell) != null || l.traps.get(cell) != null || l.plants.get(cell) != null) return false;
         int terrain = l.map[cell];
         if (terrain != Terrain.EMPTY_SP && terrain != Terrain.EMPTY && terrain != Terrain.EMPTY_DECO) return false;
-        int w = l.width(), h = l.height(), exit = l.exit();
+        int w = l.width(), h = l.height(), exit = anchor(l);
         if (!l.insideMap(spawnA) || !l.insideMap(spawnB) || !l.insideMap(exit)) return false;
         int left = Math.min(spawnA % w, spawnB % w), right = Math.max(spawnA % w, spawnB % w);
         int top = spawnA / w, bottom = exit / w + 1;
@@ -524,17 +526,35 @@ public class RelayLever extends NPC {
         for(Mob mob:l.mobs)if(mob instanceof RelayInvader)Buff.detach(mob,RelayFrost.class);
     }
 
+    private void finishDefeat(){
+        disableDefenses();
+        // Copy because destroy removes the actor from the level. No death/loot/kill credit.
+        for(Mob mob:new ArrayList<Mob>(Dungeon.level.mobs))
+            if(mob instanceof RelayInvader)((RelayInvader)mob).dismiss();
+    }
+
+    private com.shatteredpixel.shatteredpixeldungeon.items.Item reward(){
+        long seed=(((long)pos)<<32)^Dungeon.depth;
+        if(Dungeon.hero!=null&&Dungeon.hero.abyssRunId!=null)seed^=Dungeon.hero.abyssRunId.hashCode();
+        switch(new java.util.Random(seed).nextInt(6)){
+            case 3:return com.shatteredpixel.shatteredpixeldungeon.items.Generator.randomWeapon(true);
+            case 4:return com.shatteredpixel.shatteredpixeldungeon.items.Generator.randomArmor();
+            case 5:return com.shatteredpixel.shatteredpixeldungeon.items.Generator.randomUsingDefaults(com.shatteredpixel.shatteredpixeldungeon.items.Generator.Category.RING);
+            default:return new com.shatteredpixel.shatteredpixeldungeon.items.Gold(50+25*Dungeon.depth);
+        }
+    }
+
     public void ensureReward(){
         WaveState s=Dungeon.level.abyssRelay;
         if(s==null||!s.rewardAvailable())return;
         Level l=Dungeon.level;
         int w=l.width(),left=Math.min(spawnA%w,spawnB%w),right=Math.max(spawnA%w,spawnB%w);
-        for(int radius=1;radius<=Math.max(w,l.height());radius++)for(int y=spawnA/w;y<=l.exit()/w+1;y++)for(int x=left;x<=right;x++){
+        for(int radius=1;radius<=Math.max(w,l.height());radius++)for(int y=spawnA/w;y<=anchor(l)/w+1;y++)for(int x=left;x<=right;x++){
             int c=y*w+x;
             if(l.distance(pos,c)!=radius)continue;
-            if(!l.insideMap(c)||!l.passable[c]||l.pit[c]||l.solid[c]||c==l.exit()||spawnCorner(c)||c==pos||
+            if(!l.insideMap(c)||!l.passable[c]||l.pit[c]||l.solid[c]||c==anchor(l)||spawnCorner(c)||c==pos||
                 l.heaps.get(c)!=null||l.traps.get(c)!=null||l.plants.get(c)!=null||Actor.findChar(c)!=null)continue;
-            com.shatteredpixel.shatteredpixeldungeon.items.Heap heap=l.drop(new com.shatteredpixel.shatteredpixeldungeon.items.Gold(50+25*Dungeon.depth),c);
+            com.shatteredpixel.shatteredpixeldungeon.items.Heap heap=l.drop(reward(),c);
             if(l.heaps.get(c)!=heap)continue;
             heap.type=com.shatteredpixel.shatteredpixeldungeon.items.Heap.Type.CHEST;
             if(heap.sprite!=null)heap.sprite.link();
@@ -564,7 +584,7 @@ public class RelayLever extends NPC {
         WaveState s = Dungeon.level.abyssRelay;
         if (s != null) {
             HP = Math.max(1, s.relayHp());
-            if(!s.intact())disableDefenses();
+            if(s.phase()==WaveState.Phase.DEFEAT){finishDefeat();spend(TICK);return true;}
             if(s.phase()==WaveState.Phase.VICTORY)ensureReward();
             {
                 // A transformed/removed actor must not leave the exit permanently locked.
@@ -672,6 +692,7 @@ public class RelayLever extends NPC {
         super.storeInBundle(bundle);
         bundle.put("abyss_spawn_a", spawnA);
         bundle.put("abyss_spawn_b", spawnB);
+        bundle.put("abyss_reward_anchor",rewardAnchor);
         bundle.put("abyss_alternate", alternate);
         bundle.put("abyss_commands",commands.remaining());
         bundle.put("abyss_builds", budget.encode());
@@ -680,6 +701,7 @@ public class RelayLever extends NPC {
         super.restoreFromBundle(bundle);
         spawnA = bundle.contains("abyss_spawn_a") ? bundle.getInt("abyss_spawn_a") : -1;
         spawnB = bundle.contains("abyss_spawn_b") ? bundle.getInt("abyss_spawn_b") : -1;
+        rewardAnchor=bundle.contains("abyss_reward_anchor")?bundle.getInt("abyss_reward_anchor"):-1;
         alternate = bundle.getBoolean("abyss_alternate");
         commands=CommandState.restore(bundle.getInt("abyss_commands"));
         budget = bundle.contains("abyss_builds") ? DefenseBudget.decode(bundle.getString("abyss_builds")) : new DefenseBudget();

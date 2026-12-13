@@ -606,11 +606,6 @@ public abstract class Level implements Bundlable {
 
 	//returns true if we immediately transition, false otherwise
 	public boolean activateTransition(Hero hero, LevelTransition transition){
-		if ((transition.type == LevelTransition.Type.REGULAR_EXIT && !ExitDefenseRules.canDescend(abyssRelay))
-                || !ExitDefenseRules.canTravel(abyssRelay,Dungeon.depth,transition.destDepth)) {
-			GLog.w("Escaliers scellés. Activez le levier et repoussez les trois vagues.");
-			return false;
-		}
 		if (locked){
 			return false;
 		}

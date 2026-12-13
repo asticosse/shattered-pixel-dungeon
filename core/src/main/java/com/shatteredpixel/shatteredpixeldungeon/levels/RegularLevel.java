@@ -126,6 +126,8 @@ public abstract class RegularLevel extends Level {
 		ArrayList<Room> initRooms = new ArrayList<>();
 		initRooms.add ( roomEntrance = EntranceRoom.createEntrance());
 		initRooms.add( roomExit = ExitRoom.createExit());
+		if (com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ExitDefenseRules.prototypeFloor(Dungeon.depth,Dungeon.branch,Dungeon.daily,Dungeon.dailyReplay))
+			initRooms.add(new com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.RelayDefenseRoom());
 
 		//force max standard rooms and multiple by 1.5x for large levels
 		int standards = standardRooms(feeling == Feeling.LARGE);

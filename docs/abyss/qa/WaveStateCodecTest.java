@@ -37,9 +37,11 @@ public final class WaveStateCodecTest {
         check(!roundTrip(s, "claimed victory").claimReward(), "claim remains locked");
         WaveState lost = new WaveState(); lost.startWave(); lost.tick(); lost.spawn(8); lost.damageRelay(30);
         lost = roundTrip(lost, "defeat");
-        check(lost.activeCount() == 1 && !lost.claimReward(), "defeat retains cleanup IDs");
-        invalid(null); invalid(""); invalid("3|PREPARATION|0|30|0|0|0|");
-        check(WaveStateCodec.decode("1|DEFEAT|1|0|2|0|0|8").phase()==WaveState.Phase.ACTIVE,"legacy defeat migrated");
+        check(lost.activeCount() == 0 && lost.pending()==0 && !lost.claimReward(), "defeat terminal and empty");
+        invalid(null); invalid(""); invalid("4|PREPARATION|0|30|0|0|0|");
+        invalid("3|DEFEAT|1|0|1|0|0|");
+        invalid("3|ACTIVE|1|0|1|0|0|");
+        check(WaveStateCodec.decode("1|DEFEAT|1|0|2|0|0|8").phase()==WaveState.Phase.DEFEAT,"legacy defeat migrated");
         check(!WaveStateCodec.decode("1|VICTORY|3|30|0|0|0|").claimReward(),"old victory no duplicate reward");
         invalid("2|VICTORY|3|0|0|0|1|");
         invalid("1|UNKNOWN|0|30|0|0|0|"); invalid("1|PREPARATION|0|30|0|false|0|");

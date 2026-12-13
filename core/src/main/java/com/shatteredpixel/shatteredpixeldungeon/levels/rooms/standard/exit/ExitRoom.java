@@ -120,7 +120,6 @@ public class ExitRoom extends StandardRoom {
 	}
 
 	public static StandardRoom createExit(){
-		if (ExitDefenseRules.prototypeFloor(Dungeon.depth, Dungeon.branch, Dungeon.daily, Dungeon.dailyReplay)) return new RelayExitRoom();
 		return Reflection.newInstance(rooms.get(Random.chances(chances[Dungeon.depth])));
 	}
 }

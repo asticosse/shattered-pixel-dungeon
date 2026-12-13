@@ -8,15 +8,15 @@ public final class ExitDefenseRules {
         return depth >= 1 && depth <= 24 && depth%5!=0 && branch == 0 && !daily && !replay;
     }
     public static boolean canDescend(WaveState state) {
-        return state == null || state.phase() == WaveState.Phase.VICTORY;
+        return true; // Optional encounter never gates progression.
     }
     public static boolean canTravel(WaveState state,int depth,int destinationDepth) {
-        return destinationDepth<=depth || canDescend(state);
+        return true;
     }
     public static boolean canPull(WaveState state) {
         return state != null && state.intact() && state.phase() == WaveState.Phase.PREPARATION && state.wave() == 0;
     }
     public static boolean autoNext(WaveState state) {
-        return state != null && state.phase() == WaveState.Phase.PREPARATION && state.wave() > 0;
+        return state != null && state.intact() && state.phase() == WaveState.Phase.PREPARATION && state.wave() > 0;
     }
 }

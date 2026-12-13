@@ -28,7 +28,7 @@ public final class RelayExpansionTest {
         WaveState s=new WaveState();check(s.nextSpawnOrdinal()==-1);s.startWave();
         check(s.nextSpawnOrdinal()==0);s.tick();s.spawn(1);check(s.nextSpawnOrdinal()==1);
         WaveState copy=WaveStateCodec.decode(WaveStateCodec.encode(s));check(copy.nextSpawnOrdinal()==1);
-        check(!ExitDefenseRules.canTravel(s,2,3));
+        check(ExitDefenseRules.canTravel(s,2,3));
         for(int w=1;w<=3;w++){while(s.pending()>0){s.tick();int id=10+s.pending();s.spawn(id);s.removeEnemy(id);}if(w==1)s.removeEnemy(1);if(w<3)s.startWave();}
         check(ExitDefenseRules.canTravel(s,2,3));
         System.out.println(n+" relay expansion checks passed");
