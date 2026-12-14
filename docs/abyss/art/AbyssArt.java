@@ -598,7 +598,7 @@ final class CreatureArt {
         return out;
     }
     private static int rgb(int c){return 0xff000000|c;}
-    private static final int INK=0x171b23, BONE=0xc6b7a0, RED=0xe99172;
+    private static final int INK=0x171d24, BONE=0xc4baa1, RED=0xe99172;
     private static final class Ink implements AutoCloseable{
         final BufferedImage im=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);
         final java.awt.Graphics2D g=im.createGraphics();
@@ -675,15 +675,8 @@ final class CreatureArt {
                 g.drawImage(src,1,60-height,62,height,null);g.dispose();
                 src=fallen;
             }
-            // Etched clusters on midtones, not bright eyes, outline or open space.
-            int[] p=src.getRGB(0,0,64,64,null,0,64),q=p.clone();
-            for(int y=1;y<63;y++)for(int x=1;x<63;x++){
-                int i=y*64+x,c=p[i],r=c>>16&255,g=c>>8&255,b=c&255,l=(r+g+b)/3;
-                if((c>>>24)==0||l<36||l>169)continue;
-                int v=100+((x*13+y*23+x*y*3)%17)-8;
-                if(p[i-1]==c&&p[i-64]==c&&(x+2*y)%7==0)v-=16;
-                q[i]=rgb(Math.min(255,r*v/100)<<16|Math.min(255,g*v/100)<<8|Math.min(255,b*v/100));
-            }
+            // M6c2: each material has a different interior cluster pattern.
+            int[] p=src.getRGB(0,0,64,64,null,0,64),q=CreatureMaterialFinish.finish(name,p,64,64);
             BufferedImage out=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);
             for(int y=1;y<h-1;y++)for(int x=1;x<w-1;x++){
                 int xx=x*64/w,yy=y*64/h,c=q[yy*64+xx];
@@ -701,7 +694,7 @@ final class CreatureArt {
     }
 
     private static void skeleton(Ink a,int f){
-        int bone=0xbcb29a,dark=0x6f6b66,iron=0x667984;
+        int bone=0xc4baa1,dark=0x6f6b66,iron=0x52636c;
         if(f>=10&&f<=13){
             int stage=f-10;
             a.oval(bone,8+stage*3,45+stage*2,15,11);
@@ -751,7 +744,7 @@ final class CreatureArt {
         if(v==1)a.line(0xbfb5aa,1,22,6,31,5,37,10);
     }
     private static void machine(Ink a,int f,int v){
-        int iron=v==0?0x53636b:0x6a626c,bright=v==0?0xa4b4ba:0xa99eb9;
+        int iron=v==0?0x52636c:0x6a626c,bright=v==0?0xa4b4ba:0xa99eb9;
         if(f>=10){int q=f-10;for(int k=0;k<6-q/2;k++){int x=8+(k*11+q*3)%48,y=45+(k*5+q)%13;a.poly(iron,x,y,x+7,y-3,x+10,y+3,x+3,y+5);a.dot(bright,x+2,y,2);}return;}
         int step=f>=6?(f%3-1)*3:0;
         a.poly(0x343b43,10,40,23,38,27,53,19,58,7,55);
@@ -763,18 +756,20 @@ final class CreatureArt {
         a.poly(iron,21,8,29,4,40,6,44,15,38,23,26,23,20,17);
         a.patch(INK,25,10,40,10,40,17,25,17);a.dot(f==5?0xcfffe1:0x80d4c0,31,11,f==5?6:4);
         for(int k=0;k<3;k++)a.line(0x829398,2,25,33+k*4,40,33+k*4);
+        for(int x:new int[]{21,43}){a.dot(INK,x,30,3);a.dot(0xa98c60,x,30,1);}
         int y=f>=2&&f<=4?22:34;
         a.line(INK,9,48,29,56,y);a.line(iron,5,48,29,56,y);a.dot(bright,55,y-2,4);
         if(f==5){a.line(0xa1e9e1,1,36,11,48,5,55,10,61,5);a.line(0xa1e9e1,1,39,15,49,20,59,16);}
     }
     private static void guard(Ink a,int f){
-        int steel=0x53606b,light=0xa2adb1,cloth=0x473b45;
+        int steel=0x52636c,light=0xa2adb1,cloth=0x473b45;
         int step=f>=2&&f<=7?(f%3-1)*4:0;
         a.poly(cloth,24,12,33,13,37,34,31,52,11,56,17,34);
         a.poly(0x303743,22,35,30,35,29+step,49,35+step,57,21+step,58);
         a.poly(steel,33,35,42,35,39-step,49,45-step,57,33-step,58);
         a.poly(steel,21,16,32,13,42,17,46,28,39,39,26,40,19,31);
         a.line(light,2,23,20,31,16,40,20);a.line(0x333943,2,32,18,32,36);
+        a.line(0x879a9e,1,25,26,30,29,25,32);a.dot(0xa98c60,36,29,2);
         a.poly(0x414c58,23,4,32,1,41,6,44,13,38,20,26,20,21,12);
         a.patch(INK,24,10,40,10,38,14,26,14);a.dot(RED,34,11,3);
         a.poly(steel,10,22,23,19,29,25,27,44,20,52,12,44,8,31);
@@ -901,7 +896,7 @@ final class CreatureArt {
         if(collapse==0){int bite=f==4||f==5?5:0;a.line(BONE,2,27,y0+11,24-bite,y0+17);a.line(BONE,2,38,y0+11,41+bite,y0+17);}
     }
     private static void miningEngine(Ink a,int f,int v,boolean boss){
-        int steel=v==0?0x58676c:v==1?0x75616a:0x696e80;
+        int steel=v==0?0x52636c:v==1?0x75616a:0x696e80;
         int light=v==0?0x9daeb1:v==1?0xc0a1a1:0xadafc6;
         int core=boss?(v==0?0x9fca7a:0xf2a155):v==0?0xa9d28a:v==1?0xe1b078:0xc9a3df;
         if(!boss&&f>=9){
@@ -921,6 +916,7 @@ final class CreatureArt {
         a.patch(INK,23,top+11,39,top+10,41,top+17,23,top+18);
         a.dot(core,28,top+12,9);a.dot(0xe4ddbd,30,top+13,3);
         for(int k=0;k<4;k++)a.line(steel,2,24,31+k*3,41,31+k*3);
+        for(int x:new int[]{20,43}){a.dot(INK,x,42,3);a.dot(0xa98c60,x,42,1);}
         boolean attack=boss?f>=3&&f<=5:f>=4&&f<=6;
         boolean vent=boss?f>=6:f>=7&&f<=8;
         int armY=attack?20+(f%3)*8:35,armX=attack?51:45;
@@ -999,7 +995,7 @@ final class CreatureArt {
         }
     }
     private static void stoneGolem(Ink a,int f){
-        int stone=0x5c6664,shadow=0x333e43,edge=0x939d91,energy=0xa7d6bc;
+        int stone=0x607583,shadow=0x303d48,edge=0x8da4ad,energy=0xa7d6bc;
         if(f>=9){
             int stage=f-9;
             for(int k=0;k<7-stage;k++){
@@ -1018,6 +1014,7 @@ final class CreatureArt {
         a.poly(shadow,23,25,39,24,44,33,37,40,26,39,20,33);
         a.poly(0x54786d,27,28,34,25,39,31,34,37,27,35);a.dot(energy,31,29,4);
         a.line(shadow,2,21,19,27,25,22,35);a.line(shadow,2,40,19,37,26,44,34);
+        a.line(edge,1,18,29,20,32,18,35);a.line(shadow,1,29,17,31,21,30,24);
         a.poly(stone,19,5,27,1,40,4,45,12,38,20,24,20,18,13);
         a.patch(INK,23,9,40,9,39,14,25,14);a.dot(energy,27,10,3);a.dot(energy,35,10,3);
         a.poly(stone,6,20,14,17,21,26,17,39,9,45,3,36);
@@ -1103,7 +1100,7 @@ final class CreatureArt {
         if(boss){a.line(0x9b666e,2,16,cy-16,20,cy-24,28,cy-18);a.line(0x9b666e,2,43,cy-17,47,cy-24,51,cy-14);}
     }
     private static void scorpio(Ink a,int f){
-        int shell=0x61514b,dark=0x342f38,edge=0xaa8a6e;
+        int shell=0x67524d,dark=0x342f38,edge=0xa98c70;
         int stage=f>=7?f-6:0,step=f==5?-4:f==6?4:0,y0=stage>0?36+stage*2:34;
         for(int side:new int[]{-1,1})for(int k=0;k<4;k++){
             int x=32+side*11,y=y0-4+k*5,tip=32+side*(23+k%2*4);
@@ -1205,7 +1202,7 @@ final class CreatureArt {
         a.line(0x9d8881,1,55,41,61,38);a.line(0x9d8881,1,55,43,61,44);
     }
     private static void gnoll(Ink a,int f,int v){
-        int fur=v==0?0x686052:0x7d7267,shadow=0x38343a,steel=0x647581,cloth=v==0?0x463139:0x343b55,highlight=0xa79981;
+        int fur=v==0?0x686052:0x7d7267,shadow=0x38343a,steel=0x52636c,cloth=v==0?0x463139:0x343b55,highlight=0xa79981;
         int bob=f==1||f==5||f==7?-1:0,step=f>=4?((f-4)%3-1)*4:0;
         a.poly(cloth,22,17,31,16,35,32,30,48,12,55,15,38,14,26);
         a.line(0x86616a,1,22,21,20,33,14,49);
@@ -1215,6 +1212,7 @@ final class CreatureArt {
         a.poly(fur,21,18+bob,30,15+bob,41,20+bob,44,27,39,36,34,41,24,38,18,30);
         a.poly(steel,20,22,26,18,36,19,40,23,36,29,26,29);
         a.line(0xa6b5b6,2,23,23,28,20,35,21);
+        a.dot(0xa98c60,27,25,2);a.dot(0xa98c60,34,25,2);
         a.poly(cloth,21,32,39,31,42,35,24,40);
         a.patch(0x99805a,29,33,35,33,35,37,29,37);
         a.poly(fur,20,23,14,27,11,37,16,40,22,34,24,29);
@@ -2682,7 +2680,7 @@ final class RareEncounterArt {
         }
         return out;
     }
-    private static final int INK=0x202129,BRASS=0xb99b65,STEEL=0x9ca6a6;
+    private static final int INK=0x171d24,BRASS=0xa98c60,STEEL=0x8fa1a8;
     private static final class Brush implements AutoCloseable{
         final BufferedImage img;final java.awt.Graphics2D g;
         Brush(int w,int h){img=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);g=img.createGraphics();g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,java.awt.RenderingHints.VALUE_ANTIALIAS_ON);g.scale(w/64.0,h/64.0);}
@@ -2778,7 +2776,7 @@ final class WildEncounterArt {
         }
         return out;
     }
-    private static final int INK=0x24232b,BRASS=0xb99a64,STEEL=0x99a3a6;
+    private static final int INK=0x171d24,BRASS=0xa98c60,STEEL=0x8fa1a8;
     private static final class Brush implements AutoCloseable{
         final BufferedImage img;final java.awt.Graphics2D g;
         Brush(int w,int h){img=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);g=img.createGraphics();g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,java.awt.RenderingHints.VALUE_ANTIALIAS_ON);g.scale(w/64.0,h/64.0);}
@@ -2973,7 +2971,7 @@ final class MineRaidersArt {
  }
  private static void gnoll(Brush a,int kind,boolean stone,int f){
   int ink=0x242329,fur=stone?0x777b78:0xa37e59,light=stone?0xb5b8af:0xd3b18a,dark=stone?0x515854:0x614738;
-  int coat=stone?0x626963:new int[]{0x74433e,0x59604b,0x826b41}[kind],metal=stone?0x8c9189:0xa39982;
+  int coat=stone?0x626963:new int[]{0x74433e,0x59604b,0x826b41}[kind],metal=stone?0x8da4ad:0xa98c60;
   if(f>=8){int k=f-8; a.g.translate(32,39+k*2);a.g.rotate(Math.toRadians(-24-k*24));a.g.scale(.68,.68-k*.04);a.g.translate(-32,-32);}
   int step=f>=4&&f<=7?new int[]{-5,-2,3,6}[f-4]:0,bob=f==1?2:0;
   a.g.translate(0,bob);
@@ -2981,6 +2979,7 @@ final class MineRaidersArt {
   a.line(ink,7,39,42,42+step,53,48+step,59);a.line(dark,4,39,42,42+step,53,48+step,59);
   a.poly(ink,14,32,21,24,39,24,49,32,45,46,34,50,18,46);a.poly(coat,18,33,23,27,38,27,45,33,41,43,33,47,21,43);
   a.poly(dark,20,36,31,29,39,33,35,45,22,44);a.line(metal,2,20,42,34,45,42,41);
+  a.oval(ink,23,35,3,3);a.oval(metal,23,35,2,2);
   // Hyena-like ears, sloping muzzle and mane are part of every pose.
   a.poly(ink,17,25,16,8,24,13,31,6,40,9,47,21,55,26,52,32,36,34,24,30);
   a.poly(fur,20,24,20,12,26,17,32,10,39,12,44,22,51,27,49,30,36,31,25,27);
@@ -3128,7 +3127,7 @@ final class StatueArt {
   void line(int c,float w,int... p){color(c);g.setStroke(new java.awt.BasicStroke(w,1,1));java.awt.geom.Path2D q=new java.awt.geom.Path2D.Double();q.moveTo(p[0],p[1]);for(int i=2;i<p.length;i+=2)q.lineTo(p[i],p[i+1]);g.draw(q);}
   public void close(){g.dispose();}
  }
- private static final int INK=0x282b30,STONE=0x8e9183,HI=0xc0c0ac,DARK=0x535b58;
+ private static final int INK=0x171d24,STONE=0x879a99,HI=0xc4baa1,DARK=0x52636c;
  private static void draw(Brush a,int t,int f){
   int[] coat={0x8e9183,0x806854,0x6a7779,0x587b86,0x8e7146,0x6b566d};
   int[] trim={0xc0c0ac,0xb4a080,0xb1babc,0x9ec2ce,0xe3c48a,0xc3a3b8};
@@ -3140,6 +3139,7 @@ final class StatueArt {
   a.poly(c,16-step,53,23-step,53,24-step,59,12-step,59);a.poly(c,42+step,53,49+step,53,52+step,59,40+step,59);
   a.poly(INK,12,30,20,23,44,23,52,30,46,44,34,49,18,44);a.poly(c,17,31,23,26,41,26,47,31,42,42,33,45,22,42);
   a.poly(h,19,30,26,27,34,29,30,35,22,38);a.poly(DARK,35,30,43,30,40,41,33,45);a.line(h,1.8f,20,40,32,44,43,40);
+  a.line(DARK,1,28,30,31,33,29,37);
   a.poly(INK,19,23,18,13,24,5,35,4,44,11,45,22,35,29,25,27);a.poly(STONE,22,21,22,13,27,8,35,7,41,13,41,21,34,25,27,24);a.poly(HI,23,13,28,8,35,8,34,14,26,17);a.line(INK,2,25,18,38,18);a.line(DARK,1.4f,34,19,32,24,36,26);
   if(t>0){a.poly(c,18,13,21,7,32,3,44,8,47,14,41,16,32,11,23,16);a.line(h,1.5f,22,8,32,5,42,9);a.poly(c,10,30,17,23,25,28,21,35,12,36);a.poly(c,39,28,47,23,54,29,51,36,42,35);a.line(h,1.5f,12,29,17,25,23,29);}
   if(t>=3){a.poly(h,28,28,32,25,36,28,32,33);a.line(h,1,27,37,32,40,37,37);}
@@ -3816,12 +3816,13 @@ final class CompanionArt {
  private static void pose(Graphics2D g,int f){
   int jump=f>=3&&f<=5?f-2:0,crouch=f==6?3:0;
   Path2D tail=new Path2D.Double();tail.moveTo(20,40-crouch);tail.curveTo(10,44,10,49,2,47-jump*4);g.setColor(c(0x75524b));g.setStroke(new BasicStroke(3.0f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(tail);g.setColor(c(0xb68b79));g.setStroke(new BasicStroke(.9f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(tail);
-  shape(g,0x927c61,0x4c3b32,15,34,13,22,19,14+crouch,32,14+crouch,39,26,37,42,29,48-jump*3,20,47-jump*2);
+  shape(g,0x9a8064,0x493d32,15,34,13,22,19,14+crouch,32,14+crouch,39,26,37,42,29,48-jump*3,20,47-jump*2);
   shape(g,0x776047,0x4b3b32,18,34,28,30,34,39,28,47-jump*3,19,46-jump*2);
   g.setColor(c(0x9d7765));g.fillRoundRect(19+jump*3,46-jump*2,11,4,2,2);g.fillRoundRect(32-jump*3,46-jump*4,11,4,2,2);
   shape(g,0xb19a76,0x65503c,19,10+crouch,17,3+crouch,24,1+crouch,30,8+crouch,39,7+crouch,44,13+crouch,48,18+crouch,51,24+crouch,42,27+crouch,32,24+crouch,24,21+crouch);
   g.setColor(c(0xc39587));g.fillOval(20,5+crouch,6,6);g.setColor(c(0x4a362c));g.fillOval(36,12+crouch,6,5);g.setColor(c(f==2?0xa64c3c:0xc46b4f));g.fillOval(38,13+crouch,3,3);g.setColor(c(0xb78a83));g.fillOval(47,22+crouch,4,3);
   g.setColor(c(0xc3ac8a));g.setStroke(new BasicStroke(.75f));g.drawLine(41,25+crouch,50,29+crouch);g.drawLine(41,24+crouch,50,24+crouch);g.drawLine(18,23,21,29);g.drawLine(22,27,24,34);g.drawLine(26,29,28,35);
+  g.setColor(c(0x493d32));g.drawLine(17,29,20,32);g.drawLine(21,33,24,36);g.setColor(c(0xa98c60));g.drawLine(23,23,26,25);
  }
 }
 
@@ -4969,5 +4970,54 @@ final class PortraitStageArt {
   for(int y:new int[]{391,410})AbyssSceneFinish.line(q,0x353c42,1,244,y,556,y);
   for(int x=258;x<=542;x+=47)AbyssSceneFinish.line(q,0x333a40,1,400+(x-400)/2,377,x,424);
   q.dispose();
+ }
+}
+
+/** M6c2. Material-specific clusters drawn only inside already authored flat pigment areas.
+ * Does not touch reserved frames, outlines, alpha, high-saturation cues or pale highlights.
+ * Geometry is authored by CreatureArt; this is a finish pass, not a new sprite claim. */
+final class CreatureMaterialFinish {
+ enum Kind { FUR, CHITIN, BONE, CLOTH, STEEL, STONE, ENERGY, FLESH, GEL }
+ static Kind kind(String name){
+  switch(name){
+   case "rat":case "gnoll":case "bat":case "brute":return Kind.FUR;
+   case "crab":case "snake":case "swarm":case "spinner":case "scorpio":return Kind.CHITIN;
+   case "skeleton":return Kind.BONE;
+   case "thief":case "guard":case "necromancer":case "tengu":case "shaman":case "monk":case "warlock":case "king":return Kind.CLOTH;
+   case "dm100":case "dm200":case "dm300":return Kind.STEEL;
+   case "golem":return Kind.STONE;
+   case "elemental":case "yog_fists":return Kind.ENERGY;
+   case "ghoul":case "succubus":case "eye":case "ripper":case "spawner":case "yog":return Kind.FLESH;
+   case "slime":case "goo":return Kind.GEL;
+   default:throw new IllegalArgumentException("Unclassified creature "+name);
+  }
+ }
+ static int luminance(int c){return RegionalTerrainArt.luminance(c);}
+ static int chroma(int c){int r=c>>16&255,g=c>>8&255,b=c&255;return Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b));}
+ static boolean protectedPixel(int c){int l=luminance(c);return c>>>24!=255||l<38||l>169||chroma(c)>62;}
+ static int adjust(int c,int d){return c&0xff000000|AbyssSceneFinish.tone(c,d);}
+ static int[] finish(String name,int[] p,int w,int h){
+  if(p.length!=w*h)throw new IllegalArgumentException("material frame");
+  Kind k=kind(name);int[] q=p.clone();
+  for(int y=1;y<h-1;y++)for(int x=1;x<w-1;x++){
+   int i=y*w+x,c=p[i];
+   if(protectedPixel(c))continue;
+   // Confine the detail to a solid face; never paint through a seam, eye, or edge.
+   if(p[i-1]!=c||p[i+1]!=c||p[i-w]!=c||p[i+w]!=c)continue;
+   int u=x%8,v=y%8,d=0;
+   switch(k){
+    case FUR:if(Math.floorMod(x+2*y,9)==0)d=-10;else if(Math.floorMod(x+2*y,9)==1)d=5;break;
+    case CHITIN:if(v==1&&u>=2&&u<=5)d=9;else if(v==6&&u>=2&&u<=5)d=-10;break;
+    case BONE:if(x%9==2&&y%11<=3)d=-7;else if(x%9==1&&y%11<=2)d=5;break;
+    case CLOTH:if(Math.floorMod(x-y/3,11)==0)d=-8;else if(Math.floorMod(x-y/3,11)==1)d=4;break;
+    case STEEL:if(v==1&&u>=1&&u<=5)d=12;else if(v==2&&u==1)d=6;else if(v==6&&u>=2&&u<=6)d=-9;break;
+    case STONE:if(Math.floorMod(x+y/2,13)==0&&v<5)d=-11;else if(Math.floorMod(x+y/2,13)==1&&v<5)d=6;break;
+    case ENERGY:if(Math.floorMod(x+y,11)==1&&v<3)d=7;break;
+    case FLESH:if(Math.floorMod(x-y,13)==0&&v<4)d=-8;else if(Math.floorMod(x-y,13)==1&&v<3)d=4;break;
+    case GEL:if(v==1&&u>=2&&u<=5)d=6;else if(v==2&&u==2)d=3;break;
+   }
+   q[i]=adjust(c,d);
+  }
+  return q;
  }
 }
