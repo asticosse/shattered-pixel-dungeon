@@ -107,6 +107,12 @@ public class WndGame extends Window {
             });
         }
 
+        if(Dungeon.hero!=null&&Dungeon.hero.isAlive()&&com.shatteredpixel.shatteredpixeldungeon.abyss.events.TreasureMarker.active()!=null){
+            addButton(new RedButton("Indice du trésor"){
+                @Override protected void onClick(){hide();com.shatteredpixel.shatteredpixeldungeon.abyss.events.TreasureMarker.showHint();}
+            });
+        }
+
         if(Dungeon.hero!=null&&Dungeon.hero.isAlive()&&!Dungeon.daily&&!Dungeon.dailyReplay){
             addButton(new RedButton("Événements (test)"){
                 @Override protected void onClick(){hide();com.shatteredpixel.shatteredpixeldungeon.abyss.events.RareEvents.testMenu();}

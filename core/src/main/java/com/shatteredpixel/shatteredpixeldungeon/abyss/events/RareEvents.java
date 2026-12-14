@@ -125,17 +125,14 @@ public final class RareEvents {
   "Enchanter l'arme","Graver l'armure","Renoncer");
  }
  private static void treasure(Hero h,RegularLevel l,EncounterRules.Event e){
-  int cell=ChestEvents.cacheCell(l,h);
-  if(cell<0){h.abyssRare.resolve(e);GLog.i("Un écho de trésor s'efface dans la pierre.");return;}
-  String direction=ChestEvents.direction(l,h.pos,cell);
-  choice(h,l,e,"Trésor oublié","Une inscription indique une cache au "+direction+". Accepter y révèle un butin.",i->{
-   if(l.heaps.get(cell)==null){
-    l.drop(new Gold(160+Dungeon.depth*20),cell).sprite.drop();
-    Item ring=Generator.random(Generator.Category.RING);
-    if(ring!=null&&!Challenges.isItemBlocked(ring))l.drop(ring,cell).sprite.drop();
-    GLog.i("Cache oubliée : cherchez au "+direction+".");
-   }
-  },i->l.heaps.get(cell)==null,"Suivre l'indice","Renoncer");
+  if(TreasureMarker.active()!=null){h.abyssRare.resolve(e);TreasureMarker.showHint();return;}
+  long seed=(h.abyssRunId==null?0:h.abyssRunId.hashCode())^h.abyssRare.ordinal();
+  int[] route=TreasureMarker.plan(l,h.pos,seed,new int[0],3);
+  if(route.length!=3){h.abyssRare.resolve(e);GLog.i("L'écho du trésor s'efface : aucune piste accessible.");return;}
+  choice(h,l,e,"Trésor oublié","Trois traces anciennes mènent à un trésor caché. La prochaine se trouve "+TreasureMarker.hint(l,h.pos,route[0])+". Vous pourrez consulter l'indice dans le menu de pause.",i->{
+   if(TreasureMarker.begin(h,l,seed))TreasureMarker.showHint();
+   else GLog.i("La piste s'efface.");
+  },i->TreasureMarker.active()==null,"Suivre la piste","Renoncer");
  }
  private static void echo(Hero h,RegularLevel l,EncounterRules.Event e){
   choice(h,l,e,"Écho temporel","Choisissez une faveur de 100 tours : précision et esquive, ou vitesse de déplacement.",i->{

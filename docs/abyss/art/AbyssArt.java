@@ -154,11 +154,13 @@ public final class AbyssArt {
             Files.createDirectories(dest.resolve("sprites"));
             if(!ImageIO.write(EncounterShrineArt.render(),"png",dest.resolve("sprites/abyss_encounter_shrines.png").toFile())||
                !ImageIO.write(PhysicalRuneArt.render(),"png",dest.resolve("sprites/abyss_encounter_runes.png").toFile())||
-               !ImageIO.write(SpectralMerchantArt.render(),"png",dest.resolve("sprites/abyss_spectral_merchant.png").toFile()))throw new IOException("Encounter asset encoding failed");
+               !ImageIO.write(SpectralMerchantArt.render(),"png",dest.resolve("sprites/abyss_spectral_merchant.png").toFile())||
+               !ImageIO.write(TreasureMarkerArt.render(),"png",dest.resolve("sprites/abyss_treasure_markers.png").toFile()))throw new IOException("Encounter asset encoding failed");
             manifest.add("sprites/abyss_encounter_shrines.png\tbespoke_encounter_shrines");
             manifest.add("sprites/abyss_encounter_runes.png\tbespoke_physical_runes");
             manifest.add("sprites/abyss_spectral_merchant.png\tbespoke_spectral_merchant");
-            count+=3;
+            manifest.add("sprites/abyss_treasure_markers.png\tbespoke_treasure_markers");
+            count+=4;
         }
         Files.write(dest.resolve("abyss-art-inventory.tsv"),manifest);
         System.out.println("AbyssArt: "+originals+" authored hero/interface atlases, "+creatureAtlases+" creature atlases (known frames redrawn), "+environmentAtlases+" regional terrain/water atlases, "+(count-originals-creatureAtlases-environmentAtlases)+" other derivatives");
@@ -3538,5 +3540,30 @@ final class SpectralMerchantArt {
   poly(g,0x9b947e,0x45473c,12,24,17,23,20,28,16,32,10,29);
   g.setColor(new Color(0x9cb6ad));g.setStroke(new BasicStroke(1.1f));g.drawLine(18,27,24,29);g.drawLine(17,34,14,38);g.drawLine(23,30,23,37);
   g.setColor(new Color(0x8d8874));g.drawLine(15,13,23,5);g.drawLine(24,5,31,12);
+ }
+}
+
+/** Three small archaeological props for the successive treasure clues. */
+final class TreasureMarkerArt {
+ static BufferedImage render(){BufferedImage atlas=new BufferedImage(144,48,BufferedImage.TYPE_INT_ARGB);Graphics2D g=atlas.createGraphics();for(int f=0;f<3;f++){Graphics2D q=(Graphics2D)g.create(f*48,0,48,48);q.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);paint(q,f);q.dispose();}g.dispose();return atlas;}
+ private static void poly(Graphics2D g,int a,int b,int... xy){Path2D p=new Path2D.Double();p.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)p.lineTo(xy[i],xy[i+1]);p.closePath();g.setPaint(new GradientPaint(8,5,new Color(a),40,42,new Color(b)));g.fill(p);g.setColor(new Color(0x25282c));g.setStroke(new BasicStroke(1.2f));g.draw(p);}
+ private static void line(Graphics2D g,int color,int... xy){Path2D p=new Path2D.Double();p.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)p.lineTo(xy[i],xy[i+1]);g.setColor(new Color(color));g.setStroke(new BasicStroke(1.3f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(p);}
+ private static void paint(Graphics2D g,int f){
+  g.setColor(new Color(10,12,16,85));g.fillOval(6,37,36,7);
+  if(f==0){
+   poly(g,0x93938a,0x42494e,12,12,17,5,30,7,37,14,34,37,12,39,9,29);
+   poly(g,0x6e7775,0x37434a,17,11,30,12,32,31,16,34);
+   line(g,0xb6ac8b,19,17,29,17,24,22,29,26,19,26);line(g,0x32383d,16,8,21,13,18,16);line(g,0xaaa79a,12,36,33,34);
+  }else if(f==1){
+   poly(g,0x716757,0x373a40,9,26,14,16,33,16,39,26,35,39,12,39);
+   poly(g,0xccb28a,0x7d684c,12,10,31,8,36,12,32,30,16,32,10,27);
+   g.setPaint(new GradientPaint(12,10,new Color(0xd3c2a0),15,30,new Color(0x8e795b)));g.fillOval(9,8,7,23);g.setColor(new Color(0x6c5a48));g.drawOval(9,8,7,23);
+   line(g,0x705d50,20,14,29,13,26,21,20,25);line(g,0x8d7057,22,26,29,26);g.setColor(new Color(0x9b6555));g.fillOval(26,24,6,6);
+  }else{
+   poly(g,0x96714c,0x453832,9,21,14,12,33,12,39,21,38,38,10,38);
+   poly(g,0xb18a5c,0x634936,10,23,38,23,37,36,11,36);
+   for(int x:new int[]{15,32}){g.setPaint(new GradientPaint(x,15,new Color(0xbcb196),x+3,38,new Color(0x635e55)));g.fillRect(x,15,4,22);g.setColor(new Color(0x4c4943));g.fillOval(x+1,19,2,2);g.fillOval(x+1,33,2,2);}
+   poly(g,0xd1b47b,0x826440,21,24,27,24,28,30,20,30);g.setColor(new Color(0x302a28));g.fillOval(23,26,2,3);line(g,0xb6a17b,12,22,36,22);
+  }
  }
 }

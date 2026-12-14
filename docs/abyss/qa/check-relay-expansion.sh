@@ -8,7 +8,7 @@ javac --release 11 -d "$out" "$src/FallRecovery.java" "$src/WaveRoster.java" "$s
 java -cp "$out" RelayExpansionTest
 java -cp "$out" ArenaEscalationTest
 java -cp "$out" ArenaLayoutTest
-javac --release 11 -d "$out" "$src/../encounters/EncounterRules.java" "$src/../encounters/RareEventState.java" "$root/docs/abyss/qa/EncounterRulesTest.java" "$root/docs/abyss/qa/RareEventStateTest.java" "$root/docs/abyss/qa/RareEventTestAccessTest.java" "$src/../encounters/CryptTrapRules.java" "$root/docs/abyss/qa/CryptTrapRulesTest.java" "$src/../encounters/RunePlacement.java" "$root/docs/abyss/qa/RunePlacementTest.java" "$src/../events/MerchantStock.java" "$root/docs/abyss/qa/MerchantStockTest.java" "$src/../events/RiftRules.java" "$root/docs/abyss/qa/RiftRulesTest.java"
+javac --release 11 -d "$out" "$src/../encounters/EncounterRules.java" "$src/../encounters/RareEventState.java" "$root/docs/abyss/qa/EncounterRulesTest.java" "$root/docs/abyss/qa/RareEventStateTest.java" "$root/docs/abyss/qa/RareEventTestAccessTest.java" "$src/../encounters/CryptTrapRules.java" "$root/docs/abyss/qa/CryptTrapRulesTest.java" "$src/../encounters/RunePlacement.java" "$root/docs/abyss/qa/RunePlacementTest.java" "$src/../events/MerchantStock.java" "$root/docs/abyss/qa/MerchantStockTest.java" "$src/../events/RiftRules.java" "$root/docs/abyss/qa/RiftRulesTest.java" "$src/../events/TreasureTrail.java" "$root/docs/abyss/qa/TreasureTrailTest.java"
 java -cp "$out" EncounterRulesTest
 java -cp "$out" RareEventStateTest
 java -cp "$out" RareEventTestAccessTest
@@ -16,6 +16,7 @@ java -cp "$out" CryptTrapRulesTest
 java -cp "$out" RunePlacementTest
 java -cp "$out" MerchantStockTest
 java -cp "$out" RiftRulesTest
+java -cp "$out" TreasureTrailTest
 java -cp "$out" TrapRulesTest
 java -cp "$out" ArtificerRulesTest
 java -cp "$out" ArenaBlessingsTest
@@ -35,7 +36,7 @@ java -cp "$out" TowerArtTest
 
 java -cp "$out" ActorArtTest
 
-javac --release 11 -d "$out" "$root/docs/abyss/art/AbyssArt.java" "$root/docs/abyss/qa/AbyssArtTest.java" "$root/docs/abyss/qa/TrapInventoryArtTest.java" "$root/docs/abyss/qa/OriginalSpriteArtTest.java" "$root/docs/abyss/qa/EngravedHeroesTest.java" "$root/docs/abyss/qa/ForgedHeroArtTest.java" "$root/docs/abyss/qa/FallenPaletteTest.java" "$root/docs/abyss/qa/CreatureArtTest.java" "$root/docs/abyss/qa/FallenArmorArtTest.java" "$root/docs/abyss/qa/EngravedArmorArtTest.java" "$root/docs/abyss/qa/RegionalTerrainArtTest.java" "$root/docs/abyss/qa/RelicInventoryArtTest.java" "$root/docs/abyss/qa/ArchitectureArtTest.java" "$root/docs/abyss/qa/SpecialRoomArtTest.java" "$root/docs/abyss/qa/FieldRelicArtTest.java" "$root/docs/abyss/qa/SceneRelicArtTest.java" "$root/docs/abyss/qa/RareEncounterArtTest.java" "$root/docs/abyss/qa/WildEncounterArtTest.java" "$root/docs/abyss/qa/CrystalEncounterArtTest.java" "$root/docs/abyss/qa/SummonArtTest.java" "$root/docs/abyss/qa/MineRaidersTest.java" "$root/docs/abyss/qa/InvocationArtTest.java" "$root/docs/abyss/qa/DepthCreatureTest.java" "$root/docs/abyss/qa/StatueArtTest.java" "$root/docs/abyss/qa/ArtificerPortraitTest.java" "$root/docs/abyss/qa/EnvironmentDetailTest.java" "$root/docs/abyss/qa/SewerPropsTest.java" "$root/docs/abyss/qa/BarricadeArtTest.java" "$root/docs/abyss/qa/AlchemyPotArtTest.java" "$root/docs/abyss/qa/SewerDrainArtTest.java" "$root/docs/abyss/qa/DoorFrontArtTest.java" "$root/docs/abyss/qa/EncounterShrineArtTest.java" "$root/docs/abyss/qa/RuneArtTest.java" "$root/docs/abyss/qa/EncounterArtInstallTest.java" "$root/docs/abyss/qa/MerchantArtTest.java"
+javac --release 11 -d "$out" "$root/docs/abyss/art/AbyssArt.java" "$root/docs/abyss/qa/AbyssArtTest.java" "$root/docs/abyss/qa/TrapInventoryArtTest.java" "$root/docs/abyss/qa/OriginalSpriteArtTest.java" "$root/docs/abyss/qa/EngravedHeroesTest.java" "$root/docs/abyss/qa/ForgedHeroArtTest.java" "$root/docs/abyss/qa/FallenPaletteTest.java" "$root/docs/abyss/qa/CreatureArtTest.java" "$root/docs/abyss/qa/FallenArmorArtTest.java" "$root/docs/abyss/qa/EngravedArmorArtTest.java" "$root/docs/abyss/qa/RegionalTerrainArtTest.java" "$root/docs/abyss/qa/RelicInventoryArtTest.java" "$root/docs/abyss/qa/ArchitectureArtTest.java" "$root/docs/abyss/qa/SpecialRoomArtTest.java" "$root/docs/abyss/qa/FieldRelicArtTest.java" "$root/docs/abyss/qa/SceneRelicArtTest.java" "$root/docs/abyss/qa/RareEncounterArtTest.java" "$root/docs/abyss/qa/WildEncounterArtTest.java" "$root/docs/abyss/qa/CrystalEncounterArtTest.java" "$root/docs/abyss/qa/SummonArtTest.java" "$root/docs/abyss/qa/MineRaidersTest.java" "$root/docs/abyss/qa/InvocationArtTest.java" "$root/docs/abyss/qa/DepthCreatureTest.java" "$root/docs/abyss/qa/StatueArtTest.java" "$root/docs/abyss/qa/ArtificerPortraitTest.java" "$root/docs/abyss/qa/EnvironmentDetailTest.java" "$root/docs/abyss/qa/SewerPropsTest.java" "$root/docs/abyss/qa/BarricadeArtTest.java" "$root/docs/abyss/qa/AlchemyPotArtTest.java" "$root/docs/abyss/qa/SewerDrainArtTest.java" "$root/docs/abyss/qa/DoorFrontArtTest.java" "$root/docs/abyss/qa/EncounterShrineArtTest.java" "$root/docs/abyss/qa/RuneArtTest.java" "$root/docs/abyss/qa/EncounterArtInstallTest.java" "$root/docs/abyss/qa/MerchantArtTest.java" "$root/docs/abyss/qa/TreasureMarkerArtTest.java"
 java -Djava.awt.headless=true -cp "$out" AbyssArtTest
 java -Djava.awt.headless=true -cp "$out" TrapInventoryArtTest "$root/core/src/main/assets"
 
@@ -71,6 +72,7 @@ java -Djava.awt.headless=true -cp "$out" DoorFrontArtTest "$root/core/src/main/a
 (cd "$out" && java -Djava.awt.headless=true -cp "$out" RuneArtTest)
 java -Djava.awt.headless=true -cp "$out" EncounterArtInstallTest
 (cd "$out" && java -Djava.awt.headless=true -cp "$out" MerchantArtTest)
+(cd "$out" && java -Djava.awt.headless=true -cp "$out" TreasureMarkerArtTest)
 javac --release 11 -d "$out" "$root/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/abyss/art/AmbientRules.java" "$root/docs/abyss/qa/AmbientRulesTest.java"
 java -cp "$out" AmbientRulesTest
 
