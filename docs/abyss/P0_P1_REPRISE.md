@@ -1,5 +1,11 @@
 # Lot P0/P1 après alpha.29 — développement sans APK intermédiaire
 
+## M7.1 · Prison V4 · 14 décembre 2026
+
+Sur la branche abyss/m7-prison-v4, le questionnaire V4 remplace le gel de M6e. Priorité à la Prison de la planche XIII avec bandeau XIII, coloris plus ternes et salles variées. Le Chevalier suit VI. Conserver les règles de jeu. Aucun changement sur abyss/develop.
+
+APK expérimental [a78af3f](https://github.com/asticosse/shattered-pixel-dungeon/tree/a78af3fa5bee6435e8324d629e1c3c1c69b21993) basé sur 5928d3a, version 0.1.0-alpha.33-PRISON-INDEV. Identifiant séparé fr.abyssguardians.game.indev.prison et certificat de débogage éphémère. Aucun déploiement OTA. [Compilation](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49351432602) réussie, 203 contrôles d’intégration. SHA-256 APK 1f99d98fb8e871e8da9efbd8b9c3e35486ec5c5e850327dc071bbf7efe040f40. Signature v2 et contenu vérifiés hors téléphone. Voir [PRISON_V4.md](PRISON_V4.md). Prochaine étape : qualification visuelle du premier trajet avec Guerrier, puis raccords, équipement et poses de combat. Aucune validation appareil.
+
 ## Point actif — M6c3, M6d1 et M6d2 qualifiés techniquement
 
 M6c3 : ba2abc7, correction champion et M6d1 e285bb1. QA 49292676736 initialement échouée (aucun pixel éligible sur le champion de coffre), seuils adaptés aux matériaux semi-transparents, alpha strictement conservé ; [QA 49293302635](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49293302635) réussie. ForkActorFinishTest 340 750, PanelMaterialArtTest 5 178 496, StatusTalentArtTest 3 548 942, InterfaceDecorationArtTest 4 260 604, UiHarmonyTest 2 310 742 assertions. 842/63/505 pixels natifs modifiés dans acteurs/pièges/champion. Les sources classiques et règles restent inchangées. Les quatre fonds radiaux modifiés conservent la distinction volontaire anneau extérieur (200/140) et panneau intérieur (120/90), vérifiée dans RadialMenu.java. ZIP 16753059680 SHA256 a9750aa6a0d834e4a9f393b96044bdb13d7eb5401481b3adb17f5bc7be143f98 vérifié.
