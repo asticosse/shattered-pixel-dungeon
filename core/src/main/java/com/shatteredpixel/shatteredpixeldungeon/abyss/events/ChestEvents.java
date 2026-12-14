@@ -97,7 +97,7 @@ public final class ChestEvents {
         }
         return null;
     }
-    private static int cacheCell(RegularLevel l,Hero h){
+    static int cacheCell(RegularLevel l,Hero h){
         int best=-1,dist=0;
         for(int c=0;c<l.length();c++){
             int d=l.distance(h.pos,c);
@@ -108,7 +108,7 @@ public final class ChestEvents {
         }
         return best;
     }
-    private static String direction(Level l,int from,int to){
+    static String direction(Level l,int from,int to){
         int dx=to%l.width()-from%l.width(),dy=to/l.width()-from/l.width();
         String vertical=dy<0?"nord":dy>0?"sud":"";
         String horizontal=dx<0?"ouest":dx>0?"est":"";

@@ -266,6 +266,7 @@ public class Hero extends Char {
     public int abyssCampMaterials;
     public int abyssKnownTraps;
     public int abyssChestMask;
+    public final com.shatteredpixel.shatteredpixeldungeon.abyss.encounters.RareEventState abyssRare=new com.shatteredpixel.shatteredpixeldungeon.abyss.encounters.RareEventState();
     public int abyssBastion,abyssScout,abyssGuardian;
     private PactRules.Kind abyssPact=PactRules.Kind.NONE;
     private PactRules.Preference abyssPactPreference=PactRules.Preference.RANDOM;
@@ -332,6 +333,10 @@ public class Hero extends Char {
 		bundle.put("abyss_camp_materials",abyssCampMaterials);
 		bundle.put("abyss_known_traps",abyssKnownTraps);
 		bundle.put("abyss_chest_mask",abyssChestMask);
+		bundle.put("abyss_rare_count",abyssRare.ordinal());
+		bundle.put("abyss_rare_depth",abyssRare.depth());
+		bundle.put("abyss_rare_paid",abyssRare.paid());
+		bundle.put("abyss_rare_pending",abyssRare.pendingId());
 		bundle.put("abyss_bastion",abyssBastion);
 		bundle.put("abyss_scout",abyssScout);
 		bundle.put("abyss_guardian",abyssGuardian);
@@ -362,6 +367,7 @@ public class Hero extends Char {
 	public void restoreFromBundle( Bundle bundle ) {
 
 		abyssRunId = bundle.getString("abyss_run_id");
+		if(bundle.contains("abyss_rare_count"))abyssRare.restore(bundle.getLong("abyss_rare_count"),bundle.getInt("abyss_rare_depth"),bundle.getFloat("abyss_rare_paid"),bundle.getInt("abyss_rare_pending"));
 		abyssCampReserve = bundle.getBoolean("abyss_camp_reserve");
 		abyssKnownTraps=bundle.getInt("abyss_known_traps")&7;
         abyssChestMask=com.shatteredpixel.shatteredpixeldungeon.abyss.events.ChestEventRules.sanitize(bundle.getInt("abyss_chest_mask"));
@@ -871,6 +877,7 @@ public class Hero extends Char {
 	@Override
 	public void spendConstant(float time) {
 		super.spendConstant(time);
+		if(Dungeon.hero==this)abyssRare.spend(Dungeon.depth,time,com.shatteredpixel.shatteredpixeldungeon.abyss.events.RareEvents.eligible(this));
 	}
 
 	public void spendAndNextConstant(float time ) {
@@ -906,6 +913,14 @@ public class Hero extends Char {
 		}
 		
 		checkVisibleMobs();
+		if(paralysed<=0){
+			com.shatteredpixel.shatteredpixeldungeon.abyss.encounters.EncounterRules.Event rare=com.shatteredpixel.shatteredpixeldungeon.abyss.events.RareEvents.boundary(this);
+			if(rare!=null){
+				interrupt();ready();
+				com.shatteredpixel.shatteredpixeldungeon.abyss.events.RareEvents.offer(this,rare);
+				return false;
+			}
+		}
 		if (buff(TalismanOfForesight.Foresight.class) != null){
 			buff(TalismanOfForesight.Foresight.class).checkAwareness();
 		}
