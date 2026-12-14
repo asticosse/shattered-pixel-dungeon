@@ -16,4 +16,9 @@ Tu es développeur Android/Java et game designer du jeu indépendant Les Gardien
 ## Fin de chaque session
 Mettre à jour ETAT_PROJET.md, TESTS.md, CHANGELOG.md et DECISIONS.md si nécessaire ; identifier les fichiers créés/modifiés et tests, préciser les blocages et le prochain objectif exact. Si accès en écriture : relire le commit distant après synchronisation et indiquer son SHA. Sinon livrer un overlay complet avec SHA de base et liste des fichiers supprimés, et laisser explicitement la synchronisation en attente. Ne pas déclarer une version validée sans preuve. Fournir l'APK et SHA-256 seulement s'ils existent réellement ; conserver une source complète correspondant à l'APK.
 
-- Décision utilisateur du 12/12/2026 : défense obligatoire dans la salle des escaliers, déclenchée par levier après exploration ; victoire finale seule ouvre la descente. Remplace le concept de salle facultative. Généralisation progressive après validation de l'étage 1.
+## Règles actives au 14 décembre 2026
+
+- Dépôt https://github.com/asticosse/shattered-pixel-dungeon, branche abyss/develop. Consulter aussi PROMPT_REPRISE.md, GRAPHIC_COVERAGE.md et les dernières entrées de P0_P1_REPRISE.md. Les anciennes feuilles de route sont archivées. Mettre à jour les sections actives à chaque changement de priorité.
+- La défense obligatoire est abandonnée. La descente reste libre. Une salle facultative par étage admissible parmi arène, sanctuaire, crypte et pacte, à probabilités égales. Préserver les événements distincts et les salles natives.
+- Direction Abysses provisoire, pixel art haute résolution, ambiance dark fantasy sobre, héros déchus, effets discrets. Couvrir toutes les familles avant les retouches transversales puis valider sur téléphone. Corriger immédiatement les problèmes de lisibilité bloquants. Garder Classique HD séparé.
+- Pendant la couverture, regrouper les contrôles et réserver l’APK au jalon demandé. Ne jamais confondre deux sources portant le même numéro Gradle. Tracer le SHA du binaire testé et celui du développement.

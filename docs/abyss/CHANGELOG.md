@@ -1,3 +1,14 @@
+# Journal · 14 décembre 2026
+
+Audit documentaire, remplacement des prompts, correction des règles de progression et plan M1 à M8. Version Gradle inchangée. Aucun nouveau binaire. [Sources et périmètre](AUDIT_2026_12_14.md) · [Plan actif](PLAN_DEVELOPPEMENT.md)
+
+
+---
+
+## Archives antérieures au 14 décembre 2026
+
+Les consignes et les priorités ci-dessous décrivent leurs versions respectives. En cas de divergence, appliquer la section active en tête de document.
+
 # Journal des versions
 
 ## 0.1.0-alpha.1 — 2026-12-11 — candidat source non compilé

@@ -1,3 +1,43 @@
+# Missions actives · 14 décembre 2026
+
+[Audit et preuves](AUDIT_2026_12_14.md) · [État courant](ETAT_PROJET.md) · [Prompts](PROMPT_REPRISE.md)
+
+**Ordre proposé** — M1 est la prochaine mission. Un défaut reproductible bloquant la progression, la restauration ou la mise à jour passe avant les travaux graphiques. Couverture, harmonisation puis validation Android sont trois étapes distinctes. Les missions de test automatisé avancent avec chaque lot.
+
+| Mission | Travaux | Critère de passage |
+|---|---|---|
+| M1 · Écrans régionaux | Créer les cinq illustrations originales sewers, prison, caves, city, halls dans splashes. Relever les recadrages utilisés. Étendre ArtReview aux cinq écrans et aux sept portraits. | Cinq entrées dérivées remplacées avec preuve visuelle. À périmètre inchangé, 27 − 5 = 22 dérivées. Dimensions, cadrage, génération déterministe et sources intactes vérifiés. |
+| M2 · Décors | Traiter les portes latérales, la cage suspendue et les structures métalliques. Examiner les raccords des sept terrains et cinq eaux. | Planche par région et état applicable, dont fermé, ouvert, verrouillé et cristal. Masques, superpositions, collisions et transitions préservés. |
+| M3 · Interface et titre | Examiner les quatre couches du titre, huit interfaces dérivées, huit surfaces et quatre atlas partiels. Recenser les cellules de talents, états, classes et sous-classes. | Chaque cellule utilisée a un statut et une preuve aux tailles natives. Contrôler teintes, boutons, texte français et sélection. |
+| M4 · Objets, acteurs et effets | Examiner les sept sprites et trois effets dérivés. Tracer les usages du pylône et de la case 47 avant toute modification. Vérifier les 359 emplacements déclarés, les animations, familiers, projectiles et rencontres. | Aucun élément visible sans décision. Liste motivée des huit exclusions et des ressources inutilisées. Aucun changement de gameplay. |
+| M5 · Régressions | Préparer dès maintenant les tests ci-dessous. Exécuter les contrôles automatisés par lot et préparer la recette du prochain candidat. | Aucun blocage connu sans traitement. Résultats reliés au SHA et au type de test. |
+| M6 · Harmonisation Abysses | Après inventaire complet, comparer les cinq régions et les familles ensemble. Unifier silhouettes, échelle, palette, contrastes et matériaux. | Charte et planches comparables, effets minimes, héros déchus lisibles, écarts résiduels documentés. |
+| M7 · Candidat Android | Au jalon groupé, vérifier signature, code version, sources et mise à jour. Exécuter M5 sur téléphone et vérifier cadrages, chargement, fluidité et mémoire sur le même appareil. | APK identifié par SHA et empreinte, recette consignée. Validation artistique réservée au joueur. |
+| M8 · Suite proposée | Après validation Abysses, étudier un mode Classique HD indépendant et réversible. Réexaminer ensuite la progression du camp, le coût des talents et la difficulté sur des parties documentées. | Ordre à confirmer. Prototype isolé, mêmes règles et sauvegardes. Aucun lancement parallèle de la seconde direction graphique. |
+
+## M5 · Recette du prochain candidat intégrant les changements post-alpha.32
+
+| Scénario | Résultat attendu |
+|---|---|
+| Étages ordinaires, boss, branche annexe, daily et replay | Une seule salle Abysses par étage admissible, aucune sur les cas exclus. Vérifier les quatre tirages par tests déterministes. La sortie reste accessible. |
+| Arène ignorée, victoire, défaite, reprise pendant une vague | Aucun verrou de descente. Dégâts conservés en victoire, défaite hors de la salle scellée avec le tiers des PV d’entrée, minimum 1. Récompense unique. |
+| Sanctuaire, crypte, pacte | Tester 4 à 6 pierres, erreur puis reprise, cycles des pièges, avantage Artificier, refus et acceptation du pacte. Aucun coût ou gain en double. |
+| Marchand spectral | Fermer et rouvrir, sauvegarder, tester expiration et achat. Stock stable, une transaction au plus, débit unique. |
+| Fissure | Entrer en branche 2, relancer le jeu, revenir avec gardien vivant puis tester une autre partie avec victoire. Retour au bon étage et à la position mémorisée, aucune duplication. |
+| Trésor oublié | Suivre stèle, parchemin, cache. Quitter entre étapes, bloquer une destination, vérifier accessibilité et unicité de la récompense. |
+| Événements et coffres | Par le menu de test, couvrir les quatre rares et quatre légendaires. Vérifier séparément le déclenchement naturel, les coffres ordinaires, le champion et le retour. |
+| Artificier et camp | Déployer, récupérer et redéployer en conservant la durabilité. Contrôler les fragments après mort définitive, résurrection, abandon et interruption. Vérifier la persistance des achats. |
+| Affichage et mise à jour | Comparer les sept portraits, les cinq régions, portes, objets et menus sur téléphone. Mettre à jour sans désinstaller, vérifier lancement, camp et nouvelle partie. |
+
+Pour chaque ligne, consigner SHA, version, appareil ou environnement, graine si pertinente, attendu, observé et verdict (réussi, échec, non exécuté). Pour l’ancien APK seul, suivre [la recette alpha.32](TEST_ALPHA32.md).
+
+
+---
+
+## Archives antérieures au 14 décembre 2026
+
+Les consignes et les priorités ci-dessous décrivent leurs versions respectives. En cas de divergence, appliquer la section active en tête de document.
+
 # Plan de développement — v1 — 11/12/2026
 
 Priorités : P0 = empêche le jalon de fonctionner ou risque sauvegarde/données ; P1 = indispensable au contenu prévu ; P2 = confort/polish. Les numéros ci-dessous sont des cibles, pas des versions livrées. Ne pas attendre la refonte artistique pour obtenir un APK jouable.

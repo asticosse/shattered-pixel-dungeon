@@ -1,3 +1,14 @@
+# Décisions · 14 décembre 2026
+
+La règle historique de défense obligatoire est remplacée par une rencontre facultative par étage admissible. L’ordre M1 à M8 est une proposition de planification. La couverture précède l’harmonisation. [Sources et périmètre](AUDIT_2026_12_14.md) · [Plan actif](PLAN_DEVELOPPEMENT.md)
+
+
+---
+
+## Archives antérieures au 14 décembre 2026
+
+Les consignes et les priorités ci-dessous décrivent leurs versions respectives. En cas de divergence, appliquer la section active en tête de document.
+
 # Décisions et hypothèses
 
 | ID | Date | Décision | Statut / justification |

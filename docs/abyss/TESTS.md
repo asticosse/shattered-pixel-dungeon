@@ -1,3 +1,14 @@
+# Contrôles · 14 décembre 2026
+
+QA 49263963116 réussie sur 934b5bd. Étapes et empreinte du ZIP vérifiées, 171 chemins distincts. Aucune compilation locale ni recette Android supplémentaire. [Sources et périmètre](AUDIT_2026_12_14.md) · [Plan actif](PLAN_DEVELOPPEMENT.md)
+
+
+---
+
+## Archives antérieures au 14 décembre 2026
+
+Les consignes et les priorités ci-dessous décrivent leurs versions respectives. En cas de divergence, appliquer la section active en tête de document.
+
 # Registre des tests
 
 ## Jalon 1 (preuves historiques du ZIP `verification/results.txt`)

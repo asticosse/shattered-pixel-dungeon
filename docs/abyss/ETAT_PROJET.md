@@ -1,3 +1,19 @@
+# État actif · 14 décembre 2026
+
+**Prochain lot proposé : M1, cinq écrans régionaux et extension des planches de contrôle.** [Missions](PLAN_DEVELOPPEMENT.md) · [Prompts](PROMPT_REPRISE.md) · [Audit](AUDIT_2026_12_14.md)
+
+- Développement audité sur abyss/develop à 934b5bd. QA réussie. Le dernier candidat Android identifié est alpha.32 code 969 à 3c85f6c. Onze commits de développement le séparent du code audité. Aucune nouvelle validation Android déduite.
+- Après ce candidat, le sanctuaire utilise des pierres, le marchand est un PNJ, la fissure dispose de sa chambre annexe et le trésor se suit en trois étapes. Les portraits et atlas récents restent provisoires.
+- [Inventaire](INVENTAIRE_934b5bd.tsv) de 171 chemins dont 27 dérivés. Poursuivre la couverture avant harmonisation et validation sur téléphone. Classique HD reste une proposition différée.
+- Lire le SHA distant et les ajouts au [journal](P0_P1_REPRISE.md) avant de reprendre. Les références du présent audit sont fixes.
+
+
+---
+
+## Archives antérieures au 14 décembre 2026
+
+Les consignes et les priorités ci-dessous décrivent leurs versions respectives. En cas de divergence, appliquer la section active en tête de document.
+
 # État du projet — 2026-12-12
 
 - Nom provisoire : Les Gardiens des Abysses. Candidat 0.1.0-alpha.7, versionCode 941, debug `fr.abyssguardians.game.indev`.
