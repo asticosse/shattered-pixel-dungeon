@@ -4724,11 +4724,15 @@ final class RemainingEffectArt {
  static final int[][] SPEC={{128,64,8,8,60},{128,64,7,8,58},{256,256,47,47,24},{256,512,61,61,24}};
  static final int[] BASE={0,32,48,80,96};
  static final int[][] DIMS={{7,7},{7,7},{7,7},{7,5},{7,7},{5,6},{7,6},{6,6},{7,7},{7,7},{6,6},{7,6},{7,7},{4,7},{7,7},{7,5},{7,5},{7,7},{7,6},{7,7},{6,6},{5,6},{5,7},{7,7},{7,7},{7,6},{7,7},{5,7},{7,5},{5,7},{7,6},{7,5},{7,7},{5,6},{5,7},{7,7},{7,7},{6,7},{7,5},{7,7},{5,7},{7,7},{6,6},{5,7},{6,7},{7,7},{5,7},{7,7},{7,7},{6,6},{7,5},{7,7},{7,7},{7,7},{6,6},{7,7},{7,7},{6,6},{7,7},{7,7}};
- static final String[] MOTIFS={"OVUZTAF^Q>K$","^EX2ZWN=FBS3","*EQ20V1O!ZH3","ACENFWTH^KX*","AQENFWTHUJX+"};
- static final int[] COLORS={0xd8bc80,0xb7c9dc,0xc0a1e2,0xa7c8aa,0x83c9ce};
+ static final String[] MOTIFS={"tY3ZT1x^AbQc","^EX2ZWN=FBSr","YEQ2Z>Nt!*Sr","APEfFg^NLgU*","AQEfFgTNZ#U*"};
+ static final String[] ITEM_NAMES={"RING_ACCURACY","RING_ARCANA","RING_ELEMENTS","RING_ENERGY","RING_EVASION","RING_FORCE","RING_FUROR","RING_HASTE","RING_MIGHT","RING_SHARPSHOOT","RING_TENACITY","RING_WEALTH","SCROLL_UPGRADE","SCROLL_IDENTIFY","SCROLL_REMCURSE","SCROLL_MIRRORIMG","SCROLL_RECHARGE","SCROLL_TELEPORT","SCROLL_LULLABY","SCROLL_MAGICMAP","SCROLL_RAGE","SCROLL_RETRIB","SCROLL_TERROR","SCROLL_TRANSMUTE","SCROLL_ENCHANT","SCROLL_DIVINATE","SCROLL_ANTIMAGIC","SCROLL_PRISIMG","SCROLL_MYSTENRG","SCROLL_PASSAGE","SCROLL_SIREN","SCROLL_FORESIGHT","SCROLL_CHALLENGE","SCROLL_PSIBLAST","SCROLL_DREAD","SCROLL_METAMORPH","POTION_STRENGTH","POTION_HEALING","POTION_MINDVIS","POTION_FROST","POTION_LIQFLAME","POTION_TOXICGAS","POTION_HASTE","POTION_INVIS","POTION_LEVITATE","POTION_PARAGAS","POTION_PURITY","POTION_EXP","POTION_MASTERY","POTION_SHIELDING","POTION_MAGISIGHT","POTION_SNAPFREEZ","POTION_DRGBREATH","POTION_CORROGAS","POTION_STAMINA","POTION_SHROUDFOG","POTION_STRMCLOUD","POTION_EARTHARMR","POTION_CLEANSE","POTION_DIVINE"};
+ static final int[][] ITEM_COLORS={{0xc8d5d8,0xbaa0dc,0xa6caa7,0xe9ca76,0x83c5b8,0xd1b294,0xe58e81,0xb6d59c,0xd3a379,0xc4c6df,0xa7b9cc,0xe0bd79},{0xc5ad75,0xc0d0e0,0xb3d2c1,0xadc0d6,0xe5cc83,0xaeafd9,0xc4b8db,0xd3c4a0,0xe4a178,0xe08e7e,0xbaa4c8,0xb9d1c9},{0xd1b6ec,0xedd6ae,0xa1c8b7,0xc7dce5,0xdcc0f1,0xb9c9de,0xceaddf,0xc5dbc8,0xe0b48d,0xcdacd8,0xb0a1c3,0xd5bd85},{0xd6a17b,0xa2d49b,0x9cc6d7,0xc0e0e6,0xe5a56f,0x9cc084,0xb2d49a,0xa6afc2,0xbac9da,0xc8b18b,0xc7ddd4,0xe1cb8d},{0xd7be83,0xb5d5e0,0xc8b8e3,0xa2d2e7,0xdf876c,0xc2c876,0xb5cca0,0xb8c5cc,0xb9d7e6,0xa9a08b,0xd6ded1,0xf0d7a1}};
  static final int[] TEXT_IDS={0,1,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24};
- static final String TEXT_MOTIFS="BBY#MFZNd dSWSdIVCPQ*A$Z".replace(" ","");
- static final String HIT="BQ*VSOTdWHE^",MISS="BQ*VSOTdQLT";
+ static final String TEXT_MOTIFS="BBYpMFZfddggSoIV$PQ*AcZ";
+ static final String[] TEXT_NAMES={"PHYS_DMG","PHYS_DMG_NO_BLOCK","MAGIC_DMG","PICK_DMG","HUNGER","BURNING","SHOCKING","FROST","WATER","BLEEDING","TOXIC","CORROSION","POISON","OOZE","DEFERRED","CORRUPTION","AMULET","HEALING","SHIELDING","EXPERIENCE","STRENGTH","GOLD","ENERGY"};
+ static final int[] TEXT_COLORS={0xcbd6db,0xeac18a,0xa4c7e9,0xb6c1c6,0xd5b786,0xe68c60,0xefd176,0xbfe2ee,0x8fc5e1,0xd87972,0xb1c982,0xc5bd73,0xa8c18c,0x7dba98,0xa7a9ce,0xc8a4dd,0xe2bf80,0xb1dca2,0x9ccde1,0xe8d28e,0xd6a581,0xe2bd6d,0x9cdbd3};
+ static final String HIT="BQ*VWOTdxEt^",MISS="BQ*VWOTdQL^";
+ static final String[] HIT_NAMES={"HIT_WEP","HIT_ARM","HIT_BLS","HIT_HEX","HIT_DAZE","HIT_ACC","HIT_EVA","HIT_LIQ","HIT_DANCE","HIT_SUPR","HIT_PRES","HIT_MOMEN"},MISS_NAMES={"MISS_WEP","MISS_ARM","MISS_BLS","MISS_HEX","MISS_DAZE","MISS_ACC","MISS_EVA","MISS_LIQ","MISS_DEF","MISS_TUFT","MISS_RUN"};
  static int index(String p){for(int i=0;i<PATHS.length;i++)if(PATHS[i].equals(p))return i;return -1;}
  static boolean supports(String p){return index(p)>=0;}
  static int item(int id){for(int j=0;j<BASE.length;j++)if(id>=BASE[j]&&id<BASE[j]+12)return j*12+id-BASE[j];return -1;}
@@ -4739,16 +4743,54 @@ final class RemainingEffectArt {
   BufferedImage out=InterfaceDecorationArt.scaled(src);int cols=s[0]/s[2],rows=s[1]/s[3];
   for(int id=0;id<cols*rows;id++)if(used(k,id)){
    Graphics2D g=InterfaceDecorationArt.area(out,id%cols*s[2],id/cols*s[3],s[2],s[3]);
-   if(k==0){int i=item(id),j=i/12;int[] d=DIMS[i];g.clipRect(0,0,d[0]*4,d[1]*4);g.scale(d[0]/16.0,d[1]/16.0);StatusTalentArt.motif(g,MOTIFS[j].charAt(i%12),COLORS[j]);}
+   if(k==0){int i=item(id),j=i/12;int[] d=DIMS[i];g.clipRect(0,0,d[0]*4,d[1]*4);g.scale(d[0]/16.0,d[1]/16.0);glyph(g,MOTIFS[j].charAt(i%12),ITEM_COLORS[j][i%12]);}
    else if(k==1){int i=text(id);char m;int color;
-    if(i>=0){m=TEXT_MOTIFS.charAt(i);color=id>=18&&id<=21?0xb5d69c:id>=23?0xd9bf78:id==8||id==9?0x9bd5e5:id==7?0xf0d780:id==6||id==10?0xe18a77:0xc2b1d1;}
+    if(i>=0){m=TEXT_MOTIFS.charAt(i);color=TEXT_COLORS[i];}
     else if(id>=72){m=MISS.charAt(id-72);color=0x9fa9bc;}
     else{m=HIT.charAt((id-36)%18);color=id>=54?0xe7be80:0xcbd8e0;}
-    g.scale(7/16.0,8/16.0);StatusTalentArt.motif(g,m,color);
+    g.scale(7/16.0,8/16.0);glyph(g,m,color);
     if(id==1||id>=54&&id<66){g.setColor(new Color(0xffe6ad));g.fillRect(48,4,10,10);}
+    if(id>=72){g.setColor(new Color(0x171d24));g.fillRect(43,43,17,17);g.setColor(new Color(0xb7c0cf));g.setStroke(new BasicStroke(3));g.drawLine(46,46,57,57);g.drawLine(57,46,46,57);}
    }else flame(g,s[2]*4,id);
    g.dispose();
   }return out;
+ }
+ static void mark(Graphics2D g,int c,int w,int... xy){AbyssSceneFinish.line(g,0x171d24,w+4,xy);AbyssSceneFinish.line(g,c,w,xy);}
+ static void glyph(Graphics2D g,char m,int c){
+  int hi=AbyssSceneFinish.tone(c,20);
+  switch(m){
+   case 'p': // Pickaxe, not a castle wall.
+    mark(g,0xa98c60,7,14,55,43,18);mark(g,c,8,20,13,35,7,50,14,57,29);mark(g,hi,2,23,11,35,8,49,15);break;
+   case 'f': // Six-point ice crystal.
+    for(int k=0;k<6;k++){double a=Math.PI*k/3;int x=32+(int)(25*Math.cos(a)),y=32+(int)(25*Math.sin(a));mark(g,c,4,32,32,x,y);
+     int u=32+(int)(16*Math.cos(a)),v=32+(int)(16*Math.sin(a));mark(g,c,3,u+(int)(8*Math.cos(a+1.1)),v+(int)(8*Math.sin(a+1.1)),u,v,u+(int)(8*Math.cos(a-1.1)),v+(int)(8*Math.sin(a-1.1)));}
+    AbyssSceneFinish.oval(g,hi,28,28,8,8);break;
+   case 'g': // Gas, three distinct rounded clouds and escaping bubbles.
+    AbyssSceneFinish.oval(g,0x171d24,4,22,56,31);AbyssSceneFinish.oval(g,c,8,25,48,25);
+    AbyssSceneFinish.oval(g,c,18,14,25,25);AbyssSceneFinish.oval(g,hi,22,16,14,10);
+    AbyssSceneFinish.oval(g,c,43,8,10,10);AbyssSceneFinish.oval(g,c,10,8,7,7);break;
+   case 'o': // Slime pool / ooze, distinct from a single drop.
+    AbyssSceneFinish.poly(g,0x171d24,5,50,12,39,23,38,27,17,34,11,41,38,52,40,59,50,51,57,14,57);
+    AbyssSceneFinish.poly(g,c,9,49,15,42,26,41,29,20,34,15,38,41,49,44,55,50,49,54,15,54);
+    AbyssSceneFinish.line(g,hi,3,14,47,24,44,37,47);break;
+   case 'c': // Stacked coin, readable at 7px.
+    AbyssSceneFinish.oval(g,0x171d24,8,11,48,45);AbyssSceneFinish.oval(g,AbyssSceneFinish.tone(c,-35),10,18,44,36);
+    AbyssSceneFinish.oval(g,c,10,10,44,35);AbyssSceneFinish.oval(g,hi,14,13,36,26);
+    AbyssSceneFinish.oval(g,c,19,17,26,18);mark(g,AbyssSceneFinish.tone(c,-40),3,32,19,32,32);break;
+   case 't': // Target with crosshair.
+    AbyssSceneFinish.oval(g,0x171d24,9,9,46,46);AbyssSceneFinish.oval(g,c,12,12,40,40);
+    AbyssSceneFinish.oval(g,0x29323a,18,18,28,28);AbyssSceneFinish.oval(g,c,26,26,12,12);
+    mark(g,hi,3,32,3,32,17);mark(g,hi,3,32,47,32,61);mark(g,hi,3,3,32,17,32);mark(g,hi,3,47,32,61,32);break;
+   case 'b': // Bow and arrow.
+    mark(g,c,5,13,6,36,15,48,32,36,49,13,58);mark(g,hi,2,13,6,13,58);
+    mark(g,c,4,8,32,57,32);AbyssSceneFinish.poly(g,hi,58,32,46,25,46,39);break;
+   case 'x': // Crossed blades.
+    mark(g,c,7,13,9,50,50);mark(g,hi,7,51,9,14,50);mark(g,0xa98c60,5,9,43,22,56);mark(g,0xa98c60,5,42,56,55,43);break;
+   case 'r': // Opposing arrows / exchange.
+    mark(g,c,6,8,21,51,21);AbyssSceneFinish.poly(g,hi,58,21,43,10,43,32);
+    mark(g,c,6,56,43,13,43);AbyssSceneFinish.poly(g,hi,6,43,21,32,21,54);break;
+   default:StatusTalentArt.motif(g,m,c);
+  }
  }
  static void flame(Graphics2D g,int size,int id){
   double t=2*Math.PI*id/24.0;int x=size/2,y=(int)(size*.71),w=size/9,h=size/3;

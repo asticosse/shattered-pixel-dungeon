@@ -270,6 +270,13 @@ final class ActorCoverageReview {
   String[] names={"chrome","status_pane","menu_pane","toolbar","boss_hp","talent_button","menu_button","radial_menu","buffs","large_buffs","hero_icons","talent_icons","badges","locked_badge","abyss_forge_icons","icons","surface","arcs1","arcs2","banners","abyss_result_fr"};
   for(String name:names){String p="interfaces/"+name+".png";int[] d=size(src,gen,p);pair(ui,name,resolve(oldSrc,oldGen,p),resolve(src,gen,p),d[0],d[1]);}
   for(String name:new String[]{"effects","specks","spell_icons","text_icons","fireball-short","fireball-tall"}){String p="effects/"+name+".png";int[] d=size(src,gen,p);pair(ui,name,resolve(oldSrc,oldGen,p),resolve(src,gen,p),d[0],d[1]);}
-  System.out.println("ActorCoverageReview: "+frames+" frames, "+MAIN.length+" main atlases, "+SECONDARY.length+" secondary atlases, "+slots.size()+" inventory slots including reserved 47, "+(names.length+6)+" UI and effect comparisons");
+  java.util.List<String> glyphs=new java.util.ArrayList<>();glyphs.add("atlas\tid\tdeclaration\tmotif");
+  for(int j=0;j<60;j++)glyphs.add("item_icons\t"+(RemainingEffectArt.BASE[j/12]+j%12)+"\t"+RemainingEffectArt.ITEM_NAMES[j]+"\t"+RemainingEffectArt.MOTIFS[j/12].charAt(j%12));
+  for(int j=0;j<RemainingEffectArt.TEXT_IDS.length;j++)glyphs.add("text_icons\t"+RemainingEffectArt.TEXT_IDS[j]+"\t"+RemainingEffectArt.TEXT_NAMES[j]+"\t"+RemainingEffectArt.TEXT_MOTIFS.charAt(j));
+  for(int j=0;j<RemainingEffectArt.HIT_NAMES.length;j++){glyphs.add("text_icons\t"+(36+j)+"\t"+RemainingEffectArt.HIT_NAMES[j]+"\t"+RemainingEffectArt.HIT.charAt(j));glyphs.add("text_icons\t"+(54+j)+"\t"+RemainingEffectArt.HIT_NAMES[j]+"_PIERCING\t"+RemainingEffectArt.HIT.charAt(j));}
+  for(int j=0;j<RemainingEffectArt.MISS_NAMES.length;j++)glyphs.add("text_icons\t"+(72+j)+"\t"+RemainingEffectArt.MISS_NAMES[j]+"\t"+RemainingEffectArt.MISS.charAt(j));
+  Files.write(ui.resolve("effect-glyphs.tsv"),glyphs);
+  pair(ui,"item_icons",resolve(oldSrc,oldGen,"sprites/item_icons.png"),resolve(src,gen,"sprites/item_icons.png"),128,64);
+  System.out.println("ActorCoverageReview: "+frames+" frames, "+MAIN.length+" main atlases, "+SECONDARY.length+" secondary atlases, "+slots.size()+" inventory slots including reserved 47, "+(names.length+7)+" UI and effect comparisons, "+(glyphs.size()-1)+" named effect glyphs");
  }
 }
