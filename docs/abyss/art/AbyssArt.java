@@ -125,6 +125,7 @@ public final class AbyssArt {
             else if(RetainedInterfaceArt.supports(rel))result=RetainedInterfaceArt.render(rel,img);
             else if(InterfaceDecorationArt.supports(rel))result=InterfaceDecorationArt.render(rel,img);
             else if(RemainingActorArt.supports(rel))result=RemainingActorArt.render(source,rel,img);
+            else if(RemainingEffectArt.supports(rel))result=RemainingEffectArt.render(rel,img);
             else if(creature)result=CreatureArt.render(rel,img);
             else if(environment){
                 result=RegionalTerrainArt.render(rel,img);
@@ -155,7 +156,7 @@ public final class AbyssArt {
             if(original) originals++;
             if(creature) creatureAtlases++;
             if(environment) environmentAtlases++;
-            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"ui_material_native_geometry":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":StatusTalentArt.supports(rel)?"authored_declared_status_talent_glyphs":ButtonFinishArt.supports(rel)?"ui_material_native_geometry":HeroPortraitArt.supports(rel)?"authored_hero_portrait":RegionalSplashArt.supports(rel)?"authored_regional_splash":TitleSceneryArt.supports(rel)?"authored_title_scenery":RetainedInterfaceArt.supports(rel)?RetainedInterfaceArt.status(rel):InterfaceDecorationArt.supports(rel)?"authored_interface_decoration":RemainingActorArt.supports(rel)?"authored_remaining_actor_frames":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"ui_material_native_geometry":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":StatusTalentArt.supports(rel)?"authored_declared_status_talent_glyphs":ButtonFinishArt.supports(rel)?"ui_material_native_geometry":HeroPortraitArt.supports(rel)?"authored_hero_portrait":RegionalSplashArt.supports(rel)?"authored_regional_splash":TitleSceneryArt.supports(rel)?"authored_title_scenery":RetainedInterfaceArt.supports(rel)?RetainedInterfaceArt.status(rel):InterfaceDecorationArt.supports(rel)?"authored_interface_decoration":RemainingActorArt.supports(rel)?"authored_remaining_actor_frames":RemainingEffectArt.supports(rel)?"authored_remaining_effect_frames":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -4729,5 +4730,49 @@ final class RemainingActorArt {
    if(f.getWidth()!=w||f.getHeight()!=h)throw new IllegalStateException("Frame size "+p+":"+id);
    b.setRGB(id%cols*w,id/cols*h,w,h,InterfaceDecorationArt.pix(f),0,w);
   }return b;
+ }
+}
+
+/** M4b: native item glyph rectangles, combat text states and restrained title flames. */
+final class RemainingEffectArt {
+ static final String[] PATHS={"sprites/item_icons.png","effects/text_icons.png","effects/fireball-short.png","effects/fireball-tall.png"};
+ static final int[][] SPEC={{128,64,8,8,60},{128,64,7,8,58},{256,256,47,47,24},{256,512,61,61,24}};
+ static final int[] BASE={0,32,48,80,96};
+ static final int[][] DIMS={{7,7},{7,7},{7,7},{7,5},{7,7},{5,6},{7,6},{6,6},{7,7},{7,7},{6,6},{7,6},{7,7},{4,7},{7,7},{7,5},{7,5},{7,7},{7,6},{7,7},{6,6},{5,6},{5,7},{7,7},{7,7},{7,6},{7,7},{5,7},{7,5},{5,7},{7,6},{7,5},{7,7},{5,6},{5,7},{7,7},{7,7},{6,7},{7,5},{7,7},{5,7},{7,7},{6,6},{5,7},{6,7},{7,7},{5,7},{7,7},{7,7},{6,6},{7,5},{7,7},{7,7},{7,7},{6,6},{7,7},{7,7},{6,6},{7,7},{7,7}};
+ static final String[] MOTIFS={"OVUZTAF^Q>K$","^EX2ZWN=FBS3","*EQ20V1O!ZH3","ACENFWTH^KX*","AQENFWTHUJX+"};
+ static final int[] COLORS={0xd8bc80,0xb7c9dc,0xc0a1e2,0xa7c8aa,0x83c9ce};
+ static final int[] TEXT_IDS={0,1,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24};
+ static final String TEXT_MOTIFS="BBY#MFZNd dSWSdIVCPQ*A$Z".replace(" ","");
+ static final String HIT="BQ*VSOTdWHE^",MISS="BQ*VSOTdQLT";
+ static int index(String p){for(int i=0;i<PATHS.length;i++)if(PATHS[i].equals(p))return i;return -1;}
+ static boolean supports(String p){return index(p)>=0;}
+ static int item(int id){for(int j=0;j<BASE.length;j++)if(id>=BASE[j]&&id<BASE[j]+12)return j*12+id-BASE[j];return -1;}
+ static int text(int id){for(int j=0;j<TEXT_IDS.length;j++)if(TEXT_IDS[j]==id)return j;return -1;}
+ static boolean used(int k,int id){return k==0?item(id)>=0:k==1?text(id)>=0||id>=36&&id<48||id>=54&&id<66||id>=72&&id<83:id<24;}
+ static BufferedImage render(String p,BufferedImage src){
+  int k=index(p);int[] s=SPEC[k];if(src.getWidth()!=s[0]||src.getHeight()!=s[1])throw new IllegalArgumentException("Unexpected atlas "+p);
+  BufferedImage out=InterfaceDecorationArt.scaled(src);int cols=s[0]/s[2],rows=s[1]/s[3];
+  for(int id=0;id<cols*rows;id++)if(used(k,id)){
+   Graphics2D g=InterfaceDecorationArt.area(out,id%cols*s[2],id/cols*s[3],s[2],s[3]);
+   if(k==0){int i=item(id),j=i/12;int[] d=DIMS[i];g.clipRect(0,0,d[0]*4,d[1]*4);g.scale(d[0]/16.0,d[1]/16.0);StatusTalentArt.motif(g,MOTIFS[j].charAt(i%12),COLORS[j]);}
+   else if(k==1){int i=text(id);char m;int color;
+    if(i>=0){m=TEXT_MOTIFS.charAt(i);color=id>=18&&id<=21?0xb5d69c:id>=23?0xd9bf78:id==8||id==9?0x9bd5e5:id==7?0xf0d780:id==6||id==10?0xe18a77:0xc2b1d1;}
+    else if(id>=72){m=MISS.charAt(id-72);color=0x9fa9bc;}
+    else{m=HIT.charAt((id-36)%18);color=id>=54?0xe7be80:0xcbd8e0;}
+    g.scale(7/16.0,8/16.0);StatusTalentArt.motif(g,m,color);
+    if(id==1||id>=54&&id<66){g.setColor(new Color(0xffe6ad));g.fillRect(48,4,10,10);}
+   }else flame(g,s[2]*4,id);
+   g.dispose();
+  }return out;
+ }
+ static void flame(Graphics2D g,int size,int id){
+  double t=2*Math.PI*id/24.0;int x=size/2,y=(int)(size*.71),w=size/9,h=size/3;
+  int dx=(int)(Math.sin(t)*w*.28),dy=(int)(Math.cos(t*2)*h*.07);
+  int[] colors={0x324a50,0x577d7a,0x87b8a4,0xd4e7b5};
+  for(int i=0;i<4;i++){int a=w-i*w/5,b=h-i*h/5;
+   g.setColor(new Color(colors[i]));
+   g.fillPolygon(new int[]{x-a,x-a*3/4,x+dx/2-a/3,x+dx,x+a/2+dx/2,x+a,x+a/2,x-a/2},new int[]{y-b/5,y-b*2/3,y-b/2,y-b+dy,y-b/2,y-b/4,y,y},8);
+  }
+  g.setColor(new Color(0x9ac4aa));int spark=id%12;g.fillRect(x+dx/2+w/2,y-h-spark*size/240,Math.max(2,size/80),Math.max(2,size/80));
  }
 }
