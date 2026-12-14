@@ -266,6 +266,10 @@ final class ActorCoverageReview {
    for(int v=0;v<64;v++)for(int u=0;u<64;u++){int p=a.getRGB(x+u,y+v),q=b.getRGB(x+u,y+v);if(p>>>24>0)n++;if(q>>>24>0)m++;if(p!=q)c++;}
    items.add(i+"\t"+d[0]+"\t"+d[1]+"\t"+n+"\t"+m+"\t"+c);
   }Files.write(out.resolve("items.tsv"),items);
-  System.out.println("ActorCoverageReview: "+frames+" frames, "+MAIN.length+" main atlases, "+SECONDARY.length+" secondary atlases, "+slots.size()+" inventory slots including reserved 47");
+  Path ui=out.resolve("ui");Files.createDirectories(ui);
+  String[] names={"chrome","status_pane","menu_pane","toolbar","boss_hp","talent_button","menu_button","radial_menu","buffs","large_buffs","hero_icons","talent_icons","badges","locked_badge","abyss_forge_icons","icons","surface","arcs1","arcs2","banners","abyss_result_fr"};
+  for(String name:names){String p="interfaces/"+name+".png";int[] d=size(src,gen,p);pair(ui,name,resolve(oldSrc,oldGen,p),resolve(src,gen,p),d[0],d[1]);}
+  for(String name:new String[]{"effects","specks","spell_icons","text_icons","fireball-short","fireball-tall"}){String p="effects/"+name+".png";int[] d=size(src,gen,p);pair(ui,name,resolve(oldSrc,oldGen,p),resolve(src,gen,p),d[0],d[1]);}
+  System.out.println("ActorCoverageReview: "+frames+" frames, "+MAIN.length+" main atlases, "+SECONDARY.length+" secondary atlases, "+slots.size()+" inventory slots including reserved 47, "+(names.length+6)+" UI and effect comparisons");
  }
 }

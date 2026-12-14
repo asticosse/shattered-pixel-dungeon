@@ -487,7 +487,7 @@ final class ForgeIconArt {
     };
     private static final String[] ITEMS={"..##.....##./.#+##...##+#/.#++#####++#/##+:::*:::+#/#::+::+::+:#/#::+::+::+:#/.#::#@#:::#./.#::###:::#./.#::+::+::#./.#::+::+::#./.##+++++###./..########..","...###....../..#+*#....../.#+##+##..../.#++##++#.../..##+##++#../...#@@#++#../...#@@#++#../..##+##+##../.#++#..##.../.###......../............"};
     private static final String KEY="#+*:@~";
-    private static final int[] COLOR={0xff161c25,0xff9f845c,0xffe6d9ac,0xff667c8b,0xff8ad1ce,0xff9e4a4b};
+    private static final int[] COLOR={0xff171d24,0xffa98c60,0xffe6d9ac,0xff667c8b,0xff8ad1ce,0xff9e4a4b};
     static BufferedImage draw(String glyph,int scale){
         String[] rows=glyph.split("/");
         int width=0;for(String r:rows)width=Math.max(width,r.length());
@@ -3958,7 +3958,7 @@ final class CombatGlyphArt {
 final class StatusTalentArt {
  static final Set<String> PATHS=Set.of("interfaces/buffs.png","interfaces/large_buffs.png","interfaces/talent_icons.png","interfaces/hero_icons.png");
  static final int[] BUFFS={0,1,2,3,7,12,15,20,21,26,34,37,41,44,46,50};
- static final int[] CLASS={0x9e7855,0x7299ba,0x8879a5,0x799969,0xb18aaf,0xc0a466};
+ static final int[] CLASS={0xa98c60,0x779bb5,0x8a7ea8,0x87a990,0xb18aaf,0xc5ac73};
  static boolean supports(String p){return PATHS.contains(p);}
  static int cell(String p){return p.equals("interfaces/buffs.png")?7:16;}
  static boolean isBuff(String p){return p.endsWith("/buffs.png")||p.endsWith("/large_buffs.png");}
@@ -4069,11 +4069,20 @@ final class StatusTalentArt {
   }
  }
  private static void extraGlyph(Graphics2D g,String p,int id){String s=extra(p).get(id);int c=pigment(s.charAt(2));boolean b=isBuff(p),action=p.endsWith("/hero_icons.png")&&id>=72;
-  if(!b&&!action){g.setPaint(new GradientPaint(5,5,c(0x343b46),59,59,c(0x1d222b)));g.fillRoundRect(3,3,58,58,9,9);g.setColor(c(c));g.setStroke(new BasicStroke(2.5f));g.drawRoundRect(4,4,56,56,8,8);}
-  Graphics2D q=(Graphics2D)g.create();if(s.charAt(1)=='_'){q.translate(6,6);q.scale(.8125,.8125);motif(q,s.charAt(0),c);}else{q.translate(b?0:5,b?0:5);q.scale(.76,.76);motif(q,s.charAt(0),c);q.dispose();q=(Graphics2D)g.create();q.translate(34,34);q.scale(.39,.39);motif(q,s.charAt(1),0xf0e9d8);}q.dispose();
+  if(!b&&!action){talentFrame(g,c);}
+  Graphics2D q=(Graphics2D)g.create();if(s.charAt(1)=='_'){q.translate(6,6);q.scale(.8125,.8125);motif(q,s.charAt(0),c);}else{q.translate(b?0:5,b?0:5);q.scale(.76,.76);motif(q,s.charAt(0),c);q.dispose();q=(Graphics2D)g.create();// Give the secondary mark its own recessed backing for native-size contrast.
+   q.setColor(c(0x171d24));q.fillOval(34,34,25,25);q.setColor(c(0x52636c));q.setStroke(new BasicStroke(1.3f));q.drawOval(34,34,25,25);
+   q.translate(33,33);q.scale(.42,.42);motif(q,s.charAt(1),0xf0e9d8);}q.dispose();
  }
 
- private static void talent(Graphics2D g,int hero,int tier){int accent=CLASS[hero];g.setPaint(new GradientPaint(5,5,c(0x343b46),59,59,c(0x1d222b)));g.fillRoundRect(3,3,58,58,9,9);g.setColor(c(accent));g.setStroke(new BasicStroke(2.5f));g.drawRoundRect(4,4,56,56,8,8);Graphics2D q=(Graphics2D)g.create();q.translate(6,6);q.scale(.8125,.8125);
+ static void talentFrame(Graphics2D g,int accent){
+  g.setColor(c(0x171d24));g.fillRoundRect(2,2,60,60,9,9);
+  g.setPaint(new GradientPaint(5,5,c(0x3a4750),59,59,c(0x222b34)));g.fillRoundRect(4,4,56,56,7,7);
+  g.setColor(c(accent));g.setStroke(new BasicStroke(2.5f));g.drawRoundRect(4,4,56,56,8,8);
+  g.setColor(c(AbyssSceneFinish.tone(accent,22)));g.setStroke(new BasicStroke(1.2f));g.drawLine(13,5,50,5);g.drawLine(5,13,5,25);
+  g.setColor(c(0x171d24));g.drawLine(13,59,50,59);
+ }
+ private static void talent(Graphics2D g,int hero,int tier){int accent=CLASS[hero];talentFrame(g,accent);Graphics2D q=(Graphics2D)g.create();q.translate(6,6);q.scale(.8125,.8125);
   switch(hero*4+tier){
    case 0:heart(q,0xcc8276);line(q,0xe3ca96,4,18,43,46,43);break;
    case 1:eye(q,0xc0a482);break;
@@ -4430,7 +4439,7 @@ final class InterfaceDecorationArt {
  static void poly(Graphics2D g,int c,int... xy){int[] x=new int[xy.length/2],y=x.clone();for(int i=0;i<x.length;i++){x[i]=xy[2*i];y[i]=xy[2*i+1];}g.setColor(new Color(c));g.fillPolygon(x,y,x.length);}
  static int shade(int c,int d){return Math.max(0,Math.min(255,(c>>16&255)+d))<<16|Math.max(0,Math.min(255,(c>>8&255)+d))<<8|Math.max(0,Math.min(255,(c&255)+d));}
  static int tier(int id){return id<32?0:id<64?1:id<96?2:id<120?3:4;}
- static final int[] METAL={0xb1805d,0xb7c5c7,0xd7b778,0xb2c5e0,0x88d7da};
+ static final int[] METAL={0xa98c60,0xb7c5c7,0xd7b778,0xb2c5e0,0x88d7da};
  static BufferedImage badge(int id,boolean locked){
   BufferedImage b=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);Graphics2D g=b.createGraphics();
   int metal=locked?0x67717d:METAL[tier(id)];
@@ -4439,12 +4448,14 @@ final class InterfaceDecorationArt {
   poly(g,shade(metal,-70),15,9,49,9,55,15,55,49,49,55,15,55,9,49,9,15);
   poly(g,0x27323b,16,12,48,12,52,16,52,47,47,52,17,52,12,47,12,16);
   box(g,shade(metal,30),14,5,36,2);box(g,shade(metal,-35),14,57,36,2);
+  // Inset corner studs, restrained tier-specific highlight.
+  for(int x:new int[]{8,53})for(int y:new int[]{13,48}){box(g,shade(metal,-55),x,y,3,3);box(g,shade(metal,22),x,y,1,1);}
   if(locked){Graphics2D q=(Graphics2D)g.create();q.translate(11,11);q.scale(.65,.65);StatusTalentArt.motif(q,'K',0x87919b);q.dispose();}
   else{
    String s=BADGES.get(id);if(s==null)throw new IllegalArgumentException("Badge "+id);
    int rank=s.charAt(2)>='0'&&s.charAt(2)<='9'?s.charAt(2)-'0':0;
    Graphics2D q=(Graphics2D)g.create();q.translate(12,10);q.scale(.60,.60);StatusTalentArt.motif(q,s.charAt(0),shade(metal,24));q.dispose();
-   if(s.charAt(1)!='_'){q=(Graphics2D)g.create();q.translate(36,30);q.scale(.30,.30);StatusTalentArt.motif(q,s.charAt(1),0xf0e3c4);q.dispose();}
+   if(s.charAt(1)!='_'){q=(Graphics2D)g.create();q.setColor(new Color(0x171d24));q.fillOval(34,28,21,21);q.translate(34,28);q.scale(.34,.34);StatusTalentArt.motif(q,s.charAt(1),0xf0e3c4);q.dispose();}
    if(rank>0)for(int i=0;i<rank;i++)box(g,shade(metal,32),32-rank*3+i*6,49,4,3);
    if(s.charAt(2)=='B')box(g,0xf0e3c4,12,48,8,4);
   }
@@ -4547,7 +4558,7 @@ final class PanelMaterialArt {
  static final int[][][] RECTS={CHROME,STATUS,MENU,TOOL,BOSS,TALENT,BUTTON,RADIAL};
  static final String[] NAMES={"chrome","status_pane","menu_pane","toolbar","boss_hp","talent_button","menu_button","radial_menu"};
  // ink, interior, raised, rim: material values, not multipliers of the source palette.
- static final int[][] PALETTES={{0x242830,0x353c45,0x59636c,0x89969b},{0x22272e,0x2d353d,0x52616b,0x8c989b},{0x242931,0x343b43,0x5d6871,0x9b9e91},{0x272b31,0x414951,0x626e76,0x9caaa8},{0x221f28,0x333139,0x65535a,0xa18b84},{0x232831,0x333b45,0x5d6874,0xa0a99e},{0x28272d,0x3b4149,0x686a70,0xa7a08e},{0x202730,0x303a44,0x566571,0x899b9f}};
+ static final int[][] PALETTES={{0x171d24,0x303943,0x52636c,0x9ba9ad},{0x171d24,0x28343d,0x52636c,0x91a3a6},{0x171d24,0x303943,0x52636c,0xa2a79c},{0x202730,0x36434d,0x60727a,0x9caaa8},{0x241d26,0x38313b,0x65535a,0xa18b84},{0x171d24,0x303943,0x52636c,0xa0a99e},{0x20242a,0x36434d,0x606d74,0xa7a08e},{0x171d24,0x303943,0x52636c,0x899b9f}};
  static int index(String p){for(int i=0;i<NAMES.length;i++)if(p.equals("interfaces/"+NAMES[i]+".png"))return i;throw new IllegalArgumentException(p);}
  static int[] rect(int k,int x,int y){for(int[] r:RECTS[k])if(x>=r[0]&&y>=r[1]&&x<r[0]+r[2]&&y<r[1]+r[3])return r;return null;}
  static int mix(int a,int b,int n,int d){return (((a>>16&255)*(d-n)+(b>>16&255)*n)/d)<<16|(((a>>8&255)*(d-n)+(b>>8&255)*n)/d)<<8|((a&255)*(d-n)+(b&255)*n)/d;}
@@ -4565,11 +4576,17 @@ final class PanelMaterialArt {
     if(k==7){
      double dx=(x+.5)/4-r[0]-r[2]/2.0,dy=(y+.5)/4-r[1]-r[3]/2.0;
      double dist=r[2]/2.0-Math.hypot(dx,dy);
-     if(lum<85&&dist>2.5&&dist<4.2)tone=palette[2];
+     // Four radial sizes receive the same three-layer rim in logical pixels.
+     // Stretch-free centre, raised outer face and recessed inner channel.
+     if(lum<85&&dist>2.0&&dist<3.0)tone=shade(palette[2],dy<0?14:-5);
+     else if(lum<85&&dist>=3.0&&dist<4.2)tone=palette[2];
      else if(lum<85&&dist>=4.2&&dist<5.2)tone=palette[0];
+     else if(lum<85&&dist>=5.2&&dist<6.0)tone=shade(palette[1],dy<0?8:-4);
     }else if(edge<r[4]&&lum>=85){
      // Microscopic bevel, at the same native edges; no pattern crosses a NinePatch seam.
-     int d=(x%4==0||y%4==0)?5:(x%4==3||y%4==3)?-5:0;tone=shade(tone,d);
+     int d=(x%4==0||y%4==0)?6:(x%4==3||y%4==3)?-6:0;tone=shade(tone,d);
+     // Fixed corner rivet reflection only inside the existing high-luminance rim.
+     if((lx==1||lx==r[2]-2)&&(ly==1||ly==r[3]-2)&&x%4==1&&y%4==1)tone=mix(tone,0xa98c60,1,3);
     }
     n=c&0xff000000|tone;
    }
@@ -4736,7 +4753,7 @@ final class RemainingEffectArt {
  static void flame(Graphics2D g,int size,int id){
   double t=2*Math.PI*id/24.0;int x=size/2,y=(int)(size*.71),w=size/9,h=size/3;
   int dx=(int)(Math.sin(t)*w*.28),dy=(int)(Math.cos(t*2)*h*.07);
-  int[] colors={0x324a50,0x577d7a,0x87b8a4,0xd4e7b5};
+  int[] colors={0x324a50,0x526e6b,0x87a990,0xc4d8ad};
   for(int i=0;i<4;i++){int a=w-i*w/5,b=h-i*h/5;
    g.setColor(new Color(colors[i]));
    g.fillPolygon(new int[]{x-a,x-a*3/4,x+dx/2-a/3,x+dx,x+a/2+dx/2,x+a,x+a/2,x-a/2},new int[]{y-b/5,y-b*2/3,y-b/2,y-b+dy,y-b/2,y-b/4,y,y},8);
@@ -5044,7 +5061,7 @@ final class ForkActorFinish {
  static final String ACTORS="sprites/abyss_actors.png",TOWERS="sprites/abyss_towers.png",CHAMPION="sprites/abyss_chest_champion.png";
  static boolean supports(String p){return p.equals(ACTORS)||p.equals(TOWERS)||p.equals(CHAMPION);}
  static boolean used(String p,int row,int col){return p.equals(ACTORS)?row<7||row==7&&col<3:p.equals(TOWERS)?col<6:col<8;}
- static boolean protect(int c){int l=RegionalTerrainArt.luminance(c);return c>>>24!=255||l<38||l>178||CreatureMaterialFinish.chroma(c)>62;}
+ static boolean protect(String path,int c){int l=RegionalTerrainArt.luminance(c);boolean champion=path.equals(CHAMPION);return c>>>24<(champion?96:255)||l<38||l>178||CreatureMaterialFinish.chroma(c)>(champion?85:62);}
  static BufferedImage render(String path,BufferedImage source){
   if(!supports(path)||source==null)throw new IllegalArgumentException(path);
   int w=path.equals(TOWERS)?336:384,h=path.equals(ACTORS)?384:48;
@@ -5052,11 +5069,14 @@ final class ForkActorFinish {
   int[] p=source.getRGB(0,0,w,h,null,0,w),q=p.clone();
   for(int y=1;y<h-1;y++)for(int x=1;x<w-1;x++){
    int u=x%48,v=y%48,i=y*w+x,c=p[i],row=y/48,col=x/48;
-   if(!used(path,row,col)||u==0||u==47||v==0||v==47||protect(c))continue;
+   if(!used(path,row,col)||u==0||u==47||v==0||v==47||protect(path,c))continue;
    // Flat interior only, so the state-specific eyes, crystal facets and pose contours survive.
    int l=RegionalTerrainArt.luminance(c);
-   if(p[i-1]>>>24!=255||p[i+1]>>>24!=255||p[i-w]>>>24!=255||p[i+w]>>>24!=255)continue;
-   if(Math.abs(l-RegionalTerrainArt.luminance(p[i-1]))>10||Math.abs(l-RegionalTerrainArt.luminance(p[i+1]))>10||Math.abs(l-RegionalTerrainArt.luminance(p[i-w]))>10||Math.abs(l-RegionalTerrainArt.luminance(p[i+w]))>10)continue;
+   boolean champion=path.equals(CHAMPION);
+   int minAlpha=champion?96:255;
+   if(p[i-1]>>>24<minAlpha||p[i+1]>>>24<minAlpha||p[i-w]>>>24<minAlpha||p[i+w]>>>24<minAlpha)continue;
+   int maxDelta=champion?60:10;
+   if(Math.abs(l-RegionalTerrainArt.luminance(p[i-1]))>maxDelta||Math.abs(l-RegionalTerrainArt.luminance(p[i+1]))>maxDelta||Math.abs(l-RegionalTerrainArt.luminance(p[i-w]))>maxDelta||Math.abs(l-RegionalTerrainArt.luminance(p[i+w]))>maxDelta)continue;
    int d=0;
    if(path.equals(TOWERS)){
     // Brass/steel strips and facets, never alter the range ring (slot six).
@@ -5066,6 +5086,11 @@ final class ForkActorFinish {
     else if(v%6==1)d=7;
    }else if(path.equals(ACTORS)&&row==7){
     if(v>=33&&u%7==2)d=9;else if(v>=33&&u%7==3)d=-6;
+   }else if(champion){
+    // The antialiased champion has fractional coverage on its quantized armour.
+    // Etch the shield and breastplate interior only, preserving every alpha value.
+    if(v>=19&&v<=34&&u>=7&&u<=31){if(v%5==1)d=8;else if(v%5==3)d=-6;}
+    else if(v>=8&&v<=16&&u>=18&&u<=28&&(u+v)%5==0)d=5;
    }else{
     // Short, upper-left armour bevels and split cloth seams. Death frames retain their orientation.
     if(v%9==2&&u%8>=2&&u%8<=5)d=9;

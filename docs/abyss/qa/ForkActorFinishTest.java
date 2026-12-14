@@ -19,7 +19,7 @@ public final class ForkActorFinishTest {
    for(int y=0;y<h;y++)for(int x=0;x<w;x++){
     int i=y*w+x;
     check(p[i]>>>24==q[i]>>>24,"alpha");
-    if(!ForkActorFinish.used(name,y/48,x/48)||x%48==0||x%48==47||y%48==0||y%48==47||ForkActorFinish.protect(p[i]))check(p[i]==q[i],"protected/reserved");
+    if(!ForkActorFinish.used(name,y/48,x/48)||x%48==0||x%48==47||y%48==0||y%48==47||ForkActorFinish.protect(name,p[i]))check(p[i]==q[i],"protected/reserved");
     if(p[i]!=q[i]){changed++;for(int sh:new int[]{16,8,0})check(Math.abs((p[i]>>sh&255)-(q[i]>>sh&255))<=9,"bounded material");}
    }
    check(changed>0,name+" visible changes");System.out.println(name+": "+changed+" native pixels finished");
