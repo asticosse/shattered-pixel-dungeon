@@ -1,5 +1,7 @@
 # Décisions · 14 décembre 2026
 
+Demande utilisateur : produire maintenant un APK de test, avant la finition M6, sans déclarer les textures définitives.
+
 La règle historique de défense obligatoire est remplacée par une rencontre facultative par étage admissible. L’ordre M1 à M8 est une proposition de planification. La couverture précède l’harmonisation. [Sources et périmètre](AUDIT_2026_12_14.md) · [Plan actif](PLAN_DEVELOPPEMENT.md)
 
 

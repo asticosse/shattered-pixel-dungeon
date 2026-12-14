@@ -1,5 +1,7 @@
 # Missions actives · 14 décembre 2026
 
+Jalon intermédiaire exceptionnel demandé par le joueur : alpha.33, versionCode 970, à qualifier sur Android avant d'affiner M6.
+
 [Audit et preuves](AUDIT_2026_12_14.md) · [État courant](ETAT_PROJET.md) · [Prompts](PROMPT_REPRISE.md)
 
 **Ordre proposé** — M1 techniquement qualifiée à 21307ff ; textures provisoires et niveau de détail à améliorer à M6. M2 techniquement qualifiée à 11547bb (QA 49272218314). M3a (52 éléments du titre, QA 49273381387) et M3b (21 planches et inventaire des cellules, QA 49274201644) qualifiées ; M3c1/c2/c3 également qualifiées à 4961d09 (QA 49278420370). M4a/b qualifiées à 2e3342b (QA 49279473077/49280333949), 172 chemins/0 dérivées. M4c revue résiduelle ouverte, puis M5/M6. Un défaut reproductible bloquant la progression, la restauration ou la mise à jour passe avant les travaux graphiques. Couverture, harmonisation puis validation Android sont trois étapes distinctes. Les missions de test automatisé avancent avec chaque lot.

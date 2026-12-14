@@ -1,5 +1,7 @@
 # Journal · 14 décembre 2026
 
+Candidat alpha.33 (970), demandé explicitement le 14/12/2026 : livraison de test de la couverture M1–M4b avant harmonisation M6 ; M4c ajoute un contrat de 359 indices/UV et un relevé des accès littéraux à 47. Conservation des cellules réservées et accès dynamiques non prouvés absents ; test sur téléphone requis. Pas de changement de gameplay. La signature et l'identifiant restent inchangés. Statut de compilation à vérifier dans Actions.
+
 M1 : cinq illustrations régionales originales provisoires, générateur et planches de revue étendus, aucun changement de gameplay. Commit 21307ff ; QA réussie et manifeste vérifié, planches inspectées, profondeur visuelle à renforcer. Aucun APK.
 
 M2 : profils latéraux, cage suspendue et structures métalliques sur masques natifs, planches régionales et eaux. Commit 2ce0037 ; correction du test 11547bb et QA 49272218314 réussie. Planches examinées, manifeste inchangé. Aucun APK.

@@ -92,3 +92,13 @@ java -cp "$out" HeroMotionRulesTest
 
 javac --release 11 -d "$out" "$root/docs/abyss/qa/ChestChampionArtTest.java"
 java -Djava.awt.headless=true -cp "$out" ChestChampionArtTest "$root/core/src/main/assets" "$root/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon"
+
+# Release gate: source/UV contract plus the recent graphic test scripts.
+javac --release 11 -cp "$out" -d "$out" "$root/docs/abyss/qa/ItemCoverageContractTest.java"
+java -Djava.awt.headless=true -cp "$out" ItemCoverageContractTest "$root/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon"
+# The QA-only workflow already runs every check script. Avoid duplicate work there.
+if [[ "${GITHUB_WORKFLOW:-}" != "Abyss - contrôles sans publication" ]]; then
+  for check in interface-decoration panel-material regional-splash regional-structure remaining-actors remaining-effects retained-interface title-scenery; do
+    bash "$root/docs/abyss/qa/check-$check.sh"
+  done
+fi

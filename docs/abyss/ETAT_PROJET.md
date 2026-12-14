@@ -1,5 +1,7 @@
 # État actif · 14 décembre 2026
 
+Candidat alpha.33 (970), demandé explicitement le 14/12/2026 : livraison de test de la couverture M1–M4b avant harmonisation M6 ; M4c ajoute un contrat de 359 indices/UV et un relevé des accès littéraux à 47. Conservation des cellules réservées et accès dynamiques non prouvés absents ; test sur téléphone requis. Pas de changement de gameplay. La signature et l'identifiant restent inchangés. Statut de compilation à vérifier dans Actions.
+
 **M1 à M4b qualifiées techniquement. Prochaine mission : M4c, revue résiduelle des usages, puis M5 et M6.** [Missions](PLAN_DEVELOPPEMENT.md) · [Prompts](PROMPT_REPRISE.md) · [Audit](AUDIT_2026_12_14.md)
 
 - Lot M1 : cinq compositions indépendantes à 800×450, raster logique 400×225, contrôle des recadrages natifs, export avant/après des cinq régions et des sept portraits. Textures provisoires. Delta du manifeste vérifié : 27 → 22 dérivées, 171 chemins. QA 49270809669 réussie, 1 800 075 assertions M1 ; archive 16742801090 contrôlée, détail et profondeur des illustrations à renforcer à M6. Aucun nouvel APK ni essai Android. [Détails](M1_SPLASHES.md).

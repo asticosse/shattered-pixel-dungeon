@@ -1,5 +1,7 @@
 # Prompts de reprise · Les Gardiens des Abysses
 
+Alpha.33 est le candidat de test demandé avant M6. Vérifier la release et le SHA réellement publié avant toute nouvelle version. Après retour Android, reprendre la revue M4c résiduelle et M6.
+
 ## 1. Reprise autonome à copier
 
 Reprends Les Gardiens des Abysses dans https://github.com/asticosse/shattered-pixel-dungeon sur la branche abyss/develop. Lis au SHA distant courant les sections actives de docs/abyss/INSTRUCTIONS_PROJET.md, ETAT_PROJET.md, PLAN_DEVELOPPEMENT.md, GRAPHIC_COVERAGE.md et les dernières entrées de P0_P1_REPRISE.md. Consulte AUDIT_2026_12_14.md pour la référence 934b5bd. Compare les changements ultérieurs avant de choisir la première mission encore ouverte. Distingue la version installable du code en cours. Ne rejoue aucun lot déjà prouvé. Si un autre commit arrive, réconcilie les changements sans écraser le travail distant.

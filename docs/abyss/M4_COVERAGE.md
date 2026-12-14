@@ -25,3 +25,6 @@ M4a (c6f9b66), QA 49279473077 réussie : 70 images, six atlas, 495 075 assertion
 ## Preuves
 - [M4a](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49279473077), [M4b](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49280333949).
 - [Générateur](https://github.com/asticosse/shattered-pixel-dungeon/blob/2e3342bc7aa890b12084d9396c0f25fd37197c6d/docs/abyss/art/AbyssArt.java) ; [déclarations d'objets](https://github.com/asticosse/shattered-pixel-dungeon/blob/2e3342bc7aa890b12084d9396c0f25fd37197c6d/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/sprites/ItemSpriteSheet.java).
+
+## M4c — contrat de couverture avant alpha.33
+Le nouveau test compare les déclarations, dimensions natives et table de dessin. Il relève les accès littéraux potentiels à 47 dans les sources Java ; il ne prétend pas résoudre les accès dynamiques. MissileSprite réutilise ItemSprite.view(item) et ItemSpriteSheet.film : les projectiles basés sur les objets profitent du même atlas. Les cellules réservées restent conservées. Revue visuelle des animations sur appareil et harmonisation M6 ouvertes.
