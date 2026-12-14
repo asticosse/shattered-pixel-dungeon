@@ -74,6 +74,7 @@ public final class RegionalTerrainArtTest {
             if(!RegionalTerrainArt.water(path))AlchemyPotArt.install(path,expected);
             if(!RegionalTerrainArt.water(path))DoorFrontArt.install(path,expected);
             if(!RegionalTerrainArt.water(path))DoorVariantArt.install(path,expected);
+            if(!RegionalTerrainArt.water(path))RegionalFinishArt.install(path,expected);
             if(path.equals("environment/tiles_sewers.png"))SewerPropsArt.install(expected);
             if(path.equals("environment/tiles_sewers.png"))SewerDrainArt.install(expected);
             check(Arrays.equals(pixels(expected),

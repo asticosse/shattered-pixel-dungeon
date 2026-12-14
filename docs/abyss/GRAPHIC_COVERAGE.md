@@ -1,0 +1,25 @@
+# Couverture graphique Abysses — lot régional et interfaces (14 décembre 2026)
+
+Objectif : terminer la couverture puis harmoniser l'ensemble ; ne pas assimiler un filtre générique ou un pass matériau à une refonte complète.
+
+| Famille | État technique | Reste avant la validation artistique |
+|---|---|---|
+| Héros | 6 héros et Artificier, poses/armures/portrait originaux | proportions et cohérence globale |
+| Ennemis et invocations | 32 atlas principaux et plusieurs atlas secondaires traités | audit exhaustif de chaque image et animation |
+| Sols, murs, eaux | 7 terrains et 5 eaux, chambre Rift indépendante | raccords en situation réelle, matériaux et palette |
+| Portes | frontales redessinées ; latérales avec relief sur masques natifs | géométrie latérale originale, validation ouverte/fermée/cristal |
+| Végétation | 42 dessins, 98 cases d'atlas réservées, trois états | rendu, occultation et lisibilité |
+| Accessoires | tonneaux, barricades, chaudrons, drains ; cage au sol, piédestaux, éboulis | cage suspendue et structures métalliques (pass matériau uniquement), autres accessoires |
+| Objets | 359 emplacements déclarés redessinés par les tests existants | slot natif 47 non référencé dans ItemSpriteSheet, audit de l'inventaire et des projectiles |
+| Familier | 7 poses du rat, 8e case vide | validation de l'animation et audit d'autres familiers |
+| Salles/événements | autels, runes, marchand, marqueurs, chambre dimensionnelle | portail, icônes et interfaces des autres rencontres |
+| Interface | premier pass sur chrome, status_pane, menu_pane, toolbar, boss_hp | icônes, menus, talents, typographie, boutons et lisibilité sur écran réel |
+| Effets | pas de nouveau pass dans ce lot | effets de combat et projectiles, FX discrets |
+| Classique HD | reporté | pipeline indépendant après finition Abysses |
+
+## Critères de fin
+
+- Inventaire `abyss-art-inventory.tsv` produit à chaque génération : les entrées `alpha22_derivative` ou `regional_material_pass` ne prouvent pas une refonte complète. Les statuts `authored_*` ne garantissent pas que tous les pixels d'un atlas soient redessinés.
+- Conservation de la taille logique, des UV, des états fonctionnels, des masques et des raccords. Tests isolés puis atlas réels, CI complète et recette Android.
+- Harmonisation des silhouettes, palettes, contrastes et niveaux de détail seulement après couverture. Aucun changement de gameplay pour les lots graphiques.
+- Ne pas déclarer la refonte achevée avant examen du manifeste complet et vérification visuelle sur Android.

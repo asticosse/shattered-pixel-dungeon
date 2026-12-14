@@ -13,10 +13,10 @@ public class DoorVariantArtTest {
   for(String name:new String[]{"sewers","prison","caves","city","halls","caves_crystal","caves_gnoll"}){
    String path="environment/tiles_"+name+".png";BufferedImage a=new BufferedImage(1024,1024,BufferedImage.TYPE_INT_ARGB);
    if(args.length>0){BufferedImage src=ImageIO.read(Paths.get(args[0],path).toFile());for(int y=0;y<1024;y++)for(int x=0;x<1024;x++)a.setRGB(x,y,src.getRGB(x/4,y/4));}
-   else for(int y=0;y<1024;y++)for(int x=0;x<1024;x++){int t=y/64*16+x/64,u=x%64,v=y%64;int col=0xff000000|((t*7919+u*5+v*7)&0xffffff);if((t==225||t==226)&&v<48)col=0;a.setRGB(x,y,col);}
+   else for(int y=0;y<1024;y++)for(int x=0;x<1024;x++){int t=y/64*16+x/64,u=x%64,v=y%64;int col=0xff000000|((t*7919+u*5+v*7)&0xffffff);if((t==225||t==226)&&v<48||t==225&&u>=8&&u<56)col=0;a.setRGB(x,y,col);}
    int[] before=pixels(a);BufferedImage b=new BufferedImage(1024,1024,BufferedImage.TYPE_INT_ARGB);b.setRGB(0,0,1024,1024,before,0,1024);
    install.invoke(null,path,a);install.invoke(null,path,b);check(Arrays.equals(pixels(a),pixels(b)),"determinism");checks++;
-   int[] changes=new int[256];for(int y=0;y<1024;y++)for(int x=0;x<1024;x++){int t=y/64*16+x/64,p=a.getRGB(x,y),q=before[y*1024+x];check((p>>>24)==(q>>>24),"alpha invariant");if(!owned(t)||x%64<14||x%64>=50)check(p==q,"ownership");if(p!=q)changes[t]++;checks++;}
+   int[] changes=new int[256];for(int y=0;y<1024;y++)for(int x=0;x<1024;x++){int t=y/64*16+x/64,p=a.getRGB(x,y),q=before[y*1024+x];check((p>>>24)==(q>>>24),"alpha invariant");boolean post=t==225&&y%64>=50&&y%64<62&&(x%64>=2&&x%64<8||x%64>=56&&x%64<62);if(!owned(t)||!post&&(x%64<14||x%64>=50))check(p==q,"ownership");if(p!=q)changes[t]++;checks++;}
    for(int t=0;t<256;t++)if(owned(t))check(changes[t]>0,"changed slot "+name+":"+t);else check(changes[t]==0,"unchanged slot");
    for(int state=0;state<2;state++){boolean crystal=state==1;BufferedImage panel=(BufferedImage)draw.invoke(null,path,crystal);check(designs.add(Arrays.hashCode(pixels(panel))),"distinct design");checks++;
     int flat=57+state*2,raised=113+state*2,upper=225+state;

@@ -113,6 +113,8 @@ public final class AbyssArt {
             else if(InvocationArt.supports(rel))result=InvocationArt.render(rel,img);
             else if(DepthCreatureArt.supports(rel))result=DepthCreatureArt.render(rel,img);
             else if(StatueArt.supports(rel))result=StatueArt.render(rel,img);
+            else if(CompanionArt.supports(rel))result=CompanionArt.render(img);
+            else if(InterfaceSurfaceArt.supports(rel))result=InterfaceSurfaceArt.render(rel,img);
             else if(creature)result=CreatureArt.render(rel,img);
             else if(environment){
                 result=RegionalTerrainArt.render(rel,img);
@@ -121,6 +123,7 @@ public final class AbyssArt {
                 if(!RegionalTerrainArt.water(rel))AlchemyPotArt.install(rel,result);
                 if(!RegionalTerrainArt.water(rel))DoorFrontArt.install(rel,result);
                 if(!RegionalTerrainArt.water(rel))DoorVariantArt.install(rel,result);
+                if(!RegionalTerrainArt.water(rel))RegionalFinishArt.install(rel,result);
                 if(rel.equals("environment/tiles_sewers.png"))SewerPropsArt.install(result);
                 if(rel.equals("environment/tiles_sewers.png"))SewerDrainArt.install(result);
                 if(RegionalTerrainArt.special(rel))FieldRelicArt.mining(rel,result);
@@ -141,7 +144,7 @@ public final class AbyssArt {
             if(original) originals++;
             if(creature) creatureAtlases++;
             if(environment) environmentAtlases++;
-            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"interface_surface_pass":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -3659,6 +3662,13 @@ final class DoorVariantArt {
     else put(atlas,225+state,x,y+48,c);
    }
   }
+  // Native open overhang uses two edge posts, not the central leaf.
+  int[] palette=P[region(path)];
+  for(int y=50;y<62;y++)for(int x=2;x<62;x++)if(x<8||x>=56){
+   int u=x<8?x:63-x;
+   int color=u==2?palette[2]:u==3||u==4?palette[0]:palette[1];
+   put(atlas,225,x,y,color);
+  }
  }
  private static void put(BufferedImage b,int t,int x,int y,int c){int ax=t%16*64+x,ay=t/16*64+y,old=b.getRGB(ax,ay);if((old>>>24)!=0)b.setRGB(ax,ay,(old&0xff000000)|(c&0xffffff));}
  static BufferedImage draw(String path,boolean crystal){
@@ -3685,5 +3695,126 @@ final class DoorVariantArt {
    g.setColor(new Color(0x243b4a));g.fillOval(30,34,4,4);g.fillRect(31,37,2,3);
   }
   g.dispose();return im;
+ }
+}
+
+/** Region-specific vegetation, architectural props and mask-safe lateral door material. */
+final class RegionalFinishArt {
+ static final String[] NAMES={"sewers","prison","caves","city","halls","caves_crystal","caves_gnoll"};
+ static final int[][] P={{0x3e6046,0x84965a,0x5c7845},{0x565c39,0x9b9861,0x77734d},{0x44665d,0x9dbf99,0x698b7c},{0x47604d,0xd7d6ba,0x91a680},{0x684338,0xbc8b50,0x8c5c42},{0x3c625b,0x9bbdb7,0x698e85},{0x545e3d,0xabb17b,0x7d8955}};
+ static int region(String path){for(int i=0;i<NAMES.length;i++)if(path.equals("environment/tiles_"+NAMES[i]+".png"))return i;throw new IllegalArgumentException(path);}
+ static boolean lateral(int t){return t>=208&&t<=223||t>=227&&t<=229||t>=88&&t<=91||t==116;}
+ static boolean vegetation(int t){return t==2||t==8||t==66||t==67||t==69||t==70||t==122||t==123||t==125||t==126||t==234||t==235||t==237||t==238;}
+ static boolean propSlot(int r,int t){return r!=0&&(t==74||t==130||t==242||r!=1&&(t==75||t==131||t==243));}
+ static boolean owned(int r,int t){return lateral(t)||vegetation(t)||propSlot(r,t);}
+ static void install(String path,BufferedImage atlas){
+  int r=region(path);if(atlas.getWidth()!=1024||atlas.getHeight()!=1024)throw new IllegalArgumentException("atlas size");
+  for(int t=0;t<256;t++)if(lateral(t))material(atlas,t,r,true);
+  for(int v=0;v<2;v++){
+   stamp(atlas,2+6*v,vegetation(r,v,0),0,0);
+   for(int state=0;state<2;state++){
+    BufferedImage plant=vegetation(r,v,state+1);int offset=3*v+state;
+    layers(atlas,66+offset,122+offset,234+offset,plant,0);
+   }
+  }
+  // Hanging prison cage spans a chasm: retain it. Caves metal structures retain their native joins.
+  if(r==2||r>=5){for(int t:new int[]{74,75,130,131,242,243})material(atlas,t,r,false);}
+  else if(r!=0)for(int v=0;v<(r==1?1:2);v++)layers(atlas,74+v,130+v,242+v,prop(r,v),0);
+ }
+ private static void material(BufferedImage b,int t,int r,boolean door){
+  int ox=t%16*64,oy=t/16*64;
+  for(int y=4;y<60;y++)for(int x=4;x<60;x++){
+   int c=b.getRGB(ox+x,oy+y),a=c>>>24;if(a==0)continue;int red=c>>16&255,green=c>>8&255,blue=c&255,l=(red*54+green*183+blue*19)/256;
+   if(l<20)continue;int grain=((x*13+y*7+r*3)%9)-4;
+   boolean crystal=blue>red+14&&green>red+14,wood=red>green+4&&green>blue+3;
+   int u=Math.floorMod(x+(y/16%2)*8,16),v=y%16;
+   int d=crystal?(Math.floorMod(x+y/2,13)==0?9:-2):wood?(x%9==0?-12:x%9==1?9:grain):(u==0||v==0?-11:u==1||v==1?8:grain);
+   int weight=Math.min(4,Math.min(Math.min(x-3,60-x),Math.min(y-3,60-y)));d=d*weight/4;
+   b.setRGB(ox+x,oy+y,a<<24|clamp(red+d)<<16|clamp(green+d)<<8|clamp(blue+d));
+  }
+ }
+ private static int clamp(int x){return Math.max(0,Math.min(255,x));}
+ private static Color c(int rgb){return new Color(rgb);}
+ private static Graphics2D graphics(BufferedImage im){Graphics2D g=im.createGraphics();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);return g;}
+ private static void poly(Graphics2D g,int a,int b,int... xy){Path2D p=new Path2D.Double();p.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)p.lineTo(xy[i],xy[i+1]);p.closePath();g.setPaint(new GradientPaint(8,8,c(a),52,55,c(b)));g.fill(p);g.setColor(c(0x252a29));g.setStroke(new BasicStroke(.9f));g.draw(p);}
+ static BufferedImage vegetation(int r,int variant,int state){
+  BufferedImage im=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);Graphics2D g=graphics(im);Random rng=new Random(2000+r*37+variant*7+state);int[] p=P[r];
+  int count=state==1?14:state==2?10:7;
+  for(int i=0;i<count;i++){
+   int x=8+rng.nextInt(46),y=43+rng.nextInt(14),h=state==1?20+rng.nextInt(27):state==2?7+rng.nextInt(13):4+rng.nextInt(9);int tip=Math.max(6,y-h),lean=rng.nextInt(13)-6;
+   if(r==2||r==3||r==4||r==5||r==6){
+    g.setStroke(new BasicStroke(state==1?2f:1.6f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.setColor(c(p[0]));g.drawLine(x,y,x+lean/2,tip+3);
+    if(state!=2){g.setPaint(new GradientPaint(x-4,tip,c(p[1]),x+5,tip+6,c(p[2])));if(r==3){for(int k=0;k<4;k++){double a=k*Math.PI/2;g.fillOval(x+(int)(3*Math.cos(a))-2,tip+(int)(3*Math.sin(a))-2,5,5);}g.setColor(c(0x927c50));g.fillOval(x-1,tip-1,3,3);}else{g.fillOval(x-5,tip-2,11,6);g.setColor(c(p[0]));g.drawArc(x-4,tip,9,4,0,180);}}
+   }else{poly(g,p[1],p[0],x-2,y,x+lean,tip,x+3,y);g.setColor(c(p[2]));g.setStroke(new BasicStroke(.75f));g.drawLine(x,y-2,x+lean,tip+1);}
+  }
+  g.dispose();return im;
+ }
+ static BufferedImage prop(int r,int v){BufferedImage im=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);Graphics2D g=graphics(im);g.setColor(new Color(10,12,16,85));g.fillOval(8,49,48,11);
+  if(r==1){
+   poly(g,0x8f8b7f,0x3f454a,12,13,31,5,51,13,51,51,32,58,12,51);poly(g,0x333b40,0x22272b,16,18,32,12,47,18,47,47,32,53,16,47);
+   for(int x:new int[]{16,23,31,39,47}){g.setStroke(new BasicStroke(3f));g.setColor(c(0x505c60));g.drawLine(x,16,x,51);g.setStroke(new BasicStroke(.8f));g.setColor(c(0xa6a7a0));g.drawLine(x-1,16,x-1,50);}g.setColor(c(0x8b8777));g.fillRect(12,30,39,3);g.fillRect(12,49,39,3);g.setColor(c(0xb6a171));g.fillRoundRect(34,32,7,9,2,2);
+  }else if(r==3){
+   poly(g,0x99978c,0x514c53,12,49,17,40,47,40,52,49,48,58,15,58);poly(g,0x897d77,0x4b4650,22,18,42,18,45,43,19,43);poly(g,0xaaa18d,0x5a575c,12,14,19,7,45,7,52,14,45,24,19,24);
+   g.setPaint(new GradientPaint(20,12,c(v==0?0x78966d:0x93a878),44,19,c(0x334f44)));g.fillOval(20,11,24,9);g.setColor(c(0xb4a58c));g.drawOval(19,10,26,11);g.setColor(c(0x60585a));g.drawLine(22,28,42,28);g.drawLine(21,38,44,38);
+  }else if(r==4){
+   poly(g,v==0?0x89736b:0x77727a,0x44333b,8,43,12,27,24,18,37,29,53,25,57,45,46,57,15,56);poly(g,0xa18b7e,0x56434a,19,22,29,7,45,13,49,33,33,45,13,39);g.setColor(c(0x3d333a));g.setStroke(new BasicStroke(1.7f));g.drawLine(29,9,31,25);g.drawLine(31,25,46,31);g.drawLine(31,25,22,39);
+  }else throw new IllegalArgumentException("unsupported prop");g.dispose();return im;
+ }
+ private static void stamp(BufferedImage atlas,int slot,BufferedImage sprite,int offset,int mode){BufferedImage tile=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);Graphics2D g=tile.createGraphics();if(mode!=2)g.drawImage(atlas.getSubimage(0,0,64,64),0,0,null);if(mode==2)g.setClip(0,48,64,16);g.drawImage(sprite,0,offset,null);g.dispose();atlas.setRGB(slot%16*64,slot/16*64,64,64,tile.getRGB(0,0,64,64,null,0,64),0,64);}
+ private static void layers(BufferedImage atlas,int flat,int raised,int upper,BufferedImage sprite,int unused){stamp(atlas,flat,sprite,0,0);stamp(atlas,raised,sprite,-16,1);stamp(atlas,upper,sprite,48,2);}
+}
+
+/** Seven authored rat poses. Preserve the native 16px frame positions and unused frame. */
+final class CompanionArt {
+ static boolean supports(String path){return path.equals("sprites/pet.png");}
+ static BufferedImage render(BufferedImage source){
+  if(source.getWidth()!=128||source.getHeight()!=16)throw new IllegalArgumentException("pet atlas size");
+  BufferedImage result=new BufferedImage(512,64,BufferedImage.TYPE_INT_ARGB);
+  for(int f=0;f<8;f++){
+   int x0=16,y0=16,x1=-1,y1=-1;
+   for(int y=0;y<16;y++)for(int x=0;x<16;x++)if((source.getRGB(f*16+x,y)>>>24)>0){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
+   if(x1<0)continue;
+   Graphics2D g=result.createGraphics();g.clipRect(f*64+x0*4,y0*4,(x1-x0+1)*4,(y1-y0+1)*4);
+   g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+   g.translate(f*64+x0*4,y0*4);g.scale((x1-x0+1)*4/52.0,(y1-y0+1)*4/52.0);
+   if(f==1){g.translate(52,0);g.scale(-1,1);}
+   pose(g,f);g.dispose();
+  }
+  return result;
+ }
+ private static Color c(int rgb){return new Color(rgb);}
+ private static void shape(Graphics2D g,int a,int b,int... xy){Path2D p=new Path2D.Double();p.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)p.lineTo(xy[i],xy[i+1]);p.closePath();g.setPaint(new GradientPaint(12,5,c(a),42,48,c(b)));g.fill(p);g.setColor(c(0x302722));g.setStroke(new BasicStroke(1.2f));g.draw(p);}
+ private static void pose(Graphics2D g,int f){
+  int jump=f>=3&&f<=5?f-2:0,crouch=f==6?3:0;
+  Path2D tail=new Path2D.Double();tail.moveTo(20,40-crouch);tail.curveTo(10,44,10,49,2,47-jump*4);g.setColor(c(0x75524b));g.setStroke(new BasicStroke(3.0f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(tail);g.setColor(c(0xb68b79));g.setStroke(new BasicStroke(.9f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(tail);
+  shape(g,0x927c61,0x4c3b32,15,34,13,22,19,14+crouch,32,14+crouch,39,26,37,42,29,48-jump*3,20,47-jump*2);
+  shape(g,0x776047,0x4b3b32,18,34,28,30,34,39,28,47-jump*3,19,46-jump*2);
+  g.setColor(c(0x9d7765));g.fillRoundRect(19+jump*3,46-jump*2,11,4,2,2);g.fillRoundRect(32-jump*3,46-jump*4,11,4,2,2);
+  shape(g,0xb19a76,0x65503c,19,10+crouch,17,3+crouch,24,1+crouch,30,8+crouch,39,7+crouch,44,13+crouch,48,18+crouch,51,24+crouch,42,27+crouch,32,24+crouch,24,21+crouch);
+  g.setColor(c(0xc39587));g.fillOval(20,5+crouch,6,6);g.setColor(c(0x4a362c));g.fillOval(36,12+crouch,6,5);g.setColor(c(f==2?0xa64c3c:0xc46b4f));g.fillOval(38,13+crouch,3,3);g.setColor(c(0xb78a83));g.fillOval(47,22+crouch,4,3);
+  g.setColor(c(0xc3ac8a));g.setStroke(new BasicStroke(.75f));g.drawLine(41,25+crouch,50,29+crouch);g.drawLine(41,24+crouch,50,24+crouch);g.drawLine(18,23,21,29);g.drawLine(22,27,24,34);g.drawLine(26,29,28,35);
+ }
+}
+
+/** First metal surface pass for native nine-patch frames. Never recolor functional status bars or glyphs. */
+final class InterfaceSurfaceArt {
+ private static final Set<String> PATHS=Set.of("interfaces/chrome.png","interfaces/status_pane.png","interfaces/menu_pane.png","interfaces/toolbar.png","interfaces/boss_hp.png");
+ static boolean supports(String path){return PATHS.contains(path);}
+ static boolean protectedColor(int c){int r=c>>16&255,g=c>>8&255,b=c&255;int max=Math.max(r,Math.max(g,b)),min=Math.min(r,Math.min(g,b));return (c>>>24)==0||max-min>29||max>181||max<20;}
+ private static int clamp(int n){return Math.max(0,Math.min(255,n));}
+ static BufferedImage render(String path,BufferedImage src){
+  if(!supports(path))throw new IllegalArgumentException(path);
+  BufferedImage out=new BufferedImage(src.getWidth()*4,src.getHeight()*4,BufferedImage.TYPE_INT_ARGB);
+  for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++){
+   int c=src.getRGB(x/4,y/4),n=c;
+   if(!protectedColor(c)){
+    int l=(54*(c>>16&255)+183*(c>>8&255)+19*(c&255))/256;
+    int grain=(x%4==0||x%4==3||y%4==0||y%4==3)?0:(x*7+y*13)%5-2;
+    int tone=l*93/100+grain;
+    n=(c&0xff000000)|clamp(tone-4)<<16|clamp(tone+1)<<8|clamp(tone+10);
+   }
+   out.setRGB(x,y,n);
+  }
+  return out;
  }
 }
