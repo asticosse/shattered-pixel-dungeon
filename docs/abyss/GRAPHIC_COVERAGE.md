@@ -30,3 +30,6 @@ Objectif : terminer la couverture puis harmoniser l'ensemble ; ne pas assimiler 
 
 ## M6a
 Cinq compositions régionales en profondeur et 52 éléments du titre retouchés selon la [charte M6](M6_HARMONISATION.md). Couverture conservée ; QA à vérifier ; aucun changement de gameplay. Toutes les textures restent provisoires.
+
+
+M6b (première passe) : palette de pierre commune à la maçonnerie et à l'architecture, cinq couples sol/mur, sept palettes de portes utilisées par les vues frontales, latérales et ouvertes/cristal. Relief orienté, érosion confinée aux faces, reflets fins sur l'eau avec bords hérités, ferrures à rivets, textiles régionaux. Aucune modification du moteur, des UV ou des masques ; les contrôles stricts antérieurs restent actifs. MaterialHarmonyTest compare contraste et distinction des matériaux sur entrée neutre ; les tests réels des sept terrains/cinq eaux et portes restent obligatoires. Accessoires/rencontres et revue en jeu restent ouverts. QA à vérifier ; aucun APK.

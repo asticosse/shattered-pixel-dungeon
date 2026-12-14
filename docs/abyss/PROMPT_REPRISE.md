@@ -23,3 +23,6 @@ Identifie le SHA de l’APK réellement testé. Pour 3c85f6c, applique TEST_ALPH
 ## 4. Mission de livraison au jalon autorisé
 
 Relis SIGNATURE.md, ORIGINE.md et les workflows. Vérifie la dernière version réellement distribuée et le code installé. Choisis un code strictement supérieur, conserve l’identifiant et la clé de mise à jour. Contrôle les licences, la source exacte et la signature sans exposer de secret. Après validation des contrôles, produis un seul APK de test au jalon demandé. Fournis SHA Git, SHA-256 du fichier APK lui-même, lien de téléchargement, sources correspondantes, procédure de mise à jour sans désinstallation et recette ciblée. Annonce explicitement toute étape non exécutée.
+
+
+M6b (première passe) : palette de pierre commune à la maçonnerie et à l'architecture, cinq couples sol/mur, sept palettes de portes utilisées par les vues frontales, latérales et ouvertes/cristal. Relief orienté, érosion confinée aux faces, reflets fins sur l'eau avec bords hérités, ferrures à rivets, textiles régionaux. Aucune modification du moteur, des UV ou des masques ; les contrôles stricts antérieurs restent actifs. MaterialHarmonyTest compare contraste et distinction des matériaux sur entrée neutre ; les tests réels des sept terrains/cinq eaux et portes restent obligatoires. Accessoires/rencontres et revue en jeu restent ouverts. QA à vérifier ; aucun APK.

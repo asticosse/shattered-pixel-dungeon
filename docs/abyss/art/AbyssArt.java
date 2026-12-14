@@ -1432,7 +1432,7 @@ final class EngravedArmorArt {
 final class RegionalTerrainArt {
     private static final String[] NAMES={"sewers","prison","caves","city","halls"};
     // Muted wet stone, limestone, slate, blue granite, corrupted basalt.
-    private static final int[][] TINT={{-3,3,2},{3,0,-3},{-2,0,3},{-2,1,4},{3,-2,1}};
+    private static final int[][] TINT={{-3,3,2},{3,1,-1},{-2,1,4},{3,2,-3},{4,-2,1}};
     private static final int SCALE=4, CELL=64;
     static int region(String path){
         for(int i=0;i<NAMES.length;i++)
@@ -1564,8 +1564,10 @@ final class RegionalTerrainArt {
                 if(water(path)){
                     // Periodic ripples, edge samples retain the original texture.
                     int weight=edgeWeight(x,y,w,h);
-                    int ripple=(int)Math.round(3*Math.sin(2*Math.PI*(x/(double)w*2+y/(double)h*3))
-                        +2*Math.sin(2*Math.PI*(x/(double)w*3-y/(double)h*2)));
+                    double u=x/(double)w,v=y/(double)h;
+                    double wave=Math.sin(2*Math.PI*(u*2+v*3))+.65*Math.sin(2*Math.PI*(u*3-v*2));
+                    // Thin reflected crests alternating with broader, quieter troughs.
+                    int ripple=(int)Math.round(2*wave)+(wave>1.1?2:wave<-1.2?-1:0);
                     c=detail(old,rgb(old,16)+ripple+TINT[r][0],rgb(old,8)+ripple+TINT[r][1],rgb(old,0)+ripple+TINT[r][2],weight,8);
                 }else{
                     int tile=y/CELL*16+x/CELL,tx=x%CELL,ty=y%CELL;
@@ -1600,13 +1602,7 @@ final class RegionalTerrainArt {
 /** Material tiles are drawn from a new stone grammar. Original pixels only supply
  * alpha, edge stitching and a small structural shade at seams. */
 final class MasonryArt {
-    private static final int[][] PALETTES={
-        {0x34433f,0x657469,0x839184,0x283c36}, // drowned masonry
-        {0x49453f,0x81796a,0xa69b85,0x3c3936}, // prison ashlar
-        {0x303a43,0x69757c,0x8d999e,0x282e37}, // slate
-        {0x393e50,0x7d7e8d,0xb0a99b,0x303444}, // engraved granite
-        {0x45323c,0x77605f,0x9e8179,0x352832}  // corrupted basalt
-    };
+    private static final int[][] PALETTES=AbyssMaterialPalette.STONE;
     static boolean plainWall(int t){return t==48||t==52||t>=80&&t<=83||t>=96&&t<=99||t>=144&&t<=159||t>=192&&t<=195;}
     static boolean owns(int t){return RegionalTerrainArt.plainFloor(t)||plainWall(t);}
     private static int clamp(int x){return Math.max(0,Math.min(255,x));}
@@ -1617,7 +1613,7 @@ final class MasonryArt {
         if((old>>>24)!=255||weight<=0)return old;
         boolean floor=RegionalTerrainArt.plainFloor(t),top=t==48||t==52||t>=144&&t<=159||t>=192;
         int stone=PALETTES[r][floor?0:1],edge=PALETTES[r][2],mortar=PALETTES[r][3];
-        int grain=noise(x,y,r*17)%9-4;
+        int grain=noise(x/2,y/2,r*17)%(floor?5:7)-(floor?2:3);
         int cell=0,u=0,v=0,dist=0,light=0,detail=0;
         if(r==2||r==4){
             // Irregular facets: nearest two fixed jittered sites, not a grid recolor.
@@ -1631,9 +1627,10 @@ final class MasonryArt {
                 else if(d<second)second=d;
             }
             dist=(second-first)/step;
-            light=(cx-x+cy-y)/3;u=Math.floorMod(x-cx,19);v=Math.floorMod(y-cy,17);
+            light=(cx-x+cy-y)/4;u=Math.floorMod(x-cx,19);v=Math.floorMod(y-cy,17);
             if(dist<2)detail=-27;
             else if(dist<4)detail=12;
+            else if(dist<6&&!floor)detail=4;
             else if(r==4&&cell%5==0&&Math.abs(u-v)<=1)detail=-8;
         }else{
             int h=floor?(r==0?16:32):r==0?12:r==1?21:16;
@@ -1645,10 +1642,12 @@ final class MasonryArt {
             if(u<=1||v<=1)detail=-29;
             else if(u==2||v==2)detail=15;
             else if(u==w-1||v==h-1)detail=-10;
+            else if(!floor&&(u==3||v==3))detail=5;
             else if(r==3&&cell%3==0&&Math.abs(u-w/2)+Math.abs(v-h/2)==Math.min(6,h/3))detail=6;
             else if(r==0&&cell%5==0&&v>=h-5)detail=-6;
         }
-        int tone=grain+light+(cell%13-6)+detail;
+        int wear=dist>4?AbyssMaterialPalette.wear(x,y,cell,floor):0;
+        int tone=grain+light+(cell%(floor?9:13)-(floor?4:6))+detail+wear;
         if(top)tone-=19;
         int base=detail<=-25?mortar:detail>=12?edge:stone;
         if(detail<=-25)tone=grain-3;
@@ -2154,11 +2153,11 @@ final class RelicInventoryArt {
  * Lock glyphs and crystal colors remain semantically distinct. */
 final class ArchitectureArt {
     private static final int[][] P={
-        {0x3c4740,0x718078,0x4b3b32,0x775c44,0x86988b,0x637b50},
-        {0x504a42,0x9b8d77,0x523c30,0x826348,0xa6a198,0x70764a},
-        {0x343b45,0x79878c,0x414044,0x706057,0x8c9fa6,0x657969},
-        {0x45495b,0x8f8b96,0x46363a,0x74535a,0xa59c83,0x747f61},
-        {0x45323b,0x8e7069,0x50373b,0x79504c,0x9d8a82,0x93634f}
+        {0x344542,0x82968a,0x493d32,0x967b58,0x849790,0x637b50},
+        {0x46403f,0x9f8c7c,0x4d3e35,0xa08a69,0xa39b91,0x70764a},
+        {0x303d48,0x8da4ad,0x39464e,0x887968,0x8fa6ae,0x657969},
+        {0x454039,0xa69b83,0x54463a,0xad916b,0xb4a58c,0x747f61},
+        {0x40303a,0xa67d77,0x412f39,0x8b6a61,0xa28b86,0x93634f}
     };
     static boolean featureAtlas(String p){return p.equals("environment/terrain_features.png")||p.equals("environment/raised_terrain.png");}
     static boolean stair(int t){return t==16||t==17||t==22;}
@@ -2189,6 +2188,7 @@ final class ArchitectureArt {
     private static int stairPixel(int r,int t,int x,int y,int old){
         int[] p=P[r];int n=grain(x,y,31+r);
         int half=19+(y-8)/5;
+        if(x<32)n+=2;else n-=2;
         int dx=Math.abs(x-32);
         if(y<8||y>55||dx>half)return shade(MasonryArt.pixel(r,0,x,y,old,100),0);
         if(dx>=half-4||y<13||y>=52)return shade(p[1],n+(dx>=half-2?-17:7));
@@ -2226,6 +2226,7 @@ final class ArchitectureArt {
         int[] p=P[r];int l=lum(old),n=grain(x,y,r+41),u=horizontal?y:x,v=horizontal?x:y;
         int plank=Math.floorMod(u,13),curve=Math.floorMod(u+((v-20)*(v-20))/180,8);
         int relief=plank<=1?-24:plank==2?12:plank==12?-9:curve==1?-8:curve==2?4:0;
+        if(plank>3&&plank<10)relief+=AbyssMaterialPalette.wear(u,v,r+41,false);
         if((v==13||v==14||v==46||v==47)&&plank>3&&plank<6)relief+=16;
         return shade(p[3],n+relief+(l-110)/3);
     }
@@ -2324,7 +2325,7 @@ final class SpecialRoomArt {
         int line=d==12||d==13?10:d==10?3:d==14?-7:0;
         int thread=(x%4==0?3:-1)+(y%3==0?2:-1);
         int r=ch(c,16),g=ch(c,8),b=ch(c,0);
-        int base=r>g+15?0x632f39:g>r+8?0x344c47:b>r+8?0x3b4058:0x514849;
+        int base=r>g+15?0x5d333b:g>r+8?0x344c47:b>r+8?0x394550:0x51483e;
         return tint(base,n+thread+line+(lum(c)-75)/2);
     }
     private static int tileStone(int r,int x,int y,int old){
@@ -3438,7 +3439,7 @@ final class SewerDrainArt {
 /** Original front door leaves, with the same design split between native layers. */
 final class DoorFrontArt {
  private static final String[] NAMES={"sewers","prison","caves","city","halls","caves_crystal","caves_gnoll"};
- private static final int[][] P={{0x96734e,0x44332a,0x87938b},{0xa18b69,0x554435,0x96948a},{0x7d7262,0x383c40,0x899aa5},{0xa18060,0x503b38,0xc0a67e},{0x647e58,0x2d4239,0x9c8170},{0x82766b,0x35424b,0x8cabb5},{0x927951,0x4d392b,0x928c77}};
+ private static final int[][] P=AbyssMaterialPalette.DOOR;
  private static int region(String path){for(int i=0;i<NAMES.length;i++)if(path.equals("environment/tiles_"+NAMES[i]+".png"))return i;throw new IllegalArgumentException(path);}
  static void install(String path,BufferedImage atlas){
   if(atlas.getWidth()!=1024||atlas.getHeight()!=1024)throw new IllegalArgumentException("terrain size");
@@ -3462,6 +3463,7 @@ final class DoorFrontArt {
   for(int i=0;i<4;i++){
    int x=19+i*7;g.setPaint(new GradientPaint(x,13,new Color(p[0]),x+7,53,new Color(p[1])));g.fillRect(x,14,6,41);
    g.setColor(new Color(p[1]));g.setStroke(new BasicStroke(.7f));g.drawLine(x+2,17,x+3,33);g.drawLine(x+4,35,x+2,53);
+   g.setColor(new Color(AbyssMaterialPalette.mix(p[0],p[2],1,3)));g.drawLine(x+1,17,x+1,32);g.drawLine(x+1,49,x+2,53);
    g.setColor(new Color(p[0]));g.drawLine(x,15,x,54);
   }
   for(int y:new int[]{21,43}){
@@ -3662,7 +3664,7 @@ final class RiftTerrainArt {
 /** Authored open door jambs and crystal barriers; native aperture and alpha remain intact. */
 final class DoorVariantArt {
  private static final String[] NAMES={"sewers","prison","caves","city","halls","caves_crystal","caves_gnoll"};
- private static final int[][] P={{0x96734e,0x44332a,0x87938b},{0xa18b69,0x554435,0x96948a},{0x7d7262,0x383c40,0x899aa5},{0xa18060,0x503b38,0xc0a67e},{0x647e58,0x2d4239,0x9c8170},{0x82766b,0x35424b,0x8cabb5},{0x927951,0x4d392b,0x928c77}};
+ private static final int[][] P=AbyssMaterialPalette.DOOR;
  private static int region(String path){for(int i=0;i<NAMES.length;i++)if(path.equals("environment/tiles_"+NAMES[i]+".png"))return i;throw new IllegalArgumentException(path);}
  static void install(String path,BufferedImage atlas){
   if(atlas.getWidth()!=1024||atlas.getHeight()!=1024)throw new IllegalArgumentException("terrain size");
@@ -4167,7 +4169,7 @@ final class RegionalSplashArt {
  * The vertical door leaf is cut between the overhang in the tile above and the current tile.
  */
 final class RegionalStructureArt {
- static final int[][] P={{0x9b7a56,0x443329,0x86938c},{0x9a8265,0x483a35,0xa3a59b},{0x8c7965,0x3a4249,0x8c9da8},{0xad8b64,0x514139,0xb5aa91},{0x786651,0x392d38,0xa18b84},{0x89796e,0x35434e,0x9eb6bd},{0x98835f,0x493e32,0xa4a69a}};
+ static final int[][] P=AbyssMaterialPalette.DOOR;
  static int region(String path){return RegionalFinishArt.region(path);}
  static boolean door(int t){return t>=208&&t<=223||t>=227&&t<=229;}
  static boolean cage(int r,int t){return r==1&&(t==75||t==131||t==243);}
@@ -4191,7 +4193,7 @@ final class RegionalStructureArt {
   }else{
    rect(g,p[1],15,0,34,56);
    for(int x=20;x<44;x+=6){rect(g,mix(p[0],p[1],24+(x%3)*15),x,0,5,56);line(g,p[0],1,x,0,x,55);line(g,p[1],1,x+3,4,x+2,15,x+4,27,x+2,43,x+3,55);}
-   for(int y:new int[]{11,44}){rect(g,0x282e31,16,y,32,6);rect(g,p[2],17,y+1,30,2);rect(g,mix(p[2],0x293137,48),17,y+3,30,2);}
+   for(int y:new int[]{11,44}){rect(g,0x282e31,16,y,32,6);rect(g,p[2],17,y+1,30,2);rect(g,mix(p[2],0x293137,48),17,y+3,30,2);for(int x:new int[]{21,42}){rect(g,0x252b30,x,y+2,3,3);rect(g,0xa98c60,x,y+2,1,1);}}
   }
   for(int x:new int[]{17,45}){rect(g,0x293135,x-1,0,4,56);line(g,p[2],1,x,0,x,55);}
   if(state>=2){int edge=state==3?0xc0d4d7:0xd3b67d,shadow=state==3?0x365568:0x735b40;
@@ -4897,5 +4899,33 @@ final class AbyssSceneFinish {
   // Soft bottom framing, quantized to avoid a band of washed-out highlight.
   for(int y=208;y<225;y++){g.setColor(new Color(12,15,21,(y-208)*3));g.fillRect(0,y,400,1);}
   g.dispose();return im;
+ }
+}
+
+/** M6b — shared, explicit regional materials. Palettes are role-specific, not a global filter. */
+final class AbyssMaterialPalette {
+ // Floor, wall, bevel, mortar. Common upper-left light and subdued floor exposure.
+ static final int[][] STONE={
+  {0x344542,0x596c66,0x879a8d,0x243633},
+  {0x46403f,0x796c67,0x9f8c7c,0x302b31},
+  {0x303d48,0x607583,0x8da4ad,0x23303b},
+  {0x454039,0x746e60,0xa69b83,0x302e2e},
+  {0x40303a,0x72565c,0xa67d77,0x29232e}};
+ // Weathered wood, end grain and metal face; the mine variants are deliberately separate.
+ static final int[][] DOOR={
+  {0x967b58,0x493d32,0x849790},
+  {0xa08a69,0x4d3e35,0xa39b91},
+  {0x887968,0x39464e,0x8fa6ae},
+  {0xad916b,0x54463a,0xb4a58c},
+  {0x8b6a61,0x412f39,0xa28b86},
+  {0x857a70,0x34434c,0x9db6bf},
+  {0x9b835f,0x514536,0xaaa79a}};
+ static int mix(int a,int b,int n,int d){return (((a>>16&255)*(d-n)+(b>>16&255)*n)/d)<<16|(((a>>8&255)*(d-n)+(b>>8&255)*n)/d)<<8|((a&255)*(d-n)+(b&255)*n)/d;}
+ // Sparse engraved wear; confined to a face, not the mortar/joins.
+ static int wear(int x,int y,int seed,boolean floor){
+  int pit=RegionalTerrainArt.noise(x/2,y/2,seed+61);
+  if(pit%23==0)return floor?-3:-7;
+  if(!floor&&pit%23==1)return 3;
+  return 0;
  }
 }
