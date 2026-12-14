@@ -624,6 +624,10 @@ public class InterlevelScene extends PixelScene {
 		if (Dungeon.hero == null) {
 			Mob.clearHeldAllies();
 			Dungeon.init();
+			// Les Abysses 2026-12-14: use the existing debug pre-generation path.
+			if (com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash.preview()) {
+				Dungeon.depth = 6;
+			}
 			GameLog.wipe();
 
 			//When debugging, we may start a game at a later depth to quickly test something

@@ -160,6 +160,11 @@ public class GameScene extends PixelScene {
 
 	private SkinnedBlock water;
 	private DungeonTerrainTilemap tiles;
+	// Les Abysses 2026-12-14: separate layers in the isolated Prison variant.
+	private com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash[] washes;
+	private void refreshPrison() {
+		if (washes != null) for (com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash w : washes) w.invalidateVisibility();
+	}
 	private GridTileMap visualGrid;
 	private WallOcclusionTilemap occlusion;
 	private TerrainFeaturesTilemap terrainFeatures;
@@ -264,6 +269,13 @@ public class GameScene extends PixelScene {
 		
 		tiles = new DungeonTerrainTilemap();
 		terrain.add( tiles );
+		if (com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash.active()) {
+			washes = com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash.layers();
+			for (com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash w : washes) {
+				w.bind(Dungeon.level.map, Dungeon.level.width());
+				terrain.add(w);
+			}
+		}
 
 		customTiles = new Group();
 		terrain.add(customTiles);
@@ -1384,6 +1396,8 @@ public class GameScene extends PixelScene {
 	public static void resetMap() {
 		if (scene != null) {
 			scene.tiles.map(Dungeon.level.map, Dungeon.level.width() );
+			if (scene.washes != null) for (com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash w : scene.washes)
+				w.bind(Dungeon.level.map, Dungeon.level.width());
 			scene.occlusion.map(Dungeon.level.map, Dungeon.level.width() );
 			scene.visualGrid.map(Dungeon.level.map, Dungeon.level.width() );
 			scene.terrainFeatures.map(Dungeon.level.map, Dungeon.level.width() );
@@ -1396,6 +1410,7 @@ public class GameScene extends PixelScene {
 	//updates the whole map
 	public static void updateMap() {
 		if (scene != null) {
+			scene.refreshPrison();
 			scene.tiles.updateMap();
 			scene.occlusion.updateMap();
 			scene.visualGrid.updateMap();
@@ -1411,6 +1426,7 @@ public class GameScene extends PixelScene {
 	
 	public static void updateMap( int cell ) {
 		if (scene != null) {
+			scene.refreshPrison();
 			scene.tiles.updateMapCell( cell );
 			scene.occlusion.updateMapCell( cell );
 			scene.visualGrid.updateMapCell( cell );
@@ -1511,6 +1527,7 @@ public class GameScene extends PixelScene {
 
 	public static void updateFog(){
 		if (scene != null) {
+			scene.refreshPrison();
 			scene.fog.updateFog();
 			scene.wallBlocking.updateMap();
 		}
@@ -1518,6 +1535,7 @@ public class GameScene extends PixelScene {
 
 	public static void updateFog(int x, int y, int w, int h){
 		if (scene != null) {
+			scene.refreshPrison();
 			scene.fog.updateFogArea(x, y, w, h);
 			scene.wallBlocking.updateArea(x, y, w, h);
 		}
@@ -1525,6 +1543,7 @@ public class GameScene extends PixelScene {
 	
 	public static void updateFog( int cell, int radius ){
 		if (scene != null) {
+			scene.refreshPrison();
 			scene.fog.updateFog( cell, radius );
 			scene.wallBlocking.updateArea( cell, radius );
 		}

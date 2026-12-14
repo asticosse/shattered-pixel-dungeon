@@ -1,0 +1,60 @@
+// Les Abysses 2026-12-14. SPDX-License-Identifier: GPL-3.0-or-later
+package com.shatteredpixel.shatteredpixeldungeon.tiles;
+
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.levels.PrisonLevel;
+import com.watabou.noosa.Game;
+import com.watabou.noosa.TextureFilm;
+import com.watabou.noosa.Tilemap;
+
+public final class PrisonWash extends Tilemap {
+    private final int layer;
+    private int[] terrain;
+    private volatile boolean pending;
+
+    public static boolean preview() {
+        return Game.version != null && Game.version.endsWith("-PRISON-INDEV");
+    }
+
+    public static boolean active() {
+        return preview() && Dungeon.level instanceof PrisonLevel;
+    }
+
+    public static PrisonWash[] layers() {
+        return new PrisonWash[]{
+            new PrisonWash("abyss/v4/floor.jpg", 64, PrisonLayout.LIGHT),
+            new PrisonWash("abyss/v4/memory.jpg", 64, PrisonLayout.MEMORY),
+            new PrisonWash("abyss/v4/bars.png", 128, PrisonLayout.GRILLE)
+        };
+    }
+
+    private PrisonWash(String art, int patch, int layer) {
+        super(art, new TextureFilm(art, patch, patch));
+        this.layer = layer;
+        scale.set(DungeonTilemap.SIZE / (float) patch);
+    }
+
+    public void bind(int[] cells, int columns) {
+        terrain = cells;
+        super.map(new int[cells.length], columns);
+        pending = true;
+    }
+
+    public void invalidateVisibility() { pending = true; }
+
+    @Override public void draw() {
+        if (Dungeon.level == null || terrain != Dungeon.level.map) return;
+        if (pending) {
+            pending = false;
+            boolean[] seen = Dungeon.level.visited, lit = Dungeon.level.heroFOV;
+            for (int i = 0; i < size; i++) {
+                int next = PrisonLayout.frame(layer, terrain, mapWidth, i, lit[i], seen[i]);
+                if (data[i] != next) {
+                    data[i] = next;
+                    super.updateMapCell(i);
+                }
+            }
+        }
+        super.draw();
+    }
+}
