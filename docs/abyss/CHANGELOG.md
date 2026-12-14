@@ -1,5 +1,9 @@
 # CHANGELOG · Les Abysses V4
 
+## M7.2 · 14 décembre 2026
+
+[M7.2 · 82d36160](https://github.com/asticosse/shattered-pixel-dungeon/tree/82d36160a48cbf41feb78f38fe5aac2188fccdf1) · Les travées suivent la longueur disponible en modules de trois, deux ou une case. Nouveau fond sous herbes et pièges, ombre au pied des façades, filets latéraux, franges sur l’eau. Huit poses réparties entre le Guerrier et le squelette standard. Portrait du Guerrier en médaillon. Aucun changement de difficulté, de signature ou de distribution.
+
 ## Consignes et canal Encre · 14 décembre 2026
 
 Nouvelles règles permanentes et prompt de reprise. EncreChannel et AbyssUpdater isolent les préversions Encre. Build Android séparé, signature permanente exigée dans le workflow de test, aucune publication automatique. Choix du départ normal ou Prison à la compilation de test. Code 971 réservé, non livré.

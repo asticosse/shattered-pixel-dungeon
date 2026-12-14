@@ -1,8 +1,10 @@
 # ETAT PROJET · Les Abysses V4
 
-## Consignes et canal Encre · 14 décembre 2026
+## M7.2 · 14 décembre 2026
 
-Branche de référence [abyss/m7-prison-v4](https://github.com/asticosse/shattered-pixel-dungeon/tree/abyss/m7-prison-v4). Base précédente 7eff1c08. Seul projet poursuivi : Les Abysses V4. [Dernier APK expérimental M7.1](PRISON_V4.md) issu de a78af3f, non qualifié sur appareil. Aucun nouvel APK. Le futur canal Encre est préparé en source et doit encore être qualifié. Prochain lot : M7.2, géométrie des murs, Chevalier et interface. Aucun retour utilisateur préalable exigé.
+Branche abyss/m7-prison-v4. [M7.2 · 82d36160](https://github.com/asticosse/shattered-pixel-dungeon/tree/82d36160a48cbf41feb78f38fe5aac2188fccdf1) après e374b91b. Dernier APK expérimental [M7.1 · a78af3f](PRISON_V4.md). Sept captures du joueur à l’étage 6 attestent du rendu antérieur. Aucune validation sur téléphone de M7.2. Aucun APK produit. Canal Encre en attente de qualification.
+
+[Scène de contrôle](qa/PrisonProof.png) · composition Java2D des ressources réelles avec eau unie et ombres simulées. Les angles de rive restent carrés. Le portrait et les poses du squelette standard et du Guerrier sont intégrés dans la Prison pilote. Les objets, une partie du décor et le reste du bandeau conservent le style précédent.
 
 [Instructions](../../AGENTS.md) · [Canal de test](CANAL_ENCRE.md) · [Reprise](PROMPT_REPRISE.md)
 

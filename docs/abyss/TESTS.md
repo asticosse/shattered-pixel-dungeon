@@ -1,5 +1,13 @@
 # TESTS · Les Abysses V4
 
+## M7.2 · 14 décembre 2026
+
+[Contrôle Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49356487622) sur 82d36160a48cbf41feb78f38fe5aac2188fccdf1. Compilation core, génération artistique et abyssIntegrationCheck réussis. Aucun APK. PrisonLayoutTest exécuté avec assertions en local et en CI. Les 4 773 696 cas correspondent à 1 128 colonnes cumulées × 23 lignes × 46 terrains × 4 états de visibilité. Contrôle séparé de tous les segments de largeurs 1 à 47, des portes secrètes, du passage entre lignes et des 32 combinaisons de bords.
+
+La [planche](qa/PrisonProof.png) utilise PrisonLayout et les textures du dépôt. Pour reproduire depuis la racine avec le JDK, compiler PrisonProof.java avec les sources du test du workflow puis lancer `java -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonProof core/src/main/assets /tmp/proof.png`. L’image publiée dans le dépôt est indexée sur 256 couleurs. Elle ne mesure ni les performances ni les superpositions dans le moteur.
+
+Prochain test sur Redmi Note 12 · nouvelle partie, étage 6, zoom normal et maximal, orientation des deux acteurs en déplacement et au contact, portrait sous dégâts et en déguisement, dévoilement des pièges, portes et retour dans une salle visitée. Vérifier la lisibilité et les raccords sur les deux zooms.
+
 ## Consignes et canal Encre · 14 décembre 2026
 
 17 assertions Java isolées réussies sur les tags de préversion, les noms de fichier, le format SHA-256, le code croissant et les identifiants. YAML chargé et syntaxe Bash contrôlée. Pas de compilation Android, de publication ou de validation réseau, signature permanente et installation N vers N+1 à qualifier au prochain cycle de test. Les 203 contrôles M7.1 concernent uniquement a78af3f.

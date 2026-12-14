@@ -1,5 +1,11 @@
 # DECISIONS · Les Abysses V4
 
+## M7.2 · 14 décembre 2026
+
+Les sept captures 1000060743 à 1000060749 concernent M7.1. La mort du Guerrier à l’étage 6 ne suffit pas pour rééquilibrer le jeu. Conserver les règles et le calendrier des animations. Utiliser les mêmes données visuelles pour les secrets et leur terrain apparent. Limiter les remplacements aux scènes pilotes. Le squelette Vault conserve son rendu.
+
+Ressources M7.2 · actors.png est une nouvelle illustration générée pour ce projet le 14 décembre 2026. PrisonInk.java en tire le médaillon et compose relief.png avec bars.png de M7.1. Conserver l’historique et vérifier les droits du socle et des ressources avant publication.
+
 ## Consignes et canal Encre · 14 décembre 2026
 
 Le joueur abandonne le développement précédent. Réemploi ou réécriture autorisés dans V4. Nouvelles parties systématiques, sans migration des anciennes sauvegardes. Livraisons regroupées, éléments de reprise actualisés à chaque étape. Poser une question si une correction, un manque d’information ou une décision déterminante le nécessite. Pas de test systématique demandé au joueur. Les APK sont réservés aux versions de test et aux demandes expresses. Préparer la mise à jour depuis le jeu via un paquet de test à signature stable.
