@@ -1,5 +1,8 @@
 # Décisions · 14 décembre 2026
 
+## Décision active M6e
+Conserver la distinction fonctionnelle anneaux extérieurs/panneaux intérieurs des radiaux, les sources classiques, les indices et l'alpha. Les 3 variantes du fork sont générées pour Abysses seulement. Revue transversale M6e ouverte ; pas d'APK intermédiaire. Les textures ne sont pas définitives.
+
 Retour utilisateur du 14/12/2026 sur alpha.33 (970, 6a2dde1) : 8/8 validés — mise à jour sans désinstallation, démarrage/nouvelle partie, lisibilité des sept héros et ennemis, qualité murs/sols/portes/objets, lisibilité interfaces/talents, fonctionnement arènes/événements, fluidité générale, bannière de défaite. Aucun défaut rapporté. Modèle appareil, mesures mémoire et cas rares détaillés non renseignés. Validation fonctionnelle déclarative, pas validation artistique définitive.
 
 Demande utilisateur : produire maintenant un APK de test, avant la finition M6, sans déclarer les textures définitives.
