@@ -55,25 +55,12 @@ public final class RareEvents {
   }});
  }
  private static void rift(Hero h,RegularLevel l,EncounterRules.Event e){
-  int[] pair=ChestEvents.encounter(l,h);
-  if(pair==null){h.abyssRare.resolve(e);GLog.i("La fissure se referme : aucun passage sûr.");return;}
-  boolean guardian=(h.abyssRare.ordinal()&1L)==0;
-  choice(h,l,e,"Fissure dimensionnelle",guardian?"Une fissure mène à une chambre isolée du niveau, où attend un gardien. Vous pourrez ressortir normalement.":"Une fissure mène à une chambre inoccupée du niveau, contenant un trésor. Vous pourrez ressortir normalement.",i->{
-   if(!ChestEvents.vacant(l,pair[0])||!ChestEvents.vacant(l,pair[1])||!ChestEvents.connected(l,h.pos,pair[0]))return;
-   com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation.appear(h,pair[0]);
-   if(h.pos!=pair[0])return;
-   if(guardian){
-    Item reward=Generator.randomWeapon(true);
-    if(reward==null||Challenges.isItemBlocked(reward))reward=new Gold(200+Dungeon.depth*20);
-    ChestElite elite=new ChestElite();elite.configure(Dungeon.depth,reward);elite.pos=pair[1];
-    GameScene.add(elite,1f);elite.beckon(h.pos);
-   }else{
-    l.drop(new Gold(200+Dungeon.depth*20),pair[1]).sprite.drop();
-    Item ring=Generator.random(Generator.Category.RING);
-    if(ring!=null&&!Challenges.isItemBlocked(ring))l.drop(ring,pair[1]).sprite.drop();
-   }
-   Dungeon.observe();GameScene.updateFog();
-  },i->ChestEvents.vacant(l,pair[0])&&ChestEvents.vacant(l,pair[1]),"Traverser","Renoncer");
+  if(!com.shatteredpixel.shatteredpixeldungeon.levels.RiftLevel.canEnter(h)){
+   h.abyssRare.resolve(e);GLog.i("La fissure se referme : cette chambre est déjà explorée ou le passage est indisponible.");return;
+  }
+  choice(h,l,e,"Fissure dimensionnelle","Un passage vers une chambre indépendante du donjon. Elle abrite soit un trésor, soit un gardien. L'escalier de retour mène à votre position actuelle. Vous pouvez renoncer ou fuir ; une seule visite par étage.",i->{
+   com.shatteredpixel.shatteredpixeldungeon.levels.RiftLevel.enter(h);
+  },i->com.shatteredpixel.shatteredpixeldungeon.levels.RiftLevel.canEnter(h),"Traverser","Renoncer");
  }
  private static int doubleCell(Hero h,RegularLevel l){
   for(int d=2;d<=4;d++)for(int c=0;c<l.length();c++){

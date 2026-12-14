@@ -67,6 +67,8 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.MiningLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.PrisonBossLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.PrisonLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.RiftLevel;
+import com.shatteredpixel.shatteredpixeldungeon.abyss.events.RiftRules;
 import com.shatteredpixel.shatteredpixeldungeon.levels.SewerBossLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.SewerLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
@@ -390,6 +392,8 @@ public class Dungeon {
 				default:
 					level = new DeadEndLevel();
 			}
+		} else if(branch==RiftRules.BRANCH && RiftRules.canEnter(depth,0,false)){
+			level=new RiftLevel();
 		} else {
 			level = new DeadEndLevel();
 		}
@@ -474,7 +478,7 @@ public class Dungeon {
 
 	public static boolean interfloorTeleportAllowed(){
 		if (Dungeon.level.locked
-				|| Dungeon.level instanceof MiningLevel || Dungeon.level instanceof VaultLevel
+				|| Dungeon.level instanceof MiningLevel || Dungeon.level instanceof VaultLevel || Dungeon.level instanceof RiftLevel
 				|| (Dungeon.hero != null && Dungeon.hero.belongings.getItem(Amulet.class) != null)){
 			return false;
 		}

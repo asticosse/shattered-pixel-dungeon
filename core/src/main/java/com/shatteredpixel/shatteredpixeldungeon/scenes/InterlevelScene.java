@@ -726,6 +726,8 @@ public class InterlevelScene extends PixelScene {
 		Level level;
 		Dungeon.depth = returnDepth;
 		Dungeon.branch = returnBranch;
+		// A later native return must not inherit the temporary rift branch.
+		returnBranch=0;
 		if (Dungeon.levelHasBeenGenerated(Dungeon.depth, Dungeon.branch)) {
 			level = Dungeon.loadLevel( GamesInProgress.curSlot );
 		} else {

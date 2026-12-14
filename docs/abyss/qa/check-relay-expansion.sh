@@ -8,13 +8,14 @@ javac --release 11 -d "$out" "$src/FallRecovery.java" "$src/WaveRoster.java" "$s
 java -cp "$out" RelayExpansionTest
 java -cp "$out" ArenaEscalationTest
 java -cp "$out" ArenaLayoutTest
-javac --release 11 -d "$out" "$src/../encounters/EncounterRules.java" "$src/../encounters/RareEventState.java" "$root/docs/abyss/qa/EncounterRulesTest.java" "$root/docs/abyss/qa/RareEventStateTest.java" "$root/docs/abyss/qa/RareEventTestAccessTest.java" "$src/../encounters/CryptTrapRules.java" "$root/docs/abyss/qa/CryptTrapRulesTest.java" "$src/../encounters/RunePlacement.java" "$root/docs/abyss/qa/RunePlacementTest.java" "$src/../events/MerchantStock.java" "$root/docs/abyss/qa/MerchantStockTest.java"
+javac --release 11 -d "$out" "$src/../encounters/EncounterRules.java" "$src/../encounters/RareEventState.java" "$root/docs/abyss/qa/EncounterRulesTest.java" "$root/docs/abyss/qa/RareEventStateTest.java" "$root/docs/abyss/qa/RareEventTestAccessTest.java" "$src/../encounters/CryptTrapRules.java" "$root/docs/abyss/qa/CryptTrapRulesTest.java" "$src/../encounters/RunePlacement.java" "$root/docs/abyss/qa/RunePlacementTest.java" "$src/../events/MerchantStock.java" "$root/docs/abyss/qa/MerchantStockTest.java" "$src/../events/RiftRules.java" "$root/docs/abyss/qa/RiftRulesTest.java"
 java -cp "$out" EncounterRulesTest
 java -cp "$out" RareEventStateTest
 java -cp "$out" RareEventTestAccessTest
 java -cp "$out" CryptTrapRulesTest
 java -cp "$out" RunePlacementTest
 java -cp "$out" MerchantStockTest
+java -cp "$out" RiftRulesTest
 java -cp "$out" TrapRulesTest
 java -cp "$out" ArtificerRulesTest
 java -cp "$out" ArenaBlessingsTest
