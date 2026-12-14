@@ -3564,7 +3564,7 @@ final class PhysicalRuneArt {
   g.setColor(new Color(0xa6a59a));g.drawLine(13,13,17,7);g.drawLine(17,7,30,7);g.setColor(new Color(0x34373e));g.drawLine(13,37,35,37);
   // Bevel chips sit outside the central glyph; preserve all six glyph paths and active colors.
   g.setColor(new Color(0x26343b));g.setStroke(new BasicStroke(.8f));g.drawLine(13,25,15,28);g.drawLine(34,17,36,20);g.setColor(new Color(0xa98c60));g.drawLine(17,8,22,8);g.drawLine(29,8,31,8);
-  int[] colors={0xd8ae83,0xa9c8dc,0xc0c5ae,0xda8992,0xb6a3cf,0xe0c786};
+  int[] colors={0xd8ae83,0xa9c8dc,0xb7d58d,0xda8992,0xb6a3cf,0xe0c786};
   for(int[] line:GLYPHS[kind]){Path2D p=new Path2D.Double();p.moveTo(line[0],line[1]);for(int i=2;i<line.length;i+=2)p.lineTo(line[i],line[i+1]);g.setColor(new Color(0x222832));g.setStroke(new BasicStroke(3.2f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(p);g.setColor(new Color(active?colors[kind]:0x9a9d97));g.setStroke(new BasicStroke(active?1.8f:1.2f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(p);}
   g.setColor(new Color(active?colors[kind]:0x52565b));g.fillOval(22,34,4,3);
  }
