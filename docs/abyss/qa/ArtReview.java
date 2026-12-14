@@ -118,6 +118,7 @@ public final class ArtReview{
         }
         InterfaceCoverageReview.write(source,gen,out.resolve("interface-coverage"));
         Files.copy(gen.getParent().resolve("abyss-art-inventory.tsv"),out.resolve("inventory.tsv"),StandardCopyOption.REPLACE_EXISTING);
+        if(args.length==5)ActorCoverageReview.write(source,gen.getParent(),Paths.get(args[3]),Paths.get(args[4]),out.resolve("actor-review"));
     }
 }
 
@@ -196,5 +197,75 @@ final class InterfaceCoverageReview {
   sheet(out,"abyss_result_fr",null,fr,frLogical.getWidth(),frLogical.getHeight());
   rows.add("abyss_result_fr\t-\t0\t0\t512\t256\tBannerSprites_FR\tauthored_localized_result_banner\t-1\t"+nontransparent(fr,0,0,fr.getWidth(),fr.getHeight()));
   Files.write(out.resolve("cells.tsv"),rows);
+ }
+}
+
+/** Actual alpha.33 generated assets versus current, at identical display scale.
+ * The reviewed baseline is rebuilt from its exact source commit, not upstream PNGs. */
+final class ActorCoverageReview {
+ static final String[] MAIN={"rat","gnoll","crab","snake","slime","swarm","goo","skeleton","thief","dm100","guard","necromancer","tengu","bat","brute","shaman","spinner","dm200","dm300","ghoul","monk","warlock","golem","elemental","king","succubus","eye","scorpio","ripper","spawner","yog","yog_fists"};
+ static final String[] SECONDARY={"piranha","undead","pet","statue","ghost","imp","shopkeeper","wandmaker","blacksmith","rot_heart","rot_lasher","ratking","sheep","bee","fungal_core","wraith","lotus","gnoll_guard","gnoll_sapper","gnoll_geomancer","larva","wards","spirit_hawk","ninja_log","crystal_wisp","crystal_guardian","fungal_spinner","vault_mirror","sentry","fungal_sentry","crystal_spire","guardian","pylon","vault_boss_elemental","vault_tokens_door","amulet","avatars","mimic","abyss_actors","abyss_chest_champion","abyss_towers","abyss_encounter_shrines","abyss_encounter_runes","abyss_spectral_merchant","abyss_treasure_markers"};
+ static BufferedImage resolve(Path src,Path generated,String path)throws Exception{
+  Path hd=generated.resolve("abyss_hd").resolve(path+".png"),logical=generated.resolve(path),base=src.resolve(path);
+  Path f=Files.isRegularFile(hd)?hd:Files.isRegularFile(logical)?logical:base;
+  BufferedImage b=ImageIO.read(f.toFile());if(b==null)throw new IllegalStateException("missing "+f);return b;
+ }
+ static int[] size(Path source,Path generated,String path)throws Exception{
+  Path p=source.resolve(path);if(!Files.isRegularFile(p))p=generated.resolve(path);
+  BufferedImage b=ArtReview.read(p);return new int[]{b.getWidth(),b.getHeight()};
+ }
+ static void pair(Path out,String name,BufferedImage before,BufferedImage after,int w,int h)throws Exception{
+  if(before.getWidth()*h!=before.getHeight()*w||after.getWidth()*h!=after.getHeight()*w)throw new IllegalStateException("aspect "+name);
+  int z=2,pad=12;BufferedImage sheet=new BufferedImage(w*z*2+pad,h*z+24,BufferedImage.TYPE_INT_RGB);
+  Graphics2D g=sheet.createGraphics();g.setColor(new Color(26,29,35));g.fillRect(0,0,sheet.getWidth(),sheet.getHeight());g.setColor(Color.WHITE);
+  g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+  g.drawString("Alpha.33",4,17);g.drawString("M6",w*z+pad+4,17);
+  g.drawImage(before,0,24,w*z,h*z,null);g.drawImage(after,w*z+pad,24,w*z,h*z,null);g.dispose();
+  ImageIO.write(sheet,"png",out.resolve(name+".png").toFile());
+ }
+ static void write(Path src,Path gen,Path oldSrc,Path oldGen,Path out)throws Exception{
+  Files.createDirectories(out);Path main=out.resolve("main"),secondary=out.resolve("secondary");Files.createDirectories(main);Files.createDirectories(secondary);
+  java.util.List<String> rows=new java.util.ArrayList<>();rows.add("atlas\tslot\tlogical_x\tlogical_y\tw\th\talpha33_nontransparent\tm6_nontransparent\tchanged_pixels\tchanged_alpha");
+  BufferedImage overview=new BufferedImage(8*210,4*154,BufferedImage.TYPE_INT_RGB);Graphics2D g=overview.createGraphics();
+  g.setColor(new Color(26,29,35));g.fillRect(0,0,overview.getWidth(),overview.getHeight());g.setColor(Color.WHITE);g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+  int frames=0;
+  for(int i=0;i<MAIN.length;i++){
+   String name=MAIN[i],p="sprites/"+name+".png";int[] spec=CreatureArt.spec(p);int w=spec[0],h=spec[1],cols=spec[2]/w;
+   BufferedImage before=resolve(oldSrc,oldGen,p),after=resolve(src,gen,p);
+   pair(main,name,before,after,spec[2],spec[3]);
+   if(before.getWidth()!=after.getWidth()||before.getHeight()!=after.getHeight())throw new IllegalStateException("baseline geometry "+name);
+   int scale=after.getWidth()/spec[2];
+   for(int k=4;k<spec.length;k+=2)for(int f=0;f<spec[k+1];f++){
+    int slot=spec[k]+f,x=slot%cols*w,y=slot/cols*h;
+    int a=0,b=0,d=0,alpha=0;
+    for(int yy=y*scale;yy<(y+h)*scale;yy++)for(int xx=x*scale;xx<(x+w)*scale;xx++){
+     int l=before.getRGB(xx,yy),m=after.getRGB(xx,yy);if(l>>>24>0)a++;if(m>>>24>0)b++;if(l!=m)d++;if(l>>>24!=m>>>24)alpha++;
+    }
+    if(b==0)throw new IllegalStateException("empty frame "+name+":"+slot);
+    rows.add(name+"\t"+slot+"\t"+x+"\t"+y+"\t"+w+"\t"+h+"\t"+a+"\t"+b+"\t"+d+"\t"+alpha);frames++;
+   }
+   int x=i%8*210,y=i/8*154;g.drawString(name,x+7,y+16);int dw=w*4,dh=h*4;
+   g.drawImage(before,x+4,y+24,x+4+dw,y+24+dh,0,0,w*scale,h*scale,null);
+   g.drawImage(after,x+100,y+24,x+100+dw,y+24+dh,0,0,w*scale,h*scale,null);
+   g.drawString("33",x+5,y+135);g.drawString("M6",x+100,y+135);
+  }
+  g.dispose();ImageIO.write(overview,"png",out.resolve("main-overview.png").toFile());
+  if(frames!=657)throw new IllegalStateException("Creature frames "+frames);
+  Files.write(out.resolve("frames.tsv"),rows);
+  for(String name:SECONDARY){
+   String path="sprites/"+name+".png";int[] size=size(src,gen,path);
+   pair(secondary,name,resolve(oldSrc,oldGen,path),resolve(src,gen,path),size[0],size[1]);
+  }
+  // Inventory is a large atlas; the complete sheet preserves every logical slot.
+  pair(out,"inventory",resolve(oldSrc,oldGen,"sprites/items.png"),resolve(src,gen,"sprites/items.png"),256,512);
+  // An explicit native item inventory: include the eight fork items and retain reserved slot 47.
+  java.util.List<String> items=new java.util.ArrayList<>();items.add("slot\tw\th\talpha33_nontransparent\tm6_nontransparent\tchanged_pixels");
+  BufferedImage a=resolve(oldSrc,oldGen,"sprites/items.png"),b=resolve(src,gen,"sprites/items.png");
+  java.util.Set<Integer> slots=new java.util.TreeSet<>(RelicInventoryArt.slots());for(int i=503;i<=510;i++)slots.add(i);slots.add(47);
+  for(int i:slots){int[] d=RelicInventoryArt.slots().contains(i)?RelicInventoryArt.rect(i):new int[]{16,16};int x=i%16*64,y=i/16*64,n=0,m=0,c=0;
+   for(int v=0;v<64;v++)for(int u=0;u<64;u++){int p=a.getRGB(x+u,y+v),q=b.getRGB(x+u,y+v);if(p>>>24>0)n++;if(q>>>24>0)m++;if(p!=q)c++;}
+   items.add(i+"\t"+d[0]+"\t"+d[1]+"\t"+n+"\t"+m+"\t"+c);
+  }Files.write(out.resolve("items.tsv"),items);
+  System.out.println("ActorCoverageReview: "+frames+" frames, "+MAIN.length+" main atlases, "+SECONDARY.length+" secondary atlases, "+slots.size()+" inventory slots including reserved 47");
  }
 }

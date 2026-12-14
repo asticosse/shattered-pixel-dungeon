@@ -1,0 +1,7 @@
+# M6c3 — Acteurs secondaires, pièges, objets et revue comparative
+
+Les trois atlas natifs du fork (acteurs et pylône des arènes, champion de coffre, pièges et indicateur de portée) reçoivent une finition alternative à la même résolution 48 px par cellule. Les sources historiques restent inchangées pour Classique ; le chargeur Abysses existant détecte la variante sous abyss_hd. Le mécanisme préserve alpha, contours, cellules réservées, indicateur de portée et couleurs saturées. Les icônes identifiées de l'inventaire utilisent la même variante des pièges. Pas de modification des règles ou états.
+
+Finitions ciblées des invocations, sentinelles, miroir, gardien, objets, palettes d'étuis et ferrures des pièges natifs ; symboles, couleurs fonctionnelles et dimensions inchangés. Le test ForkActorFinishTest vérifie les trois atlas réels, la déterminisme, l'alpha, les zones réservées et l'installation de la variante ; les contrôles historiques restent actifs.
+
+Revue : la CI reconstruit séparément le générateur et les assets du SHA exact alpha.33 6a2dde1, puis exporte comparatifs à échelle identique des 32 atlas principaux (657 cellules actives), 45 atlas secondaires, 368 cellules d'inventaire (359 natifs, 8 spécifiques et case réservée 47). Les TSV donnent les différences pixel/alpha ; aucune comparaison à l'original upstream n'est assimilée à alpha.33. Les planches ne sont pas des captures en situation réelle. Qualification à vérifier, pas d'APK.

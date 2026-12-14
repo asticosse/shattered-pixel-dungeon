@@ -90,6 +90,14 @@ public final class AbyssArt {
         for(Path p:paths){
             String rel=source.relativize(p).toString().replace('\\','/');
             if(!eligible(rel)){
+                // Native 48px fork artwork already has HD geometry. Keep the source for Classic,
+                // and install a same-size alternate in the existing Abyss texture loader.
+                if(ForkActorFinish.supports(rel)){
+                    BufferedImage original=ImageIO.read(p.toFile());
+                    Path target=dest.resolve("abyss_hd").resolve(rel+".png");Files.createDirectories(target.getParent());
+                    if(!ImageIO.write(ForkActorFinish.render(rel,original),"png",target.toFile()))throw new IOException("Fork art encoding failed");
+                    manifest.add(rel+"\tauthored_fork_material_finish");count++;continue;
+                }
                 if(rel.endsWith(".png")||rel.endsWith(".jpg"))manifest.add(rel+"\t"+(rel.startsWith("abyss_source/")?"art_source":rel.contains("abyss_")?"existing_abyss_art":"excluded"));
                 continue;
             }
@@ -272,8 +280,8 @@ final class TrapInventoryArt {
         "................"
     };
     private static final int[][] PALETTES={
-        {0xff211c25,0xffdb9c65,0xff8a563e,0xff4b3031,0xffffdd9f},
-        {0xff18202c,0xffb5c5ce,0xff6a7b88,0xff334450,0xffe6f4f3},
+        {0xff211c25,0xffc7a575,0xff8a563e,0xff493d32,0xffffdd9f},
+        {0xff18202c,0xffb5c5ce,0xff52636c,0xff334450,0xffe6f4f3},
         {0xff27232e,0xffd9d4b8,0xff93907c,0xff55514e,0xfffff2cc}
     };
     static void install(BufferedImage source,BufferedImage out,BufferedImage towers){
@@ -281,6 +289,8 @@ final class TrapInventoryArt {
             throw new IllegalArgumentException("Expected 2x item atlas");
         if(towers==null||towers.getWidth()%48!=0||towers.getHeight()%48!=0||(towers.getWidth()/48)*(towers.getHeight()/48)<6)
             throw new IllegalArgumentException("Invalid trap atlas");
+        // Identified inventory devices use the exact same finished art as their world sprites.
+        if(towers.getWidth()==336&&towers.getHeight()==48)towers=ForkActorFinish.render("sprites/abyss_towers.png",towers);
         for(int k=0;k<8;k++){
             int slot=503+k,x=(slot%16)*16,y=(slot/16)*16;
             for(int j=0;j<16;j++)for(int i=0;i<16;i++)
@@ -1912,6 +1922,7 @@ final class RelicInventoryArt {
         a.poly(shade,8,10,14,5,51,6,55,12,50,17,12,17);
         a.poly(shade,9,46,50,48,56,54,49,59,12,56);
         a.line(0xe2cba0,1,15,20,12,45);a.line(shade,1,45,20,40,43);
+        a.line(shade,1,19,19,23,20,21,23);a.line(shade,1,41,43,38,45,42,46);
         rune(a,v,exotic?0xbca3d8:0x61463d,23,23,18,19);
         if(exotic){a.dot(0xaa8ec7,45,22,3);a.dot(0xaa8ec7,18,42,3);}
     }
@@ -1929,6 +1940,7 @@ final class RelicInventoryArt {
         a.patch(0xc8d7ce,18,30,23,24,25,19,28,20,26,30,19,37);
         a.line(0xd9e1d8,2,16,40,18,47,23,50);
         a.poly(BRASS,20,6,44,6,45,15,20,15);
+        a.line(EDGE,1,22,7,42,7);
         a.line(0x5c4d45,1,23,9,41,9);
         if(exotic){a.line(BRASS,3,14,47,24,51,41,51,51,46);a.poly(BRASS,27,29,37,29,40,37,32,43,24,37);a.dot(c,29,33,6);}
     }
@@ -2382,7 +2394,7 @@ final class SpecialRoomArt {
  * color indices are the actual engine indices, not a random cosmetic palette.
  * Minerals use continuous faceting in the existing multilayer silhouette. */
 final class FieldRelicArt {
-    private static final int INK=0x23252c,IRON=0x565e63,EDGE=0x9ca39e;
+    private static final int INK=0x171d24,IRON=0x52636c,EDGE=0x9ca39e;
     private static final int[] TRAPS={0xb74b45,0xc97945,0xc1aa4f,0x67965b,0x559d9f,0x8c6da9,0xc9cebf,0x848d90,0x34383d};
     static boolean authored(int tile){return tile>=0&&tile<112&&tile%16<9||tile>=112&&tile<=124;}
     static boolean mineralFeature(int tile){return tile>=210&&tile<=218;}
@@ -2445,6 +2457,7 @@ final class FieldRelicArt {
             // Discrete iron brackets, not a filled tile that could obscure the floor.
             for(int[] q:new int[][]{{7,7,17,7,7,17},{47,7,57,7,57,17},{7,47,7,57,17,57},{47,57,57,57,57,47}}){
                 mark(a,IRON,3,q);a.dot(hue==8?IRON:EDGE,q[0]-1,q[1]-1,3);
+                if(hue!=8)a.dot(0xa98c60,q[0],q[1],1);
             }
             switch(shape){
                 case 0:
@@ -2592,11 +2605,12 @@ final class SceneRelicArt {
     }
     private static void mirror(Brush a,int f){
         a.poly(0x211c23,2,58,2,18,12,6,22,1,42,1,52,6,62,18,62,58,57,62,7,62);
-        a.poly(0x84694a,5,57,5,19,15,8,25,4,39,4,49,8,59,19,59,57,54,60,10,60);
+        a.poly(0x967b58,5,57,5,19,15,8,25,4,39,4,49,8,59,19,59,57,54,60,10,60);
         a.poly(0x302d38,10,55,10,21,19,12,27,8,37,8,45,12,54,21,54,55);
         a.poly(0x151b27,13,53,13,23,22,14,32,10,42,14,51,23,51,53);
         a.poly(0x253447,15,48,15,24,24,16,32,13,40,16,47,24,28,47);
         a.line(0xb6a17b,1.8f,7,55,7,20,16,10,25,6,39,6,48,10);
+        a.line(0xa98c60,1,7,27,9,29,7,31);a.line(0xa98c60,1,55,27,53,29,55,31);
         a.line(0x544331,2,57,22,57,55,52,58,12,58);
         for(int y:new int[]{21,43}){a.oval(0x4c3b32,4,y,5,6);a.oval(0xbb9a60,5,y+1,2,3);a.oval(0x4c3b32,55,y,5,6);}
         a.poly(0xb39a69,28,7,32,2,36,7,32,12);
@@ -2927,7 +2941,7 @@ final class SummonArt {
         if(f>=4){int k=f-4;a.alpha(.78f-k*.14f);for(int i=0;i<5-k;i++){int x=13+i*9+k*2,y=18+(i*7+k*4)%30;a.poly(0x59616d,x-4,y,x+2,y-8,x+6,y+4,x,y+11);a.line(0x9ca5ae,1,x+1,y-5,x+2,y+2);}return;}
         int bob=f==1?-3:0;a.g.translate(0,bob);a.alpha(.88f);
         a.poly(0x252731,7,48,13,28,21,13,31,7,43,13,49,26,52,43,58,50,45,48,39,57,30,51,17,56);
-        a.poly(0x414753,12,46,19,25,24,16,31,10,40,16,45,26,44,41,50,48,39,47,34,52,27,45,19,50);
+        a.poly(0x414f5b,12,46,19,25,24,16,31,10,40,16,45,26,44,41,50,48,39,47,34,52,27,45,19,50);
         a.poly(0x191b25,24,20,31,14,39,20,41,29,34,37,26,31);
         a.line(0x777e89,2,20,27,24,17,31,12,38,16);a.line(0xa6b2b6,2,28,25,31,26);a.line(0xa6b2b6,2,35,26,38,24);
         a.line(0x555c69,2,24,35,21,46,28,42);a.line(0x555c69,2,39,34,42,45,36,49);
@@ -2938,7 +2952,7 @@ final class SummonArt {
         a.poly(0x52735a,6,46,15,37,30,43,21,53,10,51);a.poly(0x627d5e,35,45,48,36,58,44,51,53,39,55);
         a.line(0x94a57c,1.5f,12,44,28,48,21,52);a.line(0x94a57c,1.5f,51,43,40,48,44,53);
         a.poly(0x8c7040,10,34,7,22,22,29,25,17,32,10,39,17,42,29,57,22,54,35,46,44,32,50,18,44);
-        a.poly(0xb69b58,14,32,10,24,24,32,28,44,19,40);a.poly(0xc9ae66,50,32,54,24,40,32,36,44,45,40);
+        a.poly(0xa98c60,14,32,10,24,24,32,28,44,19,40);a.poly(0xc9ae66,50,32,54,24,40,32,36,44,45,40);
         a.poly(0xd5be80,23,29,26,17,32,11,38,17,41,29,32,40);a.poly(0x9f804c,23,30,32,40,41,30,39,43,32,48,25,43);
         a.poly(0xf0d99c,27,27,32,15,35,27,32,34);a.oval(0xc59b48,29,34,6,6);a.line(0xf0d99c,1.5f,15,29,21,34,24,40);a.line(0xe4c57c,1.5f,49,29,43,34,40,40);
     }
@@ -3027,9 +3041,9 @@ final class InvocationArt {
   void alpha(float a){g.setComposite(java.awt.AlphaComposite.getInstance(java.awt.AlphaComposite.SRC_OVER,a));}
   public void close(){g.dispose();}
  }
- private static final int INK=0x282534;
+ private static final int INK=0x171d24;
  private static void ward(Brush a,int f){
-  int mid=0x8465a4,light=0xd4b9e8,dark=0x4c3b66,metal=0xa99eaa;
+  int mid=0x8465a4,light=0xd4b9e8,dark=0x4c3b66,metal=0x8fa1a8;
   if(f<3){int r=13+f*6; a.poly(INK,32,3,32+r,29,32,58,32-r,29);a.poly(mid,32,7,30+r,29,32,53,34-r,29);a.poly(light,32,7,32,29,34-r,29);a.poly(dark,32,29,30+r,29,32,53);a.line(metal,2,32,4,32+r,29,32,56,32-r,29,32,4);if(f>0){a.line(light,2,32-r,29,32,37,32+r,29);a.oval(light,28,25,8,8);}if(f==2){a.poly(metal,5,30,13,22,18,30,13,38);a.poly(metal,46,30,51,22,59,30,51,38);}}
   else{int k=f-3;a.poly(INK,14,55,18,16,32,3,46,16,50,55,32,61);a.poly(metal,19,53,23,17,32,7,41,17,45,53,32,57);a.poly(dark,24,49,26,19,32,12,38,19,40,49,32,53);a.poly(mid,32,15,39,29,32,46,25,29);a.poly(light,32,15,32,30,25,29);a.line(light,1.8f,32,22,36,29,32,36,28,29,32,22);for(int i=0;i<=k;i++)a.line(0xc5ac78,2,22,42+i*4,42,42+i*4);}
  }
@@ -3043,7 +3057,7 @@ final class InvocationArt {
   a.poly(dark,26,30,32,21,38,30,37,41,32,tail-3,27,41);a.poly(light,27,27,32,21,37,27,35,35,29,35);a.poly(0xb7a36c,29,34,35,34,32,40);a.oval(INK,29,27,2,3);a.oval(INK,34,27,2,3);
  }
  private static void log(Brush a,int f){
-  int wood=0x806344,light=0xb39a70,dark=0x493a31,red=0x8e4846;
+  int wood=0x967b58,light=0xb39a70,dark=0x493d32,red=0x8e4846;
   if(f>=2){int k=f-2;for(int i=0;i<4-k;i++){int x=10+i*13,y=36+(i*9+k*5)%14;a.poly(INK,x-5,y,x+3,y-9,x+9,y-2,x+4,y+9);a.poly(wood,x-3,y,x+3,y-6,x+6,y-2,x+2,y+5);a.line(light,1.5f,x+2,y-4,x,y+3);}return;}
   int tilt=f==1?4:0;a.poly(INK,12,53,15,12,25,5,45,9,53,18,50,54,39,61,22,59);a.poly(wood,17,50,20,16,28,10,43,13,48,20,45,51,38,56,23,55);
   a.poly(dark,35,18,47,19,44,52,35,55);a.oval(light,20,7,27,15);a.oval(wood,25,11,17,8);a.oval(dark,30,13,8,4);
@@ -4572,7 +4586,7 @@ final class RemainingActorArt {
  static final String[] NAMES={"amulet","avatars","guardian","pylon","vault_boss_elemental","vault_tokens_door"};
  static final int[][] SPEC={{32,32,32,32,1},{256,32,24,32,7},{256,16,12,15,16},{32,32,10,20,3},{512,128,31,30,42},{16,16,16,16,1}};
  static final String[] HERO={"warrior","mage","rogue","huntress","duelist","cleric","artificer"};
- static final int INK=0x20232b,STONE=0x59636a,EDGE=0xa7b0aa,BRONZE=0x9c835c;
+ static final int INK=0x171d24,STONE=0x607583,EDGE=0xa7b0aa,BRONZE=0xa98c60;
  static int index(String p){for(int i=0;i<NAMES.length;i++)if(p.equals("sprites/"+NAMES[i]+".png"))return i;return -1;}
  static boolean supports(String p){return index(p)>=0;}
  static boolean used(int k,int id){return k==4?id/16<3&&id%16<14:id<SPEC[k][4];}
@@ -4594,6 +4608,7 @@ final class RemainingActorArt {
    stone(g,10+stride,44+bob,12,14,-8);stone(g,27-stride,44+bob,12,14,-4);
    stone(g,11,24+bob,27,24,0);poly(g,0x87908a,13,26+bob,24,21+bob,36,26+bob,32,32+bob,16,32+bob);
    line(g,0x343b3c,1,25,30+bob,21,36+bob,26,43+bob);box(g,0x8db5a5,21,34+bob,5,3);
+   line(g,0x40525e,1,14,39+bob,17,37+bob,20,40+bob);
    int ay=attack==1?13:attack==2?22:attack==3?36:29+bob;
    stone(g,3,29+bob-stride/2,11,18,-6);stone(g,35,ay,11,18,attack>0?10:2);
    stone(g,15,8+bob,20,19,7);box(g,INK,18,17+bob,14,5);box(g,0xa0bca9,20,18+bob,4,2);box(g,0xa0bca9,27,18+bob,4,2);
@@ -5019,5 +5034,46 @@ final class CreatureMaterialFinish {
    q[i]=adjust(c,d);
   }
   return q;
+ }
+}
+
+/** Same-size, bounded material finish on the three fork-native atlases.
+ * Keep the original poses, alpha and high-chroma state indicators, including the range overlay.
+ * Each 48px cell is independent: no modification of shared edges or transparent pixels. */
+final class ForkActorFinish {
+ static final String ACTORS="sprites/abyss_actors.png",TOWERS="sprites/abyss_towers.png",CHAMPION="sprites/abyss_chest_champion.png";
+ static boolean supports(String p){return p.equals(ACTORS)||p.equals(TOWERS)||p.equals(CHAMPION);}
+ static boolean used(String p,int row,int col){return p.equals(ACTORS)?row<7||row==7&&col<3:p.equals(TOWERS)?col<6:col<8;}
+ static boolean protect(int c){int l=RegionalTerrainArt.luminance(c);return c>>>24!=255||l<38||l>178||CreatureMaterialFinish.chroma(c)>62;}
+ static BufferedImage render(String path,BufferedImage source){
+  if(!supports(path)||source==null)throw new IllegalArgumentException(path);
+  int w=path.equals(TOWERS)?336:384,h=path.equals(ACTORS)?384:48;
+  if(source.getWidth()!=w||source.getHeight()!=h)throw new IllegalArgumentException("fork dimensions "+path);
+  int[] p=source.getRGB(0,0,w,h,null,0,w),q=p.clone();
+  for(int y=1;y<h-1;y++)for(int x=1;x<w-1;x++){
+   int u=x%48,v=y%48,i=y*w+x,c=p[i],row=y/48,col=x/48;
+   if(!used(path,row,col)||u==0||u==47||v==0||v==47||protect(c))continue;
+   // Flat interior only, so the state-specific eyes, crystal facets and pose contours survive.
+   int l=RegionalTerrainArt.luminance(c);
+   if(p[i-1]>>>24!=255||p[i+1]>>>24!=255||p[i-w]>>>24!=255||p[i+w]>>>24!=255)continue;
+   if(Math.abs(l-RegionalTerrainArt.luminance(p[i-1]))>10||Math.abs(l-RegionalTerrainArt.luminance(p[i+1]))>10||Math.abs(l-RegionalTerrainArt.luminance(p[i-w]))>10||Math.abs(l-RegionalTerrainArt.luminance(p[i+w]))>10)continue;
+   int d=0;
+   if(path.equals(TOWERS)){
+    // Brass/steel strips and facets, never alter the range ring (slot six).
+    if(v>=34&&v<=43){if(u%7==2)d=8;else if(u%7==3)d=-7;}
+    else if(col/2==0){if((u+2*v)%11==1)d=7;}
+    else if(col/2==1){if((u-v+48)%13==0)d=6;}
+    else if(v%6==1)d=7;
+   }else if(path.equals(ACTORS)&&row==7){
+    if(v>=33&&u%7==2)d=9;else if(v>=33&&u%7==3)d=-6;
+   }else{
+    // Short, upper-left armour bevels and split cloth seams. Death frames retain their orientation.
+    if(v%9==2&&u%8>=2&&u%8<=5)d=9;
+    else if(v%9==6&&u%8>=3&&u%8<=5)d=-8;
+    else if((u+2*v)%17==2)d=-5;
+   }
+   if(d!=0)q[i]=c&0xff000000|AbyssSceneFinish.tone(c,d);
+  }
+  BufferedImage out=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);out.setRGB(0,0,w,h,q,0,w);return out;
  }
 }

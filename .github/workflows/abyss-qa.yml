@@ -34,9 +34,21 @@ jobs:
           set -euo pipefail
           sdkmanager --install 'platforms;android-36'
           bash gradlew :core:compileJava :core:generateAbyssArt :core:abyssIntegrationCheck -PabyssAndroidSdk=36 --console=plain
+      - uses: actions/checkout@v4
+        with:
+          ref: 6a2dde1aeec8ea1bef87b6923727829cde5ba2a2
+          path: .review-alpha33
+          persist-credentials: false
       - name: Planche de contrôle des textures réelles
         run: |
-          java -Djava.awt.headless=true docs/abyss/qa/ArtReview.java core/src/main/assets core/build/generated/abyssArt art-review
+          set -euo pipefail
+          test "$(git -C .review-alpha33 rev-parse HEAD)" = '6a2dde1aeec8ea1bef87b6923727829cde5ba2a2'
+          base="$RUNNER_TEMP/abyss-alpha33"
+          classes="$RUNNER_TEMP/abyss-review-classes"
+          mkdir -p "$classes"
+          java -Djava.awt.headless=true .review-alpha33/docs/abyss/art/AbyssArt.java .review-alpha33/core/src/main/assets "$base"
+          javac --release 11 -d "$classes" docs/abyss/art/AbyssArt.java docs/abyss/qa/ArtReview.java
+          java -Djava.awt.headless=true -cp "$classes" ArtReview core/src/main/assets core/build/generated/abyssArt art-review .review-alpha33/core/src/main/assets "$base"
       - uses: actions/upload-artifact@v4
         with:
           name: Abyss-art-review-${{ github.sha }}
