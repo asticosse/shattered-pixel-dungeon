@@ -162,6 +162,19 @@ public final class AbyssArt {
             manifest.add("sprites/abyss_treasure_markers.png\tbespoke_treasure_markers");
             count+=4;
         }
+        if(Files.isRegularFile(source.resolve("abyss_source/rift.design"))){
+            BufferedImage mask=ImageIO.read(source.resolve("environment/tiles_caves_crystal.png").toFile());
+            BufferedImage[] textures={RiftTerrainArt.terrain(mask),RiftTerrainArt.water()};
+            String[] names={RiftTerrainArt.TERRAIN,RiftTerrainArt.WATER};
+            for(int i=0;i<names.length;i++){
+                Path logical=dest.resolve(names[i]),hd=dest.resolve("abyss_hd").resolve(names[i]+".png");
+                Files.createDirectories(logical.getParent());Files.createDirectories(hd.getParent());
+                if(!ImageIO.write(RiftTerrainArt.logical(textures[i]),"png",logical.toFile())||
+                   !ImageIO.write(textures[i],"png",hd.toFile()))throw new IOException("Rift art encoding failed");
+                manifest.add(names[i]+"\tbespoke_rift_material");
+                count++;
+            }
+        }
         Files.write(dest.resolve("abyss-art-inventory.tsv"),manifest);
         System.out.println("AbyssArt: "+originals+" authored hero/interface atlases, "+creatureAtlases+" creature atlases (known frames redrawn), "+environmentAtlases+" regional terrain/water atlases, "+(count-originals-creatureAtlases-environmentAtlases)+" other derivatives");
         return count;
@@ -3565,5 +3578,66 @@ final class TreasureMarkerArt {
    for(int x:new int[]{15,32}){g.setPaint(new GradientPaint(x,15,new Color(0xbcb196),x+3,38,new Color(0x635e55)));g.fillRect(x,15,4,22);g.setColor(new Color(0x4c4943));g.fillOval(x+1,19,2,2);g.fillOval(x+1,33,2,2);}
    poly(g,0xd1b47b,0x826440,21,24,27,24,28,30,20,30);g.setColor(new Color(0x302a28));g.fillOval(23,26,2,3);line(g,0xb6a17b,12,22,36,22);
   }
+ }
+}
+
+/** Authored basalt materials; the native atlas supplies only coverage and wall silhouette shading. */
+final class RiftTerrainArt {
+ static final String TERRAIN="environment/abyss_rift_tiles.png", WATER="environment/abyss_rift_water.png";
+ static int clamp(int v){return Math.max(0,Math.min(255,v));}
+ private static int rgb(int a,int r,int g,int b){return a<<24|clamp(r)<<16|clamp(g)<<8|clamp(b);}
+ private static int noise(int x,int y,int seed){int n=x*374761393+y*668265263+seed*1274126177;n=(n^(n>>>13))*1274126177;return (n^(n>>>16))&255;}
+ private static int floor(int x,int y,boolean engraved){
+  int u=x%32,v=y%32;int edge=Math.min(Math.min(u,31-u),Math.min(v,31-v));
+  int tone=noise(x,y,11)%5-2+noise(x/8,y/8,9)%5-2;
+  if(edge==0)tone-=16;else if(edge==1)tone+=9;else if(edge==2)tone+=3;
+  if(engraved&&x>5&&x<58&&y>5&&y<58){int d=Math.abs(u-16)+Math.abs(v-16);if(d==9)tone-=9;else if(d==10)tone+=7;}
+  return rgb(255,45+tone,49+tone,63+tone);
+ }
+ private static int wall(int old,int x,int y,int tile){
+  int l=(54*(old>>>16&255)+183*(old>>>8&255)+19*(old&255))/256;
+  int row=y/16,u=Math.floorMod(x+(row%2)*16,32),v=y%16;
+  int tone=noise(x,y,23)%7-3+(l-80)/3+(noise((x+(row%2)*16)/32,row,29)%9-4);
+  if(u==0||v==0)tone-=17;else if(u==1||v==1)tone+=12;else tone+=5-v/3;
+  if(tile>=144)tone-=8;
+  return rgb(old>>>24,67+tone,70+tone,87+tone);
+ }
+ private static int stairs(int x,int y){
+  if(x<12||x>=52||y<8||y>=56)return floor(x,y,false);
+  if(x<16||x>=48)return rgb(255,83,86,103);
+  if(y<12||y>=52)return rgb(255,24,27,39);
+  int step=(y-12)/8,v=(y-12)%8;
+  int t=step*6+(v==0?16:v==7?-9:0);
+  return rgb(255,29+t,34+t,48+t);
+ }
+ static BufferedImage terrain(BufferedImage mask){
+  if(mask.getWidth()!=256||mask.getHeight()!=256)throw new IllegalArgumentException("native terrain atlas");
+  BufferedImage out=new BufferedImage(1024,1024,BufferedImage.TYPE_INT_ARGB);
+  for(int y=0;y<1024;y++)for(int x=0;x<1024;x++){
+   int old=mask.getRGB(x/4,y/4),a=old>>>24,tile=y/64*16+x/64,u=x%64,v=y%64;
+   if(a==0)continue;
+   int color;
+   if(tile==0||tile==1||tile==4||tile==6||tile==7||tile==10||tile==12||tile>=32&&tile<=47){
+    color=floor(u,v,tile==1||tile==7);
+   }else if(tile==16||tile==22)color=stairs(u,v);
+   else color=wall(old,u,v,tile);
+   out.setRGB(x,y,a<<24|(color&0xffffff));
+  }
+  return out;
+ }
+ static BufferedImage water(){
+  BufferedImage out=new BufferedImage(128,128,BufferedImage.TYPE_INT_ARGB);
+  for(int y=0;y<128;y++)for(int x=0;x<128;x++){
+   double u=x*2*Math.PI/128,v=y*2*Math.PI/128;
+   int t=(int)Math.round(4*Math.sin(u*2+v*3)+3*Math.cos(v*4-u)+2*Math.sin(u*5-v*2));
+   out.setRGB(x,y,rgb(255,25+t,40+t,56+t));
+  }
+  return out;
+ }
+ static BufferedImage logical(BufferedImage hd){
+  if(hd.getWidth()%4!=0||hd.getHeight()%4!=0)throw new IllegalArgumentException("HD scale");
+  BufferedImage out=new BufferedImage(hd.getWidth()/4,hd.getHeight()/4,BufferedImage.TYPE_INT_ARGB);
+  for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++)out.setRGB(x,y,hd.getRGB(x*4+2,y*4+2));
+  return out;
  }
 }

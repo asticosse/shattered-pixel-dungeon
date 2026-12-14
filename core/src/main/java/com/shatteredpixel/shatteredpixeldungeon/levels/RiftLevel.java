@@ -40,8 +40,8 @@ public class RiftLevel extends Level {
   InterlevelScene.mode=InterlevelScene.Mode.RETURN;
   Game.switchScene(InterlevelScene.class);return true;
  }
- @Override public String tilesTex(){return Assets.Environment.TILES_CAVES_CRYSTAL;}
- @Override public String waterTex(){return Assets.Environment.WATER_CAVES;}
+ @Override public String tilesTex(){return "environment/abyss_rift_tiles.png";}
+ @Override public String waterTex(){return "environment/abyss_rift_water.png";}
  @Override public void playLevelMusic(){Music.INSTANCE.play(Assets.Music.CAVES_TENSE,true);}
  @Override protected boolean build(){
   returnPos=Dungeon.hero==null?-1:Dungeon.hero.pos;
@@ -50,7 +50,7 @@ public class RiftLevel extends Level {
   guardian=layout.guardian;guardianCreated=false;treasureCreated=false;
   int[] tiles=layout.tiles();
   for(int c=0;c<map.length;c++)switch(tiles[c]){
-   case RiftRules.FLOOR:map[c]=Terrain.EMPTY_SP;break;
+   case RiftRules.FLOOR:map[c]=Terrain.EMPTY;break;
    case RiftRules.WATER:map[c]=Terrain.WATER;break;
    case RiftRules.DECO:map[c]=Terrain.EMPTY_DECO;break;
    default:map[c]=Terrain.WALL;
