@@ -118,7 +118,10 @@ public final class ArtReview{
         }
         InterfaceCoverageReview.write(source,gen,out.resolve("interface-coverage"));
         Files.copy(gen.getParent().resolve("abyss-art-inventory.tsv"),out.resolve("inventory.tsv"),StandardCopyOption.REPLACE_EXISTING);
-        if(args.length==5)ActorCoverageReview.write(source,gen.getParent(),Paths.get(args[3]),Paths.get(args[4]),out.resolve("actor-review"));
+        if(args.length==5){
+            ActorCoverageReview.write(source,gen.getParent(),Paths.get(args[3]),Paths.get(args[4]),out.resolve("actor-review"));
+            CohesionReview.write(source,gen.getParent(),Paths.get(args[3]),Paths.get(args[4]),out.resolve("cohesion-review"));
+        }
     }
 }
 
@@ -278,5 +281,59 @@ final class ActorCoverageReview {
   Files.write(ui.resolve("effect-glyphs.tsv"),glyphs);
   pair(ui,"item_icons",resolve(oldSrc,oldGen,"sprites/item_icons.png"),resolve(src,gen,"sprites/item_icons.png"),128,64);
   System.out.println("ActorCoverageReview: "+frames+" frames, "+MAIN.length+" main atlases, "+SECONDARY.length+" secondary atlases, "+slots.size()+" inventory slots including reserved 47, "+(names.length+7)+" UI and effect comparisons, "+(glyphs.size()-1)+" named effect glyphs");
+ }
+}
+
+/** M6e audit only: exact generated textures, no modification of production art. */
+final class CohesionReview {
+ static final String[] HERO={"warrior","mage","rogue","huntress","duelist","cleric","abyss_artificer"};
+ static final String[] REGIONS={"sewers","prison","caves","city","halls","caves_crystal","caves_gnoll"};
+ static String metrics(String name,BufferedImage a,BufferedImage b){
+  if(a.getWidth()!=b.getWidth()||a.getHeight()!=b.getHeight())return name+"\t"+a.getWidth()+"x"+a.getHeight()+"\t"+b.getWidth()+"x"+b.getHeight()+"\t-\t-\t-\t-";
+  int w=a.getWidth(),h=a.getHeight();long changed=0,alpha=0,visible=0,rgbDiff=0;
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+   int p=a.getRGB(x,y),q=b.getRGB(x,y);
+   if(p>>>24>0||q>>>24>0){visible++;if(p!=q)changed++;}
+   if(p>>>24!=q>>>24)alpha++;
+   if(p>>>24>0&&q>>>24>0)for(int sh:new int[]{16,8,0})rgbDiff+=Math.abs((p>>>sh&255)-(q>>>sh&255));
+  }
+  return name+"\t"+w+"x"+h+"\t"+w+"x"+h+"\t"+visible+"\t"+changed+"\t"+alpha+"\t"+rgbDiff;
+ }
+ static void write(Path src,Path gen,Path oldSrc,Path oldGen,Path out)throws Exception{
+  Files.createDirectories(out);
+  java.util.Set<String> paths=new java.util.TreeSet<>();
+  for(String h:HERO){paths.add("sprites/"+h+".png");paths.add("splashes/"+h+(h.startsWith("abyss_")?".png":".jpg"));}
+  for(String r:REGIONS)paths.add("environment/tiles_"+r+".png");
+  for(int i=0;i<5;i++){paths.add("environment/water"+i+".png");paths.add("splashes/"+REGIONS[i]+".jpg");}
+  paths.addAll(java.util.List.of("environment/abyss_rift_tiles.png","environment/abyss_rift_water.png","environment/terrain_features.png","environment/raised_terrain.png","splashes/title/archs.png","splashes/title/back_clusters.png","splashes/title/front_small.png","splashes/title/mid_mixed.png"));
+  try(var stream=Files.list(src.resolve("environment/custom_tiles"))){
+   for(Path p:stream.filter(Files::isRegularFile).filter(p->p.toString().endsWith(".png")).sorted().toArray(Path[]::new))paths.add("environment/custom_tiles/"+p.getFileName());
+  }
+  java.util.List<String> stats=new java.util.ArrayList<>();stats.add("asset\talpha33_size\tm6_size\tvisible_union_pixels\tchanged_visible_pixels\tchanged_alpha_pixels\tsum_absolute_rgb_difference_common_visible");
+  for(String path:paths){
+   BufferedImage a=ActorCoverageReview.resolve(oldSrc,oldGen,path),b=ActorCoverageReview.resolve(src,gen,path);
+   stats.add(metrics(path,a,b));
+   Path before=out.resolve("alpha33").resolve(path+".png"),after=out.resolve("m6").resolve(path+".png");
+   Files.createDirectories(before.getParent());Files.createDirectories(after.getParent());
+   ImageIO.write(a,"png",before.toFile());ImageIO.write(b,"png",after.toFile());
+  }
+  Files.write(out.resolve("assets.tsv"),stats);
+  java.util.List<String> frames=new java.util.ArrayList<>();frames.add("hero\tarmour_row\tpose\talpha33_occupied\tm6_occupied\tchanged_alpha_pixels\tchanged_visible_pixels");
+  for(String hero:HERO){
+   String p="sprites/"+hero+".png";BufferedImage a=ActorCoverageReview.resolve(oldSrc,oldGen,p),b=ActorCoverageReview.resolve(src,gen,p);
+   int[] logical=ActorCoverageReview.size(src,gen,p);int scale=b.getWidth()/logical[0];
+   if(logical[0]!=256||logical[1]!=128||scale<1||a.getWidth()!=b.getWidth()||a.getHeight()!=b.getHeight())throw new IllegalStateException("hero geometry "+hero+" "+logical[0]+"x"+logical[1]);
+   int w=12*scale,h=15*scale;
+   for(int row=0;row<8;row++)for(int pose=0;pose<21;pose++){
+    int n=0,m=0,alpha=0,changed=0;
+    for(int y=row*h;y<(row+1)*h;y++)for(int x=pose*w;x<(pose+1)*w;x++){
+     int l=a.getRGB(x,y),q=b.getRGB(x,y);if(l>>>24>0)n++;if(q>>>24>0)m++;if(l>>>24!=q>>>24)alpha++;
+     if(l!=q&&(l>>>24>0||q>>>24>0))changed++;
+    }
+    frames.add(hero+"\t"+row+"\t"+pose+"\t"+n+"\t"+m+"\t"+alpha+"\t"+changed);
+   }
+  }
+  Files.write(out.resolve("hero-frames.tsv"),frames);
+  System.out.println("CohesionReview: "+paths.size()+" exact assets, "+(frames.size()-1)+" hero atlas cells, audit only");
  }
 }
