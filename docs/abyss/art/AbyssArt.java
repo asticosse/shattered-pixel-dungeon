@@ -153,10 +153,12 @@ public final class AbyssArt {
         if(Files.isRegularFile(source.resolve("abyss_source/encounters.design"))){
             Files.createDirectories(dest.resolve("sprites"));
             if(!ImageIO.write(EncounterShrineArt.render(),"png",dest.resolve("sprites/abyss_encounter_shrines.png").toFile())||
-               !ImageIO.write(PhysicalRuneArt.render(),"png",dest.resolve("sprites/abyss_encounter_runes.png").toFile()))throw new IOException("Encounter asset encoding failed");
+               !ImageIO.write(PhysicalRuneArt.render(),"png",dest.resolve("sprites/abyss_encounter_runes.png").toFile())||
+               !ImageIO.write(SpectralMerchantArt.render(),"png",dest.resolve("sprites/abyss_spectral_merchant.png").toFile()))throw new IOException("Encounter asset encoding failed");
             manifest.add("sprites/abyss_encounter_shrines.png\tbespoke_encounter_shrines");
             manifest.add("sprites/abyss_encounter_runes.png\tbespoke_physical_runes");
-            count+=2;
+            manifest.add("sprites/abyss_spectral_merchant.png\tbespoke_spectral_merchant");
+            count+=3;
         }
         Files.write(dest.resolve("abyss-art-inventory.tsv"),manifest);
         System.out.println("AbyssArt: "+originals+" authored hero/interface atlases, "+creatureAtlases+" creature atlases (known frames redrawn), "+environmentAtlases+" regional terrain/water atlases, "+(count-originals-creatureAtlases-environmentAtlases)+" other derivatives");
@@ -3518,5 +3520,23 @@ final class PhysicalRuneArt {
   int[] colors={0xd8ae83,0xa9c8dc,0xc0c5ae,0xda8992,0xb6a3cf,0xe0c786};
   for(int[] line:GLYPHS[kind]){Path2D p=new Path2D.Double();p.moveTo(line[0],line[1]);for(int i=2;i<line.length;i+=2)p.lineTo(line[i],line[i+1]);g.setColor(new Color(0x222832));g.setStroke(new BasicStroke(3.2f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(p);g.setColor(new Color(active?colors[kind]:0x9a9d97));g.setStroke(new BasicStroke(active?1.8f:1.2f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(p);}
   g.setColor(new Color(active?colors[kind]:0x52565b));g.fillOval(22,34,4,3);
+ }
+}
+
+/** Original spectral merchant, two restrained idle poses. */
+final class SpectralMerchantArt {
+ static BufferedImage render(){BufferedImage atlas=new BufferedImage(96,48,BufferedImage.TYPE_INT_ARGB);Graphics2D g=atlas.createGraphics();for(int f=0;f<2;f++){Graphics2D q=(Graphics2D)g.create(48*f,0,48,48);q.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);paint(q,f);q.dispose();}g.dispose();return atlas;}
+ private static void poly(Graphics2D g,int a,int b,int... xy){Path2D p=new Path2D.Double();p.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)p.lineTo(xy[i],xy[i+1]);p.closePath();g.setPaint(new GradientPaint(8,4,new Color(a),40,44,new Color(b)));g.fill(p);g.setColor(new Color(0x20262c));g.setStroke(new BasicStroke(1.1f));g.draw(p);}
+ private static void paint(Graphics2D g,int f){
+  g.setColor(new Color(8,16,19,80));g.fillOval(7,39,35,6);
+  poly(g,0x829491,0x35434b,18,16,28,16,36,24,39,39,30,37,24,42-f,17,38,10,40,13,25);
+  poly(g,0x8e9b91,0x39464d,24,3,33,12,32,22,25,26,17,22,14,13);
+  poly(g,0x34464b,0x18272e,24,8,29,13,28,20,24,22,20,20,19,13);
+  g.setColor(new Color(f==0?0xa4c5ba:0xbad7c8));g.fillRect(20,15,2,1);g.fillRect(26,15,2,1);
+  poly(g,0x907b5e,0x4d4036,27,24,35,23,39,29,38,38,26,38,24,30);
+  g.setColor(new Color(0xbba780));g.setStroke(new BasicStroke(1.2f));g.drawLine(27,27,36,26);g.drawLine(31,27,31,34);g.fillOval(30,33,3,3);
+  poly(g,0x9b947e,0x45473c,12,24,17,23,20,28,16,32,10,29);
+  g.setColor(new Color(0x9cb6ad));g.setStroke(new BasicStroke(1.1f));g.drawLine(18,27,24,29);g.drawLine(17,34,14,38);g.drawLine(23,30,23,37);
+  g.setColor(new Color(0x8d8874));g.drawLine(15,13,23,5);g.drawLine(24,5,31,12);
  }
 }

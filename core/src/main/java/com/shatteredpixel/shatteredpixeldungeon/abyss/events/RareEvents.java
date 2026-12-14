@@ -126,12 +126,8 @@ public final class RareEvents {
  private static void drop(Hero h,RegularLevel l,Item i){if(i!=null&&!Challenges.isItemBlocked(i))l.drop(i,h.pos).sprite.drop();}
  private static boolean upgradeable(Item i){return i!=null&&i.isUpgradable();}
  private static void merchant(Hero h,RegularLevel l,EncounterRules.Event e){
-  Item[] goods={new PotionOfHealing(),new PotionOfInvisibility(),new ScrollOfUpgrade()};
-  int[] prices={40+Dungeon.depth*2,30+Dungeon.depth*2,90+Dungeon.depth*4};
-  choice(h,l,e,"Marchand spectral","Une seule acquisition à tarif fixe. Les articles interdits par les défis sont indisponibles.",i->{
-   Dungeon.gold-=prices[i];drop(h,l,goods[i]);
-  },i->Dungeon.gold>=prices[i]&&!Challenges.isItemBlocked(goods[i]),
-  "Soin : "+prices[0]+" or","Invisibilité : "+prices[1]+" or","Amélioration : "+prices[2]+" or","Partir");
+  if(!h.abyssRare.resolve(e))return;
+  if(!SpectralMerchant.appear(h,l))GLog.i("Une silhouette spectrale se dissipe : aucun emplacement sûr ou marchand déjà présent.");
  }
  private static void relic(Hero h,RegularLevel l,EncounterRules.Event e){
   choice(h,l,e,"Relique éveillée","Un enchantement ou une glyphe aléatoire bénéfique remplacera la propriété actuelle. Un seul objet porté.",i->{
