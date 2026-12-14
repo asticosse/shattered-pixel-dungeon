@@ -149,16 +149,12 @@ public class RelayLever extends NPC {
         if(s.phase()==WaveState.Phase.DEFEAT){GLog.w("Épreuve scellée.");return;}
         if(s.phase()==WaveState.Phase.ACTIVE){GLog.i("Vague %d/4 : %d ennemi(s).",s.wave(),s.pending()+s.activeCount());return;}
         if(s.phase()==WaveState.Phase.PREPARATION){
-            long seed=(((long)pos)<<32)^Dungeon.depth;
-            if(Dungeon.hero.abyssRunId!=null)seed^=Dungeon.hero.abyssRunId.hashCode();
-            final ArenaBlessings.Entry[] offer=ArenaBlessings.offer(seed);
-            GameScene.show(new WndOptions("Épreuve des Abysses","Trois vagues de 2, 3 et 4 adversaires (2 simultanés maximum), puis un champion facultatif. En cas de mort : éjection avec un tiers de vos PV d’entrée (minimum 1). Choisissez une faveur.",
-                offer[0].label,offer[1].label,offer[2].label,"Annuler"){
-                @Override protected void onSelect(int i){if(i<0||i>2||!available()||s.phase()!=WaveState.Phase.PREPARATION||!insideArena(Dungeon.hero.pos))return;
+            GameScene.show(new WndOptions("Épreuve des Abysses","Trois vagues de 2, 3 et 4 adversaires (2 simultanés maximum), puis un champion facultatif. En cas de mort : éjection avec un tiers de vos PV d’entrée (minimum 1). Aucun bonus de départ.",
+                "Lancer les vagues","Annuler"){
+                @Override protected void onSelect(int i){if(i!=0||!available()||s.phase()!=WaveState.Phase.PREPARATION||!insideArena(Dungeon.hero.pos))return;
                     if(entryHp<=0)entryHp=Dungeon.hero.HP;
-                    arenaBoon=offer[i].id;if(!s.startWave())return;
+                    arenaBoon=0;if(!s.startWave())return;
                     seal(true);
-                    applyEntry(offer[i]);
                     GLog.i("Vague 1/4.");Dungeon.hero.spendAndNext(1f);
                 }
             });return;
@@ -175,17 +171,6 @@ public class RelayLever extends NPC {
                     if(i==0)chooseRewardBoon(s,false);else if(i==1&&s.startWave()){GLog.i("Vague %d/4.",s.wave());Dungeon.hero.spendAndNext(1f);}
                 }
             });
-        }
-    }
-    private void applyEntry(ArenaBlessings.Entry entry){
-        Hero hero=Dungeon.hero;
-        switch(entry){
-            case PROTECTION:Buff.affect(hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier.class).incShield(6);break;
-            case HASTE:Buff.prolong(hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste.class,8f);break;
-            case BLESS:Buff.prolong(hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless.class,12f);break;
-            case ARMOR:com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barkskin.conditionallyAppend(hero,3,3);break;
-            case ADRENALINE:Buff.prolong(hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Adrenaline.class,5f);break;
-            default:break;
         }
     }
     private void chooseRewardBoon(WaveState s,boolean major){
@@ -733,7 +718,8 @@ public class RelayLever extends NPC {
         if(Dungeon.level.abyssRelay.wave()!=0)return false;
         Level l=Dungeon.level;
         for(Mob mob:l.mobs)if(mob instanceof RelayLever){
-            for(int c=0;c<l.length();c++)if(l.insideMap(c)&&l.adjacent(c,mob.pos)&&l.passable[c]&&!l.pit[c]&&!l.solid[c]&&!l.avoid[c]&&l.traps.get(c)==null&&l.plants.get(c)==null&&Actor.findChar(c)==null){
+            RelayLever lever=(RelayLever)mob;
+            for(int c=0;c<l.length();c++)if(l.insideMap(c)&&(!lever.arena()||lever.insideArena(c))&&l.adjacent(c,mob.pos)&&l.passable[c]&&!l.pit[c]&&!l.solid[c]&&!l.avoid[c]&&l.traps.get(c)==null&&l.plants.get(c)==null&&Actor.findChar(c)==null){
                 Dungeon.hero.interrupt();
                 com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation.appear(Dungeon.hero,c);
                 Dungeon.observe();GameScene.updateFog();
