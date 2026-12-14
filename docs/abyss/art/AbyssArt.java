@@ -4151,74 +4151,13 @@ final class HeroPortraitArt {
 final class RegionalSplashArt {
  static final String[] NAMES={"sewers","prison","caves","city","halls"};
  static final int[][] CENTERS={{180,485},{190,402,400},{340,625,400},{275,485,400},{145,400,400}};
- private static final int[][] P={{0x101c20,0x263936,0x435b4e,0x799783,0xb7ae73},{0x1c1922,0x38313a,0x68505a,0x8c7774,0xc0a284},{0x131e29,0x273b4d,0x456479,0x7ca7b2,0xbad5ce},{0x201c24,0x40353a,0x695a54,0x9e886a,0xd7b688},{0x211521,0x462b39,0x713b48,0xb16459,0xe19a73}};
  static int region(String path){for(int i=0;i<NAMES.length;i++)if(path.equals("splashes/"+NAMES[i]+".jpg"))return i;return -1;}
  static boolean supports(String path){return region(path)>=0;}
- private static int mix(int a,int b,int n,int d){return (((a>>16&255)*(d-n)+(b>>16&255)*n)/d)<<16|(((a>>8&255)*(d-n)+(b>>8&255)*n)/d)<<8|((a&255)*(d-n)+(b&255)*n)/d;}
- private static void box(Graphics2D g,int c,int x,int y,int w,int h){g.setColor(new Color(c));g.fillRect(x,y,w,h);}
- private static void poly(Graphics2D g,int c,int... p){int[] x=new int[p.length/2],y=new int[x.length];for(int i=0;i<x.length;i++){x[i]=p[2*i];y[i]=p[2*i+1];}g.setColor(new Color(c));g.fillPolygon(x,y,x.length);}
- private static void line(Graphics2D g,int c,int w,int... p){g.setColor(new Color(c));g.setStroke(new BasicStroke(w));for(int i=2;i<p.length;i+=2)g.drawLine(p[i-2],p[i-1],p[i],p[i+1]);}
- private static void arch(Graphics2D g,int[] p,int x,int y,int w,int h){
-  poly(g,p[1],x,y+h,x,y+22,x+w/4,y+4,x+w/2,y,x+3*w/4,y+4,x+w,y+22,x+w,y+h);
-  poly(g,p[0],x+8,y+h,x+8,y+28,x+w/4+4,y+14,x+w/2,y+9,x+3*w/4-4,y+14,x+w-8,y+28,x+w-8,y+h);
-  line(g,p[2],2,x+2,y+h,x+2,y+24,x+w/4,y+6,x+w/2,y+2,x+3*w/4,y+6,x+w-2,y+24,x+w-2,y+h);
-  for(int z=31;z<h;z+=13){line(g,p[2],1,x,y+z,x+8,y+z);line(g,p[2],1,x+w-8,y+z,x+w,y+z);}
- }
- private static void crystal(Graphics2D g,int[] p,int x,int y,int w,int h){
-  poly(g,p[2],x-w,y,x-w/2,y-h*2/3,x,y-h,x,y);
-  poly(g,p[3],x,y-h,x+w/2,y-h*2/3,x+w,y,x,y);
-  line(g,p[4],1,x,y-h,x,y-h/3);
- }
- private static void chain(Graphics2D g,int[] p,int x,int bottom){for(int y=0;y<bottom;y+=6){box(g,p[0],x-2,y,5,6);box(g,p[2],x-1,y+1,3,4);box(g,p[0],x,y+2,1,2);}}
- private static void shelf(Graphics2D g,int[] p,int x,int y,int w,int h,Random r){
-  box(g,p[0],x,y,w,h);box(g,p[2],x,y,3,h);box(g,p[2],x+w-3,y,3,h);
-  for(int t=y+18;t<y+h;t+=18){box(g,p[2],x,t,w,3);for(int xx=x+5;xx<x+w-7;){int bw=3+r.nextInt(4),bh=6+r.nextInt(8);box(g,mix(p[1],p[3],1+r.nextInt(3),4),xx,t-bh,bw,bh);box(g,p[4],xx,t-bh+2,bw,1);xx+=bw+1;}}
- }
  static BufferedImage render(String path,BufferedImage source){
   int id=region(path);if(id<0||source.getWidth()!=800||source.getHeight()!=450)throw new IllegalArgumentException("regional splash "+path);
-  int[] p=P[id];Random r=new Random(0x41425953534cL+id);
-  BufferedImage small=new BufferedImage(400,225,BufferedImage.TYPE_INT_RGB);
-  Graphics2D g=small.createGraphics();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_OFF);
-  for(int y=0;y<225;y++)box(g,mix(p[0],p[1],Math.max(0,105-Math.abs(y-92)),125),0,y,400,1);
-  for(int i=0;i<1300;i++){int x=r.nextInt(400),y=r.nextInt(184);box(g,mix(p[0],p[2],1+r.nextInt(3),9),x,y,1+r.nextInt(4),1);}
-  switch(id){
-   case 0:
-    for(int x=-35;x<400;x+=106)arch(g,p,x,17,100,152);
-    box(g,p[0],207,0,66,100);box(g,p[2],213,0,54,94);
-    for(int y=6;y<94;y+=13)box(g,p[1],211,y,58,3);
-    poly(g,p[2],211,90,267,90,259,113,220,113);poly(g,p[0],218,95,260,95,253,108,224,108);
-    poly(g,p[1],0,160,150,149,207,157,285,146,400,161,400,225,0,225);
-    for(int i=0;i<180;i++){int x=r.nextInt(400),y=166+r.nextInt(57);box(g,mix(p[1],p[3],1+r.nextInt(3),6),x,y,3+r.nextInt(17),1);}
-    for(int x:new int[]{72,103,309}){int y=164+x%11;poly(g,p[0],x-18,y,x-13,y-8,x-2,y-13,x+9,y-12,x+16,y-5,x+20,y,x+4,y+2);poly(g,p[2],x-12,y-7,x-2,y-12,x+8,y-11,x+12,y-6,x-5,y-5);box(g,p[4],x+15,y-4,2,1);line(g,p[2],1,x-16,y-1,x-27,y-5,x-34,y-1,x-40,y-2);}
-    box(g,p[3],238,65,3,19);box(g,p[4],235,65,9,3);break;
-   case 1:
-    arch(g,p,155,8,90,176);arch(g,p,-38,30,118,146);arch(g,p,287,30,125,146);
-    for(int x:new int[]{72,304}){chain(g,p,x,46);box(g,p[0],x-22,46,44,74);line(g,p[3],2,x-22,46,x+22,46,x+22,120,x-22,120,x-22,46);for(int xx=x-17;xx<x+21;xx+=7)box(g,p[2],xx,49,2,68);box(g,p[3],x-2,81,5,7);}
-    poly(g,p[2],75,177,89,145,98,143,109,155,112,178,100,186);box(g,p[4],88,144,12,10);box(g,p[0],90,148,3,3);box(g,p[0],97,148,3,3);line(g,p[3],3,94,154,94,172,78,180);line(g,p[3],2,100,157,110,171,122,177);
-    poly(g,p[1],0,183,400,183,400,225,0,225);for(int x=0;x<400;x+=32)line(g,p[2],1,x,183,x+(x-200)/3,225);break;
-   case 2:
-    for(int x=-12;x<420;x+=38){int len=19+r.nextInt(62);poly(g,p[1],x,0,x+45,0,x+20,len);line(g,p[2],1,x+20,len,x+24,12);}
-    poly(g,p[1],0,153,49,106,82,141,137,111,203,159,256,106,324,145,366,91,400,123,400,225,0,225);
-    for(int[] q:new int[][]{{91,171,18,70},{145,171,13,47},{177,163,26,92},{209,177,16,59},{295,165,25,82},{325,175,14,55}})crystal(g,p,q[0],q[1],q[2],q[3]);
-    poly(g,p[0],258,179,340,179,327,197,269,197);line(g,p[3],2,258,179,340,179,327,197,269,197,258,179);
-    for(int x:new int[]{278,318}){g.setColor(new Color(p[2]));g.fillOval(x-5,195,10,10);box(g,p[0],x-2,198,4,4);}
-    line(g,p[2],2,216,225,276,196);line(g,p[2],2,367,225,319,196);break;
-   case 3:
-    arch(g,p,168,10,122,172);arch(g,p,-15,28,92,150);arch(g,p,320,28,94,150);
-    shelf(g,p,91,37,57,125,r);shelf(g,p,286,47,45,115,r);
-    for(int x:new int[]{155,266}){box(g,p[1],x,26,13,145);box(g,p[3],x,26,13,4);box(g,p[2],x-4,166,21,6);}
-    poly(g,p[2],180,183,201,125,251,125,277,183);poly(g,p[0],206,128,245,128,257,169,193,169);
-    line(g,p[4],2,226,137,214,150,226,160,239,150,226,137);
-    for(int y=181;y<225;y+=11)line(g,p[2],1,0,y,400,y);break;
-   default:
-    for(int x=-25;x<400;x+=95)arch(g,p,x,7,82,160);
-    poly(g,p[1],0,169,48,142,88,164,141,130,178,161,234,141,286,170,338,139,400,164,400,225,0,225);
-    for(int x:new int[]{73,197,322}){chain(g,p,x,45);poly(g,p[0],x-20,48,x,34,x+20,48,x+16,88,x,103,x-16,88);line(g,p[3],2,x-20,48,x,34,x+20,48,x+16,88,x,103,x-16,88,x-20,48);line(g,p[4],2,x,51,x-8,68,x,84,x+8,68,x,51);}
-    poly(g,p[2],0,225,101,184,144,197,198,172,252,205,296,181,400,225);line(g,p[4],2,101,184,144,197,198,172,252,205,296,181);
-    for(int x:new int[]{49,182,285,368}){poly(g,p[0],x-6,181,x-4,142,x+4,142,x+6,181);poly(g,p[3],x-5,143,x+2,128,x+7,143);box(g,p[4],x,137,2,6);}break;
-  }
-  for(int y=203;y<225;y++){g.setColor(new Color(8,9,13,(y-203)*5));g.fillRect(0,y,400,1);}g.dispose();
-  BufferedImage out=new BufferedImage(800,450,BufferedImage.TYPE_INT_RGB);Graphics2D h=out.createGraphics();h.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);h.drawImage(small,0,0,800,450,null);h.dispose();return out;
+  BufferedImage small=AbyssSceneFinish.render(id);
+  BufferedImage out=new BufferedImage(800,450,BufferedImage.TYPE_INT_RGB);Graphics2D h=out.createGraphics();
+  h.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);h.drawImage(small,0,0,800,450,null);h.dispose();return out;
  }
 }
 
@@ -4325,16 +4264,16 @@ final class TitleSceneryArt {
  static final int[][] SPEC={{1024,256,333,100,6},{512,512,450,250,2},{1024,512,112,116,20},{2048,1024,273,242,24}};
  static int index(String p){for(int i=0;i<NAMES.length;i++)if(p.equals("splashes/title/"+NAMES[i]+".png"))return i;return -1;}
  static boolean supports(String p){return index(p)>=0;}
- static final int INK=0x20232b,STONE=0x535960,LIGHT=0x73767a,DARK=0x333943,BRONZE=0x947d58,WOOD=0x514138;
+ static final int INK=0x171d24,STONE=0x4b5961,LIGHT=0x89979b,DARK=0x2d3943,BRONZE=0xa98c60,WOOD=0x59483b;
  static void rect(Graphics2D g,int c,int x,int y,int w,int h){g.setColor(new Color(c));g.fillRect(x,y,w,h);}
  static void poly(Graphics2D g,int c,int... p){g.setColor(new Color(c));int[] x=new int[p.length/2],y=x.clone();for(int i=0;i<x.length;i++){x[i]=p[i*2];y[i]=p[i*2+1];}g.fillPolygon(x,y,x.length);}
  static void line(Graphics2D g,int c,int x,int y,int x2,int y2){g.setColor(new Color(c));g.drawLine(x,y,x2,y2);}
  static int tone(int rgb,int d){return Math.max(0,Math.min(255,(rgb>>16&255)+d))<<16|Math.max(0,Math.min(255,(rgb>>8&255)+d))<<8|Math.max(0,Math.min(255,(rgb&255)+d));}
- static void block(Graphics2D g,int x,int y,int w,int h,int c,int d){rect(g,INK,x,y,w,h);rect(g,tone(c,d),x+1,y+1,w-2,h-2);line(g,tone(c,d+20),x+1,y+1,x+w-2,y+1);line(g,tone(c,d-15),x+w-2,y+2,x+w-2,y+h-2);if(w>12&&h>8)line(g,tone(c,d-10),x+w/2,y+3,x+w/2-3,y+6);}
+ static void block(Graphics2D g,int x,int y,int w,int h,int c,int d){rect(g,INK,x,y,w,h);rect(g,tone(c,d),x+1,y+1,w-2,h-2);line(g,tone(c,d+20),x+1,y+1,x+w-2,y+1);line(g,tone(c,d-15),x+w-2,y+2,x+w-2,y+h-2);if(w>12&&h>8){line(g,tone(c,d-10),x+w/2,y+3,x+w/2-3,y+6);line(g,tone(c,d+9),x+2,y+h-3,x+w/3,y+h-3);line(g,tone(c,d-8),x+w-4,y+4,x+w-4,y+h-4);}}
  static void arch(Graphics2D g,int w,int h,int id){
   Random rand=new Random(1221+id);
   // Common cornice and sill in the overlap zones: all six frames share their boundaries.
-  rect(g,INK,0,0,w,9);rect(g,DARK,0,2,w,5);rect(g,LIGHT,0,6,w,1);
+  rect(g,INK,0,0,w,9);rect(g,DARK,0,2,w,5);rect(g,LIGHT,0,6,w,1);rect(g,tone(DARK,15),0,3,w,1);
   rect(g,INK,0,h-9,w,9);rect(g,DARK,0,h-8,w,6);rect(g,STONE,0,h-8,w,1);
   for(int x=11;x<w-10;x+=17)line(g,INK,x,h-7,x,h-3);
   int bays=3+(id%2),span=(w-20)/bays;
@@ -4348,7 +4287,7 @@ final class TitleSceneryArt {
     int x3=cx+(int)((rx-9)*Math.cos(b)),x4=cx+(int)((rx-9)*Math.cos(a));
     int y3=peak+26+(int)(17*Math.sin(b)),y4=peak+26+(int)(17*Math.sin(a));
     if(id>=3&&i==(id-3)%bays&&j==2)continue;
-    poly(g,tone(STONE,rand.nextInt(19)-9),x1,y1,x2,y2,x3,y3,x4,y4);line(g,INK,x1,y1,x4,y4);line(g,LIGHT,x1,y1,x2,y2);
+    poly(g,tone(STONE,rand.nextInt(19)-9),x1,y1,x2,y2,x3,y3,x4,y4);line(g,INK,x1,y1,x4,y4);line(g,LIGHT,x1,y1,x2,y2);line(g,DARK,x3,y3,x4,y4);
    }
    for(int y=peak+26;y<foot;y+=10){
     int hh=Math.min(10,foot-y);
@@ -4377,7 +4316,7 @@ final class TitleSceneryArt {
  static void chest(Graphics2D g,int x,int y,int w,int h,int id){
   poly(g,INK,x,y+10,x+10,y,x+w-10,y,x+w,y+10,x+w,y+h,x,y+h);
   rect(g,WOOD,x+3,y+14,w-6,h-17);rect(g,tone(WOOD,20),x+5,y+5,w-10,8);
-  for(int p=8;p<w-6;p+=9)line(g,tone(WOOD,-15),x+p,y+15,x+p,y+h-4);
+  for(int p=8;p<w-6;p+=9){line(g,tone(WOOD,-15),x+p,y+15,x+p,y+h-4);line(g,tone(WOOD,13),x+p+1,y+15,x+p+1,y+h-6);}
   for(int p:new int[]{5,w-10}){rect(g,BRONZE,x+p,y+3,4,h-6);line(g,LIGHT,x+p,y+3,x+p,y+h-4);}
   rect(g,BRONZE,x+w/2-6,y+12,12,10);rect(g,INK,x+w/2-1,y+15,2,4);
   if(id%3==2){rect(g,INK,x+3,y+3,w-6,9);line(g,BRONZE,x+3,y+2,x+w-4,y+2);}
@@ -4774,5 +4713,189 @@ final class RemainingEffectArt {
    g.fillPolygon(new int[]{x-a,x-a*3/4,x+dx/2-a/3,x+dx,x+a/2+dx/2,x+a,x+a/2,x-a/2},new int[]{y-b/5,y-b*2/3,y-b/2,y-b+dy,y-b/2,y-b/4,y,y},8);
   }
   g.setColor(new Color(0x9ac4aa));int spark=id%12;g.fillRect(x+dx/2+w/2,y-h-spark*size/240,Math.max(2,size/80),Math.max(2,size/80));
+ }
+}
+
+/** M6a — illustrative architecture. One material language, five deliberately distinct biomes.
+ * Drawn in a 400x225 raster; no inherited pixels or simulated full-screen glow. */
+final class AbyssSceneFinish {
+ static final int INK=0x171d24,IRON=0x52636c,BRONZE=0xa98c60,BONE=0xc4baa1;
+ // near stone, middle stone, distant stone, accent, edge light
+ static final int[][] P={
+  {0x344c49,0x263936,0x192a2d,0x87a990,0x7d9787},
+  {0x514346,0x37313a,0x24232d,0xc39c72,0x9b827a},
+  {0x354858,0x263847,0x182732,0x9bc7ca,0x819da8},
+  {0x51483e,0x38383a,0x24282d,0xc5ac73,0xa59980},
+  {0x49313c,0x342631,0x231e2a,0xd18c73,0xb1847d}};
+ static int mix(int a,int b,int n,int d){return (((a>>16&255)*(d-n)+(b>>16&255)*n)/d)<<16|(((a>>8&255)*(d-n)+(b>>8&255)*n)/d)<<8|((a&255)*(d-n)+(b&255)*n)/d;}
+ static int tone(int a,int d){return Math.max(0,Math.min(255,(a>>16&255)+d))<<16|Math.max(0,Math.min(255,(a>>8&255)+d))<<8|Math.max(0,Math.min(255,(a&255)+d));}
+ static void box(Graphics2D g,int c,int x,int y,int w,int h){g.setColor(new Color(c));g.fillRect(x,y,w,h);}
+ static void poly(Graphics2D g,int c,int... p){g.setColor(new Color(c));int[] x=new int[p.length/2],y=x.clone();for(int i=0;i<x.length;i++){x[i]=p[2*i];y[i]=p[2*i+1];}g.fillPolygon(x,y,x.length);}
+ static void line(Graphics2D g,int c,int w,int... p){g.setColor(new Color(c));g.setStroke(new BasicStroke(w,BasicStroke.CAP_BUTT,BasicStroke.JOIN_MITER));for(int i=2;i<p.length;i+=2)g.drawLine(p[i-2],p[i-1],p[i],p[i+1]);}
+ static void oval(Graphics2D g,int c,int x,int y,int w,int h){g.setColor(new Color(c));g.fillOval(x,y,w,h);}
+ static void stone(Graphics2D g,int c,int x,int y,int w,int h,int seed){
+  if(w<3||h<3)return;
+  box(g,tone(c,-18),x,y,w,h);box(g,c,x+1,y+1,w-2,h-2);
+  line(g,tone(c,14),1,x+1,y+1,x+w-2,y+1);
+  line(g,tone(c,-12),1,x+w-2,y+2,x+w-2,y+h-2);
+  int t=Math.floorMod(seed*17,w-2);
+  if(w>8&&h>5)line(g,tone(c,-7),1,x+1+t,y+3,x+Math.max(1,t-2),y+5);
+ }
+ static void masonry(Graphics2D g,int c,int x,int y,int w,int h,int bw,int bh,int seed){
+  Graphics2D q=(Graphics2D)g.create();q.clipRect(x,y,w,h);
+  Random r=new Random(seed);for(int j=0;j*bh<h;j++)for(int xx=x-(j%2)*bw/2;xx<x+w;xx+=bw)stone(q,tone(c,r.nextInt(13)-6),xx,y+j*bh,bw,bh,r.nextInt());
+  q.dispose();
+ }
+ static void arch(Graphics2D g,int[] p,int x,int y,int w,int h,int layer,int seed){
+  int stone=p[layer],shadow=mix(INK,p[2],1,2),cx=x+w/2,peak=y+Math.max(7,w/7),spring=y+w/2,foot=y+h,rim=Math.max(4,w/12);
+  // Reveal and side return are drawn before the outer blocks.
+  poly(g,shadow,x+rim,foot,x+rim,spring,cx,peak+rim,x+w-rim,spring,x+w-rim,foot);
+  poly(g,tone(stone,-15),x+rim,foot,x+rim,spring,cx,peak+rim,cx+rim,peak+rim+4,x+rim*2,spring+4,x+rim*2,foot);
+  poly(g,tone(stone,-20),cx,peak+rim,x+w-rim,spring,x+w-rim,foot,x+w-rim*2,foot,x+w-rim*2,spring+6,cx-rim,peak+rim+4);
+  for(int side=0;side<2;side++){
+   int sx=side==0?x:x+w-rim;int col=side==0?stone:tone(stone,-12);
+   for(int yy=spring;yy<foot;yy+=Math.max(5,rim+2))stone(g,col,sx,yy,rim,Math.min(rim+2,foot-yy),seed+yy);
+   poly(g,tone(col,9),sx-2,foot-5,sx+rim+2,foot-5,sx+rim+3,foot,sx-3,foot);
+   line(g,tone(col,19),1,sx,spring,sx,foot-6);
+  }
+  for(int side=0;side<2;side++)for(int j=0;j<7;j++){
+   int sign=side==0?-1:1;
+   double a=j/7.0,b=(j+1)/7.0;
+   int ax=cx+sign*(int)(a*w/2),bx=cx+sign*(int)(b*w/2);
+   int ay=peak+(int)((spring-peak)*a*a),by=peak+(int)((spring-peak)*b*b);
+   int ai=cx+sign*(int)(a*(w/2-rim)),bi=cx+sign*(int)(b*(w/2-rim));
+   int col=tone(stone,(side==0?5:-9)+(j%3)*3);
+   poly(g,col,ax,ay,bx,by,bi,by+rim,ai,ay+rim);line(g,tone(col,-24),1,bx,by,bi,by+rim);
+   line(g,tone(col,20),1,ax,ay,bx,by);
+  }
+  poly(g,tone(stone,19),cx-rim/2,peak-2,cx+rim/2,peak-2,cx+rim/3,peak+rim+3,cx-rim/3,peak+rim+3);
+ }
+ static void perspectiveFloor(Graphics2D g,int[] p,int horizon,int vx){
+  for(int y=horizon;y<225;y++){
+   int t=(y-horizon)*100/(225-horizon);
+   box(g,mix(p[2],p[0],Math.min(90,t+15),100),0,y,400,1);
+  }
+  for(int x=-360;x<800;x+=53)line(g,tone(p[1],-12),1,vx,horizon,x,225);
+  int last=horizon;for(int i=1;i<=9;i++){
+   int y=horizon+(225-horizon)*i*i/81;if(y<=last)continue;
+   line(g,tone(p[1],-15),1,0,y,400,y);if(y>horizon+4)line(g,tone(p[0],5),1,0,y+1,400,y+1);last=y;
+  }
+ }
+ static void lamp(Graphics2D g,int[] p,int x,int y,int size){
+  line(g,tone(IRON,-10),2,x,y-14,x,y);poly(g,INK,x-size,y,x+size,y,x+size-2,y+size*2,x-size+2,y+size*2);
+  poly(g,p[0],x-size+2,y+2,x+size-2,y+2,x+size-4,y+size*2-2,x-size+4,y+size*2-2);
+  poly(g,p[3],x,y+3,x+size/2,y+size+2,x,y+size*2-3,x-size/2,y+size+2);
+  line(g,BRONZE,1,x-size,y,x+size,y);line(g,tone(BRONZE,12),1,x-size+2,y+size*2,x+size-2,y+size*2);
+ }
+ static void rubble(Graphics2D g,int[] p,int x,int y,int size,int seed){
+  Random r=new Random(seed);for(int i=0;i<5;i++){
+   int w=size/3+r.nextInt(Math.max(1,size/2)),h=w/2,xx=x+r.nextInt(size+1)-size/2,yy=y+r.nextInt(Math.max(1,size/3));
+   poly(g,INK,xx,yy,xx+w/3,yy-h,xx+w,yy-h/2,xx+w+2,yy+1);
+   poly(g,tone(p[0],r.nextInt(13)-4),xx+1,yy-1,xx+w/3,yy-h+1,xx+w-1,yy-h/2,xx+w-3,yy-1);
+   line(g,p[4],1,xx+w/3,yy-h+1,xx+w-1,yy-h/2);
+  }
+ }
+ static void crystal(Graphics2D g,int[] p,int x,int y,int w,int h,int skew){
+  poly(g,INK,x-w-1,y,x-w/2,y-h*2/3,x+skew,y-h,x+w/2,y-h*2/3,x+w+1,y+1);
+  poly(g,tone(p[0],12),x-w,y,x-w/2,y-h*2/3,x+skew,y-h,x+skew/2,y);
+  poly(g,p[4],x+skew,y-h,x+w/2,y-h*2/3,x+w,y,x+skew/2,y);
+  poly(g,p[3],x+skew,y-h,x+w/3,y-h*2/3,x+skew/2,y-h/4,x+skew/2,y);
+  line(g,tone(p[3],15),1,x+skew,y-h,x+skew/2,y-h/4);
+  line(g,tone(p[0],-12),1,x-w+2,y-2,x+w-2,y-2);
+ }
+ static void cage(Graphics2D g,int[] p,int x,int y,int w,int h){
+  for(int yy=0;yy<y;yy+=6){box(g,INK,x+w/2-2,yy,4,6);box(g,p[4],x+w/2-1,yy,2,3);}
+  poly(g,INK,x,y+7,x+w/2,y,x+w,y+7,x+w,y+h,x,y+h);
+  for(int xx=x+3;xx<x+w;xx+=6){line(g,IRON,3,xx,y+7,xx,y+h-3);line(g,p[4],1,xx-1,y+7,xx-1,y+h-3);}
+  for(int yy:new int[]{y+7,y+h/2,y+h-4}){box(g,tone(IRON,-9),x,yy,w,3);line(g,p[4],1,x,yy,x+w-1,yy);}
+  box(g,BRONZE,x+w/2-4,y+h/2-1,8,7);box(g,INK,x+w/2,y+h/2+1,2,3);
+ }
+ static void bookcase(Graphics2D g,int[] p,int x,int y,int w,int h,int seed){
+  Random r=new Random(seed);box(g,INK,x,y,w,h);box(g,tone(p[0],-8),x+2,y+2,4,h-4);box(g,p[0],x+w-6,y+2,4,h-4);
+  for(int yy=y+18;yy<y+h-2;yy+=19){
+   for(int xx=x+7;xx<x+w-9;){int bw=3+r.nextInt(5),bh=7+r.nextInt(9);int c=mix(p[0],new int[]{0x75634d,0x58685d,0x725255,0x858073}[r.nextInt(4)],1,2);
+    box(g,c,xx,yy-bh,bw,bh);line(g,tone(c,18),1,xx,yy-bh,xx,yy-1);if(bh>10)box(g,tone(BRONZE,-10),xx,yy-4,bw,1);xx+=bw+1;}
+   box(g,p[0],x+5,yy,w-10,3);line(g,p[4],1,x+5,yy,x+w-6,yy);
+  }
+ }
+ static void foreground(Graphics2D g,int[] p,int seed){
+  // Broken near columns provide framing without covering the portrait crop centre.
+  for(int side=0;side<2;side++){
+   int x=side==0?-11:390;int w=22;
+   masonry(g,tone(p[2],-5),x,0,w,181,11,15,seed+side);
+   box(g,INK,x-2,0,4,181);box(g,tone(p[0],-9),x+w-3,0,3,181);
+   rubble(g,p,side==0?12:382,206,25,seed+side);
+  }
+ }
+ static BufferedImage render(int id){
+  int[] p=P[id];BufferedImage im=new BufferedImage(400,225,BufferedImage.TYPE_INT_RGB);
+  Graphics2D g=im.createGraphics();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_OFF);
+  // Depth from staggered masonry, framed occlusion and local light, not particles.
+  for(int y=0;y<225;y++)box(g,mix(INK,p[2],Math.max(0,100-Math.abs(y-92)),100),0,y,400,1);
+  if(id!=2){
+   masonry(g,p[2],0,0,400,163,19,10,630+id);
+   for(int x=20;x<400;x+=72)arch(g,p,x,27,62,132,2,32+x);
+   for(int x=-32;x<400;x+=123)arch(g,p,x,2,106,167,1,123+x);
+  }
+  perspectiveFloor(g,p,159,201);
+  switch(id){
+   case 0:
+    // Deep aqueduct: stone banks and a reflective, bounded water channel.
+    for(int y=160;y<225;y++){
+     int left=165-(y-160)*2,right=236+(y-160)*2;
+     box(g,mix(p[2],p[0],(y-160)/2+15,100),left,y,right-left,1);
+     if(y%5==0){line(g,p[4],1,left-3,y,left+1,y);line(g,p[4],1,right-1,y,right+3,y);}
+    }
+    for(int x:new int[]{77,249,354}){arch(g,p,x-32,25,64,126,0,51+x);for(int b=0;b<4;b++)line(g,tone(p[0],-15),3,x-16+b*10,74,x-16+b*10,147);}
+    for(int x:new int[]{111,286}){lamp(g,p,x,83,7);for(int j=0;j<5;j++)line(g,mix(p[0],p[3],2,5),1,x-10-j*2,173+j*8,x+6+j,173+j*8);}
+    Random water=new Random(271);for(int i=0;i<125;i++){int y=162+water.nextInt(62),left=165-(y-160)*2,right=236+(y-160)*2;int x=left+water.nextInt(right-left);box(g,mix(p[0],p[3],water.nextInt(3)+1,9),x,y,Math.min(right-x,2+water.nextInt(11)),1);}
+    for(int x:new int[]{73,110,304}){int y=186+x%12;poly(g,INK,x-13,y,x-9,y-7,x+4,y-10,x+12,y-5,x+15,y,x+2,y+2);poly(g,p[0],x-8,y-6,x+2,y-9,x+9,y-5);oval(g,p[4],x+3,y-10,5,5);box(g,BONE,x+12,y-4,2,1);line(g,p[4],1,x-12,y,x-23,y-4,x-28,y+1);}
+    break;
+   case 1:
+    for(int x:new int[]{69,202,317}){arch(g,p,x-38,10,76,151,0,113+x);cage(g,p,x-19,45+x%18,38,77);}
+    for(int x:new int[]{128,274})lamp(g,p,x,82,7);
+    for(int x:new int[]{90,102,114})line(g,BONE,2,x,181,x+10,189);
+    oval(g,tone(BONE,-15),87,166,12,10);box(g,INK,89,169,3,2);box(g,INK,95,169,2,2);
+    rubble(g,p,304,193,35,102);break;
+   case 2:
+    // Deep cave facets, mine timber, rails and refractive crystal faces.
+    for(int layer=2;layer>=0;layer--){
+     Random r=new Random(22+layer);int base=layer==2?132:layer==1?154:172,step=34+layer*7;
+     for(int x=-25;x<425;x+=step){int top=base-20-r.nextInt(65);poly(g,p[layer],x,base,x+step/3,top,x+step,base,x+step,base+15,x,base+15);line(g,tone(p[layer],10),1,x+step/3,top,x+step,base);}
+    }
+    for(int x=-20;x<420;x+=40){int h=25+Math.floorMod(x*13,57);poly(g,p[1],x,0,x+40,0,x+21,h);poly(g,p[2],x+21,h,x+40,0,x+30,0);}
+    for(int[] q:new int[][]{{78,171,17,66,-4},{113,169,9,36,2},{173,165,23,92,7},{216,175,12,52,-4},{302,166,24,80,-6},{334,177,15,54,4}})crystal(g,p,q[0],q[1],q[2],q[3],q[4]);
+    for(int x:new int[]{252,352}){box(g,INK,x-4,76,10,111);box(g,0x71624e,x-2,77,5,107);line(g,BRONZE,1,x-2,78,x-2,185);}
+    poly(g,INK,243,76,361,65,363,75,243,86);line(g,BRONZE,2,246,77,358,67);
+    for(int y=188;y<225;y+=7){int a=284-(y-188),b=320+(y-188);line(g,0x675a49,3,a,y,b,y);}
+    line(g,IRON,3,284,188,247,225);line(g,IRON,3,320,188,357,225);line(g,p[4],1,284,188,247,225);line(g,p[4],1,320,188,357,225);
+    poly(g,INK,263,169,340,169,329,190,274,190);poly(g,0x776a57,267,172,336,172,327,185,276,185);
+    for(int x:new int[]{280,324}){oval(g,INK,x-5,185,10,10);oval(g,IRON,x-3,187,6,6);}break;
+   case 3:
+    for(int x:new int[]{58,282})bookcase(g,p,x,36,57,125,133+x);
+    arch(g,p,145,5,111,155,0,322);bookcase(g,p,170,54,63,96,44);
+    for(int x:new int[]{126,267}){masonry(g,p[0],x,15,10,148,10,12,x);box(g,p[4],x-3,12,16,5);box(g,p[4],x-3,159,16,5);}
+    for(int x:new int[]{84,318})lamp(g,p,x,26,6);
+    poly(g,INK,174,197,196,145,247,145,272,197);poly(g,p[0],179,193,200,149,243,149,267,193);poly(g,p[2],192,184,207,154,236,154,254,184);
+    poly(g,p[3],223,157,236,169,223,181,210,169);poly(g,p[1],223,161,231,169,223,177,215,169);
+    line(g,p[4],1,179,193,267,193);rubble(g,p,67,191,25,33);break;
+   default:
+    arch(g,p,125,-6,150,168,0,573);
+    for(int x:new int[]{63,204,336}){
+     arch(g,p,x-30,15,60,143,1,16+x);
+     for(int y=0;y<44;y+=7){box(g,INK,x-2,y,4,7);box(g,BRONZE,x-1,y,2,3);}
+     poly(g,INK,x-20,53,x,38,x+20,53,x+16,88,x,104,x-16,88);
+     poly(g,p[0],x-17,54,x,41,x+17,54,x+13,86,x,99,x-13,86);
+     line(g,p[3],1,x,51,x-8,68,x,86,x+8,68,x,51);
+    }
+    for(int x:new int[]{109,290}){poly(g,INK,x-5,184,x-3,135,x+3,135,x+5,184);poly(g,p[3],x-6,137,x+1,119,x+7,137);poly(g,BONE,x-2,135,x+1,127,x+3,135);}
+    for(int x:new int[]{49,183,321})rubble(g,p,x,189,34,x+1);
+    line(g,p[3],2,0,225,101,184,144,197,198,172,252,205,296,181,400,225);line(g,tone(p[0],-8),1,0,221,101,180,144,193,198,168,252,201,296,177,400,221);
+    break;
+  }
+  foreground(g,p,92+id);
+  // Soft bottom framing, quantized to avoid a band of washed-out highlight.
+  for(int y=208;y<225;y++){g.setColor(new Color(12,15,21,(y-208)*3));g.fillRect(0,y,400,1);}
+  g.dispose();return im;
  }
 }

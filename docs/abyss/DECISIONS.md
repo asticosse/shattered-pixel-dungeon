@@ -1,5 +1,7 @@
 # Décisions · 14 décembre 2026
 
+Retour utilisateur du 14/12/2026 sur alpha.33 (970, 6a2dde1) : 8/8 validés — mise à jour sans désinstallation, démarrage/nouvelle partie, lisibilité des sept héros et ennemis, qualité murs/sols/portes/objets, lisibilité interfaces/talents, fonctionnement arènes/événements, fluidité générale, bannière de défaite. Aucun défaut rapporté. Modèle appareil, mesures mémoire et cas rares détaillés non renseignés. Validation fonctionnelle déclarative, pas validation artistique définitive.
+
 Demande utilisateur : produire maintenant un APK de test, avant la finition M6, sans déclarer les textures définitives.
 
 La règle historique de défense obligatoire est remplacée par une rencontre facultative par étage admissible. L’ordre M1 à M8 est une proposition de planification. La couverture précède l’harmonisation. [Sources et périmètre](AUDIT_2026_12_14.md) · [Plan actif](PLAN_DEVELOPPEMENT.md)
@@ -125,3 +127,6 @@ Vérifications : nouvelles suites ArenaEscalationTest et TrapRulesTest intégré
 ## Alpha.29 — équilibrage des épreuves
 Retour utilisateur : arène trop difficile, échec doit rendre seulement un tiers des PV d'entrée. Nouvelles vagues 2/3/4 puis 1 champion, 9 adversaires ordinaires au total contre 15 (-40%), limite de 2 assaillants actifs simultanément. Récompenses et faveurs conservées. Pas de soin entre vagues ; dégâts conservés en cas de victoire. Éjection après mort : max(1,min(PV max actuels, floor(PV entrée/3))), porte scellée et assaillants retirés, invulnérabilité de 3 tours inchangée. Les rencontres historiques non-arène gardent 3/5/7. Les sauvegardes alpha.28 d'une vague active peuvent finir le contingent déjà enregistré, puis utiliser le nouveau barème; validation conserve la borne historique. Nouveaux départs utilisent exclusivement 2/3/4/1. Saboteur d'anciennes tours retiré de la composition des nouvelles vagues ; chargeur et garde en troisième vague selon profondeur. Description du champion corrigée. Les mécanismes inconnus ne dévoilent plus leurs PV (identification par comparaison des durabilités supprimée).
 Vérifications : ArenaEscalationTest enrichi avec 14 400 couples de PV, limite d'apparition, état terminal, sauvegarde et roster. CI alpha.28 confirmée réussie (49087182990). CI alpha.29 à vérifier; RED local non exécuté; test réel Android non effectué. Pas de modification artistique ni de nouvelle classe dans ce lot. Camp et Artificier restent prioritaires.
+
+## Décision de chantier M6
+L'alpha.33 reste la référence fonctionnelle ; ordre M6a–e selon la charte. Ne pas modifier le gameplay validé ni produire d'APK intermédiaire sans demande.

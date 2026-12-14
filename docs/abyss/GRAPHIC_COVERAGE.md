@@ -1,5 +1,7 @@
 # Couverture graphique Abysses — lot régional et interfaces (14 décembre 2026)
 
+Retour utilisateur du 14/12/2026 sur alpha.33 (970, 6a2dde1) : 8/8 validés — mise à jour sans désinstallation, démarrage/nouvelle partie, lisibilité des sept héros et ennemis, qualité murs/sols/portes/objets, lisibilité interfaces/talents, fonctionnement arènes/événements, fluidité générale, bannière de défaite. Aucun défaut rapporté. Modèle appareil, mesures mémoire et cas rares détaillés non renseignés. Validation fonctionnelle déclarative, pas validation artistique définitive.
+
 Objectif : terminer la couverture puis harmoniser l'ensemble ; ne pas assimiler un filtre générique ou un pass matériau à une refonte complète.
 
 | Famille | État technique | Reste avant la validation artistique |
@@ -25,3 +27,6 @@ Objectif : terminer la couverture puis harmoniser l'ensemble ; ne pas assimiler 
 - Conservation de la taille logique, des UV, des états fonctionnels, des masques et des raccords. Tests isolés puis atlas réels, CI complète et recette Android.
 - Harmonisation des silhouettes, palettes, contrastes et niveaux de détail seulement après couverture. Aucun changement de gameplay pour les lots graphiques.
 - Ne pas déclarer la refonte achevée avant examen du manifeste complet et vérification visuelle sur Android.
+
+## M6a
+Cinq compositions régionales en profondeur et 52 éléments du titre retouchés selon la [charte M6](M6_HARMONISATION.md). Couverture conservée ; QA à vérifier ; aucun changement de gameplay. Toutes les textures restent provisoires.
