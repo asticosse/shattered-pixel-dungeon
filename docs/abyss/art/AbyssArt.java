@@ -119,6 +119,7 @@ public final class AbyssArt {
                 if(!RegionalTerrainArt.water(rel))EnvironmentDetailArt.install(rel,result);
                 if(!RegionalTerrainArt.water(rel))BarricadeArt.install(rel,result);
                 if(!RegionalTerrainArt.water(rel))AlchemyPotArt.install(rel,result);
+                if(!RegionalTerrainArt.water(rel))DoorFrontArt.install(rel,result);
                 if(rel.equals("environment/tiles_sewers.png"))SewerPropsArt.install(result);
                 if(rel.equals("environment/tiles_sewers.png"))SewerDrainArt.install(result);
                 if(RegionalTerrainArt.special(rel))FieldRelicArt.mining(rel,result);
@@ -3388,6 +3389,52 @@ final class SewerDrainArt {
   // Segmented stone collar, recessed bore and subtle damp deposits at its lower lip.
   for(int i=0;i<8;i++){double a=i*Math.PI/4;int x=(int)Math.round(32+16*Math.cos(a)),y=(int)Math.round(cy+(ry-3)*Math.sin(a));int x2=(int)Math.round(32+19*Math.cos(a)),y2=(int)Math.round(cy+ry*Math.sin(a));g.setColor(new Color(0x526159));g.setStroke(new BasicStroke(.9f));g.drawLine(x,y,x2,y2);}
   g.setColor(new Color(0x789688));g.setStroke(new BasicStroke(1));g.drawArc(22,cy-ry+9,20,2*ry-18,225,95);
+  g.dispose();return im;
+ }
+}
+
+/** Original front door leaves, with the same design split between native layers. */
+final class DoorFrontArt {
+ private static final String[] NAMES={"sewers","prison","caves","city","halls","caves_crystal","caves_gnoll"};
+ private static final int[][] P={{0x96734e,0x44332a,0x87938b},{0xa18b69,0x554435,0x96948a},{0x7d7262,0x383c40,0x899aa5},{0xa18060,0x503b38,0xc0a67e},{0x647e58,0x2d4239,0x9c8170},{0x82766b,0x35424b,0x8cabb5},{0x927951,0x4d392b,0x928c77}};
+ private static int region(String path){for(int i=0;i<NAMES.length;i++)if(path.equals("environment/tiles_"+NAMES[i]+".png"))return i;throw new IllegalArgumentException(path);}
+ static void install(String path,BufferedImage atlas){
+  if(atlas.getWidth()!=1024||atlas.getHeight()!=1024)throw new IllegalArgumentException("terrain size");
+  for(int state=0;state<2;state++){
+   BufferedImage leaf=draw(path,state==1);
+   for(int y=8;y<60;y++)for(int x=14;x<50;x++){
+    int c=leaf.getRGB(x,y);
+    put(atlas,56+2*state,x,y,c);
+    if(y>=16)put(atlas,112+2*state,x,y-16,c);
+    else if(state==0)put(atlas,224,x,y+48,c);
+   }
+  }
+ }
+ private static void put(BufferedImage b,int t,int x,int y,int c){int ax=t%16*64+x,ay=t/16*64+y,old=b.getRGB(ax,ay);if((old>>>24)!=0)b.setRGB(ax,ay,(old&0xff000000)|(c&0xffffff));}
+ static BufferedImage draw(String path,boolean locked){
+  int r=region(path);int[] p=P[r];BufferedImage im=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);Graphics2D g=im.createGraphics();
+  g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+  g.setClip(14,8,36,52);g.setColor(new Color(0x25282a));g.fillRect(14,8,36,52);
+  g.setPaint(new GradientPaint(16,10,new Color(p[2]),48,60,new Color(0x343b3c)));g.fillRect(15,9,34,50);
+  g.setColor(new Color(0x272b2c));g.fillRect(18,13,28,43);
+  for(int i=0;i<4;i++){
+   int x=19+i*7;g.setPaint(new GradientPaint(x,13,new Color(p[0]),x+7,53,new Color(p[1])));g.fillRect(x,14,6,41);
+   g.setColor(new Color(p[1]));g.setStroke(new BasicStroke(.7f));g.drawLine(x+2,17,x+3,33);g.drawLine(x+4,35,x+2,53);
+   g.setColor(new Color(p[0]));g.drawLine(x,15,x,54);
+  }
+  for(int y:new int[]{21,43}){
+   g.setColor(new Color(0x242a2c));g.fillRect(18,y,28,6);
+   g.setPaint(new GradientPaint(18,y,new Color(p[2]),46,y+6,new Color(0x42494a)));g.fillRect(19,y+1,26,4);
+   for(int x:new int[]{21,42}){g.setColor(new Color(0x262b2c));g.fillOval(x-1,y+1,3,3);g.setColor(new Color(p[2]));g.fillRect(x,y+1,1,1);}
+  }
+  g.setColor(new Color(p[2]));g.setStroke(new BasicStroke(.85f));g.drawLine(16,10,47,10);g.drawLine(16,10,16,56);
+  g.setColor(new Color(0x292c2d));g.drawLine(47,11,47,57);g.drawLine(16,58,47,58);
+  if(locked){
+   g.setColor(new Color(0x222629));g.fillRoundRect(26,31,13,12,3,3);g.setStroke(new BasicStroke(2.4f));g.drawArc(28,26,9,10,0,180);
+   g.setColor(new Color(0xc5ac77));g.setStroke(new BasicStroke(1.5f));g.drawArc(29,27,7,9,0,180);
+   g.setPaint(new GradientPaint(27,32,new Color(0xd0b583),38,42,new Color(0x735b3c)));g.fillRoundRect(27,32,11,10,2,2);
+   g.setColor(new Color(0x292b2e));g.fillOval(31,34,3,3);g.fillRect(32,36,1,3);
+  }else{g.setColor(new Color(0x242a2c));g.fillRoundRect(40,31,5,10,2,2);g.setColor(new Color(p[2]));g.setStroke(new BasicStroke(1.2f));g.drawOval(40,33,4,5);}
   g.dispose();return im;
  }
 }
