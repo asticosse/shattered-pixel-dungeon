@@ -1,0 +1,30 @@
+name: Prison V4 - isolated Android check
+on:
+  push:
+    branches: [abyss/m7-prison-v4]
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: contains(github.event.head_commit.message, '[prison check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          packages: 'platforms;android-36'
+      - run: bash gradlew :core:abyssIntegrationCheck :android:assembleDebug -PabyssAndroidSdk=36 --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prison-v4
+          path: android/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
