@@ -311,7 +311,7 @@ final class ForgedHeroArt {
     private static final int W=24,H=30;
     private static final String KEYS="odlsbhkmrgca";
     private static final int[] COLORS={0xff161922,0xff34323b,0xff594943,0xff8a6c58,
-        0xffb49264,0xffe2c89b,0xff455760,0xff778b91,0xffbbc6c0,0xff4c7a80,
+        0xffa98c60,0xffe2c89b,0xff455760,0xff80969a,0xffc4c8bd,0xff4c7a80,
         0xff92d0c8,0xff702f37};
     private static final String[] HEAD={
         ".....oooo....",
@@ -1312,8 +1312,8 @@ final class FallenArmorArt {
     private static final int W=48,H=60;
     private static final int[] BOB={0,-1,0,-1,0,-1,1,1,0,0,8,0};
     private static int[] colors(String hero){
-        if(hero.equals("huntress"))return new int[]{0x202c2e,0x40504c,0x758377,0xadb9a6,0x8c6b4c,0xa59376};
-        if(hero.equals("duelist"))return new int[]{0x20232b,0x444752,0x7d8992,0xb7c4c6,0x76454b,0xb5a6a2};
+        if(hero.equals("huntress"))return new int[]{0x202c2e,0x40564f,0x789487,0xb2c0ad,0x8c6b4c,0xa98c60};
+        if(hero.equals("duelist"))return new int[]{0x20232b,0x42505b,0x81949e,0xb7c4c6,0x76454b,0xb5a6a2};
         return new int[]{0x252731,0x494850,0x797b73,0xa7a695,0x887653,0xc0ad78};
     }
     private static java.awt.Polygon shape(int... p){
@@ -1352,7 +1352,7 @@ final class FallenArmorArt {
                 :hero.equals("duelist")?(x==21&&y>=23&&y<=29||y==26&&x>=18&&x<=24)
                 :(x==22&&y>=22&&y<=30||y==25&&x>=18&&x<=26);
             if(mark)result=c[5];
-            if(tier==7&&(x+y)%4==0)result=tint(result,9);
+            if(tier==7&&x<ridge&&y%4==0)result=tint(result,9);
         }
         return result;
     }
@@ -1386,8 +1386,8 @@ final class EngravedArmorArt {
         "rogue",new int[][]{{21,25},{21,25},{22,25},{22,25},{21,25},{21,25},{22,28},{22,31},{21,25},{22,25},{23,38},{25,51}}
     );
     private static final Map<String,int[]> COLORS=Map.of(
-        "warrior",new int[]{0x32353c,0x535f68,0x89949a,0xb5b7ad,0x97714e},
-        "mage",new int[]{0x273440,0x405766,0x718d9e,0xb1c3c4,0x7ea4b2},
+        "warrior",new int[]{0x29333b,0x52636c,0x899da2,0xc4c8bd,0xa98c60},
+        "mage",new int[]{0x273440,0x425b68,0x7796a4,0xb1c3c4,0x87a9ad},
         "rogue",new int[]{0x29272e,0x4b444b,0x79727a,0xa7a0a0,0x8c5359}
     );
     static void apply(int[] p,String hero,int pose,int tier){
@@ -1411,7 +1411,9 @@ final class EngravedArmorArt {
             else {
                 v=Math.abs(dx)==rx||Math.abs(dy)==ry?c[0]:dx==0?c[3]:dx<0?c[2]:c[1];
                 if(tier>=6&&(hero.equals("mage")?Math.abs(dx)+Math.abs(dy)==3:hero.equals("rogue")?Math.abs(dx)==Math.abs(dy)&&Math.abs(dx)<=3:dx==0&&Math.abs(dy)<=3||dy==0&&Math.abs(dx)<=3))v=c[4];
-                if(tier==7&&(x+y)%5==0)v=c[3];
+                if(tier==7&&dy<0&&(x+2*y)%6==0)v=c[3];
+                // Upper-left etched edge, not an all-over checkerboard.
+                if(tier>=5&&dx<0&&dy==-ry+1)v=c[2];
             }
             if(v>=0){
                 int old=p[i],mix= tier==1?65:82;
@@ -1664,7 +1666,7 @@ final class MasonryArt {
 /** Actual individual raster artwork for inventory rectangles, never runtime overlays.
  * The 16x16 logical grid is preserved; remaining slots retain their old derivative. */
 final class RelicInventoryArt {
-    private static final int INK=0x202129,STEEL=0x8d9ba4,EDGE=0xd6d9cd,BRASS=0xb19a61,WOOD=0x655044,LEATHER=0x705349;
+    private static final int INK=0x171d24,STEEL=0x8fa1a8,EDGE=0xd6d9cd,BRASS=0xa98c60,WOOD=0x655044,LEATHER=0x705349;
     private static final int[] GEMS={0x8d354b,0xd66a48,0xceae55,0x548c62,0x467f83,0x547faf,0x655b9e,0xa75a89,0x806344,0x454a52,0xaeb8bb,0xd7cfb6};
     private static final Map<Integer,int[]> SLOTS=new TreeMap<>();
     static {
@@ -1802,6 +1804,7 @@ final class RelicInventoryArt {
         }
         for(int x:new int[]{11,49}){a.line(rim,5,x,12,x,29,x,55);a.line(EDGE,1,x-1,15,x-1,28,x-1,52);a.dot(INK,x-1,43,3);}
         a.line(rim,3,6,34,57,34);a.line(rim,3,7,55,55,55);
+        for(int x:new int[]{16,44}){a.dot(INK,x,48,3);a.dot(rim,x,48,1);}
         a.poly(v==2?0x9fc8ce:BRASS,25,31,38,31,41,38,38,45,26,45,23,38);
         a.dot(INK,30,36,5);a.line(INK,2,32,39,32,43);
         if(v==1)a.line(BRASS,2,25,33,32,27,39,33);
@@ -1881,6 +1884,7 @@ final class RelicInventoryArt {
         }
         if(v>=4){a.poly(col,20,20,32,17,44,20,42,35,32,40,22,35);a.line(light,2,21,22,32,19,43,22);a.line(0x414951,2,32,20,32,37);}
         a.line(v>=5?BRASS:LEATHER,4,18,47,46,47);
+        if(v>=2){for(int x:new int[]{23,40}){a.dot(INK,x,43,4);a.dot(BRASS,x,43,2);}}
         if(v>=5)rune(a,v-5,BRASS,25,24,14,15);
     }
     private static void wand(Brush a,int v){
@@ -1897,6 +1901,7 @@ final class RelicInventoryArt {
         a.ring(INK,13,13,24,38,31);a.ring(BRASS,8,13,24,38,31);a.ring(EDGE,1,15,26,34,27);
         a.poly(c,17,14,24,6,40,6,48,14,40,25,24,25);
         a.patch(0xe1d7bc,23,11,31,7,39,9,30,16);a.line(0x3d3a43,1,31,16,40,24);
+        a.dot(BRASS,17,23,4);a.dot(BRASS,43,23,4);
     }
     private static void rune(Brush a,int v,int color,int x,int y,int w,int h){
         int[][] paths={{0,5,8,1,8,9},{2,0,7,4,2,6,7,10},{2,10,2,0,8,4},{0,5,5,0,10,5,5,10,0,5},{0,0,10,10,5,5,10,0,0,10},{2,10,2,0,8,3,2,5,9,10},{5,0,5,10},{0,10,0,0,10,10,10,0,0,10},{5,0,5,10,5,5,0,7,10,3},{1,10,1,0,9,3,1,5,9,7,1,10},{0,10,5,5,0,3,5,0,10,3,5,5,10,10},{5,10,5,0,0,4,5,0,10,4}};
@@ -3150,9 +3155,7 @@ final class ArtificerPortrait {
   BufferedImage im=new BufferedImage(800,450,BufferedImage.TYPE_INT_RGB);
   Graphics2D g=im.createGraphics();
   g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
-  g.setPaint(new RadialGradientPaint(400,200,395,new float[]{0,.5f,1},new Color[]{new Color(59,60,62),new Color(33,34,36),new Color(16,17,19)}));g.fillRect(0,0,800,450);
-  g.setColor(new Color(70,70,70,32));g.setStroke(new BasicStroke(1));
-  for(int i=0;i<5;i++)g.drawOval(400-88-i*9,205-145-i*9,176+i*18,290+i*18);
+  PortraitStageArt.draw(g,0x967555);
   g.translate(310,27);
   g.setColor(new Color(9,10,12,100));g.fillOval(7,347,163,27);
   // Long coat, articulated boots and leather apron.
@@ -3292,7 +3295,7 @@ final class SewerPropsArt {
   Graphics2D g=im.createGraphics();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
   g.setColor(new Color(10,14,16,92));g.fill(new Ellipse2D.Double(10,50,45,11));
   Path2D body=new Path2D.Double();body.moveTo(15,13);body.curveTo(10,23,9,38,15,51);body.curveTo(22,61,44,61,51,51);body.curveTo(57,38,55,23,50,13);body.closePath();
-  g.setPaint(new GradientPaint(11,28,new Color(damp?0x69543e:0x8e6e45),52,34,new Color(0x392d27)));g.fill(body);
+  g.setPaint(new GradientPaint(11,28,new Color(damp?0x695d48:0x967b58),52,34,new Color(0x392d27)));g.fill(body);
   Shape old=g.getClip();g.clip(body);
   for(int i=0;i<8;i++){
    double x=12+i*6;Path2D seam=new Path2D.Double();seam.moveTo(x,12);seam.curveTo(x+(x-33)*.18,26,x+(x-33)*.18,42,x,58);
@@ -3300,6 +3303,9 @@ final class SewerPropsArt {
    g.translate(1.5,0);g.setStroke(new BasicStroke(.9f));g.setColor(new Color(0xb28b56));g.draw(seam);g.translate(-1.5,0);
    for(int j=0;j<3;j++){g.setColor(new Color(209,171,103,43));g.setStroke(new BasicStroke(.65f));g.drawLine((int)x+3,19+j*11,(int)x+2,25+j*11);}
   }
+  // Weathered wood: short splits follow the curved staves, with a damp lower band.
+  for(int x=18;x<50;x+=8){g.setColor(new Color(0x493d32));g.setStroke(new BasicStroke(.9f));g.drawLine(x,28,x-1,33);g.setColor(new Color(0x9d8b63));g.drawLine(x+1,29,x,32);}
+  if(damp){g.setColor(new Color(47,73,60,55));g.fillRect(10,45,46,15);}
   g.setClip(old);g.setColor(new Color(0x262625));g.setStroke(new BasicStroke(1.5f));g.draw(body);
   // Three curved iron hoops, with narrow cold-metal highlights and rivets.
   for(int y:new int[]{21,37,50}){
@@ -3321,7 +3327,7 @@ final class SewerPropsArt {
 /** Original regional barricades; one drawing supplies all three native layers. */
 final class BarricadeArt {
  private static final String[] NAMES={"sewers","prison","caves","city","halls","caves_crystal","caves_gnoll"};
- private static final int[][] PALETTES={{0xa08251,0x443a2b,0x677675},{0x988369,0x493e34,0x82858a},{0x806a49,0x37332c,0x68737c},{0xa37e53,0x49372b,0xa18b69},{0x895748,0x422c2a,0x73565a},{0x796c56,0x34363c,0x78969b},{0x94734a,0x49382b,0x86816a}};
+ private static final int[][] PALETTES=AbyssMaterialPalette.DOOR;
  private static int region(String path){for(int i=0;i<NAMES.length;i++)if(path.equals("environment/tiles_"+NAMES[i]+".png"))return i;throw new IllegalArgumentException(path);}
  static void install(String path,BufferedImage atlas){
   if(atlas.getWidth()!=1024||atlas.getHeight()!=1024)throw new IllegalArgumentException("terrain size");
@@ -3344,6 +3350,8 @@ final class BarricadeArt {
    g.setPaint(new GradientPaint(x,top,new Color(p[0]),x+10,bottom,new Color(p[1])));g.fill(plank);g.setColor(new Color(0x282728));g.setStroke(new BasicStroke(1.2f));g.draw(plank);
    g.setColor(new Color(p[1]));g.setStroke(new BasicStroke(.8f));g.drawLine(x+3,top+8,x+4,bottom-8);g.drawLine(x+7,top+11,x+6,bottom-5);
    g.setColor(new Color(p[0]));g.drawLine(x+1,top+7,x+1,bottom-5);
+   // Split grain and chipped ends stay inside the plank; no extra opacity.
+   Shape clip=g.getClip();g.clip(plank);g.setColor(new Color(AbyssSceneFinish.tone(p[1],-6)));g.drawLine(x+6,top+4,x+4,top+12);g.drawLine(x+4,bottom-12,x+7,bottom-7);g.setColor(new Color(AbyssSceneFinish.tone(p[0],13)));g.drawLine(x+2,top+10,x+3,top+20);g.setClip(clip);
   }
   brace(g,p,4,22,58,18,59,25,5,30);brace(g,p,5,43,59,39,58,46,6,51);
   if(r==1||r==3)brace(g,p,10,49,47,15,53,19,17,53);
@@ -3358,7 +3366,7 @@ final class BarricadeArt {
 /** Regional alchemy vessels, drawn independently of upstream pixels. */
 final class AlchemyPotArt {
  private static final String[] NAMES={"sewers","prison","caves","city","halls","caves_crystal","caves_gnoll"};
- private static final int[][] PALETTES={{0x788b80,0x354940,0x8db5a8},{0x998e75,0x554d42,0x9cadbd},{0x82929b,0x344351,0x93afc5},{0xb29a71,0x63503c,0xa0bac7},{0xa87966,0x4e3538,0xc0a1a1},{0x84959e,0x354552,0x98c9d4},{0x99876d,0x4a4034,0xa3b4bd}};
+ private static final int[][] PALETTES={{0x849790,0x344542,0x8db5a8},{0xa39b91,0x46403f,0x9cadbd},{0x8fa6ae,0x303d48,0x93afc5},{0xb4a58c,0x54463a,0xa0bac7},{0xa28b86,0x412f39,0xc0a1a1},{0x9db6bf,0x34434c,0x98c9d4},{0xaaa79a,0x514536,0xa3b4bd}};
  private static int region(String path){for(int i=0;i<NAMES.length;i++)if(path.equals("environment/tiles_"+NAMES[i]+".png"))return i;throw new IllegalArgumentException(path);}
  static void install(String path,BufferedImage atlas){
   if(atlas.getWidth()!=1024||atlas.getHeight()!=1024)throw new IllegalArgumentException("terrain size");
@@ -3384,6 +3392,8 @@ final class AlchemyPotArt {
   g.setColor(new Color(p[0]));g.setStroke(new BasicStroke(1.2f));g.drawArc(14,32,35,18,195,145);
   g.setColor(new Color(p[1]));g.drawArc(16,35,32,18,190,155);
   for(int x:new int[]{19,27,37,45}){g.setColor(new Color(0x343638));g.fillOval(x-1,39,3,3);g.setColor(new Color(p[0]));g.fillOval(x-1,39,1,1);}
+  // Forged rim seam and small stamped bronze studs, below the liquid surface.
+  Shape clip=g.getClip();g.clip(body);g.setColor(new Color(0xa98c60));g.setStroke(new BasicStroke(.9f));g.drawArc(15,35,34,14,205,125);for(int x:new int[]{21,32,43}){g.setColor(new Color(0x29333a));g.fillRect(x-1,44,3,3);g.setColor(new Color(0xa98c60));g.fillRect(x,44,1,1);}g.setClip(clip);
   // Recessed liquid surface retains a readable opening at native tile scale.
   g.setColor(new Color(0x252b30));g.fill(new Ellipse2D.Double(10,16,44,23));
   g.setPaint(new GradientPaint(15,17,new Color(p[0]),49,37,new Color(p[1])));g.fill(new Ellipse2D.Double(12,17,40,20));
@@ -3422,7 +3432,7 @@ final class SewerDrainArt {
   g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
   int cy=flat?34:42,ry=flat?20:17;
   g.setColor(new Color(28,38,36,125));g.fill(new Ellipse2D.Double(10,cy-ry+3,44,2*ry));
-  g.setPaint(new GradientPaint(14,cy-ry,new Color(0xa6b1a3),48,cy+ry,new Color(0x46534d)));g.fill(new Ellipse2D.Double(13,cy-ry,38,2*ry));
+  g.setPaint(new GradientPaint(14,cy-ry,new Color(0x879a8d),48,cy+ry,new Color(0x344542)));g.fill(new Ellipse2D.Double(13,cy-ry,38,2*ry));
   g.setStroke(new BasicStroke(1.2f));g.setColor(new Color(0x394741));g.draw(new Ellipse2D.Double(13,cy-ry,38,2*ry));
   g.setPaint(new GradientPaint(19,cy-ry,new Color(0x5d7067),44,cy+ry,new Color(0x9ca99c)));g.fill(new Ellipse2D.Double(18,cy-ry+5,28,2*ry-10));
   g.setPaint(new GradientPaint(27,cy-10,new Color(0x111a1b),34,cy+10,new Color(0x233d37)));g.fill(new Ellipse2D.Double(21,cy-ry+8,22,2*ry-16));
@@ -3504,8 +3514,9 @@ final class EncounterShrineArt {
  private static void paint(Graphics2D g,int kind,boolean done){
   int light=done?0x777a76:kind==0?0x9bb7c8:kind==1?0xc99e55:0xd19ba2;
   g.setColor(new Color(10,12,17,90));g.fillOval(4,38,40,7);
-  poly(g,0x73767a,0x383a40,7,36,13,31,36,31,42,36,41,41,7,41);
-  line(g,0x9a9587,1,9,36,39,36);line(g,0x262831,1,11,39,37,39);
+  poly(g,0x72838a,0x34434b,7,36,13,31,36,31,42,36,41,41,7,41);
+  line(g,0xa98c60,1,9,36,39,36);line(g,0x262831,1,11,39,37,39);
+  for(int x:new int[]{12,35}){g.setColor(c(0x242b31));g.fillRect(x,36,3,3);g.setColor(c(0xc4baa1));g.fillRect(x,36,1,1);}
   if(kind==0){
    // Split stone lectern, open engraved tablet.
    poly(g,0x747c84,0x343b49,15,12,24,5,33,12,34,32,28,36,19,36,14,30);
@@ -3549,8 +3560,10 @@ final class PhysicalRuneArt {
  private static void paint(Graphics2D g,int kind,boolean active){
   g.setColor(new Color(10,12,16,95));g.fillOval(7,38,34,7);
   java.awt.Polygon slab=new java.awt.Polygon(new int[]{10,16,32,38,35,13},new int[]{13,5,5,13,39,39},6);
-  g.setPaint(new GradientPaint(12,5,new Color(0x82858b),38,39,new Color(0x343b47)));g.fill(slab);g.setColor(new Color(0x222731));g.setStroke(new BasicStroke(1.2f));g.draw(slab);
+  g.setPaint(new GradientPaint(12,5,new Color(0x879a99),38,39,new Color(0x34434b)));g.fill(slab);g.setColor(new Color(0x222731));g.setStroke(new BasicStroke(1.2f));g.draw(slab);
   g.setColor(new Color(0xa6a59a));g.drawLine(13,13,17,7);g.drawLine(17,7,30,7);g.setColor(new Color(0x34373e));g.drawLine(13,37,35,37);
+  // Bevel chips sit outside the central glyph; preserve all six glyph paths and active colors.
+  g.setColor(new Color(0x26343b));g.setStroke(new BasicStroke(.8f));g.drawLine(13,25,15,28);g.drawLine(34,17,36,20);g.setColor(new Color(0xa98c60));g.drawLine(17,8,22,8);g.drawLine(29,8,31,8);
   int[] colors={0xd8ae83,0xa9c8dc,0xc0c5ae,0xda8992,0xb6a3cf,0xe0c786};
   for(int[] line:GLYPHS[kind]){Path2D p=new Path2D.Double();p.moveTo(line[0],line[1]);for(int i=2;i<line.length;i+=2)p.lineTo(line[i],line[i+1]);g.setColor(new Color(0x222832));g.setStroke(new BasicStroke(3.2f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(p);g.setColor(new Color(active?colors[kind]:0x9a9d97));g.setStroke(new BasicStroke(active?1.8f:1.2f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(p);}
   g.setColor(new Color(active?colors[kind]:0x52565b));g.fillOval(22,34,4,3);
@@ -3563,12 +3576,13 @@ final class SpectralMerchantArt {
  private static void poly(Graphics2D g,int a,int b,int... xy){Path2D p=new Path2D.Double();p.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)p.lineTo(xy[i],xy[i+1]);p.closePath();g.setPaint(new GradientPaint(8,4,new Color(a),40,44,new Color(b)));g.fill(p);g.setColor(new Color(0x20262c));g.setStroke(new BasicStroke(1.1f));g.draw(p);}
  private static void paint(Graphics2D g,int f){
   g.setColor(new Color(8,16,19,80));g.fillOval(7,39,35,6);
-  poly(g,0x829491,0x35434b,18,16,28,16,36,24,39,39,30,37,24,42-f,17,38,10,40,13,25);
+  poly(g,0x78948c,0x303d47,18,16,28,16,36,24,39,39,30,37,24,42-f,17,38,10,40,13,25);
   poly(g,0x8e9b91,0x39464d,24,3,33,12,32,22,25,26,17,22,14,13);
   poly(g,0x34464b,0x18272e,24,8,29,13,28,20,24,22,20,20,19,13);
   g.setColor(new Color(f==0?0xa4c5ba:0xbad7c8));g.fillRect(20,15,2,1);g.fillRect(26,15,2,1);
   poly(g,0x907b5e,0x4d4036,27,24,35,23,39,29,38,38,26,38,24,30);
   g.setColor(new Color(0xbba780));g.setStroke(new BasicStroke(1.2f));g.drawLine(27,27,36,26);g.drawLine(31,27,31,34);g.fillOval(30,33,3,3);
+  g.setColor(new Color(0x493d32));g.drawLine(28,30,35,30);g.setColor(new Color(0xa98c60));g.fillRect(34,32,2,2);
   poly(g,0x9b947e,0x45473c,12,24,17,23,20,28,16,32,10,29);
   g.setColor(new Color(0x9cb6ad));g.setStroke(new BasicStroke(1.1f));g.drawLine(18,27,24,29);g.drawLine(17,34,14,38);g.drawLine(23,30,23,37);
   g.setColor(new Color(0x8d8874));g.drawLine(15,13,23,5);g.drawLine(24,5,31,12);
@@ -3583,7 +3597,7 @@ final class TreasureMarkerArt {
  private static void paint(Graphics2D g,int f){
   g.setColor(new Color(10,12,16,85));g.fillOval(6,37,36,7);
   if(f==0){
-   poly(g,0x93938a,0x42494e,12,12,17,5,30,7,37,14,34,37,12,39,9,29);
+   poly(g,0x8da49e,0x34434b,12,12,17,5,30,7,37,14,34,37,12,39,9,29);
    poly(g,0x6e7775,0x37434a,17,11,30,12,32,31,16,34);
    line(g,0xb6ac8b,19,17,29,17,24,22,29,26,19,26);line(g,0x32383d,16,8,21,13,18,16);line(g,0xaaa79a,12,36,33,34);
   }else if(f==1){
@@ -3595,7 +3609,7 @@ final class TreasureMarkerArt {
    poly(g,0x96714c,0x453832,9,21,14,12,33,12,39,21,38,38,10,38);
    poly(g,0xb18a5c,0x634936,10,23,38,23,37,36,11,36);
    for(int x:new int[]{15,32}){g.setPaint(new GradientPaint(x,15,new Color(0xbcb196),x+3,38,new Color(0x635e55)));g.fillRect(x,15,4,22);g.setColor(new Color(0x4c4943));g.fillOval(x+1,19,2,2);g.fillOval(x+1,33,2,2);}
-   poly(g,0xd1b47b,0x826440,21,24,27,24,28,30,20,30);g.setColor(new Color(0x302a28));g.fillOval(23,26,2,3);line(g,0xb6a17b,12,22,36,22);
+   poly(g,0xd1b47b,0x826440,21,24,27,24,28,30,20,30);g.setColor(new Color(0x302a28));g.fillOval(23,26,2,3);line(g,0xa98c60,12,22,36,22);line(g,0x493d32,20,29,20,35);line(g,0xb39772,21,30,21,34);
   }
  }
 }
@@ -3611,7 +3625,7 @@ final class RiftTerrainArt {
   int tone=noise(x,y,11)%5-2+noise(x/8,y/8,9)%5-2;
   if(edge==0)tone-=16;else if(edge==1)tone+=9;else if(edge==2)tone+=3;
   if(engraved&&x>5&&x<58&&y>5&&y<58){int d=Math.abs(u-16)+Math.abs(v-16);if(d==9)tone-=9;else if(d==10)tone+=7;}
-  return rgb(255,45+tone,49+tone,63+tone);
+  return rgb(255,42+tone,47+tone,61+tone);
  }
  private static int wall(int old,int x,int y,int tile){
   int l=(54*(old>>>16&255)+183*(old>>>8&255)+19*(old&255))/256;
@@ -3619,11 +3633,11 @@ final class RiftTerrainArt {
   int tone=noise(x,y,23)%7-3+(l-80)/3+(noise((x+(row%2)*16)/32,row,29)%9-4);
   if(u==0||v==0)tone-=17;else if(u==1||v==1)tone+=12;else tone+=5-v/3;
   if(tile>=144)tone-=8;
-  return rgb(old>>>24,67+tone,70+tone,87+tone);
+  return rgb(old>>>24,64+tone,72+tone,86+tone);
  }
  private static int stairs(int x,int y){
   if(x<12||x>=52||y<8||y>=56)return floor(x,y,false);
-  if(x<16||x>=48)return rgb(255,83,86,103);
+  if(x<16||x>=48)return rgb(255,83,91,107);
   if(y<12||y>=52)return rgb(255,24,27,39);
   int step=(y-12)/8,v=(y-12)%8;
   int t=step*6+(v==0?16:v==7?-9:0);
@@ -4090,10 +4104,7 @@ final class HeroPortraitArt {
  static BufferedImage render(String p,BufferedImage source){if(source.getWidth()!=800||source.getHeight()!=450)throw new IllegalArgumentException("native portrait size");int id=hero(p);if(id<0)throw new IllegalArgumentException(p);return render(id);}
  static BufferedImage render(int id){
   int[] p=PALETTES[id];BufferedImage im=new BufferedImage(800,450,BufferedImage.TYPE_INT_RGB);Graphics2D g=im.createGraphics();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
-  g.setPaint(new RadialGradientPaint(400,190,420,new float[]{0,.48f,1},new Color[]{c(shade(p[1],14)),c(0x282b30),c(0x111418)}));g.fillRect(0,0,800,450);
-  // Quiet architectural backdrop, well outside the character silhouette.
-  g.setColor(new Color(130,131,123,20));g.setStroke(new BasicStroke(1f));g.drawOval(288,31,224,350);g.drawOval(297,42,206,328);
-  for(int x=200;x<=600;x+=50)g.drawLine(x,382,x,413);for(int y=382;y<450;y+=14)g.drawLine(130,y,670,y);
+  PortraitStageArt.draw(g,p[0]);
   g.setColor(new Color(8,10,14,115));g.fillOval(311,376,178,28);
   g.translate(306,21);
   switch(id){case 0:warrior(g,p);break;case 1:mage(g,p);break;case 2:rogue(g,p);break;case 3:huntress(g,p);break;case 4:duelist(g,p);break;case 5:cleric(g,p);break;default:throw new IllegalArgumentException("hero");}
@@ -4927,5 +4938,36 @@ final class AbyssMaterialPalette {
   if(pit%23==0)return floor?-3:-7;
   if(!floor&&pit%23==1)return 3;
   return 0;
+ }
+}
+
+/** M6c1: quiet shared architectural portrait stage, no glow or particles. */
+final class PortraitStageArt {
+ static void draw(Graphics2D g,int accent){
+  g.setPaint(new RadialGradientPaint(400,190,420,new float[]{0,.48f,1},new Color[]{new Color(0x3c4147),new Color(0x292f36),new Color(0x171d24)}));g.fillRect(0,0,800,450);
+  Graphics2D q=(Graphics2D)g.create();q.clipRect(244,20,312,404);
+  int stone=AbyssMaterialPalette.mix(0x323941,accent,1,9);
+  // Distant arched alcove with stone courses and a muted edge light.
+  for(int side=0;side<2;side++){
+   int x=side==0?252:516;
+   for(int y=110;y<384;y+=19){
+    AbyssSceneFinish.stone(q,AbyssSceneFinish.tone(stone,(y/19%3-1)*3),x,y,29,19,side*71+y);
+   }
+   AbyssSceneFinish.box(q,0x252b32,x-5,365,39,11);
+   AbyssSceneFinish.line(q,0x51575a,1,x-4,365,x+32,365);
+  }
+  for(int j=0;j<12;j++){
+   double a=Math.PI+j*Math.PI/12,b=Math.PI+(j+1)*Math.PI/12;
+   int x1=400+(int)(142*Math.cos(a)),y1=138+(int)(108*Math.sin(a));
+   int x2=400+(int)(142*Math.cos(b)),y2=138+(int)(108*Math.sin(b));
+   int x3=400+(int)(119*Math.cos(b)),y3=138+(int)(85*Math.sin(b));
+   int x4=400+(int)(119*Math.cos(a)),y4=138+(int)(85*Math.sin(a));
+   AbyssSceneFinish.poly(q,AbyssSceneFinish.tone(stone,j<6?4:-5),x1,y1,x2,y2,x3,y3,x4,y4);
+   AbyssSceneFinish.line(q,0x222931,1,x2,y2,x3,y3);
+   AbyssSceneFinish.line(q,0x51575a,1,x1,y1,x2,y2);
+  }
+  for(int y:new int[]{391,410})AbyssSceneFinish.line(q,0x353c42,1,244,y,556,y);
+  for(int x=258;x<=542;x+=47)AbyssSceneFinish.line(q,0x333a40,1,400+(x-400)/2,377,x,424);
+  q.dispose();
  }
 }
