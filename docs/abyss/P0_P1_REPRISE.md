@@ -282,3 +282,6 @@ Camp : CI 49091263152 verte, 38 nouveaux contrôles + anciennes suites. La compi
 
 ## M2 — portes et structures (2ce0037)
 - Voir [M2_STRUCTURES.md](M2_STRUCTURES.md). 21 profils régionaux fermés/verrouillés/cristal, quatre raccords par état, seuil ouvert conservé, cage suspendue et deux variantes de structures métalliques. Masques et cellules hors périmètre protégés. Planches sept régions et cinq eaux. QA 49271957616 en cours à la dernière vérification, APK ignoré. M3 ensuite si QA et planches examinées.
+
+
+QA 49271957616 : nouveau test RegionalStructureArtTest réussi (14 560 956 assertions). Ancien RegionalTerrainArtTest échoué ligne 80, comparaison du générateur avec une chaîne attendue qui omettait RegionalStructureArt. Ajout de l'étape M2 au calcul attendu, comparaison intégrale des pixels préservée. Nouvelle QA nécessaire, pas de régression de gameplay démontrée ni d'APK.

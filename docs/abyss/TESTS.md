@@ -2,7 +2,7 @@
 
 M1 (21307ff) : RegionalSplashArtTest sur cinq JPG natifs, déterminisme indépendant de la source, opacité, dimensions, recadrages 180/225/300 px, manifeste et planches ArtReview. [QA 49270809669](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49270809669) réussie : 1 800 075 assertions M1, compilation core, génération et intégration réussies, planches exportées. Archive 16742801090 vérifiée SHA256 620c48839e7e1b45fd327fe40215ae29923d9bd281368e525e5b6562b131d83e ; 171 chemins, 22 dérivés, 5 authored_regional_splash. Job APK ignoré. Aucun essai Android.
 
-M2 (2ce0037) : RegionalStructureArtTest sur sept atlas et cinq eaux natifs, 21 profils latéraux, alpha et cellules hors périmètre, raccords et découpage, échantillons de bord d'eau. [QA 49271957616](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49271957616) en cours à la dernière vérification ; job APK ignoré. Pas d'essai Android.
+M2 (2ce0037) : RegionalStructureArtTest sur sept atlas et cinq eaux natifs, 21 profils latéraux, alpha et cellules hors périmètre, raccords et découpage, échantillons de bord d'eau. [QA 49271957616](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49271957616) échouée après réussite de 14 560 956 assertions M2 : ancien test RegionalTerrainArtTest ne reproduisait pas l'étape M2. Étape ajoutée au calcul attendu sans relâcher les assertions ; nouvelle QA à vérifier. Job APK ignoré. Pas d'essai Android.
 
 QA 49263963116 réussie sur 934b5bd. Étapes et empreinte du ZIP vérifiées, 171 chemins distincts. Aucune compilation locale ni recette Android supplémentaire. [Sources et périmètre](AUDIT_2026_12_14.md) · [Plan actif](PLAN_DEVELOPPEMENT.md)
 
