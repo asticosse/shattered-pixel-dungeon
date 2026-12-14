@@ -120,6 +120,7 @@ public final class AbyssArt {
                 if(!RegionalTerrainArt.water(rel))BarricadeArt.install(rel,result);
                 if(!RegionalTerrainArt.water(rel))AlchemyPotArt.install(rel,result);
                 if(rel.equals("environment/tiles_sewers.png"))SewerPropsArt.install(result);
+                if(rel.equals("environment/tiles_sewers.png"))SewerDrainArt.install(result);
                 if(RegionalTerrainArt.special(rel))FieldRelicArt.mining(rel,result);
             }
             else if(ArchitectureArt.featureAtlas(rel)){
@@ -3347,6 +3348,46 @@ final class AlchemyPotArt {
   g.setColor(new Color(p[2]));g.setStroke(new BasicStroke(.9f));g.drawArc(20,24,23,7,15,150);g.drawArc(23,26,17,5,205,125);
   g.setColor(new Color(0xc0c0ad));g.setStroke(new BasicStroke(1.1f));g.drawArc(12,17,40,20,28,145);
   g.setColor(new Color(p[1]));g.drawArc(12,17,40,20,190,160);
+  g.dispose();return im;
+ }
+}
+
+/** Original drain mouths, aligned to the native flat and raised sewer wall variants. */
+final class SewerDrainArt {
+ static void install(BufferedImage atlas){
+  if(atlas.getWidth()!=1024||atlas.getHeight()!=1024)throw new IllegalArgumentException("sewer atlas size");
+  for(int t:new int[]{49,53,84,85,86,87,100,101,102,103}){
+   int x0=t%16*64,y0=t/16*64,plain=t<64?t-1:t-4;
+   BufferedImage ring=draw(t<64),wall=atlas.getSubimage(plain%16*64,plain/16*64,64,64);
+   for(int y=4;y<60;y++)for(int x=4;x<60;x++){
+    int old=atlas.getRGB(x0+x,y0+y);if((old>>>24)!=255)continue;
+    int cy=t<64?34:42;
+    double patch=Math.max(Math.abs(x-32)/23.0,Math.abs(y-cy)/25.0);
+    int weight=(int)Math.round(255*Math.max(0,Math.min(1,(1-patch)*4)));
+    int stone=wall.getRGB(x,y),base=(stone>>>24)==255?blend(old,stone,weight):old;
+    int art=ring.getRGB(x,y);
+    int seam=Math.min(255,Math.min(Math.min(x-3,60-x),Math.min(y-3,60-y))*64);
+    int a=(art>>>24)*seam/255;
+    atlas.setRGB(x0+x,y0+y,blend(old,blend(base,art,a),seam));
+   }
+  }
+ }
+ private static int blend(int a,int b,int w){int rgb=0xff000000;for(int s:new int[]{16,8,0})rgb|=(((a>>>s&255)*(255-w)+(b>>>s&255)*w+127)/255)<<s;return rgb;}
+ static BufferedImage draw(boolean flat){
+  BufferedImage im=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);Graphics2D g=im.createGraphics();
+  g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+  int cy=flat?34:42,ry=flat?20:17;
+  g.setColor(new Color(28,38,36,125));g.fill(new Ellipse2D.Double(10,cy-ry+3,44,2*ry));
+  g.setPaint(new GradientPaint(14,cy-ry,new Color(0xa6b1a3),48,cy+ry,new Color(0x46534d)));g.fill(new Ellipse2D.Double(13,cy-ry,38,2*ry));
+  g.setStroke(new BasicStroke(1.2f));g.setColor(new Color(0x394741));g.draw(new Ellipse2D.Double(13,cy-ry,38,2*ry));
+  g.setPaint(new GradientPaint(19,cy-ry,new Color(0x5d7067),44,cy+ry,new Color(0x9ca99c)));g.fill(new Ellipse2D.Double(18,cy-ry+5,28,2*ry-10));
+  g.setPaint(new GradientPaint(27,cy-10,new Color(0x111a1b),34,cy+10,new Color(0x233d37)));g.fill(new Ellipse2D.Double(21,cy-ry+8,22,2*ry-16));
+  g.setColor(new Color(0x25322f));g.setStroke(new BasicStroke(1));g.draw(new Ellipse2D.Double(21,cy-ry+8,22,2*ry-16));
+  g.setColor(new Color(0xaebcaf));g.setStroke(new BasicStroke(1.1f));g.drawArc(15,cy-ry+2,34,2*ry-4,38,130);
+  g.setColor(new Color(0x596e65));g.drawArc(20,cy-ry+7,24,2*ry-14,195,145);
+  // Segmented stone collar, recessed bore and subtle damp deposits at its lower lip.
+  for(int i=0;i<8;i++){double a=i*Math.PI/4;int x=(int)Math.round(32+16*Math.cos(a)),y=(int)Math.round(cy+(ry-3)*Math.sin(a));int x2=(int)Math.round(32+19*Math.cos(a)),y2=(int)Math.round(cy+ry*Math.sin(a));g.setColor(new Color(0x526159));g.setStroke(new BasicStroke(.9f));g.drawLine(x,y,x2,y2);}
+  g.setColor(new Color(0x789688));g.setStroke(new BasicStroke(1));g.drawArc(22,cy-ry+9,20,2*ry-18,225,95);
   g.dispose();return im;
  }
 }
