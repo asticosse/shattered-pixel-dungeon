@@ -10,7 +10,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.AbyssPylonSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.EncounterShrineSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.Game;
@@ -24,7 +24,8 @@ public class EncounterAltar extends NPC {
  private boolean claimed;
  private static final String[] RUNES={"Cendre","Lune","Fer","Sang","Ombre","Étoile"};
  private static final String[] CONTRACTS={"150 or → artefact","Arme +1 ; faiblesse 60 tours","Armure +1 ; vulnérabilité 60 tours","100 or → parchemin d'amélioration","Vulnérabilité 100 tours → anneau"};
- {spriteClass=AbyssPylonSprite.class;properties.add(Property.IMMOVABLE);properties.add(Property.INORGANIC);}
+ {spriteClass=EncounterShrineSprite.class;properties.add(Property.IMMOVABLE);properties.add(Property.INORGANIC);}
+ public int shrineFrame(){return Math.max(0,kind.ordinal()-1)+(claimed?3:0);}
  public void configure(EncounterRules.Room kind,long seed,int depth){this.kind=kind;this.seed=seed;this.depth=depth;}
  @Override public String name(){switch(kind){case CRYPT:return "Crypte des pièges";case PACT:return "Chambre du pacte";default:return "Sanctuaire des runes";}}
  @Override public String description(){switch(kind){case CRYPT:return "Traversez les dalles cycliques pour rejoindre cet autel.";case PACT:return "Un contrat facultatif, un prix annoncé.";default:return "Reconstituez la séquence à partir des inscriptions.";}}
@@ -50,7 +51,7 @@ public class EncounterAltar extends NPC {
   if(!available()){if(claimed)GLog.i("Cette épreuve est terminée.");return;}
   if(kind==EncounterRules.Room.RUNES)runes();
   else if(kind==EncounterRules.Room.CRYPT){
-   String hint=Dungeon.hero.heroClass==HeroClass.ARTIFICER?" Les dalles seront désarmées après validation.":"";
+   String hint=Dungeon.hero.heroClass==HeroClass.ARTIFICER?" Votre maîtrise réduit les dégâts des dalles de moitié (arrondi supérieur) et leur ralentissement à un tour.":"";
    GameScene.show(new WndOptions(name(),"Vous avez atteint l'autel. Prenez votre récompense et libérez le passage."+hint,"Réclamer","Retour"){
     @Override protected void onSelect(int i){if(i==0&&available()){claimed=true;refreshTraps();reward(Generator.randomWeapon(true));Dungeon.hero.spendAndNext(1f);}}
    });

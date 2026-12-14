@@ -3,6 +3,8 @@ package com.shatteredpixel.shatteredpixeldungeon.abyss.encounters;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
@@ -21,8 +23,9 @@ public class CycleTrap extends Trap {
  }
  @Override public void activate(){
   Char c=Actor.findChar(pos);if(c!=null&&!c.flying&&active){
-   c.damage(Math.min(Math.max(0,c.HP-1),2+Dungeon.depth/4),this);
-   Buff.prolong(c,Cripple.class,3f);
+   boolean expert=c instanceof Hero&&((Hero)c).heroClass==HeroClass.ARTIFICER;
+   c.damage(CryptTrapRules.damage(Dungeon.depth,c.HP,expert),this);
+   Buff.prolong(c,Cripple.class,CryptTrapRules.crippleTurns(expert));
   }
  }
  @Override public String name(){return "Dalle cyclique";}

@@ -145,6 +145,9 @@ public final class AbyssArt {
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
             ForgedHeroArt.install(dest);
+            if(!ImageIO.write(EncounterShrineArt.render(),"png",dest.resolve("sprites/abyss_encounter_shrines.png").toFile()))throw new IOException("Encounter shrine encoding failed");
+            manifest.add("sprites/abyss_encounter_shrines.png\tbespoke_encounter_shrines");
+            count++;
             manifest.add("sprites/abyss_artificer.png\tbespoke_pixel_raster");
             manifest.add("splashes/abyss_artificer.png\tbespoke_centered_portrait");
             manifest.add("interfaces/abyss_forge_icons.png\tbespoke_pixel_raster");
@@ -3436,5 +3439,55 @@ final class DoorFrontArt {
    g.setColor(new Color(0x292b2e));g.fillOval(31,34,3,3);g.fillRect(32,36,1,3);
   }else{g.setColor(new Color(0x242a2c));g.fillRoundRect(40,31,5,10,2,2);g.setColor(new Color(p[2]));g.setStroke(new BasicStroke(1.2f));g.drawOval(40,33,4,5);}
   g.dispose();return im;
+ }
+}
+
+/** Authored 48px props, three silhouettes and two completion states. */
+final class EncounterShrineArt {
+ static BufferedImage render(){
+  BufferedImage atlas=new BufferedImage(144,96,BufferedImage.TYPE_INT_ARGB);
+  Graphics2D g=atlas.createGraphics();
+  for(int state=0;state<2;state++)for(int kind=0;kind<3;kind++){
+   Graphics2D q=(Graphics2D)g.create(kind*48,state*48,48,48);
+   q.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+   paint(q,kind,state==1);q.dispose();
+  }
+  g.dispose();return atlas;
+ }
+ private static Color c(int rgb){return new Color(rgb);}
+ private static void poly(Graphics2D g,int a,int b,int... xy){
+  Path2D p=new Path2D.Double();p.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)p.lineTo(xy[i],xy[i+1]);p.closePath();
+  g.setPaint(new GradientPaint(6,5,c(a),41,43,c(b)));g.fill(p);g.setColor(c(0x20232b));g.setStroke(new BasicStroke(1.1f));g.draw(p);
+ }
+ private static void line(Graphics2D g,int col,float size,int... xy){g.setColor(c(col));g.setStroke(new BasicStroke(size,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));Path2D p=new Path2D.Double();p.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)p.lineTo(xy[i],xy[i+1]);g.draw(p);}
+ private static void paint(Graphics2D g,int kind,boolean done){
+  int light=done?0x777a76:kind==0?0x9bb7c8:kind==1?0xc99e55:0xd19ba2;
+  g.setColor(new Color(10,12,17,90));g.fillOval(4,38,40,7);
+  poly(g,0x73767a,0x383a40,7,36,13,31,36,31,42,36,41,41,7,41);
+  line(g,0x9a9587,1,9,36,39,36);line(g,0x262831,1,11,39,37,39);
+  if(kind==0){
+   // Split stone lectern, open engraved tablet.
+   poly(g,0x747c84,0x343b49,15,12,24,5,33,12,34,32,28,36,19,36,14,30);
+   poly(g,0x647986,0x293f4c,11,12,23,16,24,31,10,26);
+   poly(g,0x8c9ca3,0x384d58,24,16,37,11,38,26,24,31);
+   line(g,light,1.4f,15,17,20,19,16,23,21,25);line(g,light,1.4f,29,18,33,17,29,23,34,23);
+   line(g,0xc0bda8,.8f,24,16,24,30);
+  }else if(kind==1){
+   // Low forged mechanism, cogwheel and lock plate.
+   poly(g,0x847968,0x38343a,10,25,15,18,33,18,38,25,35,34,13,34);
+   g.setColor(c(0x303139));g.fillOval(13,10,22,22);
+   for(int i=0;i<8;i++){double a=i*Math.PI/4;int x=(int)Math.round(24+10*Math.cos(a)),y=(int)Math.round(21+10*Math.sin(a));g.setColor(c(0x887b64));g.fillRect(x-2,y-2,4,4);}
+   g.setPaint(new GradientPaint(14,11,c(0xad9980),34,31,c(0x4c4946)));g.fillOval(14,11,20,20);
+   g.setColor(c(0x30333a));g.fillOval(18,15,12,12);g.setColor(c(light));g.fillOval(21,18,6,6);
+   line(g,0xc1ac82,1,11,28,15,33,33,33,37,28);
+  }else{
+   // Hooded pact effigy and sealed offering bowl.
+   poly(g,0x68616d,0x312c39,24,4,34,15,37,31,30,36,18,36,11,31,14,15);
+   poly(g,0x37313d,0x171b26,24,9,29,15,28,22,24,25,20,22,19,15);
+   line(g,light,1.6f,20,17,22,17);line(g,light,1.6f,26,17,28,17);
+   poly(g,0x9b8582,0x51424a,12,27,24,24,36,27,31,33,17,33);
+   line(g,light,1.1f,19,28,24,30,29,28);line(g,0x817585,1,15,18,13,27);line(g,0x817585,1,33,18,35,27);
+  }
+  if(done){line(g,0xada99a,1.5f,20,37,23,40,29,34);}
  }
 }
