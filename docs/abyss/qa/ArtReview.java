@@ -80,6 +80,25 @@ public final class ArtReview{
         }
         long authored=Files.readAllLines(gen.getParent().resolve("abyss-art-inventory.tsv")).stream().filter(s->s.endsWith("\tauthored_regional_splash")).count();
         if(authored!=5)throw new IllegalStateException("M1 manifest: "+authored);
+
+        // M2: every door state and neighbour variant, wall/floor joins and regional structures.
+        Path structureReview=out.resolve("regional-structures");Files.createDirectories(structureReview);
+        int[] structures={56,57,58,59,112,113,114,115,224,225,226,227,228,229,116,88,89,90,91,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,74,75,130,131,242,243};
+        for(String region:regions){
+            String file="environment/tiles_"+region+".png";BufferedImage old=read(source.resolve(file)),img=read(gen.resolve(file+".png"));
+            BufferedImage sheet=new BufferedImage(1056,6*150,BufferedImage.TYPE_INT_RGB);Graphics2D sg=sheet.createGraphics();sg.setColor(new Color(26,29,35));sg.fillRect(0,0,sheet.getWidth(),sheet.getHeight());sg.setColor(Color.WHITE);
+            for(int i=0;i<structures.length;i++){int t=structures[i],x=t%16,y=t/16,dx=8+(i%12)*87,dy=(i/12)*150;sg.drawString("slot "+t,dx,dy+14);sg.drawImage(old,dx,dy+18,dx+64,dy+82,x*16,y*16,x*16+16,y*16+16,null);sg.drawImage(img,dx,dy+84,dx+64,dy+148,x*64,y*64,x*64+64,y*64+64,null);}
+            int[] floors={0,6,12,4,10,48,49,52,53,80,81,82};
+            for(int i=0;i<floors.length;i++){int t=floors[i],x=t%16,y=t/16,dx=8+i*87;sg.drawString("join "+t,dx,610);sg.drawImage(old,dx,618,dx+64,682,x*16,y*16,x*16+16,y*16+16,null);sg.drawImage(img,dx,684,dx+64,748,x*64,y*64,x*64+64,y*64+64,null);}
+            sg.dispose();ImageIO.write(sheet,"png",structureReview.resolve(region+".png").toFile());
+        }
+        Path waterReview=out.resolve("water-joins");Files.createDirectories(waterReview);
+        for(int i=0;i<5;i++){
+            String file="environment/water"+i+".png";BufferedImage old=read(source.resolve(file)),img=read(gen.resolve(file+".png"));int w=img.getWidth(),h=img.getHeight();
+            BufferedImage sheet=new BufferedImage(w*6,h*3+22,BufferedImage.TYPE_INT_RGB);Graphics2D sg=sheet.createGraphics();sg.setColor(new Color(26,29,35));sg.fillRect(0,0,sheet.getWidth(),sheet.getHeight());sg.setColor(Color.WHITE);sg.drawString("Original / generated (3 x 3 repeat)",2,15);
+            for(int y=0;y<3;y++)for(int x=0;x<3;x++){sg.drawImage(old,x*w,22+y*h,w,h,null);sg.drawImage(img,(x+3)*w,22+y*h,null);}
+            sg.dispose();ImageIO.write(sheet,"png",waterReview.resolve("water"+i+".png").toFile());
+        }
         Files.copy(gen.getParent().resolve("abyss-art-inventory.tsv"),out.resolve("inventory.tsv"),StandardCopyOption.REPLACE_EXISTING);
     }
 }

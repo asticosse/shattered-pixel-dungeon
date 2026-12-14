@@ -130,6 +130,7 @@ public final class AbyssArt {
                 if(!RegionalTerrainArt.water(rel))DoorFrontArt.install(rel,result);
                 if(!RegionalTerrainArt.water(rel))DoorVariantArt.install(rel,result);
                 if(!RegionalTerrainArt.water(rel))RegionalFinishArt.install(rel,result);
+                if(!RegionalTerrainArt.water(rel))RegionalStructureArt.install(rel,result);
                 if(rel.equals("environment/tiles_sewers.png"))SewerPropsArt.install(result);
                 if(rel.equals("environment/tiles_sewers.png"))SewerDrainArt.install(result);
                 if(RegionalTerrainArt.special(rel))FieldRelicArt.mining(rel,result);
@@ -4178,5 +4179,100 @@ final class RegionalSplashArt {
   }
   for(int y=203;y<225;y++){g.setColor(new Color(8,9,13,(y-203)*5));g.fillRect(0,y,400,1);}g.dispose();
   BufferedImage out=new BufferedImage(800,450,BufferedImage.TYPE_INT_RGB);Graphics2D h=out.createGraphics();h.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);h.drawImage(small,0,0,800,450,null);h.dispose();return out;
+ }
+}
+
+
+/** M2 authored side-door profiles, hanging cage and mine ironwork.
+ * The native alpha and all unrelated cells are immutable; shared wall join cells stay native.
+ * The vertical door leaf is cut between the overhang in the tile above and the current tile.
+ */
+final class RegionalStructureArt {
+ static final int[][] P={{0x9b7a56,0x443329,0x86938c},{0x9a8265,0x483a35,0xa3a59b},{0x8c7965,0x3a4249,0x8c9da8},{0xad8b64,0x514139,0xb5aa91},{0x786651,0x392d38,0xa18b84},{0x89796e,0x35434e,0x9eb6bd},{0x98835f,0x493e32,0xa4a69a}};
+ static int region(String path){return RegionalFinishArt.region(path);}
+ static boolean door(int t){return t>=208&&t<=223||t>=227&&t<=229;}
+ static boolean cage(int r,int t){return r==1&&(t==75||t==131||t==243);}
+ static boolean metal(int r,int t){return (r==2||r>=5)&&(t==74||t==75||t==130||t==131||t==242||t==243);}
+ static boolean owns(int r,int t){return door(t)||cage(r,t)||metal(r,t);}
+ private static int mix(int a,int b,int w){return (((a>>16&255)*(100-w)+(b>>16&255)*w)/100)<<16|(((a>>8&255)*(100-w)+(b>>8&255)*w)/100)<<8|((a&255)*(100-w)+(b&255)*w)/100;}
+ private static void rect(Graphics2D g,int c,int x,int y,int w,int h){g.setColor(new Color(c));g.fillRect(x,y,w,h);}
+ private static void polygon(Graphics2D g,int c,int... xy){int[] x=new int[xy.length/2],y=new int[x.length];for(int i=0;i<x.length;i++){x[i]=xy[2*i];y[i]=xy[2*i+1];}g.setColor(new Color(c));g.fillPolygon(x,y,x.length);}
+ private static void line(Graphics2D g,int c,int w,int... xy){g.setColor(new Color(c));g.setStroke(new BasicStroke(w));for(int i=2;i<xy.length;i+=2)g.drawLine(xy[i-2],xy[i-1],xy[i],xy[i+1]);}
+ private static void put(BufferedImage a,int t,int x,int y,int rgb){int ax=t%16*64+x,ay=t/16*64+y,old=a.getRGB(ax,ay);if((old>>>24)!=0)a.setRGB(ax,ay,old&0xff000000|rgb&0xffffff);}
+ // state 1 closed, 2 locked, 3 crystal. A narrow edge-on panel, not a frontal leaf.
+ static BufferedImage leaf(int r,int state){
+  if(state<1||state>3)throw new IllegalArgumentException("state");
+  int[] p=P[r];BufferedImage im=new BufferedImage(64,56,BufferedImage.TYPE_INT_RGB);Graphics2D g=im.createGraphics();
+  rect(g,0x24272b,0,0,64,56);
+  if(state==3){
+   polygon(g,0x285161,19,0,44,0,49,35,43,56,20,56,15,35);
+   polygon(g,0x8cbbc0,20,0,32,8,27,29,17,37);polygon(g,0x4a8294,32,8,43,0,47,37,35,31);
+   polygon(g,0x6a9daa,17,37,27,29,35,31,43,56,20,56);polygon(g,0x345d72,35,31,47,37,43,56);
+   line(g,0xb1cbd0,1,32,8,27,29,17,37);line(g,0x9cc3c9,1,27,29,35,31,43,56);
+  }else{
+   rect(g,p[1],15,0,34,56);
+   for(int x=20;x<44;x+=6){rect(g,mix(p[0],p[1],24+(x%3)*15),x,0,5,56);line(g,p[0],1,x,0,x,55);line(g,p[1],1,x+3,4,x+2,15,x+4,27,x+2,43,x+3,55);}
+   for(int y:new int[]{11,44}){rect(g,0x282e31,16,y,32,6);rect(g,p[2],17,y+1,30,2);rect(g,mix(p[2],0x293137,48),17,y+3,30,2);}
+  }
+  for(int x:new int[]{17,45}){rect(g,0x293135,x-1,0,4,56);line(g,p[2],1,x,0,x,55);}
+  if(state>=2){int edge=state==3?0xc0d4d7:0xd3b67d,shadow=state==3?0x365568:0x735b40;
+   line(g,0x22282c,5,27,28,27,23,36,23,36,28);
+   line(g,edge,2,27,28,27,23,36,23,36,28);
+   polygon(g,shadow,24,28,39,28,42,34,38,41,26,41,22,34);
+   line(g,edge,2,24,29,38,29,40,34,37,39,27,39,24,34,24,29);
+   rect(g,0x20262b,31,32,3,5);
+  }
+  g.dispose();return im;
+ }
+ static BufferedImage cageArt(){
+  BufferedImage im=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);Graphics2D g=im.createGraphics();
+  line(g,0x4c555c,4,32,0,32,10,14,21,14,52,22,60,42,60,50,52,50,21,32,10);
+  line(g,0xa3a59b,1,32,1,32,10,14,21,14,52,22,60,42,60,50,52,50,21,32,10);
+  for(int x:new int[]{22,31,41}){line(g,0x384148,4,x,19,x,55);line(g,0x929e9c,1,x-1,19,x-1,55);}
+  for(int y:new int[]{24,43,53}){line(g,0x3e484e,4,14,y,50,y);line(g,0x9ba6a2,1,15,y-1,49,y-1);}
+  for(int x:new int[]{14,50})for(int y:new int[]{24,43,53})rect(g,0xb8a991,x-1,y-1,2,2);
+  rect(g,0x22292c,28,35,9,10);rect(g,0xbca16d,29,36,7,8);rect(g,0x302a29,31,38,2,4);
+  g.dispose();return im;
+ }
+ static BufferedImage iron(int r,int variant){
+  int[] p=P[r];BufferedImage im=new BufferedImage(64,64,BufferedImage.TYPE_INT_RGB);Graphics2D g=im.createGraphics();
+  rect(g,mix(p[1],0x141c22,60),0,0,64,64);
+  for(int y=0;y<64;y+=16){rect(g,0x29343a,4,y,56,3);rect(g,mix(p[2],0x303a40,45),4,y+1,56,1);}
+  for(int x:new int[]{12,44}){rect(g,0x20282e,x-4,0,10,64);rect(g,mix(p[2],0x3c474c,36),x-2,0,6,64);line(g,p[2],1,x-2,0,x-2,63);line(g,0x242d32,1,x+3,0,x+3,63);}
+  line(g,0x263239,7,15,13,44,49);line(g,mix(p[2],0x34414b,40),4,15,13,44,49);
+  if(variant==0){line(g,0x263239,7,44,13,15,49);line(g,mix(p[2],0x34414b,40),4,44,13,15,49);}
+  else {line(g,0x253137,7,15,48,29,35,44,48);line(g,mix(p[2],0x34414b,40),4,15,48,29,35,44,48);}
+  for(int x:new int[]{12,44})for(int y:new int[]{10,30,51}){rect(g,0x242c31,x-3,y-3,6,6);rect(g,p[2],x-1,y-1,2,2);}
+  g.dispose();return im;
+ }
+ static void install(String path,BufferedImage a){
+  int r=region(path);if(a.getWidth()!=1024||a.getHeight()!=1024)throw new IllegalArgumentException("atlas size");
+  // Four wall-neighbour variants share the same door artwork. Never repaint the masonry below y=32.
+  for(int state=0;state<4;state++){
+   BufferedImage panel=state==0?null:leaf(r,state);
+   for(int v=0;v<4;v++){int t=208+4*state+v;
+    for(int y=0;y<20;y++)for(int x=12;x<52;x++)if(state!=0)put(a,t,x,y,panel.getRGB(x,y+36));
+    // Threshold exists for every state, including open; no opaque pixels added in the passage.
+    for(int y=20;y<32;y++)for(int x=20;x<44;x++){int c=y==20||y==30?P[r][2]:y==21||y==31?0x343b3c:mix(P[r][1],P[r][2],48+(x%5)*3);put(a,t,x,y,c);}
+   }
+   if(state!=0)for(int y=28;y<64;y++)for(int x=12;x<52;x++)put(a,226+state,x,y,panel.getRGB(x,y-28));
+  }
+  if(r==1){BufferedImage im=cageArt();
+   for(int t:new int[]{75,131,243})for(int y=0;y<64;y++)for(int x=10;x<54;x++){
+    int sy=t==75?y:t==131?y+24:y-40;if(sy<0||sy>=64)continue;
+    int c=im.getRGB(x,sy);
+    if((c>>>24)!=0)put(a,t,x,y,c);
+    else if(t!=243&&x>=12&&x<52&&sy>=7&&sy<62)put(a,t,x,y,0x121417);
+   }
+   // The upper hanging chain is native-shaped. Preserve transparency, brighten only its authored link faces.
+   for(int y=16;y<40;y++)for(int x=26;x<38;x++)put(a,243,x,y,(y%8<3)?0x9ca5a0:0x525d61);
+  }
+  if(r==2||r>=5)for(int v=0;v<2;v++){BufferedImage im=iron(r,v);
+   for(int t:new int[]{74+v,130+v,242+v})for(int y=4;y<60;y++)for(int x=4;x<60;x++){
+    // Upper masks retain their original two supports and silhouette; the main tile retains border joins.
+    int sy=t>=242?Math.floorMod(y+16,64):y;
+    put(a,t,x,y,im.getRGB(x,sy));
+   }
+  }
  }
 }
