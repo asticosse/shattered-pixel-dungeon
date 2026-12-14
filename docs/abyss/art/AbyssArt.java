@@ -145,13 +145,18 @@ public final class AbyssArt {
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
             ForgedHeroArt.install(dest);
-            if(!ImageIO.write(EncounterShrineArt.render(),"png",dest.resolve("sprites/abyss_encounter_shrines.png").toFile()))throw new IOException("Encounter shrine encoding failed");
-            manifest.add("sprites/abyss_encounter_shrines.png\tbespoke_encounter_shrines");
-            count++;
             manifest.add("sprites/abyss_artificer.png\tbespoke_pixel_raster");
             manifest.add("splashes/abyss_artificer.png\tbespoke_centered_portrait");
             manifest.add("interfaces/abyss_forge_icons.png\tbespoke_pixel_raster");
             originals+=2;count+=2;
+        }
+        if(Files.isRegularFile(source.resolve("abyss_source/encounters.design"))){
+            Files.createDirectories(dest.resolve("sprites"));
+            if(!ImageIO.write(EncounterShrineArt.render(),"png",dest.resolve("sprites/abyss_encounter_shrines.png").toFile())||
+               !ImageIO.write(PhysicalRuneArt.render(),"png",dest.resolve("sprites/abyss_encounter_runes.png").toFile()))throw new IOException("Encounter asset encoding failed");
+            manifest.add("sprites/abyss_encounter_shrines.png\tbespoke_encounter_shrines");
+            manifest.add("sprites/abyss_encounter_runes.png\tbespoke_physical_runes");
+            count+=2;
         }
         Files.write(dest.resolve("abyss-art-inventory.tsv"),manifest);
         System.out.println("AbyssArt: "+originals+" authored hero/interface atlases, "+creatureAtlases+" creature atlases (known frames redrawn), "+environmentAtlases+" regional terrain/water atlases, "+(count-originals-creatureAtlases-environmentAtlases)+" other derivatives");
@@ -3489,5 +3494,29 @@ final class EncounterShrineArt {
    line(g,light,1.1f,19,28,24,30,29,28);line(g,0x817585,1,15,18,13,27);line(g,0x817585,1,33,18,35,27);
   }
   if(done){line(g,0xada99a,1.5f,20,37,23,40,29,34);}
+ }
+}
+
+/** Six distinct engraved stone markers with dormant and activated appearances. */
+final class PhysicalRuneArt {
+ private static final int[][][] GLYPHS={
+  {{24,10,16,24,24,21,30,29,33,23,24,10}},
+  {{30,11,21,13,16,20,17,26,23,30,31,27,25,25,22,20,24,15,30,11}},
+  {{17,12,17,30},{31,12,31,30},{17,17,31,17},{17,25,31,25}},
+  {{24,10,16,23,19,29,24,31,29,29,32,23,24,10},{24,19,24,26}},
+  {{15,15,24,10,33,15,29,27,24,31,19,27,15,15},{16,15,32,15},{24,15,24,29}},
+  {{24,10,27,18,35,20,28,25,29,32,24,27,19,32,20,25,13,20,21,18,24,10}}
+ };
+ static BufferedImage render(){BufferedImage atlas=new BufferedImage(288,96,BufferedImage.TYPE_INT_ARGB);Graphics2D g=atlas.createGraphics();
+  for(int state=0;state<2;state++)for(int kind=0;kind<6;kind++){Graphics2D q=(Graphics2D)g.create(kind*48,state*48,48,48);q.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);paint(q,kind,state==1);q.dispose();}g.dispose();return atlas;
+ }
+ private static void paint(Graphics2D g,int kind,boolean active){
+  g.setColor(new Color(10,12,16,95));g.fillOval(7,38,34,7);
+  java.awt.Polygon slab=new java.awt.Polygon(new int[]{10,16,32,38,35,13},new int[]{13,5,5,13,39,39},6);
+  g.setPaint(new GradientPaint(12,5,new Color(0x82858b),38,39,new Color(0x343b47)));g.fill(slab);g.setColor(new Color(0x222731));g.setStroke(new BasicStroke(1.2f));g.draw(slab);
+  g.setColor(new Color(0xa6a59a));g.drawLine(13,13,17,7);g.drawLine(17,7,30,7);g.setColor(new Color(0x34373e));g.drawLine(13,37,35,37);
+  int[] colors={0xd8ae83,0xa9c8dc,0xc0c5ae,0xda8992,0xb6a3cf,0xe0c786};
+  for(int[] line:GLYPHS[kind]){Path2D p=new Path2D.Double();p.moveTo(line[0],line[1]);for(int i=2;i<line.length;i+=2)p.lineTo(line[i],line[i+1]);g.setColor(new Color(0x222832));g.setStroke(new BasicStroke(3.2f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(p);g.setColor(new Color(active?colors[kind]:0x9a9d97));g.setStroke(new BasicStroke(active?1.8f:1.2f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(p);}
+  g.setColor(new Color(active?colors[kind]:0x52565b));g.fillOval(22,34,4,3);
  }
 }

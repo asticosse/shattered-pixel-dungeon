@@ -32,7 +32,7 @@ public class AbyssEncounterRoom extends SpecialRoom {
   int length=(vertical?height():width())-2, breadth=(vertical?width():height())-2;
   int mid=breadth/2;
   int altar=cell(l,vertical,reverse,length-1,mid,length);
-  EncounterAltar npc=new EncounterAltar();npc.pos=altar;npc.configure(kind,Random.Long(),Dungeon.depth);
+  long seed=Random.Long();EncounterAltar npc=new EncounterAltar();npc.pos=altar;npc.configure(kind,seed,Dungeon.depth);
   if(kind==EncounterRules.Room.CRYPT){
    for(int d=0;d<length;d++)for(int lane=0;lane<breadth;lane++){
     if(d==0||d==length-1||Math.abs(lane-mid)<=1){
@@ -49,7 +49,14 @@ public class AbyssEncounterRoom extends SpecialRoom {
   }else{
    Painter.fill(l,this,1,Terrain.EMPTY_SP);
    if(kind==EncounterRules.Room.RUNES){
-    for(int lane=0;lane<breadth;lane++)if(lane!=mid)Painter.set(l,cell(l,vertical,reverse,length-2,lane,length),Terrain.EMPTY_DECO);
+    npc.enablePhysicalRunes();
+    int count=EncounterRules.runes(Dungeon.depth,seed).length;
+    int[] locations=RunePlacement.cells(breadth,length,count,seed);
+    for(int i=0;i<count;i++){
+     int c=cell(l,vertical,reverse,locations[i]/breadth,locations[i]%breadth,length);
+     Painter.set(l,c,Terrain.PEDESTAL);
+     EncounterRune rune=new EncounterRune();rune.pos=c;rune.configure(altar,i);l.mobs.add(rune);
+    }
    }
   }
   Painter.set(l,altar,Terrain.PEDESTAL);l.mobs.add(npc);

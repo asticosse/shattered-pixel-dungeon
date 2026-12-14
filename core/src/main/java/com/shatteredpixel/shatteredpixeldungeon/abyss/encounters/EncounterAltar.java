@@ -21,7 +21,7 @@ public class EncounterAltar extends NPC {
  private EncounterRules.Room kind=EncounterRules.Room.RUNES;
  private long seed,tick;
  private int depth=1,step;
- private boolean claimed;
+ private boolean claimed,physicalRunes;
  private static final String[] RUNES={"Cendre","Lune","Fer","Sang","Ombre","Étoile"};
  private static final String[] CONTRACTS={"150 or → artefact","Arme +1 ; faiblesse 60 tours","Armure +1 ; vulnérabilité 60 tours","100 or → parchemin d'amélioration","Vulnérabilité 100 tours → anneau"};
  {spriteClass=EncounterShrineSprite.class;properties.add(Property.IMMOVABLE);properties.add(Property.INORGANIC);}
@@ -46,7 +46,30 @@ public class EncounterAltar extends NPC {
   if(ch==Dungeon.hero)Game.runOnRenderThread(new Callback(){@Override public void call(){open();}});
   return true;
  }
- private boolean available(){return Dungeon.hero!=null&&Dungeon.hero.isAlive()&&Dungeon.hero.ready&&Dungeon.level!=null&&Dungeon.level.mobs.contains(this)&&Dungeon.level.adjacent(Dungeon.hero.pos,pos)&&!claimed;}
+ private boolean active(){return Dungeon.hero!=null&&Dungeon.hero.isAlive()&&Dungeon.hero.ready&&Dungeon.level!=null&&Dungeon.level.mobs.contains(this)&&!claimed;}
+ private boolean available(){return active()&&Dungeon.level.adjacent(Dungeon.hero.pos,pos);}
+ public void enablePhysicalRunes(){physicalRunes=true;}
+ public static String runeName(int rune){return RUNES[Math.max(0,Math.min(RUNES.length-1,rune))];}
+ public boolean runeLit(int rune){
+  if(kind!=EncounterRules.Room.RUNES)return false;
+  int[] seq=EncounterRules.runes(depth,seed);for(int i=0;i<Math.min(step,seq.length);i++)if(seq[i]==rune)return true;return false;
+ }
+ public void activateRune(EncounterRune rune){
+  if(!physicalRunes||kind!=EncounterRules.Room.RUNES||!active()||rune==null||rune.altarPosition()!=pos||
+    !Dungeon.level.mobs.contains(rune)||!Dungeon.level.adjacent(Dungeon.hero.pos,rune.pos))return;
+  if(runeLit(rune.runeIndex())){GLog.i("Cette rune est déjà activée.");return;}
+  progressRune(rune.runeIndex());
+ }
+ private void progressRune(int i){
+  int[] seq=EncounterRules.runes(depth,seed);
+  if(i<0||i>=seq.length||claimed)return;
+  int next=EncounterRules.advance(seq,step,i);
+  if(next==0){Buff.prolong(Dungeon.hero,Weakness.class,6f);GLog.w("La séquence est réinitialisée.");}
+  else GLog.i("Rune %s activée : %d/%d.",runeName(i),next,seq.length);
+  step=next;
+  if(step==seq.length){claimed=true;reward(Generator.random(depth%2==0?Generator.Category.RING:Generator.Category.ARTIFACT));}
+  Dungeon.hero.spendAndNext(1f);
+ }
  private void open(){
   if(!available()){if(claimed)GLog.i("Cette épreuve est terminée.");return;}
   if(kind==EncounterRules.Room.RUNES)runes();
@@ -66,16 +89,15 @@ public class EncounterAltar extends NPC {
    if(i+1<seq.length)clues.append("\n").append(RUNES[rune]).append(" précède ").append(RUNES[seq[i+1]]).append(".");
   }
   clues.append("\nProgression : ").append(step).append("/").append(seq.length).append(". Une erreur réinitialise la séquence et donne 6 tours de faiblesse.");
+  if(physicalRunes){
+   clues.append("\nTouchez les pierres gravées dans la salle pour les activer. Leur nom apparaît à l'inspection.");
+   GameScene.show(new WndOptions(name(),clues.toString(),"Fermer"));return;
+  }
   String[] options=Arrays.copyOf(RUNES,seq.length+1);options[seq.length]="Retour";
   GameScene.show(new WndOptions(name(),clues.toString(),options){
    @Override protected void onSelect(int i){
     if(i>=seq.length||!available())return;
-    int next=EncounterRules.advance(seq,step,i);
-    if(next==0){Buff.prolong(Dungeon.hero,Weakness.class,6f);GLog.w("La séquence est réinitialisée.");}
-    else GLog.i("Rune activée : %d/%d.",next,seq.length);
-    step=next;
-    if(step==seq.length){claimed=true;reward(Generator.random(depth%2==0?Generator.Category.RING:Generator.Category.ARTIFACT));}
-    Dungeon.hero.spendAndNext(1f);
+    progressRune(i);
    }
   });
  }
@@ -103,6 +125,6 @@ public class EncounterAltar extends NPC {
   if(item==null||Challenges.isItemBlocked(item))item=new Gold(80+depth*10);
   Dungeon.level.drop(item,Dungeon.hero.pos).sprite.drop();GLog.p("Récompense des Abysses.");
  }
- @Override public void storeInBundle(Bundle b){super.storeInBundle(b);b.put("kind",kind.name());b.put("seed",seed);b.put("tick",tick);b.put("depth",depth);b.put("step",step);b.put("claimed",claimed);}
- @Override public void restoreFromBundle(Bundle b){super.restoreFromBundle(b);try{kind=EncounterRules.Room.valueOf(b.getString("kind"));}catch(Exception e){kind=EncounterRules.Room.RUNES;}seed=b.getLong("seed");tick=b.getLong("tick");depth=Math.max(1,b.getInt("depth"));step=Math.max(0,Math.min(EncounterRules.runes(depth,seed).length,b.getInt("step")));claimed=b.getBoolean("claimed");}
+ @Override public void storeInBundle(Bundle b){super.storeInBundle(b);b.put("kind",kind.name());b.put("seed",seed);b.put("tick",tick);b.put("depth",depth);b.put("step",step);b.put("claimed",claimed);b.put("physical_runes",physicalRunes);}
+ @Override public void restoreFromBundle(Bundle b){super.restoreFromBundle(b);try{kind=EncounterRules.Room.valueOf(b.getString("kind"));}catch(Exception e){kind=EncounterRules.Room.RUNES;}seed=b.getLong("seed");tick=b.getLong("tick");depth=Math.max(1,b.getInt("depth"));step=Math.max(0,Math.min(EncounterRules.runes(depth,seed).length,b.getInt("step")));claimed=b.getBoolean("claimed");physicalRunes=b.getBoolean("physical_runes");}
 }
