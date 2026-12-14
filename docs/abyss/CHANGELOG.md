@@ -1,5 +1,7 @@
 # Journal · 14 décembre 2026
 
+M1 : cinq illustrations régionales originales provisoires, générateur et planches de revue étendus, aucun changement de gameplay. Commit 21307ff ; contrôles en attente. Aucun APK.
+
 Audit documentaire, remplacement des prompts, correction des règles de progression et plan M1 à M8. Version Gradle inchangée. Aucun nouveau binaire. [Sources et périmètre](AUDIT_2026_12_14.md) · [Plan actif](PLAN_DEVELOPPEMENT.md)
 
 

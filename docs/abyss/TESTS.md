@@ -1,5 +1,7 @@
 # Contrôles · 14 décembre 2026
 
+M1 (21307ff) : RegionalSplashArtTest sur cinq JPG natifs, déterminisme indépendant de la source, opacité, dimensions, recadrages 180/225/300 px, manifeste et planches ArtReview. [QA 49270809669](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49270809669) en cours lors de la vérification initiale ; résultat non confirmé. Job APK ignoré. Aucun essai Android.
+
 QA 49263963116 réussie sur 934b5bd. Étapes et empreinte du ZIP vérifiées, 171 chemins distincts. Aucune compilation locale ni recette Android supplémentaire. [Sources et périmètre](AUDIT_2026_12_14.md) · [Plan actif](PLAN_DEVELOPPEMENT.md)
 
 

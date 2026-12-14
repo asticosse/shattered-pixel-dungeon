@@ -2,11 +2,11 @@
 
 [Audit et preuves](AUDIT_2026_12_14.md) · [État courant](ETAT_PROJET.md) · [Prompts](PROMPT_REPRISE.md)
 
-**Ordre proposé** — M1 est la prochaine mission. Un défaut reproductible bloquant la progression, la restauration ou la mise à jour passe avant les travaux graphiques. Couverture, harmonisation puis validation Android sont trois étapes distinctes. Les missions de test automatisé avancent avec chaque lot.
+**Ordre proposé** — M1 est implémentée à 21307ff ; QA et inspection visuelle à vérifier. M2 vient ensuite si M1 est qualifiée techniquement. Un défaut reproductible bloquant la progression, la restauration ou la mise à jour passe avant les travaux graphiques. Couverture, harmonisation puis validation Android sont trois étapes distinctes. Les missions de test automatisé avancent avec chaque lot.
 
 | Mission | Travaux | Critère de passage |
 |---|---|---|
-| M1 · Écrans régionaux | Créer les cinq illustrations originales sewers, prison, caves, city, halls dans splashes. Relever les recadrages utilisés. Étendre ArtReview aux cinq écrans et aux sept portraits. | Cinq entrées dérivées remplacées avec preuve visuelle. À périmètre inchangé, 27 − 5 = 22 dérivées. Dimensions, cadrage, génération déterministe et sources intactes vérifiés. |
+| M1 · Écrans régionaux (code intégré, QA à vérifier) | Créer les cinq illustrations originales sewers, prison, caves, city, halls dans splashes. Relever les recadrages utilisés. Étendre ArtReview aux cinq écrans et aux sept portraits. | Cinq entrées dérivées remplacées avec preuve visuelle. À périmètre inchangé, 27 − 5 = 22 dérivées. Dimensions, cadrage, génération déterministe et sources intactes vérifiés. |
 | M2 · Décors | Traiter les portes latérales, la cage suspendue et les structures métalliques. Examiner les raccords des sept terrains et cinq eaux. | Planche par région et état applicable, dont fermé, ouvert, verrouillé et cristal. Masques, superpositions, collisions et transitions préservés. |
 | M3 · Interface et titre | Examiner les quatre couches du titre, huit interfaces dérivées, huit surfaces et quatre atlas partiels. Recenser les cellules de talents, états, classes et sous-classes. | Chaque cellule utilisée a un statut et une preuve aux tailles natives. Contrôler teintes, boutons, texte français et sélection. |
 | M4 · Objets, acteurs et effets | Examiner les sept sprites et trois effets dérivés. Tracer les usages du pylône et de la case 47 avant toute modification. Vérifier les 359 emplacements déclarés, les animations, familiers, projectiles et rencontres. | Aucun élément visible sans décision. Liste motivée des huit exclusions et des ressources inutilisées. Aucun changement de gameplay. |
