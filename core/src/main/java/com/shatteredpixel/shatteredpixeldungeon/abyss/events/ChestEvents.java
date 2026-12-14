@@ -46,11 +46,11 @@ public final class ChestEvents {
         return l.insideMap(c)&&l.passable[c]&&!l.solid[c]&&!l.pit[c]&&!l.avoid[c]
             &&l.traps.get(c)==null&&l.plants.get(c)==null;
     }
-    private static boolean vacant(Level l,int c){
+    static boolean vacant(Level l,int c){
         if(!safe(l,c)||Actor.findChar(c)!=null||l.heaps.get(c)!=null)return false;
         int t=l.map[c];return t==Terrain.EMPTY||t==Terrain.EMPTY_DECO||t==Terrain.EMPTY_SP;
     }
-    private static boolean connected(Level l,int from,int to){
+    static boolean connected(Level l,int from,int to){
         if(!safe(l,from)||!safe(l,to))return false;
         boolean[] seen=new boolean[l.length()];int[] queue=new int[l.length()];
         int head=0,tail=0;queue[tail++]=from;seen[from]=true;
@@ -64,7 +64,7 @@ public final class ChestEvents {
         }
         return false;
     }
-    private static int[] encounter(RegularLevel l,Hero h){
+    static int[] encounter(RegularLevel l,Hero h){
         Room origin=l.room(h.pos),entrance=l.room(l.entrance()),exit=l.room(l.exit());
         for(Room room:l.rooms()){
             if(!(room instanceof StandardRoom)||room==origin||room==entrance||room==exit)continue;

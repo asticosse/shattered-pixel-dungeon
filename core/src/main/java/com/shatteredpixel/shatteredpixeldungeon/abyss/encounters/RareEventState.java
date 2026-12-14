@@ -38,6 +38,10 @@ public final class RareEventState {
   if(event!=null)pending=event.ordinal();
   return event;
  }
+ public boolean forceForTest(int floor,EncounterRules.Event event){
+  if(event==null||floor<1||pending>=0)return false;
+  depth=floor;paid=0;pending=event.ordinal();return true;
+ }
  public boolean resolve(EncounterRules.Event event){
   if(event==null||pending!=event.ordinal())return false;
   pending=-1;paid=0;return true;

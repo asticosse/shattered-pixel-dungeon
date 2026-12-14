@@ -97,13 +97,19 @@ public class WndGame extends Window {
 			curBtn.icon(Icons.get(Icons.RANKINGS));
 		}
 
-        if(Dungeon.hero!=null&&Dungeon.hero.isAlive()&&Dungeon.level!=null&&Dungeon.level.abyssRelay!=null&&!Dungeon.daily&&!Dungeon.dailyReplay&&Dungeon.level.abyssRelay.wave()==0){
+        if(Dungeon.hero!=null&&Dungeon.hero.isAlive()&&Dungeon.level instanceof com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel&&!Dungeon.daily&&!Dungeon.dailyReplay){
             addButton(new RedButton("Accès à la salle (test)"){
                 @Override protected void onClick(){
                     hide();
-                    if(!com.shatteredpixel.shatteredpixeldungeon.abyss.defense.RelayLever.technicalAccess())
+                    if(!com.shatteredpixel.shatteredpixeldungeon.abyss.encounters.EncounterTestAccess.enter())
                         com.shatteredpixel.shatteredpixeldungeon.utils.GLog.w("Accès technique indisponible.");
                 }
+            });
+        }
+
+        if(Dungeon.hero!=null&&Dungeon.hero.isAlive()&&!Dungeon.daily&&!Dungeon.dailyReplay){
+            addButton(new RedButton("Événements (test)"){
+                @Override protected void onClick(){hide();com.shatteredpixel.shatteredpixeldungeon.abyss.events.RareEvents.testMenu();}
             });
         }
 

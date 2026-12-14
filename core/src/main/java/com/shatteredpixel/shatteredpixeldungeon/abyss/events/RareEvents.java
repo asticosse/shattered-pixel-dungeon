@@ -35,8 +35,6 @@ public final class RareEvents {
  public static EncounterRules.Event boundary(Hero h){
   boolean safe=eligible(h)&&h.visibleEnemies()==0;
   EncounterRules.Event e=h.abyssRare.boundary(h.abyssRunId,Dungeon.depth,safe);
-  // Reserved outcomes retain their probability until their actual mechanics are ready.
-  if(e==EncounterRules.Event.RIFT||e==EncounterRules.Event.DOUBLE){h.abyssRare.resolve(e);return null;}
   return e;
  }
  public static void offer(Hero h,EncounterRules.Event event){
@@ -50,9 +48,68 @@ public final class RareEvents {
     case ECHO:echo(h,l,event);break;
     case FORGE:forge(h,l,event);break;
     case DEBT:debt(h,l,event);break;
+    case RIFT:rift(h,l,event);break;
+    case DOUBLE:doubleEncounter(h,l,event);break;
     default:h.abyssRare.resolve(event);
    }
   }});
+ }
+ private static void rift(Hero h,RegularLevel l,EncounterRules.Event e){
+  int[] pair=ChestEvents.encounter(l,h);
+  if(pair==null){h.abyssRare.resolve(e);GLog.i("La fissure se referme : aucun passage sûr.");return;}
+  boolean guardian=(h.abyssRare.ordinal()&1L)==0;
+  choice(h,l,e,"Fissure dimensionnelle",guardian?"Une fissure mène à une chambre isolée du niveau, où attend un gardien. Vous pourrez ressortir normalement.":"Une fissure mène à une chambre inoccupée du niveau, contenant un trésor. Vous pourrez ressortir normalement.",i->{
+   if(!ChestEvents.vacant(l,pair[0])||!ChestEvents.vacant(l,pair[1])||!ChestEvents.connected(l,h.pos,pair[0]))return;
+   com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation.appear(h,pair[0]);
+   if(h.pos!=pair[0])return;
+   if(guardian){
+    Item reward=Generator.randomWeapon(true);
+    if(reward==null||Challenges.isItemBlocked(reward))reward=new Gold(200+Dungeon.depth*20);
+    ChestElite elite=new ChestElite();elite.configure(Dungeon.depth,reward);elite.pos=pair[1];
+    GameScene.add(elite,1f);elite.beckon(h.pos);
+   }else{
+    l.drop(new Gold(200+Dungeon.depth*20),pair[1]).sprite.drop();
+    Item ring=Generator.random(Generator.Category.RING);
+    if(ring!=null&&!Challenges.isItemBlocked(ring))l.drop(ring,pair[1]).sprite.drop();
+   }
+   Dungeon.observe();GameScene.updateFog();
+  },i->ChestEvents.vacant(l,pair[0])&&ChestEvents.vacant(l,pair[1]),"Traverser","Renoncer");
+ }
+ private static int doubleCell(Hero h,RegularLevel l){
+  for(int d=2;d<=4;d++)for(int c=0;c<l.length();c++){
+   if(l.distance(h.pos,c)==d&&l.heroFOV[c]&&l.room(c)==l.room(h.pos)&&ChestEvents.vacant(l,c)&&ChestEvents.connected(l,h.pos,c))return c;
+  }
+  return -1;
+ }
+ private static void doubleEncounter(Hero h,RegularLevel l,EncounterRules.Event e){
+  int cell=doubleCell(h,l);
+  if(cell<0){h.abyssRare.resolve(e);GLog.i("Votre reflet disparaît, faute de place.");return;}
+  choice(h,l,e,"Double déchu","Votre reflet prend forme. Acceptez le duel : sa défaite laisse un équipement amélioré. Vous pourrez fuir.",i->{
+   if(!ChestEvents.vacant(l,cell))return;
+   Item reward=Generator.randomArmor();
+   if(reward==null||Challenges.isItemBlocked(reward))reward=new Gold(200+Dungeon.depth*20);
+   else if(reward.isUpgradable())reward.upgrade();
+   FallenDouble mob=new FallenDouble();mob.configure(h,Dungeon.depth,reward);mob.pos=cell;
+   GameScene.add(mob,1f);mob.beckon(h.pos);GLog.w("Le double déchu apparaît !");
+  },i->ChestEvents.vacant(l,cell),"Affronter","Renoncer");
+ }
+ public static void testMenu(){
+  Hero h=Dungeon.hero;
+  if(h==null||!h.ready||!eligible(h)||h.visibleEnemies()>0){GLog.w("Test : rejoignez une pièce normale hors combat.");return;}
+  GameScene.show(new WndOptions("Événements (test)","Forcer un événement sans modifier les tirages naturels. Réservé aux essais de cette alpha.","Rares","Légendaires","Retour"){
+   @Override protected void onSelect(int i){if(i==0||i==1)testCategory(h,i);}
+  });
+ }
+ private static void testCategory(Hero h,int group){
+  String[] labels=group==0?new String[]{"Marchand spectral","Relique éveillée","Trésor oublié","Écho temporel","Retour"}:new String[]{"Fissure dimensionnelle","Double déchu","Forge errante","Dette des Abysses","Retour"};
+  GameScene.show(new WndOptions("Déclencher un événement","Une pièce normale et sûre est nécessaire. Le test peut modifier votre partie.",labels){
+   @Override protected void onSelect(int i){
+    if(i<0||i>=4||Dungeon.hero!=h||!h.ready||!eligible(h)||h.visibleEnemies()>0)return;
+    EncounterRules.Event e=EncounterRules.Event.values()[group*4+i];
+    if(h.abyssRare.forceForTest(Dungeon.depth,e))offer(h,e);
+    else GLog.w("Une offre est déjà en attente.");
+   }
+  });
  }
  private interface Choice {void apply(int choice);}
  private interface Enabled {boolean allowed(int choice);}

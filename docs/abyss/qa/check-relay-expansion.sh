@@ -8,9 +8,10 @@ javac --release 11 -d "$out" "$src/FallRecovery.java" "$src/WaveRoster.java" "$s
 java -cp "$out" RelayExpansionTest
 java -cp "$out" ArenaEscalationTest
 java -cp "$out" ArenaLayoutTest
-javac --release 11 -d "$out" "$src/../encounters/EncounterRules.java" "$src/../encounters/RareEventState.java" "$root/docs/abyss/qa/EncounterRulesTest.java" "$root/docs/abyss/qa/RareEventStateTest.java"
+javac --release 11 -d "$out" "$src/../encounters/EncounterRules.java" "$src/../encounters/RareEventState.java" "$root/docs/abyss/qa/EncounterRulesTest.java" "$root/docs/abyss/qa/RareEventStateTest.java" "$root/docs/abyss/qa/RareEventTestAccessTest.java"
 java -cp "$out" EncounterRulesTest
 java -cp "$out" RareEventStateTest
+java -cp "$out" RareEventTestAccessTest
 java -cp "$out" TrapRulesTest
 java -cp "$out" ArtificerRulesTest
 java -cp "$out" ArenaBlessingsTest
