@@ -18,7 +18,7 @@ public class StatusTalentArtTest {
    for(int y=0;y<h*4;y++)for(int x=0;x<w*4;x++){int sx=x/4,sy=y/4,v=a.getRGB(x,y),c=src.getRGB(sx,sy);boolean owned=sx<cols*s&&sy<h/s*s&&StatusTalentArt.authored(p,sy/s*cols+sx/s);if(!owned){check(v>>>24==c>>>24,"unowned alpha");if(x%4==0||x%4==3||y%4==0||y%4==3||sx%s==0||sy%s==0||sx%s==s-1||sy%s==s-1)check(v==c,"native edge");}}
    if(args.length==0)ImageIO.write(a,"png",Paths.get(p.substring(11)).toFile());
   }
-  check(frames==56,"32 buff versions and 24 first-tier talents");
+  check(frames==430,"172 buff versions, 166 talents and 92 hero frames");
   for(String p:ButtonFinishArt.PATHS){BufferedImage src=args.length>0?ImageIO.read(Paths.get(args[0],p).toFile()):fixture(64,32);var a=ButtonFinishArt.render(p,src);check(a.getWidth()==src.getWidth()*4&&a.getHeight()==src.getHeight()*4,"button size");check(Arrays.equals(pixels(a),pixels(ButtonFinishArt.render(p,src))),"button deterministic");int changed=0;for(int y=0;y<a.getHeight();y++)for(int x=0;x<a.getWidth();x++){int v=a.getRGB(x,y),c=src.getRGB(x/4,y/4),r=c>>>16&255,g=c>>>8&255,b=c&255;check(v>>>24==c>>>24,"button alpha");if(Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b))>25)check(v==c,"button color");if(v!=c)changed++;}check(changed>0,"button surface changed");}
   System.out.println("StatusTalentArtTest: "+checks+" checks; "+frames+" authored frames");
  }

@@ -153,7 +153,7 @@ public final class AbyssArt {
             if(original) originals++;
             if(creature) creatureAtlases++;
             if(environment) environmentAtlases++;
-            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"interface_surface_pass":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":StatusTalentArt.supports(rel)?"partial_status_talent_glyphs":ButtonFinishArt.supports(rel)?"button_surface_pass":HeroPortraitArt.supports(rel)?"authored_hero_portrait":RegionalSplashArt.supports(rel)?"authored_regional_splash":TitleSceneryArt.supports(rel)?"authored_title_scenery":RetainedInterfaceArt.supports(rel)?RetainedInterfaceArt.status(rel):creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"interface_surface_pass":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":StatusTalentArt.supports(rel)?"authored_declared_status_talent_glyphs":ButtonFinishArt.supports(rel)?"button_surface_pass":HeroPortraitArt.supports(rel)?"authored_hero_portrait":RegionalSplashArt.supports(rel)?"authored_regional_splash":TitleSceneryArt.supports(rel)?"authored_title_scenery":RetainedInterfaceArt.supports(rel)?RetainedInterfaceArt.status(rel):creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -3941,7 +3941,7 @@ final class StatusTalentArt {
  static boolean supports(String p){return PATHS.contains(p);}
  static int cell(String p){return p.equals("interfaces/buffs.png")?7:16;}
  static boolean isBuff(String p){return p.endsWith("/buffs.png")||p.endsWith("/large_buffs.png");}
- static boolean authored(String p,int id){if(isBuff(p)){for(int i:BUFFS)if(id==i)return true;return false;}return p.endsWith("/talent_icons.png")&&id>=0&&id<192&&id%32<4;}
+ static boolean authored(String p,int id){if(extra(p).containsKey(id))return true;if(isBuff(p)){for(int i:BUFFS)if(id==i)return true;return false;}return p.endsWith("/talent_icons.png")&&id>=0&&id<192&&id%32<4;}
  private static int clamp(int x){return Math.max(0,Math.min(255,x));}
  private static int shade(int c,int d){return c&0xff000000|clamp((c>>>16&255)+d)<<16|clamp((c>>>8&255)+d)<<8|clamp((c&255)+d);}
  static BufferedImage render(String p,BufferedImage src){
@@ -3962,7 +3962,7 @@ final class StatusTalentArt {
   }
   for(int id=0;id<cols*(h/s);id++)if(authored(p,id)){
    int x=id%cols*s*4,y=id/cols*s*4;Graphics2D g=out.createGraphics();g.clipRect(x,y,s*4,s*4);g.setComposite(AlphaComposite.Clear);g.fillRect(x,y,s*4,s*4);g.setComposite(AlphaComposite.SrcOver);g.translate(x,y);g.scale(s/16.0,s/16.0);g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
-   if(isBuff(p))buff(g,id);else talent(g,id/32,id%32);g.dispose();
+   if(extra(p).containsKey(id))extraGlyph(g,p,id);else if(isBuff(p))buff(g,id);else talent(g,id/32,id%32);g.dispose();
   }
   return out;
  }
@@ -3995,6 +3995,63 @@ final class StatusTalentArt {
   case 50:arrow(g,0xf0eee5);break;
   default:throw new IllegalArgumentException("buff");
  }}
+ // M3c: explicit semantic recipes (main motif, secondary motif, palette), by native frame.
+ private static Map<Integer,String> recipes(String s){Map<Integer,String> m=new HashMap<>();for(String t:s.split(" ")){int i=t.length()-3;m.put(Integer.parseInt(t.substring(0,i)),t.substring(i));}return m;}
+ private static final Map<Integer,String> EXTRA_BUFF=recipes("4KZV 5MDY 6SMR 8dWG 9BFR 10SEV 11RKG 13HNV 14ADY 16EXS 17BPY 18FBR 19LCG 22U_O 23TXR 24JQG 25Q*O 27O.R 28IQV 29N.C 30N*V 31RBG 32E*C 33W.V 35K#S 36SWV 38FAR 39SDR 40BSR 42BIV 43MPG 45B_S 47VXV 48BDS 49OBS 51T^O 52+_O 53GXS 54OXR 55Y*C 56QIS 57O^V 58LZG 59$_O 60BWY 61QBY 62WBY 63TQC 64TWV 65ABY 66>ZY 67!BR 680PO 69B.V 70WXS 71HES 72Y_C 73BUO 74QUO 75MUO 76QZO 77EUO 78V^O 79^UO 80Q0O 81UOO 823_O 832ZO 84QVS 85B^S");
+ private static final Map<Integer,String> EXTRA_HERO=recipes("0BFR 1BQY 2YBC 3SYV 4HBV 5T^C 6>OG 7JQG 8B*Y 9A0V 10U+O 11QUO 16T^Y 17WAY 18QIS 190WC 20YWV 21V^C 22HWS 23SOR 242NV 25B*G 26LZG 27&WG 28!BY 29BZC 30T<V 31^UO 323_O 332ZO 34%WY 40U^O 41BUO 42VQO 43E+O 44QZO 45V<O 46UZO 47EUO 48*+O 49dXO 50UWO 51BZO 52VLO 53=+O 54BXO 551CO 56Q0O 57#UO 58+*O 594UO 60ZUO 61A+O 62E3O 630+O 64&UO 65C2O 66IKO 72U^O 73BUO 74VQO 75E+O 76QZO 77V<O 78UZO 79EUO 80*+O 81dXO 82UWO 83BZO 84VLO 85=+O 86BXO 871CO 88Q0O 89#UO 90+*O 914UO 92ZUO 93A+O 94E3O 950+O 96&UO 97C2O 98IKO 104FAR 105BPY 106BIV 107TWC 108O>G 109B=Y 1100PV");
+ private static final Map<Integer,String> EXTRA_TALENT=recipes("4MQY 5dAY 6V=Y 7B^Y 8#^Y 9QKY 10APY 11FIY 12SFY 130FY 14BWY 15QBY 16BPY 17ADY 18WAY 19TPY 20W^Y 21WBY 22ZAY 23BIY 24QXY 254BY 260^Y 36MZC 37VZC 38YQC 39E0C 40QZC 410DC 422=C 43YBC 44Y*C 45YPC 46SMC 47SDC 48S2C 49WOC 500FC 51QWC 52YWC 53FYC 54YKC 55VSC 56VOC 57V^C 580^C 68M*V 69VHV 70EWV 71TNV 72EIV 73$PV 74HZV 75BSV 76B^V 77GOV 78QTV 79BWV 80HWV 81T<V 822=V 83THV 84SEV 85SQV 86OPV 87BNV 88Q2V 892*V 900^V 100MWG 101dLG 102TLG 103EPG 104>QG 105>OG 106>EG 107E^G 108>*G 109>PG 110BQG 111JQG 112dQG 113BWG 114B^G 115B0G 116L^G 117LFG 118LWG 119&EG 120&OG 121&WG 1220^G 132MOR 133dTR 134BZR 135BWR 136B=R 137OBR 138BSR 1390=R 140BPR 141B2R 142HWR 143A0R 1440PR 145TOR 146C!R 147!SR 1480WR 149BAR 1500OR 151T<R 152QXR 153Q^R 1540^R 164MUO 165V<O 166UZO 167EUO 168*+O 169dXO 170=ZO 171BZO 172VLO 173=+O 1741CO 175Q0O 176#UO 177+*O 1784UO 179ZUO 180A+O 181E3O 1820+O 183&UO 184C2O 185IKO 1860^O 215%QY 216%2Y 217%!Y 218%0Y");
+ private static Map<Integer,String> extra(String p){return isBuff(p)?EXTRA_BUFF:p.endsWith("/hero_icons.png")?EXTRA_HERO:EXTRA_TALENT;}
+ private static int pigment(char k){switch(k){case 'R':return 0xd67b72;case 'Y':return 0xd8ad7b;case 'V':return 0xb9a3d8;case 'C':return 0x92bedb;case 'G':return 0xa2c58a;case 'O':return 0xe7d28f;default:return 0xc2cbd0;}}
+ private static void motif(Graphics2D g,char k,int c){
+  switch(k){
+   case '_':break;
+   case 'C':heart(g,c);break;case 'Q':shield(g,c);break;case 'E':eye(g,c);break;case '*':star(g,c);break;case 'B':blade(g,c);break;case '^':arrow(g,c);break;
+   case 'd':poly(g,c,32,5,50,30,55,43,49,54,32,60,15,54,9,43,14,30);break;
+   case 'D':{Graphics2D q=(Graphics2D)g.create();q.rotate(Math.PI,32,32);arrow(q,c);q.dispose();break;}
+   case 'K':oval(g,c,19,6,26,34);poly(g,c,12,25,52,25,52,56,12,56);line(g,0x29323a,4,32,35,32,45);break;
+   case 'M':poly(g,c,7,28,57,28,51,46,41,54,23,54,13,46);line(g,c,4,24,20,20,12,24,6);line(g,c,4,39,20,35,12,39,6);break;
+   case 'S':poly(g,c,10,17,20,7,44,7,54,17,54,39,44,45,43,56,21,56,20,45,10,39);oval(g,0x29323a,17,23,11,12);oval(g,0x29323a,36,23,11,12);line(g,0x29323a,3,25,48,25,55);break;
+   case 'F':poly(g,c,32,4,43,26,50,18,57,39,48,55,32,60,16,55,7,39,18,20,24,31);poly(g,0xf6e1ab,32,29,42,44,32,55,23,44);break;
+   case 'R':line(g,c,7,31,6,31,35,16,51,8,55);line(g,c,5,31,34,46,42,55,56);line(g,c,4,31,25,18,18,9,19);break;
+   case 'H':poly(g,c,8,45,15,18,32,5,49,18,56,45,43,58,21,58);poly(g,0x29323a,20,27,32,17,44,27,42,43,32,50,22,43);line(g,0xe5ddd0,3,24,31,40,31);break;
+   case 'A':poly(g,c,8,43,17,22,30,15,39,22,35,35,46,36,49,16,58,15,60,33,52,51,34,57,17,55);break;
+   case 'L':poly(g,c,8,51,12,24,51,8,56,25,44,47,25,56);line(g,0xe5ddd0,3,10,55,43,21);break;
+   case 'U':oval(g,c,19,19,26,26);for(int i=0;i<8;i++){double a=i*Math.PI/4;line(g,c,4,32+(int)(19*Math.cos(a)),32+(int)(19*Math.sin(a)),32+(int)(27*Math.cos(a)),32+(int)(27*Math.sin(a)));}break;
+   case 'T':poly(g,c,15,8,36,8,35,32,49,39,57,47,55,56,12,56,10,46,16,33);line(g,0xe5ddd0,3,15,50,53,50);break;
+   case 'J':line(g,0x9b8064,7,32,16,32,57);poly(g,c,32,4,48,24,40,24,54,43,10,43,24,24,16,24);break;
+   case 'O':oval(g,c,9,9,46,46);oval(g,0x29323a,17,17,30,30);oval(g,c,25,25,14,14);break;
+   case 'I':oval(g,c,9,9,46,46);line(g,0x29323a,5,32,16,32,32,45,39);break;
+   case 'N':poly(g,c,39,6,23,12,13,27,14,43,27,55,44,57,56,48,38,45,28,32,29,17);break;
+   case 'W':line(g,c,5,55,38,50,20,34,9,17,16,9,34,20,49,37,48,46,35,38,25,28,29,29,36);break;
+   case '#':poly(g,c,7,53,7,20,18,20,18,9,28,9,28,20,37,20,37,9,48,9,48,20,57,20,57,53);line(g,0x29323a,3,9,35,55,35);break;
+   case 'V':poly(g,c,32,5,55,22,49,49,32,59,15,49,9,22);line(g,0x29323a,4,20,40,32,15,44,40,32,33,20,40);break;
+   case '+':oval(g,c,21,6,22,25);line(g,c,7,32,28,32,58);line(g,c,7,16,36,48,36);break;
+   case 'G':poly(g,c,20,6,44,6,39,19,52,32,56,49,48,57,16,57,8,49,12,32,25,19);line(g,0xe5ddd0,5,22,19,42,19);break;
+   case 'Y':line(g,c,8,12,54,47,19);poly(g,0xe5ddd0,48,4,52,13,61,17,52,21,48,30,44,21,35,17,44,13);break;
+   case '$':poly(g,c,32,5,55,22,50,45,32,59,14,45,9,22);line(g,0xe5ddd0,3,32,7,23,25,32,56,41,25,32,7);break;
+   case '>':line(g,c,6,17,7,39,13,53,32,39,51,17,57);line(g,0xe5ddd0,3,17,7,27,32,17,57);line(g,c,4,7,32,56,32,46,23);break;
+   case '!':line(g,c,6,16,7,16,58);poly(g,c,18,8,54,12,44,25,54,37,18,33);break;
+   case '0':oval(g,c,9,9,46,46);oval(g,0xe5ddd0,17,17,30,30);oval(g,0x29323a,27,27,10,10);break;
+   case '3':oval(g,c,20,6,24,24);oval(g,c,8,32,24,24);oval(g,c,32,32,24,24);break;
+   case '2':oval(g,c,11,8,18,18);oval(g,c,35,8,18,18);poly(g,c,8,54,9,34,20,28,30,34,30,54);poly(g,c,34,54,34,34,44,28,55,34,56,54);break;
+   case '&':poly(g,c,5,20,25,27,32,8,39,27,59,20,49,40,38,47,32,58,26,47,15,40);break;
+   case '%':poly(g,c,9,38,16,23,34,20,48,27,56,39,43,49,18,49);oval(g,c,34,13,12,15);oval(g,0x29323a,45,30,5,5);line(g,c,5,13,42,6,49,8,57,18,57);break;
+   case '=':poly(g,c,5,13,30,19,32,53,5,47);poly(g,c,34,19,59,13,59,47,32,53);line(g,0x29323a,3,32,20,32,53);break;
+   case '1':poly(g,c,13,28,13,13,20,10,23,29,26,7,33,7,34,27,39,10,46,12,43,30,50,18,56,22,52,43,43,55,25,56);break;
+   case '4':line(g,c,5,32,7,32,54,15,55,49,55);line(g,c,5,10,16,54,16);poly(g,c,15,20,5,40,25,40);poly(g,c,49,20,39,40,59,40);break;
+   case 'Z':poly(g,c,36,5,12,36,29,36,24,59,54,26,36,26);break;
+   case '<':line(g,c,7,55,18,17,18,30,5);line(g,c,7,17,18,30,31);break;
+   case 'X':line(g,c,7,12,12,52,52);line(g,c,7,52,12,12,52);break;
+   case 'P':line(g,c,8,32,9,32,55);line(g,c,8,9,32,55,32);break;
+   case '.':oval(g,c,21,21,22,22);break;
+   default:throw new IllegalArgumentException("Unknown motif "+k);
+  }
+ }
+ private static void extraGlyph(Graphics2D g,String p,int id){String s=extra(p).get(id);int c=pigment(s.charAt(2));boolean b=isBuff(p),action=p.endsWith("/hero_icons.png")&&id>=72;
+  if(!b&&!action){g.setPaint(new GradientPaint(5,5,c(0x343b46),59,59,c(0x1d222b)));g.fillRoundRect(3,3,58,58,9,9);g.setColor(c(c));g.setStroke(new BasicStroke(2.5f));g.drawRoundRect(4,4,56,56,8,8);}
+  Graphics2D q=(Graphics2D)g.create();if(s.charAt(1)=='_'){q.translate(6,6);q.scale(.8125,.8125);motif(q,s.charAt(0),c);}else{q.translate(b?0:5,b?0:5);q.scale(.76,.76);motif(q,s.charAt(0),c);q.dispose();q=(Graphics2D)g.create();q.translate(34,34);q.scale(.39,.39);motif(q,s.charAt(1),0xf0e9d8);}q.dispose();
+ }
+
  private static void talent(Graphics2D g,int hero,int tier){int accent=CLASS[hero];g.setPaint(new GradientPaint(5,5,c(0x343b46),59,59,c(0x1d222b)));g.fillRoundRect(3,3,58,58,9,9);g.setColor(c(accent));g.setStroke(new BasicStroke(2.5f));g.drawRoundRect(4,4,56,56,8,8);Graphics2D q=(Graphics2D)g.create();q.translate(6,6);q.scale(.8125,.8125);
   switch(hero*4+tier){
    case 0:heart(q,0xcc8276);line(q,0xe3ca96,4,18,43,46,43);break;

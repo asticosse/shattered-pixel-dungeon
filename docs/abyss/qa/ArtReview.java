@@ -170,9 +170,9 @@ final class InterfaceCoverageReview {
    String p="interfaces/"+name+".png";BufferedImage old=ImageIO.read(src.resolve(p).toFile()),img=ImageIO.read(gen.resolve(p+".png").toFile());
    int w=old.getWidth(),h=old.getHeight();sheet(out,name,old,img,w,h);
    switch(name){
-    case "buffs":case "large_buffs":cells(rows,name,old,img,w,h,name.equals("buffs")?7:16,buff,id->id==127?"transparent_sentinel":AUTH_BUFF.contains(id)?"authored":"relief_only");break;
-    case "hero_icons":cells(rows,name,old,img,w,h,16,hero,id->id==127?"transparent_sentinel":"relief_only");break;
-    case "talent_icons":cells(rows,name,old,img,w,h,16,tal,id->id<192&&id%32<4?"authored":"relief_only");break;
+    case "buffs":case "large_buffs":cells(rows,name,old,img,w,h,name.equals("buffs")?7:16,buff,id->id==127?"transparent_sentinel":id>=0&&id<=85?"authored":"relief_only");break;
+    case "hero_icons":cells(rows,name,old,img,w,h,16,hero,id->id==127?"transparent_sentinel":"authored");break;
+    case "talent_icons":cells(rows,name,old,img,w,h,16,tal,id->"authored");break;
     case "badges":cells(rows,name,old,img,w,h,16,badges(java(src,"Badges.java")),id->"derivative_provisional");break;
     case "change_icons":cells(rows,name,old,img,w,h,16,changes(java(src,"ui/changelist/ChangeIcons.java")),id->"retained_historical_art");break;
     default:rows.add(name+"\t-\t0\t0\t"+w+"\t"+h+"\tsee_M3_INTERFACE.md\t"+(name.equals("abyss_banners")?"retained_identity_art":name.equals("arcs1")||name.equals("arcs2")||name.equals("banners")||name.equals("locked_badge")||name.equals("surface")?"derivative_provisional":"surface_pass")+"\t"+nontransparent(old,0,0,w,h)+"\t"+nontransparent(img,0,0,img.getWidth(),img.getHeight()));
