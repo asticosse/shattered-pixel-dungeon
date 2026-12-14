@@ -1,4 +1,18 @@
-# Missions actives · 14 décembre 2026
+# PLAN DEVELOPPEMENT · Les Abysses V4
+
+## Consignes et canal Encre · 14 décembre 2026
+
+1. M7.2 : géométrie des murs, raccords sur les bords de salle et suppression de l’alignement fixe par groupes de trois. Préserver les portes, la visibilité et les pièges secrets.
+2. Enchaîner si possible sur les poses dessinées du Guerrier, le retour de combat, les objets portés et le bandeau XIII. Réduire les changements de style entre les actions. Tester hors empaquetage.
+3. Prochain jalon d’essai seulement lorsque suffisamment d’éléments visibles sont regroupés ou sur demande. Qualifier la signature Encre, l’installation séparée, la fidélité aux illustrations et la fluidité. Réserver la mise à jour en jeu à une paire de versions signées et autorisées à la diffusion.
+4. Puis régions, classes, inventaire, bestiaire, boss, camp et préparation des droits. Aucun travail de migration de sauvegardes historiques.
+
+[Instructions](../../AGENTS.md) · [Canal de test](CANAL_ENCRE.md) · [Reprise](PROMPT_REPRISE.md)
+
+---
+
+## Archives antérieures à la décision V4
+
 
 ## M7.1 · Prison V4 · 14 décembre 2026
 

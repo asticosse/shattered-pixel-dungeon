@@ -36,9 +36,10 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix ".indev.prison"
-            versionNameSuffix '-PRISON-INDEV'
-            manifestPlaceholders = [appName:'Abysses · Prison V4']
+            // 2026-12-14: stable test package, independent of both previous APKs.
+            applicationIdSuffix ".indev.encre"
+            versionNameSuffix (project.findProperty('abyssPrisonStart') == 'true' ? '-PRISON-INDEV' : '-ENCRE-INDEV')
+            manifestPlaceholders = [appName:'Les Abysses · Encre']
             dependencies {
                 debugImplementation project(':services:updates:debugUpdates')
                 debugImplementation project(':services:news:debugNews')

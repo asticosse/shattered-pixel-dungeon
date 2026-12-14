@@ -1,14 +1,21 @@
-name: Prison V4 - isolated Android check
+name: Les Abysses - test Encre signé
+
 on:
   push:
-    branches: [abyss/m7-prison-v4]
+    branches: ['abyss/m7-prison-v4']
+
 permissions:
   contents: read
+
+concurrency:
+  group: abyss-encre-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  preview:
-    if: contains(github.event.head_commit.message, '[prison check]')
+  apk:
+    if: github.repository == 'asticosse/shattered-pixel-dungeon' && github.ref == 'refs/heads/abyss/m7-prison-v4' && (startsWith(github.event.head_commit.message, '[encre-test] ') || startsWith(github.event.head_commit.message, '[encre-prison] '))
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,13 +25,121 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
-      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+      - name: Preflight et tests Java isolés
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p diagnostics
+          git rev-parse HEAD | tee diagnostics/commit.txt
+          java -version 2>&1 | tee diagnostics/java.txt
+          bash docs/abyss/qa/check-encre.sh
+          bash docs/abyss/qa/check-placement.sh | tee diagnostics/placement.txt
+          bash docs/abyss/qa/check-wave.sh | tee diagnostics/waves.txt
+          bash docs/abyss/qa/check-wave-codec.sh | tee diagnostics/wave-codec.txt
+          bash docs/abyss/qa/check-exit-defense.sh | tee diagnostics/exit-defense.txt
+          bash docs/abyss/qa/check-defense-budget.sh | tee diagnostics/defense-budget.txt
+          bash docs/abyss/qa/check-progression.sh | tee diagnostics/progression.txt
+          bash docs/abyss/qa/check-relay-expansion.sh | tee diagnostics/relay-expansion.txt
+          bash docs/abyss/qa/check-camp-expansion.sh | tee diagnostics/camp-expansion.txt
+      - name: Installation des outils Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
-          packages: 'platforms;android-36'
-      - run: bash gradlew :core:abyssIntegrationCheck :android:assembleDebug -PabyssAndroidSdk=36 --console=plain
-      - uses: actions/upload-artifact@v4
+          packages: platform-tools
+      - name: Installation de la plateforme Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v sdkmanager | tee diagnostics/sdk-path.txt
+          sdkmanager --version 2>&1 | tee diagnostics/sdk-version.txt
+          sdkmanager --list 2>&1 | tee diagnostics/sdk-packages.txt
+          sdkmanager --install 'platforms;android-36' 2>&1 | tee diagnostics/sdk.txt
+          test -d "$ANDROID_HOME/platforms/android-36"
+          echo 36 | tee diagnostics/android-api.txt
+      - name: Préparation signature permanente (obligatoire)
+        shell: bash
+        env:
+          ABYSS_KEYSTORE_B64: ${{ secrets.ABYSS_KEYSTORE_B64 }}
+          ABYSS_STORE_PASSWORD: ${{ secrets.ABYSS_STORE_PASSWORD }}
+          ABYSS_KEY_ALIAS: ${{ secrets.ABYSS_KEY_ALIAS }}
+          ABYSS_KEY_PASSWORD: ${{ secrets.ABYSS_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in ABYSS_KEYSTORE_B64 ABYSS_STORE_PASSWORD ABYSS_KEY_ALIAS ABYSS_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Secret requis absent : $name"
+              exit 1
+            fi
+          done
+          umask 077
+          printf '%s' "$ABYSS_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/abyss-signing.p12"
+          test -s "$RUNNER_TEMP/abyss-signing.p12"
+          keytool -exportcert -keystore "$RUNNER_TEMP/abyss-signing.p12" -storetype PKCS12 -alias "$ABYSS_KEY_ALIAS" -storepass:env ABYSS_STORE_PASSWORD -file "$RUNNER_TEMP/abyss-cert.der" >/dev/null
+          sha256sum "$RUNNER_TEMP/abyss-cert.der" | cut -d' ' -f1 > diagnostics/expected-cert.txt
+          echo "ABYSS_KEYSTORE=$RUNNER_TEMP/abyss-signing.p12" >> "$GITHUB_ENV"
+          echo "permanente" | tee diagnostics/signature-mode.txt
+      - name: Compilation debug avec le wrapper
+        shell: bash
+        env:
+          ABYSS_STORE_PASSWORD: ${{ secrets.ABYSS_STORE_PASSWORD }}
+          ABYSS_KEY_ALIAS: ${{ secrets.ABYSS_KEY_ALIAS }}
+          ABYSS_KEY_PASSWORD: ${{ secrets.ABYSS_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          prison=false
+          if [[ "$(git log -1 --format=%s)" == "[encre-prison] "* ]]; then prison=true; fi
+          bash gradlew --version 2>&1 | tee diagnostics/gradle.txt
+          if ! bash gradlew :core:abyssIntegrationCheck :android:assembleDebug -PabyssAndroidSdk=36 "-PabyssPrisonStart=$prison" --stacktrace --console=plain 2>&1 | tee diagnostics/build.txt; then
+            if ! grep -Eq 'status code (429|503)|Too Many Requests' diagnostics/build.txt; then exit 1; fi
+            echo "Dépendance temporairement indisponible : une nouvelle tentative."
+            sleep 15
+            bash gradlew :core:abyssIntegrationCheck :android:assembleDebug -PabyssAndroidSdk=36 "-PabyssPrisonStart=$prison" --stacktrace --console=plain 2>&1 | tee diagnostics/build-retry.txt
+          fi
+          test -s android/build/outputs/apk/debug/android-debug.apk
+          mkdir -p dist
+          cp android/build/outputs/apk/debug/android-debug.apk dist/LesAbysses-encre.apk
+          (cd dist && sha256sum LesAbysses-encre.apk > SHA256SUMS.txt)
+          cp diagnostics/commit.txt dist/COMMIT.txt
+          printf 'https://github.com/%s/tree/%s\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" > dist/SOURCE.txt
+      - name: Vérification cryptographique de l'APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$signer"
+          "$signer" verify --verbose --print-certs dist/LesAbysses-encre.apk | tee diagnostics/apksigner.txt
+          grep -Fxq 'Number of signers: 1' diagnostics/apksigner.txt
+          grep -Fxq 'Verified using v2 scheme (APK Signature Scheme v2): true' diagnostics/apksigner.txt
+          actual="$(sed -nE 's/^(Signer #[0-9]+|V[1-4](\.[0-9]+)? Signer):? certificate SHA-256 digest: ([0-9a-fA-F]{64})$/\3/p' diagnostics/apksigner.txt | tr '[:upper:]' '[:lower:]' | sort -u)"
+          expected="$(cat diagnostics/expected-cert.txt)"
+          [[ "$actual" =~ ^[0-9a-f]{64}$ && "$actual" == "$expected" && "$actual" == "d6209398ee26f1f7e230b7000fc09212fde75319dd5c980eac30f8ff72705f9b" ]]
+          printf '%s\n' "$actual" | tee dist/CERTIFICATE-SHA256.txt
+          code="$(sed -nE 's/^[[:space:]]*appVersionCode = ([0-9]+)$/\1/p' build.gradle)"
+          version="$(sed -nE "s/^[[:space:]]*appVersionName = '([0-9.]+-alpha\.[0-9.]+)'$/\1/p" build.gradle)"
+          [[ "$code" =~ ^[0-9]+$ && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+(\.[0-9]+)?$ ]]
+          printf '%s\n' "$code" > dist/VERSION-CODE.txt
+          printf '%s\n' "$version" > dist/VERSION.txt
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          "$aapt" dump badging dist/LesAbysses-encre.apk > diagnostics/package.txt
+          grep -Fq "package: name='fr.abyssguardians.game.indev.encre' versionCode='$code'" diagnostics/package.txt
+          printf 'encre-v%s\n' "$version" > dist/TAG.txt
+          echo "Signature et identifiant Encre vérifiés."
+      - name: APK et empreinte
+        if: success()
+        uses: actions/upload-artifact@v4
         with:
-          name: prison-v4
-          path: android/build/outputs/apk/debug/*.apk
+          name: LesAbysses-encre-${{ github.sha }}
+          path: dist/
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
+      - name: Nettoyage clé
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/abyss-signing.p12" "$RUNNER_TEMP/abyss-cert.der"
+      - name: Diagnostics (même en cas d'échec)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LesAbysses-diagnostics-${{ github.sha }}
+          path: diagnostics/
+          if-no-files-found: warn
+          retention-days: 14

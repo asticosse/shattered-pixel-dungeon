@@ -1,4 +1,15 @@
-# Décisions · 14 décembre 2026
+# DECISIONS · Les Abysses V4
+
+## Consignes et canal Encre · 14 décembre 2026
+
+Le joueur abandonne le développement précédent. Réemploi ou réécriture autorisés dans V4. Nouvelles parties systématiques, sans migration des anciennes sauvegardes. Livraisons regroupées, éléments de reprise actualisés à chaque étape. Poser une question si une correction, un manque d’information ou une décision déterminante le nécessite. Pas de test systématique demandé au joueur. Les APK sont réservés aux versions de test et aux demandes expresses. Préparer la mise à jour depuis le jeu via un paquet de test à signature stable.
+
+[Instructions](../../AGENTS.md) · [Canal de test](CANAL_ENCRE.md) · [Reprise](PROMPT_REPRISE.md)
+
+---
+
+## Archives antérieures à la décision V4
+
 
 ## M7.1 · Prison V4 · 14 décembre 2026
 

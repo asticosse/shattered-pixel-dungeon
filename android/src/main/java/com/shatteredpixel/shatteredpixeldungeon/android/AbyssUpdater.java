@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+// 2026-12-14: isolate V4 and retain Android confirmation.
 package com.shatteredpixel.shatteredpixeldungeon.android;
 
 import android.app.Activity;
@@ -30,7 +31,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 final class AbyssUpdater {
     private static final String REPO="https://github.com/asticosse/shattered-pixel-dungeon";
     private static final String API="https://api.github.com/repos/asticosse/shattered-pixel-dungeon/releases?per_page=20";
-    private static final String APK="AbyssGuardians-debug.apk";
+    private static final String APK=EncreChannel.APK;
     private static final String PIN="d6209398ee26f1f7e230b7000fc09212fde75319dd5c980eac30f8ff72705f9b";
     private static final long MAX_APK=100L*1024*1024;
     private static final AtomicBoolean BUSY=new AtomicBoolean();
@@ -42,16 +43,18 @@ final class AbyssUpdater {
             ProgressDialog p=progress(a,"Recherche d'une mise à jour...");
             new Thread(() -> {
                 try {
+                    if (!EncreChannel.APP.equals(a.getPackageName())) throw new IOException("Canal réservé aux tests Encre.");
                     PackageInfo installed=installed(a);
-                    if (!PIN.equals(cert(installed))) throw new IOException("Cette installation utilise une ancienne signature. Consultez les versions GitHub pour la migration.");
+                    if (!PIN.equals(cert(installed))) throw new IOException("Signature de test incompatible. Utilisez la version signée du canal Encre.");
                     Release r=latest();
                     int current=code(installed);
                     a.runOnUiThread(() -> {
                         finish(a,p);
                         if (!alive(a)) return;
-                        if (r==null || r.code<=current) message(a,"Vous utilisez déjà la dernière version disponible.");
+                        if (r==null) message(a,"Aucune version de test Encre publiée parmi les versions récentes.");
+                        else if (r.code<=current) message(a,"Vous utilisez déjà la dernière version disponible.");
                         else new AlertDialog.Builder(a).setTitle("Mise à jour disponible")
-                            .setMessage(r.tag+" — "+String.format(Locale.FRANCE,"%.1f Mo",r.size/1000000.0)+". Vos sauvegardes sont conservées lors d'une mise à jour compatible.")
+                            .setMessage(r.tag+" — "+String.format(Locale.FRANCE,"%.1f Mo",r.size/1000000.0)+". Pour les tests, commencez une nouvelle partie.")
                             .setNegativeButton("Plus tard",null).setPositiveButton("Télécharger",(d,w)->download(a,r)).show();
                     });
                 } catch(Exception e) { fail(a,p,e); }
@@ -72,7 +75,7 @@ final class AbyssUpdater {
         for(int i=0;i<releases.length();i++) {
             JSONObject o=releases.getJSONObject(i);
             String tag=o.optString("tag_name");
-            if(o.optBoolean("draft") || !o.optBoolean("prerelease") || !tag.matches("v[0-9]+\\.[0-9]+\\.[0-9]+-alpha\\.[0-9]+(\\.[0-9]+)?")) continue;
+            if(!EncreChannel.accepts(tag,o.optBoolean("draft"),o.optBoolean("prerelease"))) continue;
             JSONArray assets=o.optJSONArray("assets");
             if(assets==null) continue;
             Release r=new Release(); r.tag=tag;
@@ -93,7 +96,7 @@ final class AbyssUpdater {
         }
         if(best!=null) {
             String sums=read(best.url("SHA256SUMS.txt"),512).trim();
-            if(!sums.matches("[0-9a-f]{64}  AbyssGuardians-debug\\.apk")) throw new IOException("Empreinte de téléchargement invalide.");
+            if(!EncreChannel.validSum(sums)) throw new IOException("Empreinte de téléchargement invalide.");
             String sha=sums.substring(0,64);
             if(best.digest!=null && best.digest.startsWith("sha256:") && !best.digest.equals("sha256:"+sha))
                 throw new IOException("Empreintes GitHub incohérentes.");
@@ -106,7 +109,7 @@ final class AbyssUpdater {
         if(!alive(a)) return;
         if(Build.VERSION.SDK_INT>=26 && !a.getPackageManager().canRequestPackageInstalls()) {
             new AlertDialog.Builder(a).setTitle("Autorisation Android")
-                .setMessage("Autorisez les installations depuis Les Gardiens des Abysses, puis revenez dans le menu Mises à jour.")
+                .setMessage("Autorisez les installations depuis Les Abysses, puis revenez dans le menu Mises à jour.")
                 .setNegativeButton("Annuler",null).setPositiveButton("Paramètres",(d,w)->{
                     try { a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+a.getPackageName()))); }
                     catch(Exception e) { message(a,"Autorisation indisponible. Utilisez GitHub Releases."); }
@@ -137,7 +140,7 @@ final class AbyssUpdater {
                 if(count!=r.size || !hex(md.digest()).equals(r.digest)) throw new IOException("Le fichier téléchargé ne correspond pas à son empreinte.");
                 if(!tmp.renameTo(apk)) throw new IOException("Impossible de préparer l'APK.");
                 PackageInfo old=installed(a), next=a.getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(),flags());
-                if(next==null || !a.getPackageName().equals(next.packageName) || code(next)!=r.code || code(next)<=code(old)
+                if(next==null || !a.getPackageName().equals(next.packageName) || !EncreChannel.newer(next.packageName,code(old),r.code,code(next))
                         || !PIN.equals(cert(old)) || !PIN.equals(cert(next))) throw new IOException("APK incompatible : paquet, version ou signature incorrecte.");
                 valid=true;
                 a.runOnUiThread(() -> {

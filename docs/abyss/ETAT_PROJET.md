@@ -1,4 +1,15 @@
-# État actif · 14 décembre 2026
+# ETAT PROJET · Les Abysses V4
+
+## Consignes et canal Encre · 14 décembre 2026
+
+Branche de référence [abyss/m7-prison-v4](https://github.com/asticosse/shattered-pixel-dungeon/tree/abyss/m7-prison-v4). Base précédente 7eff1c08. Seul projet poursuivi : Les Abysses V4. [Dernier APK expérimental M7.1](PRISON_V4.md) issu de a78af3f, non qualifié sur appareil. Aucun nouvel APK. Le futur canal Encre est préparé en source et doit encore être qualifié. Prochain lot : M7.2, géométrie des murs, Chevalier et interface. Aucun retour utilisateur préalable exigé.
+
+[Instructions](../../AGENTS.md) · [Canal de test](CANAL_ENCRE.md) · [Reprise](PROMPT_REPRISE.md)
+
+---
+
+## Archives antérieures à la décision V4
+
 
 ## M7.1 · Prison V4 · 14 décembre 2026
 

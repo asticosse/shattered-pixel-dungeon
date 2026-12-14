@@ -17,7 +17,8 @@ public final class PrisonWash extends Tilemap {
     }
 
     public static boolean active() {
-        return preview() && Dungeon.level instanceof PrisonLevel;
+        return Dungeon.level instanceof PrisonLevel && (preview()
+                || (Game.version != null && Game.version.endsWith("-ENCRE-INDEV")));
     }
 
     public static PrisonWash[] layers() {

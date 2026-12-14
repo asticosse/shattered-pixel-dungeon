@@ -1,4 +1,15 @@
-# Couverture graphique Abysses — lot régional et interfaces (14 décembre 2026)
+# GRAPHIC COVERAGE · Les Abysses V4
+
+## Consignes et canal Encre · 14 décembre 2026
+
+V4 reste la cible. Aucun changement de dessin livré dans ce lot. La Prison est maintenant prévue dans le canal normal Encre ainsi que dans la variante à départ direct. Seules les réalisations de M7.1 sont compilées à ce jour. Le style antérieur n’est pas à poursuivre.
+
+[Instructions](../../AGENTS.md) · [Canal de test](CANAL_ENCRE.md) · [Reprise](PROMPT_REPRISE.md)
+
+---
+
+## Archives antérieures à la décision V4
+
 
 ## M7.1 · Prison V4 · 14 décembre 2026
 

@@ -1,4 +1,15 @@
-# Journal · 14 décembre 2026
+# CHANGELOG · Les Abysses V4
+
+## Consignes et canal Encre · 14 décembre 2026
+
+Nouvelles règles permanentes et prompt de reprise. EncreChannel et AbyssUpdater isolent les préversions Encre. Build Android séparé, signature permanente exigée dans le workflow de test, aucune publication automatique. Choix du départ normal ou Prison à la compilation de test. Code 971 réservé, non livré.
+
+[Instructions](../../AGENTS.md) · [Canal de test](CANAL_ENCRE.md) · [Reprise](PROMPT_REPRISE.md)
+
+---
+
+## Archives antérieures à la décision V4
+
 
 ## M7.1 · Prison V4 · 14 décembre 2026
 

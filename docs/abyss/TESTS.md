@@ -1,4 +1,15 @@
-# Contrôles · 14 décembre 2026
+# TESTS · Les Abysses V4
+
+## Consignes et canal Encre · 14 décembre 2026
+
+17 assertions Java isolées réussies sur les tags de préversion, les noms de fichier, le format SHA-256, le code croissant et les identifiants. YAML chargé et syntaxe Bash contrôlée. Pas de compilation Android, de publication ou de validation réseau, signature permanente et installation N vers N+1 à qualifier au prochain cycle de test. Les 203 contrôles M7.1 concernent uniquement a78af3f.
+
+[Instructions](../../AGENTS.md) · [Canal de test](CANAL_ENCRE.md) · [Reprise](PROMPT_REPRISE.md)
+
+---
+
+## Archives antérieures à la décision V4
+
 
 ## M7.1 · Prison V4 · 14 décembre 2026
 

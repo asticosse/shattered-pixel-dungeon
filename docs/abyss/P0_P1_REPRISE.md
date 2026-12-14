@@ -1,4 +1,15 @@
-# Lot P0/P1 après alpha.29 — développement sans APK intermédiaire
+# P0 P1 REPRISE · Les Abysses V4
+
+## Consignes et canal Encre · 14 décembre 2026
+
+Lire [le prompt V4](PROMPT_REPRISE.md) et [le plan courant](PLAN_DEVELOPPEMENT.md). Les priorités antérieures qui suivent sont archivées. Aucun nouvel APK à ce stade.
+
+[Instructions](../../AGENTS.md) · [Canal de test](CANAL_ENCRE.md) · [Reprise](PROMPT_REPRISE.md)
+
+---
+
+## Archives antérieures à la décision V4
+
 
 ## M7.1 · Prison V4 · 14 décembre 2026
 
