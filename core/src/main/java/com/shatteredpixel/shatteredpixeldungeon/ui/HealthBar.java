@@ -39,6 +39,27 @@ public class HealthBar extends Component {
 	private ColorBlock Hp;
 	private ColorBlock Dot;
 	
+	private ColorBlock outline;
+
+	protected void enemyStyle(boolean enabled) {
+		if (enabled && outline == null) {
+			outline = new ColorBlock(1, 1, 0xFF100D0C);
+			outline.visible = false;
+			addToBack(outline);
+		}
+		if (outline == null || outline.visible == enabled) return;
+		outline.visible = enabled;
+		if (enabled) {
+			Bg.color(0x50332B);
+			Hp.color(0xE66D50);
+			Shld.color(0xC2E1E3);
+		} else {
+			Bg.resetColor();
+			Hp.resetColor();
+			Shld.resetColor();
+		}
+	}
+
 	private float health;
 	private float shield;
 	private float incomingDOT;
@@ -67,6 +88,11 @@ public class HealthBar extends Component {
 		Bg.y = Shld.y = Hp.y = Dot.y = y;
 		
 		Bg.size( width, height );
+		if (outline != null && outline.visible) {
+			outline.x = x - 0.5f;
+			outline.y = y - 0.5f;
+			outline.size(width + 1, height + 1);
+		}
 		
 		//logic here rounds up to the nearest pixel
 		float pixelWidth = width;

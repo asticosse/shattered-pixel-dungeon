@@ -26,6 +26,43 @@ final class PrisonLayout {
         return water ? floor(neighbor) : wall(neighbor);
     }
 
+    // Reserve 32..47 for floor borders. Only isolated diagonal contacts matter.
+    private static final int[] COAST = new int[256];
+    static {
+        int id = 48;
+        for (int bits=0; bits<256; bits++) {
+            int k = bits & 15;
+            for (int d=0; d<4; d++) {
+                int pair = (1<<d) | (1<<((d+1)%4));
+                if ((bits & pair)==0) k |= bits & (16<<d);
+            }
+            COAST[bits] = k==0 ? -1 : k<16 ? 16+k : k==bits ? id++ : COAST[k];
+        }
+    }
+
+    private static int coast(int[] m, int i, int w, int x, int mask) {
+        if (i>=w) {
+            if (x+1<w && floor(m[i-w+1])) mask |= 16;
+            if (x>0 && floor(m[i-w-1])) mask |= 128;
+        }
+        if (i+w<m.length) {
+            if (x+1<w && floor(m[i+w+1])) mask |= 32;
+            if (x>0 && floor(m[i+w-1])) mask |= 64;
+        }
+        return COAST[mask];
+    }
+
+    private static int threshold(int t) {
+        switch (t) {
+            case Terrain.EXIT: return 6;
+            case Terrain.ENTRANCE: return 7;
+            case Terrain.DOOR: return 8;
+            case Terrain.OPEN_DOOR: return 9;
+            case Terrain.LOCKED_DOOR: return 10;
+            default: return -1;
+        }
+    }
+
     // One linear pass. A four-cell remainder takes two paired bays.
     static void relief(int[] map, int w, int[] out) {
         for (int i = 0; i < map.length;) {
@@ -55,7 +92,8 @@ final class PrisonLayout {
                 if (i + w < map.length && edge(map[i+w], water)) mask |= 4;
                 if (x > 0 && edge(map[i-1], water)) mask |= 8;
             }
-            out[i++] = mask == 0 ? -1 : (water ? 16 : 32) + mask;
+            out[i] = water ? coast(map,i,w,x,mask) : mask==0 ? threshold(map[i]) : 32+mask;
+            i++;
         }
     }
 

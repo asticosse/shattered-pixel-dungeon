@@ -18,6 +18,7 @@ public class PrisonProof {
         java.util.Arrays.fill(map,Terrain.EMPTY);
         java.util.Arrays.fill(map,0,w,Terrain.WALL);
         for(int i:new int[]{19,20,25,26,27,32,33,34}) map[i]=Terrain.WATER;
+        map[29]=Terrain.EXIT;
         PrisonLayout.relief(map,w,frames);
         BufferedImage b=new BufferedImage(s*w,s*5,BufferedImage.TYPE_INT_RGB);
         Graphics2D g=b.createGraphics();
@@ -33,6 +34,10 @@ public class PrisonProof {
         g.fillOval(209,354,119,27);g.fillOval(418,355,96,23);
         g.drawImage(actors,170,198,350,378,1,1,191,191,null);
         g.drawImage(actors,537,223,382,378,1,193,191,383,null);
+        BufferedImage relics=ImageIO.read(new File(dir,"relics.png"));
+        patch(g,relics,555,172,0,8,64,78);
+        patch(g,relics,280,519,14,8,64,76);
+        patch(g,relics,526,302,26,8,64,70);
         g.dispose();
         ImageIO.write(b,"png",new File(args[1]));
     }

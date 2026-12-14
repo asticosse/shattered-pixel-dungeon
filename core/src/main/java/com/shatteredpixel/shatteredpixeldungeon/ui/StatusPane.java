@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
@@ -49,6 +51,39 @@ import com.watabou.utils.GameMath;
 public class StatusPane extends Component {
 
 	private NinePatch bg;
+	private final float textAlpha;
+
+	// The Prison atlas is four times the logical size. Keep native HUD geometry
+	// and stretch margins, including the narrower layout for display cutouts.
+	private static NinePatch panel(boolean ink, String asset, int x, int y, int w, int h,
+	                               int left, int top, int right, int bottom) {
+		if (!ink) return new NinePatch(asset, x, y, w, h, left, top, right, bottom);
+		return new NinePatch(asset, x*4, y*4, w*4, h*4, left*4, top*4, right*4, bottom*4) {
+			{
+				marginLeft /= 4;
+				marginRight /= 4;
+				marginTop /= 4;
+				marginBottom /= 4;
+				size(w, h);
+			}
+		};
+	}
+
+	private static Image strip(boolean ink, String asset, int u, int v, int w, int h) {
+		if (!ink) return new Image(asset, u, v, w, h);
+		return new Image(asset, u, v, w, h) {
+			@Override
+			public void frame(int left, int top, int width, int height) {
+				super.frame(left*4, top*4, width*4, height*4);
+				this.width = width;
+				this.height = height;
+				updateVertices();
+			}
+			{
+				frame(u, v, w, h);
+			}
+		};
+	}
 	private Image avatar;
 
 	private static Image portrait() {
@@ -103,19 +138,21 @@ public class StatusPane extends Component {
 	public StatusPane( boolean large ){
 		super();
 
-		String asset = Assets.Interfaces.STATUS;
+		boolean ink = PrisonWash.active();
+		String asset = ink ? "abyss/v4/hud.png" : Assets.Interfaces.STATUS;
+		textAlpha = ink ? 1f : 0.6f;
 
 		this.large = large;
 
-		if (large)  bg = new NinePatch( asset, 0, 64, 41, 39, 33, 0, 4, 0 );
-		else        bg = new NinePatch( asset, 0,  0, 82, 38, 32, 0, 5, 0 );
+		if (large)  bg = panel( ink, asset, 0, 64, 41, 39, 33, 0, 4, 0 );
+		else        bg = panel( ink, asset, 0,  0, 82, 38, 32, 0, 5, 0 );
 		add( bg );
 
-		heroPaneCutout = new NinePatch(asset, 0, 0, 5, 36, 4, 0, 0, 0);
+		heroPaneCutout = panel(ink, asset, 0, 0, 5, 36, 4, 0, 0, 0);
 		heroPaneCutout.visible = false;
 		add(heroPaneCutout);
 
-		hpCutout = new Image(asset, 90, 0, 12, 9);
+		hpCutout = strip(ink, asset, 90, 0, 12, 9);
 		hpCutout.visible = false;
 		add(hpCutout);
 
@@ -159,22 +196,22 @@ public class StatusPane extends Component {
 		compass = new Compass( Statistics.amuletObtained ? Dungeon.level.entrance() : Dungeon.level.exit() );
 		add( compass );
 
-		if (large)  shieldHP = new Image(asset, 0, 112, 128, 9);
-		else        shieldHP = new Image(asset, 0, 44, 50, 4);
+		if (large)  shieldHP = strip(ink, asset, 0, 112, 128, 9);
+		else        shieldHP = strip(ink, asset, 0, 44, 50, 4);
 		add(shieldHP);
 
-		if (large)  hp = new Image(asset, 0, 103, 128, 9);
-		else        hp = new Image(asset, 0, 40, 50, 4);
+		if (large)  hp = strip(ink, asset, 0, 103, 128, 9);
+		else        hp = strip(ink, asset, 0, 40, 50, 4);
 		add( hp );
 
-		if (large)  Dot = new Image(asset, 0, 103, 128, 9);
-		else        Dot = new Image(asset, 0, 40, 50, 4);
+		if (large)  Dot = strip(ink, asset, 0, 103, 128, 9);
+		else        Dot = strip(ink, asset, 0, 40, 50, 4);
 		Dot.hardlight(0, 0, 0);
 		Dot.alpha(0.25f);
 		add( Dot );
 
 		hpText = new BitmapText(PixelScene.pixelFont);
-		hpText.alpha(0.6f);
+		hpText.alpha(textAlpha);
 		add(hpText);
 
 		heroInfoOnBar = new Button(){
@@ -199,17 +236,17 @@ public class StatusPane extends Component {
 		};
 		add(heroInfoOnBar);
 
-		if (large)  exp = new Image(asset, 0, 121, 128, 7);
-		else        exp = new Image(asset, 0, 48, 17, 4);
+		if (large)  exp = strip(ink, asset, 0, 121, 128, 7);
+		else        exp = strip(ink, asset, 0, 48, 17, 4);
 		add( exp );
 
 		expText = new BitmapText(PixelScene.pixelFont);
-		expText.hardlight( 0xFFFFAA );
-		expText.alpha(0.6f);
+		expText.hardlight( ink ? 0xFFEAC1 : 0xFFFFAA );
+		expText.alpha(textAlpha);
 		add(expText);
 
 		level = new BitmapText( PixelScene.pixelFont);
-		level.hardlight( 0xFFFFAA );
+		level.hardlight( ink ? 0xFFEAC1 : 0xFFFFAA );
 		add( level );
 
 		buffs = new BuffIndicator( Dungeon.hero, large );
@@ -438,9 +475,9 @@ public class StatusPane extends Component {
 		avatar.alpha(value);
 		shieldHP.alpha(value);
 		hp.alpha(value);
-		hpText.alpha(0.6f*value);
+		hpText.alpha(textAlpha*value);
 		exp.alpha(value);
-		if (expText != null) expText.alpha(0.6f*value);
+		if (expText != null) expText.alpha(textAlpha*value);
 		level.alpha(value);
 		compass.alpha(value);
 		busy.alpha(value);

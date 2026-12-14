@@ -30,7 +30,7 @@ public final class PrisonLayoutTest {
                     map[w+j]=new int[]{Terrain.WATER,Terrain.GRASS,Terrain.EMPTY,Terrain.EXIT}[j%4];
                 PrisonLayout.relief(map,w,out);
                 for(int j=0;j<w;j++) {
-                    if(j<start || j>=start+len) assert out[j]==-1;
+                    if(j<start || j>=start+len) assert out[j]==8;
                     else assert out[j]>=0 && out[j]<=5;
                 }
                 int j=start;
@@ -60,6 +60,26 @@ public final class PrisonLayoutTest {
         m[2]=Terrain.WATER; m[3]=Terrain.EMPTY;
         PrisonLayout.relief(m,3,out);
         assert out[2]==-1;
-        System.out.println("OK "+count+" visibility/terrain cases, widths 1..47, secret doors, 32 edge masks");
+        java.util.Set<Integer> frames = new java.util.HashSet<>();
+        for (int bits=0; bits<256; bits++) {
+            Arrays.fill(m,Terrain.WATER);
+            int[] neighbors={1,5,7,3,2,8,6,0};
+            for(int d=0;d<8;d++) if((bits & (1<<d))!=0) m[neighbors[d]]=Terrain.EMPTY;
+            PrisonLayout.relief(m,3,out);
+            int f=out[4];
+            assert f==-1 || f>=17 && f<=31 || f>=48 && f<=78;
+            frames.add(f);
+            for(int j=0;j<9;j++) if(m[j]==Terrain.EMPTY)m[j]=Terrain.SECRET_TRAP;
+            PrisonLayout.relief(m,3,out);
+            assert out[4]==f;
+        }
+        assert frames.size()==47 : frames.size();
+        int[] specials={Terrain.EXIT,Terrain.ENTRANCE,Terrain.DOOR,Terrain.OPEN_DOOR,Terrain.LOCKED_DOOR};
+        for(int k=0;k<specials.length;k++){
+            m[4]=specials[k];
+            PrisonLayout.relief(m,3,out);
+            assert out[4]==6+k;
+        }
+        System.out.println("OK "+count+" visibility/terrain cases, widths 1..47, secret doors, 32 edge masks, 256 shore neighborhoods, 5 thresholds");
     }
 }

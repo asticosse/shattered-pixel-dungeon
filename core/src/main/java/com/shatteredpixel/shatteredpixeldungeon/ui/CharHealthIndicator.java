@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash;
+
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
@@ -51,6 +53,7 @@ public class CharHealthIndicator extends HealthBar {
 			width = sprite.width()*(4/6f);
 			x = sprite.x + sprite.width()/6f;
 			y = sprite.y - 2;
+			enemyStyle(PrisonWash.active() && target.alignment == Char.Alignment.ENEMY);
 			level( target );
 			visible = target instanceof com.shatteredpixel.shatteredpixeldungeon.abyss.defense.TrapDevice || target.HP < target.HT || target.shielding() > 0 || target.incomingDOT() > 0;
 		} else {

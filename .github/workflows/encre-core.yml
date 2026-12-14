@@ -24,6 +24,10 @@ jobs:
           javac -d /tmp/c core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/Terrain.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/abyss/defense/TowerArt.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/tiles/PrisonLayout.java docs/abyss/qa/PrisonLayoutTest.java
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonLayoutTest
           java -Djava.awt.headless=true docs/abyss/art/PrisonInk.java core/src/main/assets /tmp/ink
+          java -ea docs/abyss/qa/PrisonRelicsTest.java core/src/main/assets/abyss/v4/relics.png
+          python3 docs/abyss/qa/check-ink-actors.py .
+          javac -cp /tmp/c -d /tmp/c docs/abyss/qa/PrisonProof.java
+          java -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonProof core/src/main/assets /tmp/controle.png
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
         with:
           packages: platform-tools

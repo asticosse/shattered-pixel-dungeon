@@ -783,6 +783,16 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		Matrix.scale(shadowMatrix, shadowWidth, shadowHeight);
 	}
 
+	// Prison V4, actors.png. Pixel bounds are exclusive on the right and bottom.
+	// Keep the original cell centre as pivot even when the artwork crosses a cell.
+	private static final int[] INK_LEFT   = {  1, 193, 385, 591,   1, 193, 385, 578, 385 };
+	private static final int[] INK_TOP    = {  1,   1,   1,   1, 193, 193, 193, 260, 260 };
+	private static final int[] INK_RIGHT  = {191, 383, 589, 767, 191, 383, 589, 767, 578 };
+	private static final int[] INK_BOTTOM = {191, 191, 191, 191, 383, 383, 260, 383, 383 };
+	private static final int[] INK_GROUND = {184, 170, 181, 167, 377, 364, 373, 358 };
+	private SmartTexture ink;
+	private RectF[] poses;
+
 	@Override
 	public synchronized void draw() {
 		int pose = inkPose();
@@ -792,27 +802,19 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		}
 		if (ink == null) {
 			ink = TextureCache.get("abyss/v4/actors.png");
-			poses = new RectF[8];
+			poses = new RectF[INK_LEFT.length];
 			for (int i = 0; i < poses.length; i++) {
-				int x = (i % 4) * 192, y = (i / 4) * 192;
-				poses[i] = ink.uvRect(i == 3 ? 591 : x + 1, y + 1,
-						i == 6 ? 589 : x + 191, y + 191);
+				poses[i] = ink.uvRect(INK_LEFT[i], INK_TOP[i], INK_RIGHT[i], INK_BOTTOM[i]);
 			}
 		}
 		SmartTexture original = texture;
 		RectF originalFrame = frame;
 		try {
 			texture = ink;
-			frame = poses[pose];
-			updateFrame();
-			float extent = height * (pose < 4 ? 1.50f : 1.29f);
-			float left = (width - extent) / 2f;
-			float bottom = height + (pose == 3 ? 3f : pose == 2 || pose == 6 ? 1.5f : 0f);
-			vertices[0] = vertices[12] = left;
-			vertices[4] = vertices[8] = left + extent;
-			vertices[1] = vertices[5] = bottom - extent;
-			vertices[9] = vertices[13] = bottom;
-			drawNative();
+			drawInkRegion(pose, pose);
+			// The outstretched hand overlaps the columns of the fallen skeleton.
+			// Split at y=260 to keep both silhouettes intact without stretching them.
+			if (pose == 6) drawInkRegion(pose, 8);
 		} finally {
 			texture = original;
 			frame = originalFrame;
@@ -821,8 +823,20 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		}
 	}
 
-	private SmartTexture ink;
-	private RectF[] poses;
+	private void drawInkRegion(int pose, int region) {
+		frame = poses[region];
+		updateFrame();
+		float unit = height * (pose < 4 ? 1.50f : 1.29f) / 190f;
+		int pivot = (pose % 4) * 192 + 96;
+		int left = flipHorizontal ? pivot - INK_RIGHT[region] : INK_LEFT[region] - pivot;
+		int right = flipHorizontal ? pivot - INK_LEFT[region] : INK_RIGHT[region] - pivot;
+		vertices[0] = vertices[12] = width / 2f + left * unit;
+		vertices[4] = vertices[8] = width / 2f + right * unit;
+		vertices[1] = vertices[5] = height + (INK_TOP[region] - INK_GROUND[pose]) * unit;
+		vertices[9] = vertices[13] = height + (INK_BOTTOM[region] - INK_GROUND[pose]) * unit;
+		drawNative();
+	}
+
 	protected int inkPose() { return -1; }
 
 	private void drawNative() {

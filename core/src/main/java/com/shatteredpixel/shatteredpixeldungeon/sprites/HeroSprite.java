@@ -60,7 +60,10 @@ public class HeroSprite extends CharSprite {
 	@Override protected int inkPose() {
 		if (ch == null || ch != Dungeon.hero || !inkWarrior()) return -1;
 		if (curAnim == idle) return 0;
-		if (curAnim == run) return (curFrame / 2) % 2;
+		// Reuse the stride in flight and settle on one knee at the end of the fall.
+		if (curAnim == fly) return 1;
+		if (curAnim == die) return curFrame == 0 ? 0 : curFrame == 1 ? 1 : 3;
+		if (curAnim == run) return (curFrame / 3) % 2;
 		if (curAnim == attack || curAnim == zap) return curFrame == 1 || curFrame == 2 ? 2 : 0;
 		if (curAnim == operate || curAnim == read) return 3;
 		return -1;

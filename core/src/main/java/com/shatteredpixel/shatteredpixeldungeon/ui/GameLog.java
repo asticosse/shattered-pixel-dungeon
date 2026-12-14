@@ -21,10 +21,13 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash;
+
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Signal;
 
@@ -33,7 +36,34 @@ import java.util.regex.Pattern;
 
 public class GameLog extends Component implements Signal.Listener<String> {
 
-	private static final int MAX_LINES = 3;
+	// Keep the background outside members, which maps one-to-one to saved entries.
+	private final ColorBlock paper = PrisonWash.active() ? new ColorBlock(1, 1, 0xCA100F10) : null;
+
+	private int textColor(int color) {
+		if (paper == null) return color;
+		switch (color) {
+			case CharSprite.NEGATIVE: return 0xFF9990;
+			case CharSprite.WARNING:  return 0xFFBB76;
+			case CharSprite.POSITIVE: return 0xB7E3A0;
+			case CharSprite.NEUTRAL:  return 0xFFDB86;
+			default: return 0xF5E9CE;
+		}
+	}
+
+	@Override
+	public synchronized void draw() {
+		if (paper != null && length > 0) {
+			paper.camera = camera();
+			paper.draw();
+		}
+		super.draw();
+	}
+
+	@Override
+	public synchronized void destroy() {
+		if (paper != null) paper.destroy();
+		super.destroy();
+	}
 
 	private static final Pattern PUNCTUATION = Pattern.compile( ".*[.,;?! ]$" );
 
@@ -96,7 +126,7 @@ public class GameLog extends Component implements Signal.Listener<String> {
 					} else {
 
 						lastEntry = PixelScene.renderTextBlock( text, 6 );
-						lastEntry.hardlight( color );
+						lastEntry.hardlight( textColor(color) );
 						lastColor = color;
 						add( lastEntry );
 
@@ -136,7 +166,8 @@ public class GameLog extends Component implements Signal.Listener<String> {
 	private synchronized void recreateLines() {
 		for (Entry entry : entries) {
 			lastEntry = PixelScene.renderTextBlock( entry.text, 6 );
-			lastEntry.hardlight( lastColor = entry.color );
+			lastColor = entry.color;
+			lastEntry.hardlight( textColor(lastColor) );
 			add( lastEntry );
 		}
 	}
@@ -156,12 +187,20 @@ public class GameLog extends Component implements Signal.Listener<String> {
 	@Override
 	protected void layout() {
 		float pos = y;
+		int inset = paper == null ? 0 : 2;
+		float widest = 0;
 		for (int i=length-1; i >= 0; i--) {
 			RenderedTextBlock entry = (RenderedTextBlock)members.get( i );
 			entry.setHightlighting(false);
-			entry.maxWidth((int)width);
-			entry.setPos(x, pos-entry.height());
+			entry.maxWidth(Math.max(1, (int)width - inset*2));
+			widest = Math.max(widest, entry.width());
+			entry.setPos(x + inset, pos-entry.height());
 			pos -= entry.height()+2;
+		}
+		if (paper != null && length > 0) {
+			paper.x = x;
+			paper.y = pos + 1;
+			paper.size(Math.min(width, widest + inset*2), y - pos);
 		}
 	}
 
