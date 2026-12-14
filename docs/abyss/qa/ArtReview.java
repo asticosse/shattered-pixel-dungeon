@@ -173,14 +173,18 @@ final class InterfaceCoverageReview {
     case "buffs":case "large_buffs":cells(rows,name,old,img,w,h,name.equals("buffs")?7:16,buff,id->id==127?"transparent_sentinel":id>=0&&id<=85?"authored":"relief_only");break;
     case "hero_icons":cells(rows,name,old,img,w,h,16,hero,id->id==127?"transparent_sentinel":"authored");break;
     case "talent_icons":cells(rows,name,old,img,w,h,16,tal,id->"authored");break;
-    case "badges":cells(rows,name,old,img,w,h,16,badges(java(src,"Badges.java")),id->"derivative_provisional");break;
+    case "badges":cells(rows,name,old,img,w,h,16,badges(java(src,"Badges.java")),id->"authored");break;
     case "change_icons":cells(rows,name,old,img,w,h,16,changes(java(src,"ui/changelist/ChangeIcons.java")),id->"retained_historical_art");break;
-    default:rows.add(name+"\t-\t0\t0\t"+w+"\t"+h+"\tsee_M3_INTERFACE.md\t"+(name.equals("abyss_banners")?"retained_identity_art":name.equals("arcs1")||name.equals("arcs2")||name.equals("banners")||name.equals("locked_badge")||name.equals("surface")?"derivative_provisional":"surface_pass")+"\t"+nontransparent(old,0,0,w,h)+"\t"+nontransparent(img,0,0,img.getWidth(),img.getHeight()));
+    default:rows.add(name+"\t-\t0\t0\t"+w+"\t"+h+"\tsee_M3_INTERFACE.md\t"+(name.equals("abyss_banners")?"retained_identity_art":name.equals("arcs1")||name.equals("arcs2")||name.equals("banners")||name.equals("locked_badge")||name.equals("surface")?"authored_interface_decoration":"surface_pass")+"\t"+nontransparent(old,0,0,w,h)+"\t"+nontransparent(img,0,0,img.getWidth(),img.getHeight()));
    }
   }
   BufferedImage f=ImageIO.read(gen.getParent().resolve("interfaces/abyss_forge_icons.png").toFile());
   sheet(out,"abyss_forge_icons",null,f,f.getWidth(),f.getHeight());
   cells(rows,"abyss_forge_icons",null,f,f.getWidth(),f.getHeight(),16,forge,id->"authored_artificer");
+  BufferedImage fr=ImageIO.read(gen.resolve("interfaces/abyss_result_fr.png.png").toFile());
+  BufferedImage frLogical=ImageIO.read(gen.getParent().resolve("interfaces/abyss_result_fr.png").toFile());
+  sheet(out,"abyss_result_fr",null,fr,frLogical.getWidth(),frLogical.getHeight());
+  rows.add("abyss_result_fr\t-\t0\t0\t512\t256\tBannerSprites_FR\tauthored_localized_result_banner\t-1\t"+nontransparent(fr,0,0,fr.getWidth(),fr.getHeight()));
   Files.write(out.resolve("cells.tsv"),rows);
  }
 }

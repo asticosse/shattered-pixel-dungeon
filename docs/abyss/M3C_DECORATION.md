@@ -1,0 +1,5 @@
+# M3c2 — décors UI et résultats (provisoire)
+ 
+Six atlas jusque-là dérivés : arcs1 et arcs2 (motifs répétables et alpha natif), 98 badges déclarés (motifs sémantiques et rangs), badge verrouillé, surface (cadre transparent, trois nuages, quatre herbes, tombe), deux rectangles des résultats dans banners. Les autres cellules et les anciens titres non sélectionnés restent inchangés. Nouvelle ressource abyss_result_fr.png logique et HD générée pour les deux résultats français, les autres langues gardent le texte anglais. BannerSprites conserve les UV natifs et ne modifie aucun comportement de jeu. Aucun APK.
+ 
+QA : intégrité des cellules hors périmètre, déclarations de Badges.java, unicité des 98 badges, dimensions, déterminisme, masque des arches, cadre transparent, localisation et génération de la ressource FR. M3c1 QA 49276986668 réussie (3 548 942 assertions / 430 glyphes, 171 chemins/16 dérivées, 0 relief seul), ZIP 16745393253. M3c2 attendu : 172 chemins/10 dérivées, 4 atlas de glyphes déclarés traités, 8 surfaces encore ouvertes. Revue mobile et harmonisation à faire.

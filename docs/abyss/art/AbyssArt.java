@@ -123,6 +123,7 @@ public final class AbyssArt {
             else if(RegionalSplashArt.supports(rel))result=RegionalSplashArt.render(rel,img);
             else if(TitleSceneryArt.supports(rel))result=TitleSceneryArt.render(rel,img);
             else if(RetainedInterfaceArt.supports(rel))result=RetainedInterfaceArt.render(rel,img);
+            else if(InterfaceDecorationArt.supports(rel))result=InterfaceDecorationArt.render(rel,img);
             else if(creature)result=CreatureArt.render(rel,img);
             else if(environment){
                 result=RegionalTerrainArt.render(rel,img);
@@ -153,7 +154,7 @@ public final class AbyssArt {
             if(original) originals++;
             if(creature) creatureAtlases++;
             if(environment) environmentAtlases++;
-            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"interface_surface_pass":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":StatusTalentArt.supports(rel)?"authored_declared_status_talent_glyphs":ButtonFinishArt.supports(rel)?"button_surface_pass":HeroPortraitArt.supports(rel)?"authored_hero_portrait":RegionalSplashArt.supports(rel)?"authored_regional_splash":TitleSceneryArt.supports(rel)?"authored_title_scenery":RetainedInterfaceArt.supports(rel)?RetainedInterfaceArt.status(rel):creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"interface_surface_pass":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":StatusTalentArt.supports(rel)?"authored_declared_status_talent_glyphs":ButtonFinishArt.supports(rel)?"button_surface_pass":HeroPortraitArt.supports(rel)?"authored_hero_portrait":RegionalSplashArt.supports(rel)?"authored_regional_splash":TitleSceneryArt.supports(rel)?"authored_title_scenery":RetainedInterfaceArt.supports(rel)?RetainedInterfaceArt.status(rel):InterfaceDecorationArt.supports(rel)?"authored_interface_decoration":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -188,6 +189,7 @@ public final class AbyssArt {
                 count++;
             }
         }
+        if(Files.isRegularFile(source.resolve("interfaces/banners.png"))){InterfaceDecorationArt.installFrench(dest,ImageIO.read(source.resolve("interfaces/banners.png").toFile()));manifest.add(InterfaceDecorationArt.FR+"\t"+"authored_localized_result_banner");count++;}
         Files.write(dest.resolve("abyss-art-inventory.tsv"),manifest);
         System.out.println("AbyssArt: "+originals+" authored hero/interface atlases, "+creatureAtlases+" creature atlases (known frames redrawn), "+environmentAtlases+" regional terrain/water atlases, "+(count-originals-creatureAtlases-environmentAtlases)+" other derivatives");
         return count;
@@ -4002,7 +4004,7 @@ final class StatusTalentArt {
  private static final Map<Integer,String> EXTRA_TALENT=recipes("4MQY 5dAY 6V=Y 7B^Y 8#^Y 9QKY 10APY 11FIY 12SFY 130FY 14BWY 15QBY 16BPY 17ADY 18WAY 19TPY 20W^Y 21WBY 22ZAY 23BIY 24QXY 254BY 260^Y 36MZC 37VZC 38YQC 39E0C 40QZC 410DC 422=C 43YBC 44Y*C 45YPC 46SMC 47SDC 48S2C 49WOC 500FC 51QWC 52YWC 53FYC 54YKC 55VSC 56VOC 57V^C 580^C 68M*V 69VHV 70EWV 71TNV 72EIV 73$PV 74HZV 75BSV 76B^V 77GOV 78QTV 79BWV 80HWV 81T<V 822=V 83THV 84SEV 85SQV 86OPV 87BNV 88Q2V 892*V 900^V 100MWG 101dLG 102TLG 103EPG 104>QG 105>OG 106>EG 107E^G 108>*G 109>PG 110BQG 111JQG 112dQG 113BWG 114B^G 115B0G 116L^G 117LFG 118LWG 119&EG 120&OG 121&WG 1220^G 132MOR 133dTR 134BZR 135BWR 136B=R 137OBR 138BSR 1390=R 140BPR 141B2R 142HWR 143A0R 1440PR 145TOR 146C!R 147!SR 1480WR 149BAR 1500OR 151T<R 152QXR 153Q^R 1540^R 164MUO 165V<O 166UZO 167EUO 168*+O 169dXO 170=ZO 171BZO 172VLO 173=+O 1741CO 175Q0O 176#UO 177+*O 1784UO 179ZUO 180A+O 181E3O 1820+O 183&UO 184C2O 185IKO 1860^O 215%QY 216%2Y 217%!Y 218%0Y");
  private static Map<Integer,String> extra(String p){return isBuff(p)?EXTRA_BUFF:p.endsWith("/hero_icons.png")?EXTRA_HERO:EXTRA_TALENT;}
  private static int pigment(char k){switch(k){case 'R':return 0xd67b72;case 'Y':return 0xd8ad7b;case 'V':return 0xb9a3d8;case 'C':return 0x92bedb;case 'G':return 0xa2c58a;case 'O':return 0xe7d28f;default:return 0xc2cbd0;}}
- private static void motif(Graphics2D g,char k,int c){
+ static void motif(Graphics2D g,char k,int c){
   switch(k){
    case '_':break;
    case 'C':heart(g,c);break;case 'Q':shield(g,c);break;case 'E':eye(g,c);break;case '*':star(g,c);break;case 'B':blade(g,c);break;case '^':arrow(g,c);break;
@@ -4464,5 +4466,120 @@ final class RetainedInterfaceArt {
   if(!supports(p))throw new IllegalArgumentException(p);
   BufferedImage result=new BufferedImage(src.getWidth(),src.getHeight(),BufferedImage.TYPE_INT_ARGB);
   result.setRGB(0,0,src.getWidth(),src.getHeight(),src.getRGB(0,0,src.getWidth(),src.getHeight(),null,0,src.getWidth()),0,src.getWidth());return result;
+ }
+}
+
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/** M3c2: original UI scenery, achievement medals and result lettering, native UVs. */
+final class InterfaceDecorationArt {
+ static final Set<String> PATHS=Set.of("interfaces/arcs1.png","interfaces/arcs2.png","interfaces/badges.png","interfaces/locked_badge.png","interfaces/surface.png","interfaces/banners.png");
+ static final String FR="interfaces/abyss_result_fr.png";
+ static final Map<Integer,String> BADGES=new TreeMap<>();
+ static {for(String t:"1Y_0 2H_0 3>_0 4B_0 5+_0 6SB1 7SB2 8$_1 9$_2 10B^1 11^_1 12A_1 13M_1 14V_1 15S!1 16B=1 17SF0 18Sd0 19SW0 20SM0 21SD0 22=_1 23G_1 24*_1 32SX0 33S$0 34SB3 35SB4 36$_3 37$_4 38B^2 39B^3 40^_2 41^_3 42A_2 43A_3 44M_2 45M_3 46V_2 47V_3 48S!2 49S!3 50d=0 51SY0 52S+0 53S!0 54S20 55=_2 56G_2 57*_2 64V!0 65WB0 66BS0 67GP0 68BP0 69SB5 70$_5 71B^4 72^_4 73A_4 74A_5 75M_4 76M_5 77V_4 78V_5 79S!4 80S*0 81SV0 82$_0 83!S1 84!S2 85=_3 86G_3 87*_3 963P0 97B^5 98^_5 99U_0 100$W0 101U$0 102H=0 103$20 104S30 105S2B 106!S3 107!S4 108=_4 109G_4 110*_4 111!_1 120^U0 121%*0 122!S5 123=_5 124G_5 125*_5 126!_2 127!_3".split(" ")){int j=t.length()-3;BADGES.put(Integer.parseInt(t.substring(0,j)),t.substring(j));}}
+ static boolean supports(String p){return PATHS.contains(p);}
+ static int[] pix(BufferedImage b){return b.getRGB(0,0,b.getWidth(),b.getHeight(),null,0,b.getWidth());}
+ static BufferedImage scaled(BufferedImage s){BufferedImage b=new BufferedImage(s.getWidth()*4,s.getHeight()*4,BufferedImage.TYPE_INT_ARGB);for(int y=0;y<b.getHeight();y++)for(int x=0;x<b.getWidth();x++)b.setRGB(x,y,s.getRGB(x/4,y/4));return b;}
+ static Graphics2D area(BufferedImage b,int x,int y,int w,int h){Graphics2D g=b.createGraphics();g.clipRect(x*4,y*4,w*4,h*4);g.setComposite(AlphaComposite.Clear);g.fillRect(x*4,y*4,w*4,h*4);g.setComposite(AlphaComposite.SrcOver);g.translate(x*4,y*4);return g;}
+ static void box(Graphics2D g,int c,int x,int y,int w,int h){g.setColor(new Color(c));g.fillRect(x,y,w,h);}
+ static void poly(Graphics2D g,int c,int... xy){int[] x=new int[xy.length/2],y=x.clone();for(int i=0;i<x.length;i++){x[i]=xy[2*i];y[i]=xy[2*i+1];}g.setColor(new Color(c));g.fillPolygon(x,y,x.length);}
+ static int shade(int c,int d){return Math.max(0,Math.min(255,(c>>16&255)+d))<<16|Math.max(0,Math.min(255,(c>>8&255)+d))<<8|Math.max(0,Math.min(255,(c&255)+d));}
+ static int tier(int id){return id<32?0:id<64?1:id<96?2:id<120?3:4;}
+ static final int[] METAL={0xb1805d,0xb7c5c7,0xd7b778,0xb2c5e0,0x88d7da};
+ static BufferedImage badge(int id,boolean locked){
+  BufferedImage b=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);Graphics2D g=b.createGraphics();
+  int metal=locked?0x67717d:METAL[tier(id)];
+  poly(g,0x171d24,13,2,51,2,62,13,62,51,51,62,13,62,2,51,2,13);
+  poly(g,metal,14,5,50,5,59,14,59,50,50,59,14,59,5,50,5,14);
+  poly(g,shade(metal,-70),15,9,49,9,55,15,55,49,49,55,15,55,9,49,9,15);
+  poly(g,0x27323b,16,12,48,12,52,16,52,47,47,52,17,52,12,47,12,16);
+  box(g,shade(metal,30),14,5,36,2);box(g,shade(metal,-35),14,57,36,2);
+  if(locked){Graphics2D q=(Graphics2D)g.create();q.translate(11,11);q.scale(.65,.65);StatusTalentArt.motif(q,'K',0x87919b);q.dispose();}
+  else{
+   String s=BADGES.get(id);if(s==null)throw new IllegalArgumentException("Badge "+id);
+   int rank=s.charAt(2)>='0'&&s.charAt(2)<='9'?s.charAt(2)-'0':0;
+   Graphics2D q=(Graphics2D)g.create();q.translate(12,10);q.scale(.60,.60);StatusTalentArt.motif(q,s.charAt(0),shade(metal,24));q.dispose();
+   if(s.charAt(1)!='_'){q=(Graphics2D)g.create();q.translate(36,30);q.scale(.30,.30);StatusTalentArt.motif(q,s.charAt(1),0xf0e3c4);q.dispose();}
+   if(rank>0)for(int i=0;i<rank;i++)box(g,shade(metal,32),32-rank*3+i*6,49,4,3);
+   if(s.charAt(2)=='B')box(g,0xf0e3c4,12,48,8,4);
+  }
+  g.dispose();return b;
+ }
+ static BufferedImage arcs(BufferedImage src,boolean front){
+  int w=src.getWidth()*4,h=src.getHeight()*4;BufferedImage b=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);
+  int period=w/2;for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+   int u=x%period,dx=Math.min(u,period-1-u),v=y%h,cy=Math.min(v,h-1-v),radius=period/2-6;
+   int t=front?0x303841:0x202830;boolean pillar=dx<8,beam=cy<5;
+   // Paired arches have the same repeating cross section on opposite boundaries.
+   int xx=Math.abs(u-period/2),top=h/5;boolean arch=v>=top&&v<top+radius&&Math.abs(xx*xx+(v-top)*(v-top)-radius*radius)<radius*8;
+   if(pillar||beam||arch)t=front?0x465059:0x2d3941;
+   if((pillar||arch)&&Math.floorMod(v,16)<2)t=shade(t,-9);
+   if(beam)t=shade(t,cy==2?7:-3);
+   int a=src.getRGB(x/4,y/4)>>>24;b.setRGB(x,y,a<<24|t);
+  }return b;
+ }
+ static void surface(BufferedImage b){
+  Graphics2D g=area(b,0,0,88,125);
+  // Angular engraved frame with a clear interior. Draw the four sides rather than filtering the old art.
+  g.scale(4,4);
+  int[] outer={9,5,79,5,88,14,88,116,79,125,9,125,0,116,0,14};
+  poly(g,0x27303a,outer);
+  poly(g,0x9ca6aa,10,7,78,7,85,14,85,115,78,122,10,122,3,115,3,14);
+  poly(g,0x555e65,10,9,78,9,83,15,83,114,77,120,11,120,5,114,5,15);
+  g.setComposite(AlphaComposite.Clear);poly(g,0,11,10,77,10,83,16,83,113,77,119,11,119,5,113,5,16);g.setComposite(AlphaComposite.SrcOver);
+  poly(g,0xb39c68,44,0,52,6,44,14,36,6);poly(g,0x527a83,44,3,48,6,44,10,40,6);
+  for(int y:new int[]{21,103})for(int x:new int[]{1,84})box(g,0xb39c68,x,y,3,4);
+  g.dispose();
+  int[] ys={0,20,42},ws={49,49,50},hs={20,22,18};
+  for(int i=0;i<3;i++){g=area(b,88,ys[i],ws[i],hs[i]);g.scale(4,4);
+   int h=hs[i],w=ws[i];poly(g,0x8796a2,2,h-4,9,h-7,14,h-13,22,h-14,28,2+i,36,5,40,h-8,47,h-5,w-1,h-2,5,h-2);
+   poly(g,0xc0cbd0,6,h-5,14,h-8,20,h-14,25,h-10,30,4+i,36,7,39,h-5,44,h-4);
+   poly(g,0xe2e4dd,16,h-10,21,h-13,26,h-10,30,5+i,34,8,36,h-6,29,h-7);g.dispose();
+  }
+  for(int i=0;i<4;i++){g=area(b,88+16*i,60,16,14);g.scale(4,4);Random r=new Random(511+i);
+   for(int x=0;x<16;x+=2){int h=4+r.nextInt(9);poly(g,0x546347,x,14,x+1,14-h,x+2,14);poly(g,0x7d9261,x+1,14,x+2,14-h/2,x+3,14);}g.dispose();}
+  g=area(b,88,74,16,22);g.scale(4,4);poly(g,0x303c45,1,21,2,4,5,1,11,1,14,4,15,21);poly(g,0x7d8788,3,19,4,5,6,3,10,3,12,5,13,19);box(g,0x313a40,7,6,2,10);box(g,0x313a40,5,9,6,2);box(g,0xa8ad9f,3,19,10,1);g.dispose();
+ }
+ // Bitmap letters: deterministic without relying on fonts installed on CI.
+ static final String LETTERS="ABCEÉFGIMNOPRSTUVY ";
+ static final String[] GLYPHS={
+ "01110/10001/10001/11111/10001/10001/10001","11110/10001/10001/11110/10001/10001/11110","01111/10000/10000/10000/10000/10000/01111",
+ "11111/10000/10000/11110/10000/10000/11111","00100/01000/11111/10000/11110/10000/11111",
+ "11111/10000/10000/11110/10000/10000/10000","01111/10000/10000/10111/10001/10001/01111","11111/00100/00100/00100/00100/00100/11111",
+ "10001/11011/10101/10101/10001/10001/10001","10001/11001/10101/10011/10001/10001/10001","01110/10001/10001/10001/10001/10001/01110",
+ "11110/10001/10001/11110/10000/10000/10000","11110/10001/10001/11110/10100/10010/10001","01111/10000/10000/01110/00001/00001/11110",
+ "11111/00100/00100/00100/00100/00100/00100","10001/10001/10001/10001/10001/10001/01110","10001/10001/10001/10001/10001/01010/00100","10001/10001/01010/00100/00100/00100/00100",
+ "00000/00000/00000/00000/00000/00000/00000"};
+ static void words(Graphics2D g,String s,int w,int top,int scale,int metal){
+  int x=(w-(s.length()*6-1)*scale)/2;
+  for(char ch:s.toCharArray()){int i=LETTERS.indexOf(ch);if(i<0)throw new IllegalArgumentException("Missing letter "+ch);String[] rows=GLYPHS[i].split("/");
+   for(int y=0;y<7;y++)for(int u=0;u<5;u++)if(rows[y].charAt(u)=='1'){box(g,0x23252b,x+u*scale-1,top+y*scale-1,scale+2,scale+2);}
+   for(int y=0;y<7;y++)for(int u=0;u<5;u++)if(rows[y].charAt(u)=='1'){box(g,shade(metal,8-y*2),x+u*scale,top+y*scale,scale,scale);}
+   x+=6*scale;
+  }
+ }
+ static BufferedImage result(BufferedImage src,boolean french){
+  BufferedImage b=scaled(src);Graphics2D g=area(b,0,157,127,68);g.scale(4,4);
+  int m=0xd4b982;
+  poly(g,0x41515d,63,2,67,8,65,58,63,66,61,58,59,8);
+  box(g,0xb9c6c8,63,7,1,51);box(g,0xb29b70,54,51,19,3);
+  words(g,"BOSS",127,17,2,m);words(g,french?"VAINCU":"SLAIN",127,34,2,m);g.dispose();
+  g=area(b,128,157,128,35);g.scale(4,4);
+  if(french){words(g,"PARTIE",128,1,2,0xd69b90);words(g,"TERMINÉE",128,17,2,0xd69b90);}
+  else words(g,"GAME OVER",128,10,2,0xd69b90);g.dispose();return b;
+ }
+ static BufferedImage render(String p,BufferedImage src){
+  if(p.endsWith("/arcs1.png")||p.endsWith("/arcs2.png"))return arcs(src,p.endsWith("/arcs2.png"));
+  if(p.endsWith("/banners.png"))return result(src,false);
+  if(p.endsWith("/locked_badge.png"))return badge(0,true);
+  BufferedImage b=scaled(src);
+  if(p.endsWith("/badges.png")){for(int id:BADGES.keySet())b.setRGB(id%8*64,id/8*64,64,64,pix(badge(id,false)),0,64);}
+  else if(p.endsWith("/surface.png"))surface(b);
+  else throw new IllegalArgumentException(p);return b;
+ }
+ static void installFrench(Path dest,BufferedImage src)throws IOException{
+  BufferedImage hd=result(src,true),logical=new BufferedImage(src.getWidth(),src.getHeight(),BufferedImage.TYPE_INT_ARGB);
+  for(int y=0;y<logical.getHeight();y++)for(int x=0;x<logical.getWidth();x++)logical.setRGB(x,y,hd.getRGB(4*x+2,4*y+2));
+  Path p=dest.resolve(FR),q=dest.resolve("abyss_hd").resolve(FR+".png");Files.createDirectories(p.getParent());Files.createDirectories(q.getParent());
+  if(!ImageIO.write(logical,"png",p.toFile())||!ImageIO.write(hd,"png",q.toFile()))throw new IOException("French result art");
  }
 }

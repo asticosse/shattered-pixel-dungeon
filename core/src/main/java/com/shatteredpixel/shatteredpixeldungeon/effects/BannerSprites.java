@@ -19,17 +19,21 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  *
  * Modified for Les Gardiens des Abysses, 2026-12-11:
- * separate title atlas; preserve upstream victory and defeat banners.
+ * separate title atlas; localized victory and defeat banners.
  */
 
 package com.shatteredpixel.shatteredpixeldungeon.effects;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.watabou.noosa.Image;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 
 public class BannerSprites {
 
     private static final String ABYSS_BANNERS = "interfaces/abyss_banners.png";
+
+    private static final String RESULT_FR = "interfaces/abyss_result_fr.png";
 
     public enum Type {
         TITLE_PORT,
@@ -43,7 +47,7 @@ public class BannerSprites {
     public static Image get(Type type) {
         boolean isTitle = type == Type.TITLE_PORT || type == Type.TITLE_GLOW_PORT
                 || type == Type.TITLE_LAND || type == Type.TITLE_GLOW_LAND;
-        Image icon = new Image(isTitle ? ABYSS_BANNERS : Assets.Interfaces.BANNERS);
+        Image icon = new Image(isTitle ? ABYSS_BANNERS : Messages.lang() == Languages.FRENCH ? RESULT_FR : Assets.Interfaces.BANNERS);
         switch (type) {
             case TITLE_PORT:
                 icon.frame(icon.texture.uvRect(0, 0, 139, 100));
