@@ -4,7 +4,7 @@ Objectif : terminer la couverture puis harmoniser l'ensemble ; ne pas assimiler 
 
 | Famille | État technique | Reste avant la validation artistique |
 |---|---|---|
-| Héros | 6 héros et Artificier, poses/armures/portrait originaux | proportions et cohérence globale |
+| Héros | 6 héros et Artificier, poses/armures et 7 portraits originaux à 800×450 | proportions, détails, rendu Android et cohérence globale |
 | Ennemis et invocations | 32 atlas principaux et plusieurs atlas secondaires traités | audit exhaustif de chaque image et animation |
 | Sols, murs, eaux | 7 terrains et 5 eaux, chambre Rift indépendante | raccords en situation réelle, matériaux et palette |
 | Portes | frontales redessinées ; latérales avec relief sur masques natifs | géométrie latérale originale, validation ouverte/fermée/cristal |

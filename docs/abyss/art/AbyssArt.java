@@ -119,6 +119,7 @@ public final class AbyssArt {
             else if(CombatGlyphArt.supports(rel))result=CombatGlyphArt.render(rel,img);
             else if(StatusTalentArt.supports(rel))result=StatusTalentArt.render(rel,img);
             else if(ButtonFinishArt.supports(rel))result=ButtonFinishArt.render(rel,img);
+            else if(HeroPortraitArt.supports(rel))result=HeroPortraitArt.render(rel,img);
             else if(creature)result=CreatureArt.render(rel,img);
             else if(environment){
                 result=RegionalTerrainArt.render(rel,img);
@@ -148,7 +149,7 @@ public final class AbyssArt {
             if(original) originals++;
             if(creature) creatureAtlases++;
             if(environment) environmentAtlases++;
-            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"interface_surface_pass":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":StatusTalentArt.supports(rel)?"partial_status_talent_glyphs":ButtonFinishArt.supports(rel)?"button_surface_pass":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"interface_surface_pass":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":StatusTalentArt.supports(rel)?"partial_status_talent_glyphs":ButtonFinishArt.supports(rel)?"button_surface_pass":HeroPortraitArt.supports(rel)?"authored_hero_portrait":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -4034,4 +4035,71 @@ final class ButtonFinishArt {
   }return out;
  }
  private static int clamp(int x){return Math.max(0,Math.min(255,x));}
+}
+
+/** Six independently composed full-body portraits, at the native splash resolution. */
+final class HeroPortraitArt {
+ static final String[] NAMES={"warrior","mage","rogue","huntress","duelist","cleric"};
+ private static final int[][] PALETTES={{0x794b43,0x45323a,0x9e8a73,0x42454a},{0x405e75,0x293848,0x9d947d,0x41494e},{0x695060,0x2b2b35,0x9e8269,0x353c3e},{0x536d58,0x303f3c,0x989d84,0x414848},{0x7d5360,0x392f3d,0xa9a7a5,0x48515b},{0x545e78,0x33394d,0xb6a16e,0x4c4947}};
+ static int hero(String p){for(int i=0;i<NAMES.length;i++)if(p.equals("splashes/"+NAMES[i]+".jpg"))return i;return -1;}
+ static boolean supports(String p){return hero(p)>=0;}
+ static BufferedImage render(String p,BufferedImage source){if(source.getWidth()!=800||source.getHeight()!=450)throw new IllegalArgumentException("native portrait size");int id=hero(p);if(id<0)throw new IllegalArgumentException(p);return render(id);}
+ static BufferedImage render(int id){
+  int[] p=PALETTES[id];BufferedImage im=new BufferedImage(800,450,BufferedImage.TYPE_INT_RGB);Graphics2D g=im.createGraphics();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+  g.setPaint(new RadialGradientPaint(400,190,420,new float[]{0,.48f,1},new Color[]{c(shade(p[1],14)),c(0x282b30),c(0x111418)}));g.fillRect(0,0,800,450);
+  // Quiet architectural backdrop, well outside the character silhouette.
+  g.setColor(new Color(130,131,123,20));g.setStroke(new BasicStroke(1f));g.drawOval(288,31,224,350);g.drawOval(297,42,206,328);
+  for(int x=200;x<=600;x+=50)g.drawLine(x,382,x,413);for(int y=382;y<450;y+=14)g.drawLine(130,y,670,y);
+  g.setColor(new Color(8,10,14,115));g.fillOval(311,376,178,28);
+  g.translate(306,21);
+  switch(id){case 0:warrior(g,p);break;case 1:mage(g,p);break;case 2:rogue(g,p);break;case 3:huntress(g,p);break;case 4:duelist(g,p);break;case 5:cleric(g,p);break;default:throw new IllegalArgumentException("hero");}
+  g.dispose();return im;
+ }
+ private static Color c(int v){return new Color(v);}
+ private static int clamp(int x){return Math.max(0,Math.min(255,x));}
+ private static int shade(int rgb,int n){return clamp((rgb>>16&255)+n)<<16|clamp((rgb>>8&255)+n)<<8|clamp((rgb&255)+n);}
+ private static void plate(Graphics2D g,int a,int b,int... xy){Path2D path=new Path2D.Double();path.moveTo(xy[0],xy[1]);int lo=xy[1],hi=xy[1];for(int i=2;i<xy.length;i+=2){path.lineTo(xy[i],xy[i+1]);lo=Math.min(lo,xy[i+1]);hi=Math.max(hi,xy[i+1]);}path.closePath();g.setPaint(new GradientPaint(0,lo,c(a),35,Math.max(lo+1,hi),c(b)));g.fill(path);
+  // Sparse engraved texture, confined to the actual material polygon.
+  Graphics2D grain=(Graphics2D)g.create();grain.clip(path);java.awt.Rectangle bounds=path.getBounds();Random rng=new Random(31L*bounds.x+37L*bounds.y+41L*bounds.width+43L*bounds.height+a);
+  int count=Math.min(300,Math.max(1,bounds.width*bounds.height/60));for(int j=0;j<count;j++){int x=bounds.x+rng.nextInt(Math.max(1,bounds.width)),y=bounds.y+rng.nextInt(Math.max(1,bounds.height));grain.setColor(j%3==0?new Color(230,216,190,20):new Color(12,17,22,22));grain.fillRect(x,y,1+rng.nextInt(2),1);}
+  grain.dispose();g.setColor(c(0x1e2228));g.setStroke(new BasicStroke(1.7f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(path);}
+ private static void line(Graphics2D g,int a,float w,int... xy){Path2D p=new Path2D.Double();p.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)p.lineTo(xy[i],xy[i+1]);g.setColor(c(a));g.setStroke(new BasicStroke(w,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(p);}
+ private static void oval(Graphics2D g,int a,int b,int x,int y,int w,int h){g.setPaint(new GradientPaint(x,y,c(a),x+w,y+h,c(b)));g.fillOval(x,y,w,h);g.setColor(c(0x22262b));g.setStroke(new BasicStroke(1.3f));g.drawOval(x,y,w,h);}
+ private static void rivet(Graphics2D g,int x,int y,int col){oval(g,col,shade(col,-40),x-2,y-2,5,5);}
+ private static void edge(Graphics2D g,int col,int... xy){line(g,shade(col,22),1.2f,xy);}
+ private static void boots(Graphics2D g,int[] p,int stance){
+  plate(g,p[2],p[3],64,213,94,210,90,258,81,300,75-stance,345,54-stance,346,56,301,60,258);
+  plate(g,p[2],p[3],102,210,132,215,132,260,134,300,145+stance,345,122+stance,347,113,302,103,257);
+  for(int i=0;i<2;i++){int x=i==0?60-stance/2:119+stance/2;plate(g,shade(p[3],24),p[3],x-4,293,x+20,293,x+20,329,x+27,346,x+24,355,x-10,355,x-13,350,x-5,333);for(int y=305;y<337;y+=9)line(g,p[2],1.2f,x-3,y,x+19,y+2);}
+ }
+ private static void belt(Graphics2D g,int[] p,int left,int right,int y){plate(g,shade(p[2],-10),0x433832,left,y,right,y-1,right+1,y+13,left-1,y+14);plate(g,0xb9a57a,0x756147,88,y-2,104,y-2,107,y+14,88,y+16);plate(g,0x38352e,0x24272b,92,y+2,101,y+2,101,y+10,92,y+10);for(int x=left+8;x<right-4;x+=12)rivet(g,x,y+7,0xa79a80);}
+ private static void hood(Graphics2D g,int[] p,int kind){
+  int wide=kind==1?4:0;plate(g,p[0],p[1],55-wide,75,53-wide,43,65,21,91,9,119,21,134+wide,45,128+wide,75,116,94,71,94);
+  plate(g,shade(p[0],-16),0x20262d,66,46,74,30,94,22,113,33,124,48,116,77,104,89,82,89,69,76);
+  plate(g,0x967867,0x58464b,75,45,94,37,113,45,112,68,104,80,85,80,76,68);
+  if(kind==2||kind==3){plate(g,shade(p[1],10),0x252a31,69,56,94,62,119,56,113,81,95,89,77,80);line(g,shade(p[0],24),1.2f,76,69,94,75,111,68);}
+  else if(kind==1){plate(g,0x867b70,0x4a4647,77,64,88,69,94,73,102,69,112,64,108,88,94,101,80,87);for(int i=0;i<5;i++)line(g,0x9f9080,.9f,82+i*6,77,87+i*3,92);}else{plate(g,0x6a5246,0x493b3c,79,69,94,74,109,69,103,82,93,85,84,81);}
+  line(g,0x353138,3,78,52,87,51);line(g,0x353138,3,101,51,110,52);line(g,kind==1?0x9abdc5:0xb8a17d,1.3f,81,53,86,53);line(g,kind==1?0x9abdc5:0xb8a17d,1.3f,103,53,108,53);edge(g,p[0],57-wide,44,68,24,91,13,116,25,130+wide,45);line(g,p[2],1.1f,65,37,61,62,74,83);line(g,p[2],1.1f,121,37,126,60,115,82);
+ }
+ private static void face(Graphics2D g,int[] p,boolean duelist){
+  plate(g,0xb19a81,0x75584c,72,37,87,25,108,30,119,44,116,68,106,82,91,86,77,73,70,53);plate(g,0x665145,0x332c30,66,41,66,27,83,16,107,18,125,34,120,49,111,40,103,35,86,39,73,54);line(g,0xb4a18c,1.5f,82,43,92,42);line(g,0x3e3336,3,79,52,89,51);line(g,0x3e3336,3,101,51,111,52);line(g,0xc0ad95,1.2f,95,53,92,63,97,64);line(g,0x644d47,2,88,72,102,72);
+  if(!duelist){plate(g,0x735d4d,0x433a39,75,61,84,69,96,72,109,65,115,59,110,80,96,90,82,81);for(int x=82;x<=105;x+=5)line(g,0x9c8170,.9f,x,76,x+2,83);}
+  else{plate(g,0x554650,0x302b35,69,34,79,20,105,19,119,32,115,39,98,36,82,42);line(g,p[2],1.4f,69,34,82,25,104,25,117,33);}
+ }
+ private static void arms(Graphics2D g,int[] p,int left,int right,boolean metal){
+  plate(g,shade(p[0],10),p[1],50,100,66,102,63,143,left+13,177,left,174,left-4,158,40,127);
+  plate(g,shade(p[0],10),p[1],122,102,138,103,149,126,right+5,158,right+2,177,right-13,177,128,143);
+  for(int side=0;side<2;side++){int x=side==0?left:right-12;plate(g,metal?p[2]:0x92745e,metal?p[3]:0x4b3b37,x,151,x+16,153,x+19,174,x+9,183,x-2,174);line(g,shade(p[2],20),1.2f,x+2,155,x+14,157);for(int y=161;y<175;y+=5)line(g,p[3],1,x,y,x+16,y+1);}
+ }
+ private static void coat(Graphics2D g,int[] p,int hem,int width){plate(g,p[0],p[1],57,88,76,80,113,80,132,90,135,182,155+width,hem,128,hem-5,103,hem-27,89,hem-17,40-width,hem,51,194);for(int i=0;i<4;i++){int x=54+i*27;line(g,shade(p[0],-16),1.7f,x,183,x+(i-1)*7,hem-14);edge(g,shade(p[0],-3),x+2,184,x+3+(i-1)*7,hem-16);}}
+ private static void torso(Graphics2D g,int[] p,boolean heavy){plate(g,p[2],p[3],55,91,76,82,110,82,134,96,129,141,113,171,94,179,73,171,58,140);for(int i=0;i<3;i++){int y=113+i*18;plate(g,shade(p[2],-i*6),p[3],65,y,94,y-6,124,y,119,y+13,94,y+20,69,y+13);edge(g,p[2],67,y+1,94,y-4,122,y+1);rivet(g,73,y+7,p[2]);rivet(g,116,y+7,p[2]);}if(heavy){plate(g,p[2],p[3],38,97,58,84,73,90,75,109,58,128,37,125,30,112);plate(g,p[2],p[3],115,90,133,84,151,98,155,113,148,127,129,128,114,111);edge(g,p[2],38,100,58,89,71,93);edge(g,p[2],118,93,133,89,149,101);}}
+ private static void sword(Graphics2D g,int x,int y,int length,int angle,int gold){Graphics2D q=(Graphics2D)g.create();q.translate(x,y);q.rotate(Math.toRadians(angle));plate(q,0xc6c8c0,0x667078,-7,-length,0,-length-14,7,-length,6,-14,-6,-14);line(q,0xe1dfd3,1.3f,0,-length,0,-18);plate(q,gold,0x51483c,-21,-14,21,-14,17,-6,-17,-6);plate(q,0x886e52,0x49362c,-5,-6,5,-6,5,18,-5,18);for(int z=-3;z<17;z+=5)line(q,0x3b342d,1.5f,-5,z,5,z+2);oval(q,gold,0x51483c,-7,15,14,13);q.dispose();}
+ private static void staff(Graphics2D g,int x,int color,boolean cross){plate(g,0x9a7951,0x43332a,x-4,58,x+4,58,x+4,347,x-4,349);for(int y=120;y<310;y+=44)line(g,0xb3a47c,2,x-4,y,x+4,y+2);if(cross){plate(g,0xc3ac78,0x796342,x-5,6,x+5,6,x+5,26,x+23,26,x+23,37,x+5,37,x+5,63,x-5,63,x-5,37,x-23,37,x-23,26,x-5,26);rivet(g,x,32,0xd7c799);}else{plate(g,0x9b947a,0x514a40,x-8,43,x+8,43,x+11,62,x,69,x-11,62);oval(g,color,shade(color,-54),x-14,17,28,30);oval(g,shade(color,44),color,x-7,22,8,10);line(g,0xafa891,2,x-14,41,x-9,49,x+9,49,x+14,41);}}
+ private static void warrior(Graphics2D g,int[] p){coat(g,p,329,15);boots(g,p,5);arms(g,p,34,154,true);torso(g,p,true);belt(g,p,58,131,173);plate(g,0x927653,0x503b34,63,188,126,188,119,221,94,237,69,221);face(g,p,false);sword(g,38,192,132,-10,0xb49b77);plate(g,0x8c8272,0x3e4348,128,120,149,111,176,122,175,207,150,233,126,210);plate(g,0x5d6668,0x2e333a,135,127,149,120,169,129,168,202,150,221,133,203);line(g,0xc9ae82,3,150,128,150,210);line(g,0x99846a,2,135,158,166,158);for(int y=132;y<210;y+=18){rivet(g,133,y,p[2]);rivet(g,170,y,p[2]);}}
+ private static void mage(Graphics2D g,int[] p){boots(g,p,0);coat(g,p,348,8);plate(g,0x5e8196,0x32424e,73,84,114,84,124,129,111,194,128,315,94,333,61,315,80,193,65,129);line(g,0xc0ab83,2,73,91,89,130,79,192,70,308,94,320,118,308,108,192,101,130,114,91);for(int y=210;y<306;y+=18){line(g,0x819ca5,1.1f,87,y,94,y+5,102,y);}arms(g,p,33,151,false);belt(g,p,58,131,178);staff(g,151,0x8eb3b7,false);hood(g,p,1);plate(g,0x7d6551,0x3f3431,28,166,56,160,63,184,49,201,23,190);line(g,0xb8a786,2,31,168,52,166,57,184);}
+ private static void rogue(Graphics2D g,int[] p){coat(g,p,328,9);boots(g,p,1);plate(g,0x695b62,0x33333c,63,87,80,82,110,83,128,99,117,171,94,182,70,172);for(int i=0;i<4;i++)line(g,0xa08b79,1.4f,70+i*11,105,86+i*8,145);arms(g,p,30,157,false);belt(g,p,58,130,172);plate(g,0x8b664f,0x463731,56,185,78,184,81,210,70,220,54,211);hood(g,p,2);sword(g,30,178,55,-37,0x9e896e);sword(g,157,179,51,145,0x9e896e);plate(g,p[0],p[1],62,79,129,76,138,100,117,116,85,108,63,116,47,98);line(g,0x9e7a8a,1.6f,55,96,84,105,118,108,135,98);}
+ private static void huntress(Graphics2D g,int[] p){boots(g,p,1);coat(g,p,304,0);plate(g,0x7d8776,0x35463e,64,88,82,80,111,82,127,99,119,165,94,184,69,165);line(g,0xb8aa83,2,65,98,111,166);for(int y=113;y<167;y+=15)line(g,0x5a705e,1.5f,72,y,114,y+2);arms(g,p,30,150,false);belt(g,p,61,128,174);hood(g,p,3);plate(g,0x8a6e4d,0x473b32,135,67,151,65,158,121,139,135);for(int x=140;x<=154;x+=7){line(g,0x8f8873,2,x,41,x+4,91);polyArrow(g,x,42);}Path2D bow=new Path2D.Double();bow.moveTo(27,86);bow.curveTo(-1,133,-1,205,27,257);g.setColor(c(0x352c2a));g.setStroke(new BasicStroke(8));g.draw(bow);g.setColor(c(0xa58a5f));g.setStroke(new BasicStroke(4));g.draw(bow);line(g,0xc3bfaa,1.3f,27,86,32,172,27,257);line(g,0xa59c84,2,15,171,59,155);}
+ private static void polyArrow(Graphics2D g,int x,int y){plate(g,0x939c92,0x505c5b,x-3,y,x+3,y,x+5,y+9,x-1,y+8);}
+ private static void duelist(Graphics2D g,int[] p){plate(g,p[0],p[1],57,84,80,75,111,80,132,99,147,249,121,284,100,239,72,286,38,263);boots(g,p,0);arms(g,p,34,153,true);torso(g,p,false);belt(g,p,62,128,176);face(g,p,true);plate(g,p[0],p[1],57,90,74,83,100,99,123,101,116,118,92,116,69,106);edge(g,p[0],61,94,91,107,118,108);sword(g,153,177,130,7,0xc6ac86);oval(g,0xc1aa86,0x554c40,139,165,28,16);plate(g,0x89766d,0x443b39,21,156,40,150,47,173,35,188,19,179);}
+ private static void cleric(Graphics2D g,int[] p){boots(g,p,0);coat(g,p,352,10);plate(g,0x6c7484,0x353a4b,70,84,117,84,124,139,112,187,129,320,94,339,59,320,77,187,65,139);plate(g,0xada07a,0x5d573f,83,94,105,94,103,288,94,313,84,288);line(g,0xd2c399,2,87,108,87,284,94,304,100,284,100,108);arms(g,p,29,152,true);belt(g,p,61,130,179);staff(g,153,0xb6a16e,true);hood(g,p,0);plate(g,0x8e7957,0x4d4237,16,155,46,150,58,180,51,197,22,201);plate(g,0xc6bc9d,0x8e8063,23,158,44,155,50,178,31,183);line(g,0xbda577,2,28,162,43,160);line(g,0x807354,1,29,168,45,165);line(g,0x807354,1,32,174,47,171);}
 }
