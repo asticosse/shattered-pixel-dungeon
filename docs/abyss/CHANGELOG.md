@@ -4,7 +4,7 @@ M1 : cinq illustrations régionales originales provisoires, générateur et plan
 
 M2 : profils latéraux, cage suspendue et structures métalliques sur masques natifs, planches régionales et eaux. Commit 2ce0037 ; correction du test 11547bb et QA 49272218314 réussie. Planches examinées, manifeste inchangé. Aucun APK.
 
-M3a : quatre atlas du titre redessinés (52 éléments provisoires), QA 49273381387 réussie à bf93aa9. M3b : 21 planches, inventaire 1 358 lignes et conservation exacte de l'identité et des historiques, QA 49274201644 réussie à 998ca3e. 171 chemins/16 dérivées. Aucun APK. M3 ouverte pour les éléments encore en relief ou en surface.
+M3a : quatre atlas du titre redessinés (52 éléments provisoires), QA 49273381387 réussie à bf93aa9. M3b : 21 planches, inventaire 1 358 lignes et conservation exacte de l'identité et des historiques, QA 49274201644 réussie à 998ca3e. 171 chemins/16 dérivées. Aucun APK. M3c1/c2/c3 : 374 glyphes supplémentaires, six atlas décors, 98 badges, bannières FR/EN et huit matériaux UI. QA réussies à 4961d09 ; 172 chemins/10 dérivées. M3 couverture qualifiée, finition différée, M4 ouverte. Aucun APK.
 
 Audit documentaire, remplacement des prompts, correction des règles de progression et plan M1 à M8. Version Gradle inchangée. Aucun nouveau binaire. [Sources et périmètre](AUDIT_2026_12_14.md) · [Plan actif](PLAN_DEVELOPPEMENT.md)
 

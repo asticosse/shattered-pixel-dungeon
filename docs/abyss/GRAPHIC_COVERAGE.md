@@ -15,7 +15,7 @@ Objectif : terminer la couverture puis harmoniser l'ensemble ; ne pas assimiler 
 | Objets | 359 emplacements déclarés redessinés par les tests existants | slot natif 47 non référencé dans ItemSpriteSheet, audit de l'inventaire et des projectiles |
 | Familier | 7 poses du rat, 8e case vide | validation de l'animation et audit d'autres familiers |
 | Salles/événements | autels, runes, marchand, marqueurs, chambre dimensionnelle | portail, icônes et interfaces des autres rencontres |
-| Interface | premier pass sur chrome, status_pane, menu_pane, toolbar, boss_hp, talent_button, menu_button, radial_menu ; 28 glyphes de navigation, 16 états en deux tailles et 24 talents de premier palier originaux | M3b : 21 planches et 1 358 lignes de revue ; 374 cellules en relief seul, 98 badges et 5 autres atlas dérivés, 8 surfaces, texte de défaite/victoire français, états et lisibilité sur écran réel ; historiques conservés volontairement |
+| Interface | M3 : 430 glyphes déclarés, 98 badges, 26 icônes Artificier, 6 atlas décors, bannière FR, 8 matériaux sur géométries natives ; 277 historiques et identité conservés | harmonisation des motifs et contrastes, boutons radiaux à unifier, sélection, textes et teintes à tester sur téléphone |
 | Effets | 9 effets, 16 particules, 8 symboles de sorts redessinés en 4× | autres FX et projectiles, validation des teintes et lisibilité en combat |
 | Classique HD | reporté | pipeline indépendant après finition Abysses |
 
