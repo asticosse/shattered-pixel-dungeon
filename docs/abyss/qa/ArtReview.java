@@ -106,6 +106,11 @@ public final class ArtReview{
             if(img.getWidth()!=w||img.getHeight()!=h)throw new IllegalStateException(file);
             BufferedImage sheet=new BufferedImage(w*2,h+24,BufferedImage.TYPE_INT_RGB);Graphics2D sg=sheet.createGraphics();sg.setColor(new Color(26,29,35));sg.fillRect(0,0,w*2,h+24);sg.setColor(Color.WHITE);sg.drawString("Original / generated (native frame coordinates)",8,17);sg.drawImage(old,0,24,null);sg.drawImage(img,w,24,null);sg.dispose();ImageIO.write(sheet,"png",titleReview.resolve(name+".png").toFile());
         }
+        Path actorReview=out.resolve("remaining-actors");Files.createDirectories(actorReview);
+        for(String name:new String[]{"amulet","avatars","guardian","pylon","vault_boss_elemental","vault_tokens_door"}){
+            String file="sprites/"+name+".png";BufferedImage old=read(source.resolve(file)),img=read(gen.resolve(file+".png"));
+            InterfaceCoverageReview.sheet(actorReview,name,old,img,old.getWidth(),old.getHeight());
+        }
         InterfaceCoverageReview.write(source,gen,out.resolve("interface-coverage"));
         Files.copy(gen.getParent().resolve("abyss-art-inventory.tsv"),out.resolve("inventory.tsv"),StandardCopyOption.REPLACE_EXISTING);
     }
