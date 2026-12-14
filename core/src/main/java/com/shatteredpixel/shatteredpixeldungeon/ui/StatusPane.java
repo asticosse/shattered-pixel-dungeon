@@ -50,6 +50,17 @@ public class StatusPane extends Component {
 
 	private NinePatch bg;
 	private Image avatar;
+
+	private static Image portrait() {
+		if (!HeroSprite.inkWarrior()) return HeroSprite.avatar( Dungeon.hero );
+		return new Image("abyss/v4/medallion.png") {
+			{
+				width = 20;
+				height = 25;
+				updateVertices();
+			}
+		};
+	}
 	private Button heroInfo;
 	public static float talentBlink;
 	private float warning;
@@ -140,7 +151,7 @@ public class StatusPane extends Component {
 		};
 		add(heroInfo);
 
-		avatar = HeroSprite.avatar( Dungeon.hero );
+		avatar = portrait();
 		add( avatar );
 
 		talentBlink = 0;
@@ -409,14 +420,14 @@ public class StatusPane extends Component {
 		int tier = Dungeon.hero.tier();
 		if (tier != lastTier) {
 			lastTier = tier;
-			avatar.copy( HeroSprite.avatar( Dungeon.hero ) );
+			avatar.copy( portrait() );
 		}
 
 		counter.setSweep((1f - Actor.now()%1f)%1f);
 	}
 
 	public void updateAvatar(){
-		avatar.copy( HeroSprite.avatar( Dungeon.hero ) );
+		avatar.copy( portrait() );
 	}
 
 	public void alpha( float value ){

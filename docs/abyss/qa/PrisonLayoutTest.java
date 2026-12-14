@@ -14,27 +14,52 @@ public final class PrisonLayoutTest {
                         boolean v=(bits&1)!=0, seen=(bits&2)!=0;
                         int a=PrisonLayout.frame(0,map,w,i,v,seen);
                         int b=PrisonLayout.frame(1,map,w,i,v,seen);
-                        boolean floor=t==1||t==17||t==20;
+                        boolean floor=t==1||t==2||t==15||t==17||t==18||t==19||t==20||t==30;
                         assert (a>=0)==(floor&&(v||!seen));
                         assert (b>=0)==(floor&&seen&&!v);
                         assert Math.max(a,b)<121;
-                        assert PrisonLayout.frame(2,map,w,i,v,seen)==-1;
                         count++;
                     }
                 }
             }
-            Arrays.fill(map,Terrain.EMPTY);
-            Arrays.fill(map,0,w,Terrain.WALL);
-            for(int i=0;i<w;i++){
-                int f=PrisonLayout.frame(2,map,w,i,true,true);
-                assert f==(i<w-w%3?i%3:-1);
-                map[i]=Terrain.SECRET_DOOR;
-                assert PrisonLayout.frame(2,map,w,i,true,true)==f;
-                map[i]=Terrain.DOOR;
-                assert PrisonLayout.frame(2,map,w,i,true,true)==-1;
-                map[i]=Terrain.WALL;
+            int[] out=new int[map.length];
+            for(int start=0;start<w;start++) for(int len=1;len<=w-start;len++) {
+                Arrays.fill(map,Terrain.DOOR);
+                Arrays.fill(map,start,start+len,Terrain.WALL);
+                for(int j=start;j<start+len;j++)
+                    map[w+j]=new int[]{Terrain.WATER,Terrain.GRASS,Terrain.EMPTY,Terrain.EXIT}[j%4];
+                PrisonLayout.relief(map,w,out);
+                for(int j=0;j<w;j++) {
+                    if(j<start || j>=start+len) assert out[j]==-1;
+                    else assert out[j]>=0 && out[j]<=5;
+                }
+                int j=start;
+                while(j<start+len) {
+                    int a=out[j++];
+                    if(a==0) { assert out[j]==1 && out[j+1]==2; j+=2; }
+                    else if(a==3) { assert out[j]==4; j++; }
+                    else assert a==5 && len==1;
+                }
+                assert j==start+len;
+                int[] before=out.clone();
+                map[start]=Terrain.SECRET_DOOR;
+                PrisonLayout.relief(map,w,out);
+                assert Arrays.equals(before,out);
             }
         }
-        System.out.println("OK "+count+" visibility/terrain cases + 47 wall widths");
+        int[] m=new int[9], out=new int[9];
+        for(int mask=0;mask<16;mask++) for(boolean wet:new boolean[]{true,false}) {
+            Arrays.fill(m,Terrain.DOOR);
+            m[4]=wet?Terrain.WATER:Terrain.EMPTY;
+            for(int k=0;k<4;k++) if((mask&(1<<k))!=0)
+                m[new int[]{1,5,7,3}[k]]=wet?Terrain.SECRET_TRAP:Terrain.SECRET_DOOR;
+            PrisonLayout.relief(m,3,out);
+            assert out[4]==(mask==0?-1:(wet?16:32)+mask);
+        }
+        Arrays.fill(m,Terrain.DOOR);
+        m[2]=Terrain.WATER; m[3]=Terrain.EMPTY;
+        PrisonLayout.relief(m,3,out);
+        assert out[2]==-1;
+        System.out.println("OK "+count+" visibility/terrain cases, widths 1..47, secret doors, 32 edge masks");
     }
 }

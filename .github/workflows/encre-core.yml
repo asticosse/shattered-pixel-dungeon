@@ -1,0 +1,34 @@
+name: Encre - contrôle Java
+on:
+  push:
+    branches: ['abyss/m7-prison-v4']
+permissions:
+  contents: read
+jobs:
+  checks:
+    if: contains(github.event.head_commit.message, '[encre core]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Tests Java isolés
+        run: |
+          set -euo pipefail
+          javac -d /tmp/c core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/Terrain.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/abyss/defense/TowerArt.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/tiles/PrisonLayout.java docs/abyss/qa/PrisonLayoutTest.java
+          java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonLayoutTest
+          java -Djava.awt.headless=true docs/abyss/art/PrisonInk.java core/src/main/assets /tmp/ink
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          packages: platform-tools
+      - name: Compilation du code sans APK
+        run: |
+          set -euo pipefail
+          sdkmanager --install 'platforms;android-36'
+          bash gradlew :core:compileJava :core:generateAbyssArt :core:abyssIntegrationCheck -PabyssAndroidSdk=36 --console=plain

@@ -51,36 +51,19 @@ public class HeroSprite extends CharSprite {
 	private Animation read;
 
 	// Les Abysses 2026-12-14. Keep motion timing, shadows and the logical hit area.
-	private SmartTexture knight;
-	private final RectF wholeKnight = new RectF(0, 0, 1, 1);
+	public static boolean inkWarrior() {
+		return com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash.active()
+				&& Dungeon.hero != null && Dungeon.hero.heroClass == HeroClass.WARRIOR
+				&& Dungeon.hero.buff(HeroDisguise.class) == null;
+	}
 
-	@Override public synchronized void draw() {
-		if (!com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash.active()
-				|| ch == null || ch != Dungeon.hero || Dungeon.hero.heroClass != HeroClass.WARRIOR
-				|| Dungeon.hero.buff(HeroDisguise.class) != null || (curAnim != idle && curAnim != run)) {
-			super.draw();
-			return;
-		}
-		if (knight == null) knight = TextureCache.get("abyss/v4/knight.png");
-		SmartTexture original = texture;
-		RectF originalFrame = frame;
-		try {
-			texture = knight;
-			frame = wholeKnight;
-			updateFrame();
-			float rise = curAnim == run && curFrame % 3 == 1 ? 0.75f : 0f;
-			float left = (width - height) / 2f;
-			vertices[0] = vertices[12] = left;
-			vertices[4] = vertices[8] = left + height;
-			vertices[1] = vertices[5] = -rise;
-			vertices[9] = vertices[13] = height - rise;
-			super.draw();
-		} finally {
-			texture = original;
-			frame = originalFrame;
-			updateFrame();
-			updateVertices();
-		}
+	@Override protected int inkPose() {
+		if (ch == null || ch != Dungeon.hero || !inkWarrior()) return -1;
+		if (curAnim == idle) return 0;
+		if (curAnim == run) return (curFrame / 2) % 2;
+		if (curAnim == attack || curAnim == zap) return curFrame == 1 || curFrame == 2 ? 2 : 0;
+		if (curAnim == operate || curAnim == read) return 3;
+		return -1;
 	}
 
 	public HeroSprite() {

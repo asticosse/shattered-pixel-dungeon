@@ -9,7 +9,7 @@ import com.watabou.noosa.Tilemap;
 
 public final class PrisonWash extends Tilemap {
     private final int layer;
-    private int[] terrain;
+    private int[] terrain, relief;
     private volatile boolean pending;
 
     public static boolean preview() {
@@ -25,7 +25,7 @@ public final class PrisonWash extends Tilemap {
         return new PrisonWash[]{
             new PrisonWash("abyss/v4/floor.jpg", 64, PrisonLayout.LIGHT),
             new PrisonWash("abyss/v4/memory.jpg", 64, PrisonLayout.MEMORY),
-            new PrisonWash("abyss/v4/bars.png", 128, PrisonLayout.GRILLE)
+            new PrisonWash("abyss/v4/relief.png", 128, PrisonLayout.GRILLE)
         };
     }
 
@@ -37,6 +37,7 @@ public final class PrisonWash extends Tilemap {
 
     public void bind(int[] cells, int columns) {
         terrain = cells;
+        if (layer == PrisonLayout.GRILLE) relief = new int[cells.length];
         super.map(new int[cells.length], columns);
         pending = true;
     }
@@ -48,8 +49,9 @@ public final class PrisonWash extends Tilemap {
         if (pending) {
             pending = false;
             boolean[] seen = Dungeon.level.visited, lit = Dungeon.level.heroFOV;
+            if (relief != null) PrisonLayout.relief(terrain, mapWidth, relief);
             for (int i = 0; i < size; i++) {
-                int next = PrisonLayout.frame(layer, terrain, mapWidth, i, lit[i], seen[i]);
+                int next = relief != null ? relief[i] : PrisonLayout.frame(layer, terrain, mapWidth, i, lit[i], seen[i]);
                 if (data[i] != next) {
                     data[i] = next;
                     super.updateMapCell(i);

@@ -28,6 +28,16 @@ import com.watabou.noosa.TextureFilm;
 
 public class SkeletonSprite extends MobSprite {
 	
+	@Override protected int inkPose() {
+		if (getClass() != SkeletonSprite.class || ch == null ||
+				!com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash.active()) return -1;
+		if (curAnim == idle) return 4;
+		if (curAnim == run) return 4 + (curFrame / 2) % 2;
+		if (curAnim == attack) return curFrame == 0 ? 4 : 6;
+		if (curAnim == die) return 7;
+		return -1;
+	}
+
 	public SkeletonSprite() {
 		super();
 		

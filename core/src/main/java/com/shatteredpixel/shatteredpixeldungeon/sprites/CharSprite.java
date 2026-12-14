@@ -60,6 +60,10 @@ import com.watabou.utils.Random;
 import java.nio.Buffer;
 import java.util.HashSet;
 
+import com.watabou.gltextures.SmartTexture;
+import com.watabou.gltextures.TextureCache;
+import com.watabou.utils.RectF;
+
 public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip.Listener {
 	
 	// Color constants for floating text
@@ -780,7 +784,48 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 
 	@Override
-	public void draw() {
+	public synchronized void draw() {
+		int pose = inkPose();
+		if (pose < 0) {
+			drawNative();
+			return;
+		}
+		if (ink == null) {
+			ink = TextureCache.get("abyss/v4/actors.png");
+			poses = new RectF[8];
+			for (int i = 0; i < poses.length; i++) {
+				int x = (i % 4) * 192, y = (i / 4) * 192;
+				poses[i] = ink.uvRect(i == 3 ? 591 : x + 1, y + 1,
+						i == 6 ? 589 : x + 191, y + 191);
+			}
+		}
+		SmartTexture original = texture;
+		RectF originalFrame = frame;
+		try {
+			texture = ink;
+			frame = poses[pose];
+			updateFrame();
+			float extent = height * (pose < 4 ? 1.50f : 1.29f);
+			float left = (width - extent) / 2f;
+			float bottom = height + (pose == 3 ? 3f : pose == 2 || pose == 6 ? 1.5f : 0f);
+			vertices[0] = vertices[12] = left;
+			vertices[4] = vertices[8] = left + extent;
+			vertices[1] = vertices[5] = bottom - extent;
+			vertices[9] = vertices[13] = bottom;
+			drawNative();
+		} finally {
+			texture = original;
+			frame = originalFrame;
+			updateFrame();
+			updateVertices();
+		}
+	}
+
+	private SmartTexture ink;
+	private RectF[] poses;
+	protected int inkPose() { return -1; }
+
+	private void drawNative() {
 		if (texture == null || (!dirty && buffer == null))
 			return;
 
