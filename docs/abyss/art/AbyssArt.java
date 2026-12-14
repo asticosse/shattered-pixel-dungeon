@@ -121,6 +121,7 @@ public final class AbyssArt {
             else if(ButtonFinishArt.supports(rel))result=ButtonFinishArt.render(rel,img);
             else if(HeroPortraitArt.supports(rel))result=HeroPortraitArt.render(rel,img);
             else if(RegionalSplashArt.supports(rel))result=RegionalSplashArt.render(rel,img);
+            else if(TitleSceneryArt.supports(rel))result=TitleSceneryArt.render(rel,img);
             else if(creature)result=CreatureArt.render(rel,img);
             else if(environment){
                 result=RegionalTerrainArt.render(rel,img);
@@ -151,7 +152,7 @@ public final class AbyssArt {
             if(original) originals++;
             if(creature) creatureAtlases++;
             if(environment) environmentAtlases++;
-            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"interface_surface_pass":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":StatusTalentArt.supports(rel)?"partial_status_talent_glyphs":ButtonFinishArt.supports(rel)?"button_surface_pass":HeroPortraitArt.supports(rel)?"authored_hero_portrait":RegionalSplashArt.supports(rel)?"authored_regional_splash":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"interface_surface_pass":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":StatusTalentArt.supports(rel)?"partial_status_talent_glyphs":ButtonFinishArt.supports(rel)?"button_surface_pass":HeroPortraitArt.supports(rel)?"authored_hero_portrait":RegionalSplashArt.supports(rel)?"authored_regional_splash":TitleSceneryArt.supports(rel)?"authored_title_scenery":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -4274,5 +4275,124 @@ final class RegionalStructureArt {
     put(a,t,x,y,im.getRGB(x,sy));
    }
   }
+ }
+}
+
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/** Provisional, original title scenery. Logical frame coordinates remain those of TitleBackground. */
+final class TitleSceneryArt {
+ static final String[] NAMES={"archs","back_clusters","front_small","mid_mixed"};
+ // atlas width, atlas height, logical frame width, logical frame height, selected frames
+ static final int[][] SPEC={{1024,256,333,100,6},{512,512,450,250,2},{1024,512,112,116,20},{2048,1024,273,242,24}};
+ static int index(String p){for(int i=0;i<NAMES.length;i++)if(p.equals("splashes/title/"+NAMES[i]+".png"))return i;return -1;}
+ static boolean supports(String p){return index(p)>=0;}
+ static final int INK=0x20232b,STONE=0x535960,LIGHT=0x73767a,DARK=0x333943,BRONZE=0x947d58,WOOD=0x514138;
+ static void rect(Graphics2D g,int c,int x,int y,int w,int h){g.setColor(new Color(c));g.fillRect(x,y,w,h);}
+ static void poly(Graphics2D g,int c,int... p){g.setColor(new Color(c));int[] x=new int[p.length/2],y=x.clone();for(int i=0;i<x.length;i++){x[i]=p[i*2];y[i]=p[i*2+1];}g.fillPolygon(x,y,x.length);}
+ static void line(Graphics2D g,int c,int x,int y,int x2,int y2){g.setColor(new Color(c));g.drawLine(x,y,x2,y2);}
+ static int tone(int rgb,int d){return Math.max(0,Math.min(255,(rgb>>16&255)+d))<<16|Math.max(0,Math.min(255,(rgb>>8&255)+d))<<8|Math.max(0,Math.min(255,(rgb&255)+d));}
+ static void block(Graphics2D g,int x,int y,int w,int h,int c,int d){rect(g,INK,x,y,w,h);rect(g,tone(c,d),x+1,y+1,w-2,h-2);line(g,tone(c,d+20),x+1,y+1,x+w-2,y+1);line(g,tone(c,d-15),x+w-2,y+2,x+w-2,y+h-2);if(w>12&&h>8)line(g,tone(c,d-10),x+w/2,y+3,x+w/2-3,y+6);}
+ static void arch(Graphics2D g,int w,int h,int id){
+  Random rand=new Random(1221+id);
+  // Common cornice and sill in the overlap zones: all six frames share their boundaries.
+  rect(g,INK,0,0,w,9);rect(g,DARK,0,2,w,5);rect(g,LIGHT,0,6,w,1);
+  rect(g,INK,0,h-9,w,9);rect(g,DARK,0,h-8,w,6);rect(g,STONE,0,h-8,w,1);
+  for(int x=11;x<w-10;x+=17)line(g,INK,x,h-7,x,h-3);
+  int bays=3+(id%2),span=(w-20)/bays;
+  for(int i=0;i<bays;i++){
+   int cx=10+span*i+span/2,rx=span/2-5,peak=14+(id+i)%4*2,foot=h-10;
+   // Voussoirs laid around a pointed arch; leave the opening transparent.
+   for(int j=0;j<8;j++){
+    double a=Math.PI+j*Math.PI/8,b=Math.PI+(j+1)*Math.PI/8;
+    int x1=cx+(int)(rx*Math.cos(a)),x2=cx+(int)(rx*Math.cos(b));
+    int y1=peak+26+(int)(26*Math.sin(a)),y2=peak+26+(int)(26*Math.sin(b));
+    int x3=cx+(int)((rx-9)*Math.cos(b)),x4=cx+(int)((rx-9)*Math.cos(a));
+    int y3=peak+26+(int)(17*Math.sin(b)),y4=peak+26+(int)(17*Math.sin(a));
+    if(id>=3&&i==(id-3)%bays&&j==2)continue;
+    poly(g,tone(STONE,rand.nextInt(19)-9),x1,y1,x2,y2,x3,y3,x4,y4);line(g,INK,x1,y1,x4,y4);line(g,LIGHT,x1,y1,x2,y2);
+   }
+   for(int y=peak+26;y<foot;y+=10){
+    int hh=Math.min(10,foot-y);
+    if(id<3||i!=(id-3)%bays||y>peak+43)block(g,cx-rx,y,10,hh,STONE,rand.nextInt(15)-7);
+    block(g,cx+rx-10,y,10,hh,STONE,rand.nextInt(15)-7);
+   }
+   if((id+i)%3==0){rect(g,BRONZE,cx-3,9,6,9);line(g,LIGHT,cx-3,9,cx+2,9);}
+  }
+ }
+ static void shard(Graphics2D g,int x,int y,int s,int id){
+  poly(g,INK,x,y+s/4,x+s/3,y,x+s,y+s/5,x+s*4/5,y+s,x+s/5,y+s*4/5);
+  poly(g,tone(STONE,id%9-4),x+2,y+s/4,x+s/3,y+2,x+s-2,y+s/5,x+s*3/5,y+s/2);
+  poly(g,DARK,x+2,y+s/4,x+s*3/5,y+s/2,x+s*4/5-2,y+s-2,x+s/5,y+s*4/5-2);
+  line(g,LIGHT,x+s/3,y+2,x+s-3,y+s/5);
+ }
+ static void cluster(Graphics2D g,int w,int h,int id){
+  Random rand=new Random(2112+id);for(int k=0;k<15;k++){int s=5+rand.nextInt(18);shard(g,12+rand.nextInt(w-s-24),12+rand.nextInt(h-s-24),s,k+id);}
+ }
+ static void barrel(Graphics2D g,int x,int y,int w,int h,int id){
+  poly(g,INK,x+8,y,x+w-8,y,x+w,y+12,x+w,y+h-12,x+w-8,y+h,x+8,y+h,x,y+h-12,x,y+12);
+  for(int j=4;j<w-3;j+=6)rect(g,tone(WOOD,j<w/3?16:j>w*2/3?-12:0),x+j,y+8,5,h-16);
+  for(int k:new int[]{h/4,h*3/4}){rect(g,DARK,x+2,y+k,w-4,5);line(g,LIGHT,x+2,y+k,x+w-3,y+k);}
+  g.setColor(new Color(BRONZE));g.drawOval(x+6,y+1,w-12,11);line(g,INK,x+12,y+5,x+w-12,y+5);
+  if(id%3==2)rect(g,BRONZE,x+w/2-3,y+h/2-3,6,6);
+ }
+ static void chest(Graphics2D g,int x,int y,int w,int h,int id){
+  poly(g,INK,x,y+10,x+10,y,x+w-10,y,x+w,y+10,x+w,y+h,x,y+h);
+  rect(g,WOOD,x+3,y+14,w-6,h-17);rect(g,tone(WOOD,20),x+5,y+5,w-10,8);
+  for(int p=8;p<w-6;p+=9)line(g,tone(WOOD,-15),x+p,y+15,x+p,y+h-4);
+  for(int p:new int[]{5,w-10}){rect(g,BRONZE,x+p,y+3,4,h-6);line(g,LIGHT,x+p,y+3,x+p,y+h-4);}
+  rect(g,BRONZE,x+w/2-6,y+12,12,10);rect(g,INK,x+w/2-1,y+15,2,4);
+  if(id%3==2){rect(g,INK,x+3,y+3,w-6,9);line(g,BRONZE,x+3,y+2,x+w-4,y+2);}
+ }
+ static void wood(Graphics2D g,int x,int y,int w,int h,int id){
+  int slant=id%2==0?1:-1;for(int j=0;j<3+id%3;j++){
+   int dx=j*7,dy=j*9;poly(g,INK,x+dx,y+dy,x+w+dx,y+dy+slant*7,x+w+dx,y+dy+slant*7+h,x+dx,y+dy+h);
+   poly(g,tone(WOOD,j*4-7),x+dx+2,y+dy+2,x+w+dx-2,y+dy+slant*7+2,x+w+dx-2,y+dy+slant*7+h-2,x+dx+2,y+dy+h-2);
+   line(g,tone(WOOD,20),x+dx+2,y+dy+2,x+w+dx-2,y+dy+slant*7+2);
+   rect(g,BRONZE,x+dx+5,y+dy+3,2,2);
+  }
+ }
+ static void small(Graphics2D g,int id){
+  if(id<6){for(int k=0;k<3+id%3;k++)shard(g,17+(k%3)*25,35+(k/3)*25,22+id%3*3,k+id);}
+  else if(id<9)barrel(g,31,29,50,59,id);
+  else if(id<12)chest(g,16,39,80,40,id);
+  else if(id<16)wood(g,13,31,56,11,id);
+  else{wood(g,12,32,55,8,id);if(id%2==1)shard(g,76,76,14,id);}
+ }
+ static void wall(Graphics2D g,int x,int y,int w,int h,int id,boolean door){
+  int gap=door?Math.max(18,w/4):0;Random rand=new Random(831+id);
+  for(int j=0;j<h/12;j++)for(int k=0;k<w/20;k++){
+   int xx=x+k*20+(j%2)*5,yy=y+j*12;
+   if(gap>0&&Math.abs(xx+10-x-w/2)<gap/2+6&&yy>y+h/4)continue;
+   if(id>=12&&j<(id+k)%4)continue;
+   block(g,xx,yy,20,12,STONE,rand.nextInt(25)-12);
+  }
+  if(door){int cx=x+w/2;rect(g,DARK,cx-gap/2-5,y+h/4,5,h-h/4);rect(g,LIGHT,cx+gap/2,y+h/4,4,h-h/4);rect(g,BRONZE,cx-7,y+h/4-5,14,5);}
+  rect(g,DARK,x-3,y+h,w+8,7);line(g,LIGHT,x-3,y+h,x+w+4,y+h);
+ }
+ static void mid(Graphics2D g,int id){
+  if(id<2){for(int k=0;k<5;k++)shard(g,37+k*36,96+(k%2)*24,38+id*8,id+k);}
+  else if(id<6){wood(g,39,82,132,17,id);wood(g,62,132,109,14,id+3);}
+  else if(id<12){wall(g,39,47,180,132,id,id>=8);if(id>=10)wall(g,130,80,100,96,id+2,false);}
+  else if(id<20){wall(g,48,53,160,120,id,false);for(int k=0;k<3;k++)shard(g,37+k*56,178-k%2*13,33,id+k);}
+  else if(id<22){wall(g,63,38,140,144,id,true);rect(g,INK,60,182,148,7);line(g,LIGHT,60,182,207,182);}
+  else{for(int k=0;k<2;k++){int x=73+k*90;rect(g,INK,x,42,30,162);rect(g,STONE,x+4,48,22,148);rect(g,DARK,x+20,48,6,148);for(int y=55;y<190;y+=16)line(g,INK,x+4,y,x+25,y);rect(g,BRONZE,x,61,30,7);rect(g,BRONZE,x,173,30,7);if(id==23)line(g,LIGHT,x+7,65,x+19,170);}}
+ }
+ static BufferedImage frame(int kind,int id){
+  int[] s=SPEC[kind];BufferedImage f=new BufferedImage(s[2],s[3],BufferedImage.TYPE_INT_ARGB);Graphics2D g=f.createGraphics();
+  if(kind==0)arch(g,s[2],s[3],id);else if(kind==1)cluster(g,s[2],s[3],id);else if(kind==2)small(g,id);else mid(g,id);
+  g.dispose();
+  // Subtle deterministic hand-grain; never adds opacity. Arch edges are left unmodified for overlaps.
+  for(int y=0;y<s[3];y++)for(int x=0;x<s[2];x++){int c=f.getRGB(x,y);if((c>>>24)==0||kind==0&&(x<10||x>=s[2]-10||y<9||y>=s[3]-9))continue;
+   int n=Math.floorMod(x*73+y*131+(x*y)*17+id*19+kind*11,9)-4;f.setRGB(x,y,0xff000000|tone(c,n));}
+  return f;
+ }
+ static BufferedImage render(String path,BufferedImage source){
+  int kind=index(path);if(kind<0)throw new IllegalArgumentException(path);int[] s=SPEC[kind];
+  if(source.getWidth()!=s[0]||source.getHeight()!=s[1])throw new IllegalArgumentException("Unexpected title atlas dimensions: "+path);
+  BufferedImage result=new BufferedImage(s[0],s[1],BufferedImage.TYPE_INT_ARGB);
+  result.setRGB(0,0,s[0],s[1],source.getRGB(0,0,s[0],s[1],null,0,s[0]),0,s[0]);
+  int cols=s[0]/s[2];
+  for(int id=0;id<s[4];id++){BufferedImage f=frame(kind,id);result.setRGB((id%cols)*s[2],(id/cols)*s[3],s[2],s[3],f.getRGB(0,0,s[2],s[3],null,0,s[2]),0,s[2]);}
+  return result;
  }
 }

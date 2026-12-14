@@ -99,6 +99,13 @@ public final class ArtReview{
             for(int y=0;y<3;y++)for(int x=0;x<3;x++){sg.drawImage(old,x*w,22+y*h,w,h,null);sg.drawImage(img,(x+3)*w,22+y*h,null);}
             sg.dispose();ImageIO.write(sheet,"png",waterReview.resolve("water"+i+".png").toFile());
         }
+        // M3a: full native title atlases, at the same scale on a neutral backdrop.
+        Path titleReview=out.resolve("title-scenery");Files.createDirectories(titleReview);
+        for(String name:new String[]{"archs","back_clusters","front_small","mid_mixed"}){
+            String file="splashes/title/"+name+".png";BufferedImage old=read(source.resolve(file)),img=read(gen.resolve(file+".png"));int w=old.getWidth(),h=old.getHeight();
+            if(img.getWidth()!=w||img.getHeight()!=h)throw new IllegalStateException(file);
+            BufferedImage sheet=new BufferedImage(w*2,h+24,BufferedImage.TYPE_INT_RGB);Graphics2D sg=sheet.createGraphics();sg.setColor(new Color(26,29,35));sg.fillRect(0,0,w*2,h+24);sg.setColor(Color.WHITE);sg.drawString("Original / generated (native frame coordinates)",8,17);sg.drawImage(old,0,24,null);sg.drawImage(img,w,24,null);sg.dispose();ImageIO.write(sheet,"png",titleReview.resolve(name+".png").toFile());
+        }
         Files.copy(gen.getParent().resolve("abyss-art-inventory.tsv"),out.resolve("inventory.tsv"),StandardCopyOption.REPLACE_EXISTING);
     }
 }
