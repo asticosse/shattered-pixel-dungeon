@@ -106,6 +106,81 @@ public final class ArtReview{
             if(img.getWidth()!=w||img.getHeight()!=h)throw new IllegalStateException(file);
             BufferedImage sheet=new BufferedImage(w*2,h+24,BufferedImage.TYPE_INT_RGB);Graphics2D sg=sheet.createGraphics();sg.setColor(new Color(26,29,35));sg.fillRect(0,0,w*2,h+24);sg.setColor(Color.WHITE);sg.drawString("Original / generated (native frame coordinates)",8,17);sg.drawImage(old,0,24,null);sg.drawImage(img,w,24,null);sg.dispose();ImageIO.write(sheet,"png",titleReview.resolve(name+".png").toFile());
         }
+        InterfaceCoverageReview.write(source,gen,out.resolve("interface-coverage"));
         Files.copy(gen.getParent().resolve("abyss-art-inventory.tsv"),out.resolve("inventory.tsv"),StandardCopyOption.REPLACE_EXISTING);
     }
+}
+
+/** M3b: native-scale evidence and per-cell mapping to the real consumers.
+ * Unreferenced cells are not assumed unused; no drawing is classified as original by the audit alone.
+ */
+final class InterfaceCoverageReview {
+ static final String[] PATHS={"abyss_banners","arcs1","arcs2","badges","banners","change_icons","locked_badge","surface","chrome","status_pane","menu_pane","toolbar","boss_hp","talent_button","menu_button","radial_menu","buffs","large_buffs","hero_icons","talent_icons"};
+ static final java.util.Set<Integer> AUTH_BUFF=java.util.Set.of(0,1,2,3,7,12,15,20,21,26,34,37,41,44,46,50);
+ static final String HEADER="atlas\tid\tlogical_x\tlogical_y\tlogical_w\tlogical_h\tdeclaration\tstatus\toriginal_nontransparent\tgenerated_nontransparent";
+ static String java(Path src,String path)throws Exception{return Files.readString(src.getParent().resolve("java/com/shatteredpixel/shatteredpixeldungeon").resolve(path));}
+ static String strip(String s){return s.replaceAll("(?s)/\\*.*?\\*/","").replaceAll("(?m)//.*$","");}
+ static java.util.Map<Integer,String> decls(String source,String start,String end,String pattern){
+  int from=source.indexOf(start),to=source.indexOf(end,from+start.length());if(from<0||to<0)throw new IllegalArgumentException(start);
+  String part=strip(source.substring(from+start.length(),to));
+  java.util.Map<Integer,String> result=new java.util.TreeMap<>();java.util.regex.Matcher m=java.util.regex.Pattern.compile(pattern).matcher(part);
+  while(m.find()){int id=Integer.parseInt(m.group(2));String name=m.group(1);if(name.startsWith("SIZE")||name.equals("SPELL_ACTION_OFFSET"))continue;result.merge(id,name,(a,b)->a+"|"+b);}return result;
+ }
+ static java.util.Map<Integer,String> constants(String source,String start,String end){return decls(source,start,end,"([A-Z][A-Z0-9_]+)\\s*=\\s*(\\d+)");}
+ static java.util.Map<Integer,String> talent(String source){java.util.Map<Integer,String> m=decls(source,"public enum Talent {",";","([A-Z][A-Z0-9_]+)\\s*\\(\\s*(\\d+)");
+  for(int id:new int[]{58,90,122,154,186,218,1020})m.put(id,"HEROIC_ENERGY_VARIANT");return m;}
+ static java.util.Map<Integer,String> badges(String source){return decls(source,"public enum Badge {",";","([A-Z][A-Z0-9_]+)\\s*\\(\\s*(\\d+)");}
+ static java.util.Map<Integer,String> changes(String source){
+  int from=source.indexOf("public enum ChangeIcons {"),to=source.indexOf(';',from);String part=strip(source.substring(from+"public enum ChangeIcons {".length(),to));
+  java.util.Map<Integer,String> m=new java.util.TreeMap<>();int i=0;for(String p:part.split(",")){String name=p.trim();if(name.isEmpty())continue;if(!name.matches("[A-Z][A-Z0-9_]+"))throw new IllegalArgumentException(name);m.put(i++,name);}return m;
+ }
+ static int nontransparent(BufferedImage b,int x,int y,int w,int h){int n=0;for(int yy=y;yy<y+h;yy++)for(int xx=x;xx<x+w;xx++)if((b.getRGB(xx,yy)>>>24)>0)n++;return n;}
+ static void cells(java.util.List<String> rows,String name,BufferedImage old,BufferedImage img,int w,int h,int cell,java.util.Map<Integer,String> ids,java.util.function.IntFunction<String> classify){
+  int cols=w/cell,cap=cols*(h/cell),scale=img.getWidth()/w;
+  if(img.getWidth()!=w*scale||img.getHeight()!=h*scale||scale<1)throw new IllegalStateException(name);
+  for(int id:ids.keySet())if(id<0||id>=cap)throw new IllegalStateException("Declared cell outside atlas: "+name+" "+id);
+  for(int id=0;id<cap;id++){int x=id%cols*cell,y=id/cols*cell;String declaration=ids.getOrDefault(id,"-"),status=ids.containsKey(id)?classify.apply(id):"unreferenced_in_examined_consumer";
+   int o=old==null?-1:nontransparent(old,x,y,cell,cell),n=nontransparent(img,x*scale,y*scale,cell*scale,cell*scale);
+   if(ids.containsKey(id)&&n==0&&!status.equals("transparent_sentinel"))status+=":EMPTY_REVIEW";
+   if(status.equals("transparent_sentinel")&&n!=0)status+=":NONEMPTY_REVIEW";
+   rows.add(name+"\t"+id+"\t"+x+"\t"+y+"\t"+cell+"\t"+cell+"\t"+declaration+"\t"+status+"\t"+o+"\t"+n);
+  }
+ }
+ static void sheet(Path out,String name,BufferedImage old,BufferedImage img,int w,int h)throws Exception{
+  // Both logical size and a 2x view; the original and the generated asset are compared on the same backgrounds.
+  BufferedImage b=new BufferedImage(w*3+12,h*3+50,BufferedImage.TYPE_INT_RGB);Graphics2D g=b.createGraphics();
+  g.setColor(new Color(25,28,34));g.fillRect(0,0,b.getWidth(),b.getHeight());g.setColor(Color.WHITE);
+  g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+  g.drawString("Original / generated: logical size",4,15);
+  if(old!=null)g.drawImage(old,0,20,w,h,null);g.drawImage(img,w+6,20,w,h,null);
+  g.drawString("Generated: enlarged 2x",4,h+39);g.drawImage(img,0,h+44,w*2,h*2,null);
+  g.dispose();ImageIO.write(b,"png",out.resolve(name+".png").toFile());
+ }
+ static void write(Path src,Path gen,Path out)throws Exception{
+  Files.createDirectories(out);java.util.List<String> rows=new java.util.ArrayList<>();rows.add(HEADER);
+  java.util.Map<Integer,String> buff=constants(java(src,"ui/BuffIndicator.java"),"public class BuffIndicator","private static BuffIndicator");
+  java.util.Map<Integer,String> hero=constants(java(src,"ui/HeroIcon.java"),"public class HeroIcon","private HeroIcon(");
+  java.util.Map<Integer,String> tal=talent(java(src,"actors/hero/Talent.java"));
+  java.util.Map<Integer,String> forge=new java.util.TreeMap<>();
+  for(var e:new java.util.ArrayList<>(hero.entrySet()))if(e.getKey()>=1000){forge.put(e.getKey()-1000,e.getValue());hero.remove(e.getKey());}
+  for(var e:new java.util.ArrayList<>(tal.entrySet()))if(e.getKey()>=1000){forge.put(e.getKey()-1000,e.getValue());tal.remove(e.getKey());}
+  for(int id=40;id<=66;id++){String s=hero.get(id);if(s==null)throw new IllegalStateException("spell "+id);hero.put(id+32,s+"_ACTION");}
+  if(buff.size()!=87||hero.size()!=93||tal.size()!=166||forge.size()!=26)throw new IllegalStateException("Review changed declarations: buff="+buff.size()+" hero="+hero.size()+" talent="+tal.size()+" forge="+forge.size());
+  for(String name:PATHS){
+   String p="interfaces/"+name+".png";BufferedImage old=ImageIO.read(src.resolve(p).toFile()),img=ImageIO.read(gen.resolve(p+".png").toFile());
+   int w=old.getWidth(),h=old.getHeight();sheet(out,name,old,img,w,h);
+   switch(name){
+    case "buffs":case "large_buffs":cells(rows,name,old,img,w,h,name.equals("buffs")?7:16,buff,id->id==127?"transparent_sentinel":AUTH_BUFF.contains(id)?"authored":"relief_only");break;
+    case "hero_icons":cells(rows,name,old,img,w,h,16,hero,id->id==127?"transparent_sentinel":"relief_only");break;
+    case "talent_icons":cells(rows,name,old,img,w,h,16,tal,id->id<192&&id%32<4?"authored":"relief_only");break;
+    case "badges":cells(rows,name,old,img,w,h,16,badges(java(src,"Badges.java")),id->"derivative_provisional");break;
+    case "change_icons":cells(rows,name,old,img,w,h,16,changes(java(src,"ui/changelist/ChangeIcons.java")),id->"retained_historical_art");break;
+    default:rows.add(name+"\t-\t0\t0\t"+w+"\t"+h+"\tsee_M3_INTERFACE.md\t"+(name.equals("abyss_banners")?"retained_identity_art":name.equals("arcs1")||name.equals("arcs2")||name.equals("banners")||name.equals("locked_badge")||name.equals("surface")?"derivative_provisional":"surface_pass")+"\t"+nontransparent(old,0,0,w,h)+"\t"+nontransparent(img,0,0,img.getWidth(),img.getHeight()));
+   }
+  }
+  BufferedImage f=ImageIO.read(gen.getParent().resolve("interfaces/abyss_forge_icons.png").toFile());
+  sheet(out,"abyss_forge_icons",null,f,f.getWidth(),f.getHeight());
+  cells(rows,"abyss_forge_icons",null,f,f.getWidth(),f.getHeight(),16,forge,id->"authored_artificer");
+  Files.write(out.resolve("cells.tsv"),rows);
+ }
 }

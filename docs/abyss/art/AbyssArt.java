@@ -122,6 +122,7 @@ public final class AbyssArt {
             else if(HeroPortraitArt.supports(rel))result=HeroPortraitArt.render(rel,img);
             else if(RegionalSplashArt.supports(rel))result=RegionalSplashArt.render(rel,img);
             else if(TitleSceneryArt.supports(rel))result=TitleSceneryArt.render(rel,img);
+            else if(RetainedInterfaceArt.supports(rel))result=RetainedInterfaceArt.render(rel,img);
             else if(creature)result=CreatureArt.render(rel,img);
             else if(environment){
                 result=RegionalTerrainArt.render(rel,img);
@@ -152,7 +153,7 @@ public final class AbyssArt {
             if(original) originals++;
             if(creature) creatureAtlases++;
             if(environment) environmentAtlases++;
-            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"interface_surface_pass":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":StatusTalentArt.supports(rel)?"partial_status_talent_glyphs":ButtonFinishArt.supports(rel)?"button_surface_pass":HeroPortraitArt.supports(rel)?"authored_hero_portrait":RegionalSplashArt.supports(rel)?"authored_regional_splash":TitleSceneryArt.supports(rel)?"authored_title_scenery":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"interface_surface_pass":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":StatusTalentArt.supports(rel)?"partial_status_talent_glyphs":ButtonFinishArt.supports(rel)?"button_surface_pass":HeroPortraitArt.supports(rel)?"authored_hero_portrait":RegionalSplashArt.supports(rel)?"authored_regional_splash":TitleSceneryArt.supports(rel)?"authored_title_scenery":RetainedInterfaceArt.supports(rel)?RetainedInterfaceArt.status(rel):creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -4394,5 +4395,17 @@ final class TitleSceneryArt {
   int cols=s[0]/s[2];
   for(int id=0;id<s[4];id++){BufferedImage f=frame(kind,id);result.setRGB((id%cols)*s[2],(id/cols)*s[3],s[2],s[3],f.getRGB(0,0,s[2],s[3],null,0,s[2]),0,s[2]);}
   return result;
+ }
+}
+
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/** Identity lettering and historical changelog graphics must remain their original artwork. */
+final class RetainedInterfaceArt {
+ static boolean supports(String p){return p.equals("interfaces/abyss_banners.png")||p.equals("interfaces/change_icons.png");}
+ static String status(String p){if(!supports(p))throw new IllegalArgumentException(p);return p.equals("interfaces/abyss_banners.png")?"retained_identity_art":"retained_historical_art";}
+ static BufferedImage render(String p,BufferedImage src){
+  if(!supports(p))throw new IllegalArgumentException(p);
+  BufferedImage result=new BufferedImage(src.getWidth(),src.getHeight(),BufferedImage.TYPE_INT_ARGB);
+  result.setRGB(0,0,src.getWidth(),src.getHeight(),src.getRGB(0,0,src.getWidth(),src.getHeight(),null,0,src.getWidth()),0,src.getWidth());return result;
  }
 }
