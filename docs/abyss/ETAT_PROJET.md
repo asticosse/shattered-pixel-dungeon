@@ -1,5 +1,15 @@
 # ETAT PROJET · Les Abysses V4
 
+## M7.3 · 14 décembre 2026
+
+Premier APK signé Encre · 0.1.0-alpha.34-PRISON-INDEV, code 971. Paquet fr.abyssguardians.game.indev.encre, distinct des anciennes installations. Source [fa7bbd13](https://github.com/asticosse/shattered-pixel-dungeon/tree/fa7bbd13e9dce16f84692b35ca3f1ba3866cac6d) sur abyss/m7-prison-v4. [Compilation Android et signature](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49365732464). Départ à l’étage 6. Installation et rendu sur téléphone à confirmer. Aucune publication GitHub Releases. Prochain code à distribuer au minimum 972 avec une version supérieure.
+
+- Empreinte SHA-256 du paquet LesAbysses_Encre_M73.apk (nom de livraison du fichier LesAbysses-encre.apk) `8febb5398ca4d930633dfb266d406c1265e3b35a6c619ffd274a6cdd38220874`
+- Certificat permanent SHA-256 `d6209398ee26f1f7e230b7000fc09212fde75319dd5c980eac30f8ff72705f9b`
+- [Essai, couverture et provenance](QUALIFICATION_M73.md) · [Planche de contrôle](qa/PrisonProof.jpg) · [Canal](CANAL_ENCRE.md)
+
+---
+
 ## M7.2 · 14 décembre 2026
 
 Branche abyss/m7-prison-v4. [M7.2 · 82d36160](https://github.com/asticosse/shattered-pixel-dungeon/tree/82d36160a48cbf41feb78f38fe5aac2188fccdf1) après e374b91b. Dernier APK expérimental [M7.1 · a78af3f](PRISON_V4.md). Sept captures du joueur à l’étage 6 attestent du rendu antérieur. Aucune validation sur téléphone de M7.2. Aucun APK produit. Canal Encre en attente de qualification.

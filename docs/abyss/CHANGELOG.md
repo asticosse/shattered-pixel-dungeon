@@ -1,5 +1,11 @@
 # CHANGELOG · Les Abysses V4
 
+## M7.3 · 14 décembre 2026
+
+[Sources du jalon](https://github.com/asticosse/shattered-pixel-dungeon/tree/fa7bbd13e9dce16f84692b35ca3f1ba3866cac6d) · 47 configurations de rive dont l’eau libre. Deux escaliers et trois cadres de porte. Séparation de la main du squelette et de la pose au sol, ancrages des huit poses corrigés dans les deux orientations. Remplacement de 28 apparences au sol. Bandeau bronze, jauges des ennemis, contraste du journal, correction des découpes de 21 à 50 unités et recentrage du portrait après changement d’apparence. Voir [couverture et limites](QUALIFICATION_M73.md).
+
+---
+
 ## M7.2 · 14 décembre 2026
 
 [M7.2 · 82d36160](https://github.com/asticosse/shattered-pixel-dungeon/tree/82d36160a48cbf41feb78f38fe5aac2188fccdf1) · Les travées suivent la longueur disponible en modules de trois, deux ou une case. Nouveau fond sous herbes et pièges, ombre au pied des façades, filets latéraux, franges sur l’eau. Huit poses réparties entre le Guerrier et le squelette standard. Portrait du Guerrier en médaillon. Aucun changement de difficulté, de signature ou de distribution.

@@ -1,5 +1,14 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## M7.3 · 14 décembre 2026
+
+1. Qualifier [la Prison sur téléphone](QUALIFICATION_M73.md) avant de dupliquer la méthode dans les autres régions. En cas de chevauchement, capturer le zoom, l’action et l’orientation. Priorité au clair-obscur, à la lisibilité et à la continuité des matières.
+2. M7.4 · Reprendre les cinq commandes du bas et les objets restants. Traiter les murs latéraux, les coins secs et la végétation haute, puis les équipements visibles et les mouvements propres à chaque action. Conserver les indices de porte, d’identification et de piège.
+3. Prototyper les salles irrégulières et la corruption osseuse par profondeur sur des plans déterministes. Prouver la connexité des chemins obligatoires et la descente unique avant activation.
+4. Qualifier la mise à jour N vers N+1 sur un prochain jalon autorisé. Reporter la généralisation des régions, du bestiaire, des classes et de l’inventaire après le contrôle visuel.
+
+---
+
 ## M7.2 · 14 décembre 2026
 
 1. M7.3 · Travailler les angles rentrants et sortants des rives avec les voisins diagonaux, les murs latéraux, les seuils et les escaliers. Contrôler le rendu sous les herbes, les pièges, la mémoire et le brouillard.

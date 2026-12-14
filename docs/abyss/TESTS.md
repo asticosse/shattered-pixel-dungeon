@@ -1,5 +1,17 @@
 # TESTS · Les Abysses V4
 
+## M7.3 · 14 décembre 2026
+
+[Contrôle Java du lot](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49365488664) puis [Compilation Android et signature](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49365732464) du code [fa7bbd13](https://github.com/asticosse/shattered-pixel-dungeon/tree/fa7bbd13e9dce16f84692b35ca3f1ba3866cac6d) avec les corrections de jauges. Les contrôles préalables, la compilation et la signature ont réussi. Contrôle indépendant après téléchargement de l’artefact, empreinte SHA-256 conforme, signature v2 et contenu vérifiés, sept textures V4 identiques aux sources.
+
+- PrisonLayoutTest · 4 773 696 cas terrain et visibilité, 47 largeurs de mur, secrets, 32 masques cardinaux, 256 voisinages de rive donnant 47 formes, cinq seuils. Avant extension, seulement 16 formes.
+- PrisonRelicsTest · 28 apparences distinctes et bordures transparentes, 12 teintes. Contrôle local complémentaire des indices sur 2 048 combinaisons par extraction de la méthode.
+- check-ink-actors.py · test isolé des rectangles et appuis des deux orientations, rendu simulé. Le mélange de pixels des poses adjacentes est corrigé au seuil alpha 8 sur 255.
+- check-ink-bars.py · échec reproduit à 21 unités, correction vérifiée de 21 à 50. Vérification locale du contraste théorique du journal sur fond blanc atténué, minimum 4,94 pour 1.
+- Restent ouverts le rendu moteur sur appareil, les transitions sous le brouillard, la fluidité et le cycle complet d’installation N vers N+1.
+
+---
+
 ## M7.2 · 14 décembre 2026
 
 [Contrôle Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49356487622) sur 82d36160a48cbf41feb78f38fe5aac2188fccdf1. Compilation core, génération artistique et abyssIntegrationCheck réussis. Aucun APK. PrisonLayoutTest exécuté avec assertions en local et en CI. Les 4 773 696 cas correspondent à 1 128 colonnes cumulées × 23 lignes × 46 terrains × 4 états de visibilité. Contrôle séparé de tous les segments de largeurs 1 à 47, des portes secrètes, du passage entre lignes et des 32 combinaisons de bords.

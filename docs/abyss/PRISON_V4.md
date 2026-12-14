@@ -1,5 +1,15 @@
 # Première qualification Android · Prison d’ivoire
 
+## M7.3 · 14 décembre 2026
+
+Premier APK signé Encre · 0.1.0-alpha.34-PRISON-INDEV, code 971. Paquet fr.abyssguardians.game.indev.encre, distinct des anciennes installations. Source [fa7bbd13](https://github.com/asticosse/shattered-pixel-dungeon/tree/fa7bbd13e9dce16f84692b35ca3f1ba3866cac6d) sur abyss/m7-prison-v4. [Compilation Android et signature](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49365732464). Départ à l’étage 6. Installation et rendu sur téléphone à confirmer. Aucune publication GitHub Releases. Prochain code à distribuer au minimum 972 avec une version supérieure.
+
+- Empreinte SHA-256 du paquet LesAbysses_Encre_M73.apk (nom de livraison du fichier LesAbysses-encre.apk) `8febb5398ca4d930633dfb266d406c1265e3b35a6c619ffd274a6cdd38220874`
+- Certificat permanent SHA-256 `d6209398ee26f1f7e230b7000fc09212fde75319dd5c980eac30f8ff72705f9b`
+- [Essai, couverture et provenance](QUALIFICATION_M73.md) · [Planche de contrôle](qa/PrisonProof.jpg) · [Canal](CANAL_ENCRE.md)
+
+---
+
 ## M7.1 · Prison V4 · 14 décembre 2026
 
 Sur la branche abyss/m7-prison-v4, le questionnaire V4 remplace le gel de M6e. Priorité à la Prison de la planche XIII avec bandeau XIII, coloris plus ternes et salles variées. Le Chevalier suit VI. Conserver les règles de jeu. Aucun changement sur abyss/develop.

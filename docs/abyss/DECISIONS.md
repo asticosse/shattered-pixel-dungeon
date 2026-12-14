@@ -1,5 +1,11 @@
 # DECISIONS · Les Abysses V4
 
+## M7.3 · 14 décembre 2026
+
+La validation du pilote devient utile après regroupement des travaux sur géométrie des rives, seuils, acteurs, objets et interface. Le test démarre avec un héros débutant à l’étage 6. Ne tirer aucune conclusion d’équilibrage d’une mort rapide. Ne pas traiter une simulation Java2D comme une capture Android. Les conditions de redistribution restent à étudier avant toute diffusion. [Registre et provenance](QUALIFICATION_M73.md).
+
+---
+
 ## M7.2 · 14 décembre 2026
 
 Les sept captures 1000060743 à 1000060749 concernent M7.1. La mort du Guerrier à l’étage 6 ne suffit pas pour rééquilibrer le jeu. Conserver les règles et le calendrier des animations. Utiliser les mêmes données visuelles pour les secrets et leur terrain apparent. Limiter les remplacements aux scènes pilotes. Le squelette Vault conserve son rendu.
