@@ -175,7 +175,7 @@ final class InterfaceCoverageReview {
     case "talent_icons":cells(rows,name,old,img,w,h,16,tal,id->"authored");break;
     case "badges":cells(rows,name,old,img,w,h,16,badges(java(src,"Badges.java")),id->"authored");break;
     case "change_icons":cells(rows,name,old,img,w,h,16,changes(java(src,"ui/changelist/ChangeIcons.java")),id->"retained_historical_art");break;
-    default:rows.add(name+"\t-\t0\t0\t"+w+"\t"+h+"\tsee_M3_INTERFACE.md\t"+(name.equals("abyss_banners")?"retained_identity_art":name.equals("arcs1")||name.equals("arcs2")||name.equals("banners")||name.equals("locked_badge")||name.equals("surface")?"authored_interface_decoration":"surface_pass")+"\t"+nontransparent(old,0,0,w,h)+"\t"+nontransparent(img,0,0,img.getWidth(),img.getHeight()));
+    default:rows.add(name+"\t-\t0\t0\t"+w+"\t"+h+"\tsee_M3_INTERFACE.md\t"+(name.equals("abyss_banners")?"retained_identity_art":name.equals("arcs1")||name.equals("arcs2")||name.equals("banners")||name.equals("locked_badge")||name.equals("surface")?"authored_interface_decoration":"ui_material_native_geometry")+"\t"+nontransparent(old,0,0,w,h)+"\t"+nontransparent(img,0,0,img.getWidth(),img.getHeight()));
    }
   }
   BufferedImage f=ImageIO.read(gen.getParent().resolve("interfaces/abyss_forge_icons.png").toFile());

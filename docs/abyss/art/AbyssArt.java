@@ -154,7 +154,7 @@ public final class AbyssArt {
             if(original) originals++;
             if(creature) creatureAtlases++;
             if(environment) environmentAtlases++;
-            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"interface_surface_pass":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":StatusTalentArt.supports(rel)?"authored_declared_status_talent_glyphs":ButtonFinishArt.supports(rel)?"button_surface_pass":HeroPortraitArt.supports(rel)?"authored_hero_portrait":RegionalSplashArt.supports(rel)?"authored_regional_splash":TitleSceneryArt.supports(rel)?"authored_title_scenery":RetainedInterfaceArt.supports(rel)?RetainedInterfaceArt.status(rel):InterfaceDecorationArt.supports(rel)?"authored_interface_decoration":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"ui_material_native_geometry":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":StatusTalentArt.supports(rel)?"authored_declared_status_talent_glyphs":ButtonFinishArt.supports(rel)?"ui_material_native_geometry":HeroPortraitArt.supports(rel)?"authored_hero_portrait":RegionalSplashArt.supports(rel)?"authored_regional_splash":TitleSceneryArt.supports(rel)?"authored_title_scenery":RetainedInterfaceArt.supports(rel)?RetainedInterfaceArt.status(rel):InterfaceDecorationArt.supports(rel)?"authored_interface_decoration":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -3813,21 +3813,7 @@ final class InterfaceSurfaceArt {
  static boolean supports(String path){return PATHS.contains(path);}
  static boolean protectedColor(int c){int r=c>>16&255,g=c>>8&255,b=c&255;int max=Math.max(r,Math.max(g,b)),min=Math.min(r,Math.min(g,b));return (c>>>24)==0||max-min>29||max>181||max<20;}
  private static int clamp(int n){return Math.max(0,Math.min(255,n));}
- static BufferedImage render(String path,BufferedImage src){
-  if(!supports(path))throw new IllegalArgumentException(path);
-  BufferedImage out=new BufferedImage(src.getWidth()*4,src.getHeight()*4,BufferedImage.TYPE_INT_ARGB);
-  for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++){
-   int c=src.getRGB(x/4,y/4),n=c;
-   if(!protectedColor(c)){
-    int l=(54*(c>>16&255)+183*(c>>8&255)+19*(c&255))/256;
-    int grain=(x%4==0||x%4==3||y%4==0||y%4==3)?0:(x*7+y*13)%5-2;
-    int tone=l*93/100+grain;
-    n=(c&0xff000000)|clamp(tone-4)<<16|clamp(tone+1)<<8|clamp(tone+10);
-   }
-   out.setRGB(x,y,n);
-  }
-  return out;
- }
+ static BufferedImage render(String path,BufferedImage src){if(!supports(path))throw new IllegalArgumentException(path);return PanelMaterialArt.render(path,src,false);}
 }
 
 /** Authored combat marks and interface glyphs at four times native raster density. */
@@ -4088,16 +4074,7 @@ final class StatusTalentArt {
 final class ButtonFinishArt {
  static final Set<String> PATHS=Set.of("interfaces/talent_button.png","interfaces/menu_button.png","interfaces/radial_menu.png");
  static boolean supports(String p){return PATHS.contains(p);}
- static BufferedImage render(String p,BufferedImage src){
-  if(!supports(p))throw new IllegalArgumentException(p);
-  BufferedImage out=new BufferedImage(src.getWidth()*4,src.getHeight()*4,BufferedImage.TYPE_INT_ARGB);
-  for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++){
-   int c=src.getRGB(x/4,y/4),r=c>>>16&255,g=c>>>8&255,b=c&255,max=Math.max(r,Math.max(g,b)),min=Math.min(r,Math.min(g,b));int n=c;
-   if((c>>>24)==255&&max-min<=25&&max>=32&&max<=180){int d=(x%4==1&&y%4==1)?3:0;int l=(r*54+g*183+b*19)/256;n=0xff000000|clamp(l-4+d)<<16|clamp(l+1+d)<<8|clamp(l+7+d);}
-   out.setRGB(x,y,n);
-  }return out;
- }
- private static int clamp(int x){return Math.max(0,Math.min(255,x));}
+ static BufferedImage render(String p,BufferedImage src){if(!supports(p))throw new IllegalArgumentException(p);return PanelMaterialArt.render(p,src,true);}
 }
 
 /** Six independently composed full-body portraits, at the native splash resolution. */
@@ -4581,5 +4558,54 @@ final class InterfaceDecorationArt {
   for(int y=0;y<logical.getHeight();y++)for(int x=0;x<logical.getWidth();x++)logical.setRGB(x,y,hd.getRGB(4*x+2,4*y+2));
   Path p=dest.resolve(FR),q=dest.resolve("abyss_hd").resolve(FR+".png");Files.createDirectories(p.getParent());Files.createDirectories(q.getParent());
   if(!ImageIO.write(logical,"png",p.toFile())||!ImageIO.write(hd,"png",q.toFile()))throw new IOException("French result art");
+ }
+}
+
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/** Native functional UI geometry is retained on purpose: nine-patch margins, bars,
+ * notches, numbers, quick slots and hit targets must not move. Neutral materials
+ * use independently specified slate and engraved metal palettes per role. */
+final class PanelMaterialArt {
+ // x,y,width,height,edge margin. These are native consumer rectangles, not hitboxes.
+ static final int[][] CHROME={{0,0,20,20,6},{86,0,22,22,7},{20,0,9,9,4},{20,9,9,9,4},{29,9,9,9,4},{29,0,9,9,4},{38,0,6,6,2},{38,6,6,6,2},{22,18,16,14,3},{0,32,32,32,13},{32,32,32,32,5},{64,0,20,20,6},{65,22,8,13,3},{75,22,8,13,3}};
+ static final int[][] STATUS={{0,0,82,38,5},{90,0,12,9,2},{0,64,41,39,4}};
+ static final int[][] MENU={{1,0,31,21,3},{1,22,6,8,2}};
+ static final int[][] TOOL={{0,0,24,26,2},{24,0,20,26,2},{44,0,20,26,2},{64,0,22,24,2},{86,0,20,24,2},{106,0,19,24,2},{125,0,25,24,2}};
+ static final int[][] BOSS={{0,0,64,16,2},{0,16,128,30,3}};
+ static final int[][] TALENT={{0,0,20,26,3},{20,0,20,26,3},{40,0,20,26,3},{60,0,20,26,3},{80,0,20,26,3}};
+ static final int[][] BUTTON={{2,2,13,11,2},{17,2,12,11,2}};
+ static final int[][] RADIAL={{0,0,200,200,2},{200,0,140,140,2},{340,0,120,120,2},{340,120,90,90,2}};
+ static final int[][][] RECTS={CHROME,STATUS,MENU,TOOL,BOSS,TALENT,BUTTON,RADIAL};
+ static final String[] NAMES={"chrome","status_pane","menu_pane","toolbar","boss_hp","talent_button","menu_button","radial_menu"};
+ // ink, interior, raised, rim: material values, not multipliers of the source palette.
+ static final int[][] PALETTES={{0x242830,0x353c45,0x59636c,0x89969b},{0x22272e,0x2d353d,0x52616b,0x8c989b},{0x242931,0x343b43,0x5d6871,0x9b9e91},{0x272b31,0x414951,0x626e76,0x9caaa8},{0x221f28,0x333139,0x65535a,0xa18b84},{0x232831,0x333b45,0x5d6874,0xa0a99e},{0x28272d,0x3b4149,0x686a70,0xa7a08e},{0x202730,0x303a44,0x566571,0x899b9f}};
+ static int index(String p){for(int i=0;i<NAMES.length;i++)if(p.equals("interfaces/"+NAMES[i]+".png"))return i;throw new IllegalArgumentException(p);}
+ static int[] rect(int k,int x,int y){for(int[] r:RECTS[k])if(x>=r[0]&&y>=r[1]&&x<r[0]+r[2]&&y<r[1]+r[3])return r;return null;}
+ static int mix(int a,int b,int n,int d){return (((a>>16&255)*(d-n)+(b>>16&255)*n)/d)<<16|(((a>>8&255)*(d-n)+(b>>8&255)*n)/d)<<8|((a&255)*(d-n)+(b&255)*n)/d;}
+ static int shade(int c,int d){return Math.max(0,Math.min(255,(c>>16&255)+d))<<16|Math.max(0,Math.min(255,(c>>8&255)+d))<<8|Math.max(0,Math.min(255,(c&255)+d));}
+ static boolean protect(int c,boolean button){int r=c>>16&255,g=c>>8&255,b=c&255,max=Math.max(r,Math.max(g,b)),min=Math.min(r,Math.min(g,b));return button?c>>>24!=255||max-min>25||max<32||max>180:InterfaceSurfaceArt.protectedColor(c);}
+ static BufferedImage render(String p,BufferedImage src,boolean button){
+  int k=index(p);int[] palette=PALETTES[k];BufferedImage out=new BufferedImage(src.getWidth()*4,src.getHeight()*4,BufferedImage.TYPE_INT_ARGB);
+  for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++){
+   int sx=x/4,sy=y/4,c=src.getRGB(sx,sy),n=c;int[] r=rect(k,sx,sy);
+   if(r!=null&&!protect(c,button)){
+    int lum=(54*(c>>16&255)+183*(c>>8&255)+19*(c&255))/256;
+    int tone=lum<45?mix(palette[0],palette[1],Math.max(0,lum-20),25):lum<85?mix(palette[1],palette[2],lum-45,40):mix(palette[2],palette[3],Math.min(95,lum-85),95);
+    // Keep stretchable centres uniform. Sculpt only fixed high-luminance rim texels.
+    int lx=sx-r[0],ly=sy-r[1],edge=Math.min(Math.min(lx,r[2]-1-lx),Math.min(ly,r[3]-1-ly));
+    if(k==7){
+     double dx=(x+.5)/4-r[0]-r[2]/2.0,dy=(y+.5)/4-r[1]-r[3]/2.0;
+     double dist=r[2]/2.0-Math.hypot(dx,dy);
+     if(lum<85&&dist>2.5&&dist<4.2)tone=palette[2];
+     else if(lum<85&&dist>=4.2&&dist<5.2)tone=palette[0];
+    }else if(edge<r[4]&&lum>=85){
+     // Microscopic bevel, at the same native edges; no pattern crosses a NinePatch seam.
+     int d=(x%4==0||y%4==0)?5:(x%4==3||y%4==3)?-5:0;tone=shade(tone,d);
+    }
+    n=c&0xff000000|tone;
+   }
+   out.setRGB(x,y,n);
+  }
+  return out;
  }
 }
