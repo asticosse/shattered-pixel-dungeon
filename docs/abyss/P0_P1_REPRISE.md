@@ -285,3 +285,6 @@ Camp : CI 49091263152 verte, 38 nouveaux contrôles + anciennes suites. La compi
 
 
 QA 49271957616 : nouveau test RegionalStructureArtTest réussi (14 560 956 assertions). Ancien RegionalTerrainArtTest échoué ligne 80, comparaison du générateur avec une chaîne attendue qui omettait RegionalStructureArt. Ajout de l'étape M2 au calcul attendu, comparaison intégrale des pixels préservée. Nouvelle QA nécessaire, pas de régression de gameplay démontrée ni d'APK.
+
+
+Qualification M2 : QA 49272218314 réussie à 11547bb ; 14 560 956 assertions structures et 16 543 705 assertions terrains, compilation core, génération et intégration réussies. Planches régionales et eaux examinées, rendu Android non testé. Manifeste 171 chemins, 22 dérivées, 12 terrains en passe matériaux. ZIP vérifié : 16743326147. M3 ouverte. Aucun APK.

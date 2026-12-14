@@ -1,9 +1,9 @@
 # État actif · 14 décembre 2026
 
-**M1 techniquement qualifiée. M2 intégrée à 2ce0037 ; vérifier QA 49271957616 et inspecter les planches, puis M3.** [Missions](PLAN_DEVELOPPEMENT.md) · [Prompts](PROMPT_REPRISE.md) · [Audit](AUDIT_2026_12_14.md)
+**M1 et M2 techniquement qualifiées. Prochaine mission : M3, interfaces et titre.** [Missions](PLAN_DEVELOPPEMENT.md) · [Prompts](PROMPT_REPRISE.md) · [Audit](AUDIT_2026_12_14.md)
 
 - Lot M1 : cinq compositions indépendantes à 800×450, raster logique 400×225, contrôle des recadrages natifs, export avant/après des cinq régions et des sept portraits. Textures provisoires. Delta du manifeste vérifié : 27 → 22 dérivées, 171 chemins. QA 49270809669 réussie, 1 800 075 assertions M1 ; archive 16742801090 contrôlée, détail et profondeur des illustrations à renforcer à M6. Aucun nouvel APK ni essai Android. [Détails](M1_SPLASHES.md).
-- Lot M2 : 21 profils latéraux fermés/verrouillés/cristal, seuils et variantes, cage suspendue, structures métalliques sur les couches natives. Planche des sept régions et cinq eaux. Aucun changement de gameplay. [Détails](M2_STRUCTURES.md). QA en cours à la dernière vérification, pas d'APK.
+- Lot M2 : 21 profils latéraux fermés/verrouillés/cristal, seuils et variantes, cage suspendue, structures métalliques sur les couches natives. Planche des sept régions et cinq eaux. Aucun changement de gameplay. [Détails](M2_STRUCTURES.md). QA 49272218314 réussie à 11547bb, planches inspectées ; rendu en jeu non validé, pas d'APK.
 - Développement audité sur abyss/develop à 934b5bd. QA réussie. Le dernier candidat Android identifié est alpha.32 code 969 à 3c85f6c. Onze commits de développement le séparent du code audité. Aucune nouvelle validation Android déduite.
 - Après ce candidat, le sanctuaire utilise des pierres, le marchand est un PNJ, la fissure dispose de sa chambre annexe et le trésor se suit en trois étapes. Les portraits et atlas récents restent provisoires.
 - [Inventaire](INVENTAIRE_934b5bd.tsv) de 171 chemins dont 27 dérivés. Poursuivre la couverture avant harmonisation et validation sur téléphone. Classique HD reste une proposition différée.
