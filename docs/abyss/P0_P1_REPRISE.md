@@ -275,3 +275,10 @@ Camp : CI 49091263152 verte, 38 nouveaux contrôles + anciennes suites. La compi
 ## M1 — illustrations régionales provisoires (21307ff)
 - Voir [M1_SPLASHES.md](M1_SPLASHES.md). Cinq JPG natifs 800×450 vérifiés ; recadrages conservés ; cinq compositions indépendantes, manifeste attendu 27 → 22 dérivées ; planches cinq régions et sept héros.
 - QA 49270809669 observée en cours, job APK 49270809622 ignoré. Pas de compilation locale ni de validation visuelle au moment de cette note. Prochain : vérifier QA et planches puis M2, sans APK intermédiaire.
+
+
+## M1 — qualification
+- QA 49270809669 réussie, 1 800 075 assertions M1, core/génération/intégration et planches. Archive 16742801090 vérifiée ; 171 chemins, 22 dérivés, 5 authored_regional_splash. Illustrations visibles et distinctes, rendu trop plat à reprendre à M6. Aucun APK ni essai Android.
+
+## M2 — portes et structures (2ce0037)
+- Voir [M2_STRUCTURES.md](M2_STRUCTURES.md). 21 profils régionaux fermés/verrouillés/cristal, quatre raccords par état, seuil ouvert conservé, cage suspendue et deux variantes de structures métalliques. Masques et cellules hors périmètre protégés. Planches sept régions et cinq eaux. QA 49271957616 en cours à la dernière vérification, APK ignoré. M3 ensuite si QA et planches examinées.
