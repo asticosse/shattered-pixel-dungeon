@@ -44,6 +44,42 @@ public final class ArtReview{
             for(Path file:stream.filter(Files::isRegularFile).sorted().toArray(Path[]::new))
                 Files.copy(file,reviewSpecial.resolve(file.getFileName()),StandardCopyOption.REPLACE_EXISTING);
         }
+
+        String[] scenes={"sewers","prison","caves","city","halls"};
+        int[][] centers={{180,485},{190,402,400},{340,625,400},{275,485,400},{145,400,400}};
+        Path splashReview=out.resolve("regional-splashes");Files.createDirectories(splashReview);
+        for(int i=0;i<scenes.length;i++){
+            String file="splashes/"+scenes[i]+".jpg";
+            BufferedImage old=read(source.resolve(file)),img=read(gen.resolve(file+".png"));
+            if(img.getWidth()!=800||img.getHeight()!=450)throw new IllegalStateException(file);
+            BufferedImage sheet=new BufferedImage(1620,940,BufferedImage.TYPE_INT_RGB);
+            Graphics2D sg=sheet.createGraphics();sg.setColor(new Color(26,29,35));sg.fillRect(0,0,1620,940);sg.setColor(Color.WHITE);
+            sg.drawString("Original / generated (800 x 450)",10,16);
+            sg.drawImage(old,10,24,null);sg.drawImage(img,810,24,null);
+            int k=0;
+            for(int center:centers[i]){
+                int width=225,left=Math.max(0,Math.min(800-width,center-width/2)),dx=10+450*k++;
+                sg.drawString("Portrait crop x="+center+" (225 x 450)",dx,486);
+                sg.drawImage(old,dx,490,dx+width,940,left,0,left+width,450,null);
+                sg.drawImage(img,dx+width,490,dx+2*width,940,left,0,left+width,450,null);
+            }
+            sg.dispose();ImageIO.write(sheet,"png",splashReview.resolve(scenes[i]+".png").toFile());
+        }
+        String[] heroes={"warrior","mage","rogue","huntress","duelist","cleric","abyss_artificer"};
+        Path portraitReview=out.resolve("hero-portraits");Files.createDirectories(portraitReview);
+        for(String hero:heroes){
+            boolean artificer=hero.equals("abyss_artificer");String file="splashes/"+hero+(artificer?".png":".jpg");
+            BufferedImage img=read(artificer?gen.getParent().resolve(file):gen.resolve(file+".png"));
+            if(img.getWidth()!=800||img.getHeight()!=450)throw new IllegalStateException(file);
+            BufferedImage sheet=new BufferedImage(1600,480,BufferedImage.TYPE_INT_RGB);
+            Graphics2D sg=sheet.createGraphics();sg.setColor(new Color(26,29,35));sg.fillRect(0,0,1600,480);sg.setColor(Color.WHITE);
+            if(!artificer){sg.drawString("Original",10,18);sg.drawImage(read(source.resolve(file)),0,30,null);}
+            else sg.drawString("Artificier: no upstream portrait",10,18);
+            sg.drawString("Generated",810,18);sg.drawImage(img,800,30,null);sg.dispose();
+            ImageIO.write(sheet,"png",portraitReview.resolve(hero+".png").toFile());
+        }
+        long authored=Files.readAllLines(gen.getParent().resolve("abyss-art-inventory.tsv")).stream().filter(s->s.endsWith("\tauthored_regional_splash")).count();
+        if(authored!=5)throw new IllegalStateException("M1 manifest: "+authored);
         Files.copy(gen.getParent().resolve("abyss-art-inventory.tsv"),out.resolve("inventory.tsv"),StandardCopyOption.REPLACE_EXISTING);
     }
 }

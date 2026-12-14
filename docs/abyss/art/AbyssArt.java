@@ -120,6 +120,7 @@ public final class AbyssArt {
             else if(StatusTalentArt.supports(rel))result=StatusTalentArt.render(rel,img);
             else if(ButtonFinishArt.supports(rel))result=ButtonFinishArt.render(rel,img);
             else if(HeroPortraitArt.supports(rel))result=HeroPortraitArt.render(rel,img);
+            else if(RegionalSplashArt.supports(rel))result=RegionalSplashArt.render(rel,img);
             else if(creature)result=CreatureArt.render(rel,img);
             else if(environment){
                 result=RegionalTerrainArt.render(rel,img);
@@ -149,7 +150,7 @@ public final class AbyssArt {
             if(original) originals++;
             if(creature) creatureAtlases++;
             if(environment) environmentAtlases++;
-            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"interface_surface_pass":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":StatusTalentArt.supports(rel)?"partial_status_talent_glyphs":ButtonFinishArt.supports(rel)?"button_surface_pass":HeroPortraitArt.supports(rel)?"authored_hero_portrait":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"interface_surface_pass":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":StatusTalentArt.supports(rel)?"partial_status_talent_glyphs":ButtonFinishArt.supports(rel)?"button_surface_pass":HeroPortraitArt.supports(rel)?"authored_hero_portrait":RegionalSplashArt.supports(rel)?"authored_regional_splash":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -4102,4 +4103,80 @@ final class HeroPortraitArt {
  private static void polyArrow(Graphics2D g,int x,int y){plate(g,0x939c92,0x505c5b,x-3,y,x+3,y,x+5,y+9,x-1,y+8);}
  private static void duelist(Graphics2D g,int[] p){plate(g,p[0],p[1],57,84,80,75,111,80,132,99,147,249,121,284,100,239,72,286,38,263);boots(g,p,0);arms(g,p,34,153,true);torso(g,p,false);belt(g,p,62,128,176);face(g,p,true);plate(g,p[0],p[1],57,90,74,83,100,99,123,101,116,118,92,116,69,106);edge(g,p[0],61,94,91,107,118,108);sword(g,153,177,130,7,0xc6ac86);oval(g,0xc1aa86,0x554c40,139,165,28,16);plate(g,0x89766d,0x443b39,21,156,40,150,47,173,35,188,19,179);}
  private static void cleric(Graphics2D g,int[] p){boots(g,p,0);coat(g,p,352,10);plate(g,0x6c7484,0x353a4b,70,84,117,84,124,139,112,187,129,320,94,339,59,320,77,187,65,139);plate(g,0xada07a,0x5d573f,83,94,105,94,103,288,94,313,84,288);line(g,0xd2c399,2,87,108,87,284,94,304,100,284,100,108);arms(g,p,29,152,true);belt(g,p,61,130,179);staff(g,153,0xb6a16e,true);hood(g,p,0);plate(g,0x8e7957,0x4d4237,16,155,46,150,58,180,51,197,22,201);plate(g,0xc6bc9d,0x8e8063,23,158,44,155,50,178,31,183);line(g,0xbda577,2,28,162,43,160);line(g,0x807354,1,29,168,45,165);line(g,0x807354,1,32,174,47,171);}
+}
+
+
+/** M1: independently authored regional scenes, provisional 400x225 pixel compositions at native 800x450. */
+final class RegionalSplashArt {
+ static final String[] NAMES={"sewers","prison","caves","city","halls"};
+ static final int[][] CENTERS={{180,485},{190,402,400},{340,625,400},{275,485,400},{145,400,400}};
+ private static final int[][] P={{0x101c20,0x263936,0x435b4e,0x799783,0xb7ae73},{0x1c1922,0x38313a,0x68505a,0x8c7774,0xc0a284},{0x131e29,0x273b4d,0x456479,0x7ca7b2,0xbad5ce},{0x201c24,0x40353a,0x695a54,0x9e886a,0xd7b688},{0x211521,0x462b39,0x713b48,0xb16459,0xe19a73}};
+ static int region(String path){for(int i=0;i<NAMES.length;i++)if(path.equals("splashes/"+NAMES[i]+".jpg"))return i;return -1;}
+ static boolean supports(String path){return region(path)>=0;}
+ private static int mix(int a,int b,int n,int d){return (((a>>16&255)*(d-n)+(b>>16&255)*n)/d)<<16|(((a>>8&255)*(d-n)+(b>>8&255)*n)/d)<<8|((a&255)*(d-n)+(b&255)*n)/d;}
+ private static void box(Graphics2D g,int c,int x,int y,int w,int h){g.setColor(new Color(c));g.fillRect(x,y,w,h);}
+ private static void poly(Graphics2D g,int c,int... p){int[] x=new int[p.length/2],y=new int[x.length];for(int i=0;i<x.length;i++){x[i]=p[2*i];y[i]=p[2*i+1];}g.setColor(new Color(c));g.fillPolygon(x,y,x.length);}
+ private static void line(Graphics2D g,int c,int w,int... p){g.setColor(new Color(c));g.setStroke(new BasicStroke(w));for(int i=2;i<p.length;i+=2)g.drawLine(p[i-2],p[i-1],p[i],p[i+1]);}
+ private static void arch(Graphics2D g,int[] p,int x,int y,int w,int h){
+  poly(g,p[1],x,y+h,x,y+22,x+w/4,y+4,x+w/2,y,x+3*w/4,y+4,x+w,y+22,x+w,y+h);
+  poly(g,p[0],x+8,y+h,x+8,y+28,x+w/4+4,y+14,x+w/2,y+9,x+3*w/4-4,y+14,x+w-8,y+28,x+w-8,y+h);
+  line(g,p[2],2,x+2,y+h,x+2,y+24,x+w/4,y+6,x+w/2,y+2,x+3*w/4,y+6,x+w-2,y+24,x+w-2,y+h);
+  for(int z=31;z<h;z+=13){line(g,p[2],1,x,y+z,x+8,y+z);line(g,p[2],1,x+w-8,y+z,x+w,y+z);}
+ }
+ private static void crystal(Graphics2D g,int[] p,int x,int y,int w,int h){
+  poly(g,p[2],x-w,y,x-w/2,y-h*2/3,x,y-h,x,y);
+  poly(g,p[3],x,y-h,x+w/2,y-h*2/3,x+w,y,x,y);
+  line(g,p[4],1,x,y-h,x,y-h/3);
+ }
+ private static void chain(Graphics2D g,int[] p,int x,int bottom){for(int y=0;y<bottom;y+=6){box(g,p[0],x-2,y,5,6);box(g,p[2],x-1,y+1,3,4);box(g,p[0],x,y+2,1,2);}}
+ private static void shelf(Graphics2D g,int[] p,int x,int y,int w,int h,Random r){
+  box(g,p[0],x,y,w,h);box(g,p[2],x,y,3,h);box(g,p[2],x+w-3,y,3,h);
+  for(int t=y+18;t<y+h;t+=18){box(g,p[2],x,t,w,3);for(int xx=x+5;xx<x+w-7;){int bw=3+r.nextInt(4),bh=6+r.nextInt(8);box(g,mix(p[1],p[3],1+r.nextInt(3),4),xx,t-bh,bw,bh);box(g,p[4],xx,t-bh+2,bw,1);xx+=bw+1;}}
+ }
+ static BufferedImage render(String path,BufferedImage source){
+  int id=region(path);if(id<0||source.getWidth()!=800||source.getHeight()!=450)throw new IllegalArgumentException("regional splash "+path);
+  int[] p=P[id];Random r=new Random(0x41425953534cL+id);
+  BufferedImage small=new BufferedImage(400,225,BufferedImage.TYPE_INT_RGB);
+  Graphics2D g=small.createGraphics();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_OFF);
+  for(int y=0;y<225;y++)box(g,mix(p[0],p[1],Math.max(0,105-Math.abs(y-92)),125),0,y,400,1);
+  for(int i=0;i<1300;i++){int x=r.nextInt(400),y=r.nextInt(184);box(g,mix(p[0],p[2],1+r.nextInt(3),9),x,y,1+r.nextInt(4),1);}
+  switch(id){
+   case 0:
+    for(int x=-35;x<400;x+=106)arch(g,p,x,17,100,152);
+    box(g,p[0],207,0,66,100);box(g,p[2],213,0,54,94);
+    for(int y=6;y<94;y+=13)box(g,p[1],211,y,58,3);
+    poly(g,p[2],211,90,267,90,259,113,220,113);poly(g,p[0],218,95,260,95,253,108,224,108);
+    poly(g,p[1],0,160,150,149,207,157,285,146,400,161,400,225,0,225);
+    for(int i=0;i<180;i++){int x=r.nextInt(400),y=166+r.nextInt(57);box(g,mix(p[1],p[3],1+r.nextInt(3),6),x,y,3+r.nextInt(17),1);}
+    for(int x:new int[]{72,103,309}){int y=164+x%11;poly(g,p[0],x-18,y,x-13,y-8,x-2,y-13,x+9,y-12,x+16,y-5,x+20,y,x+4,y+2);poly(g,p[2],x-12,y-7,x-2,y-12,x+8,y-11,x+12,y-6,x-5,y-5);box(g,p[4],x+15,y-4,2,1);line(g,p[2],1,x-16,y-1,x-27,y-5,x-34,y-1,x-40,y-2);}
+    box(g,p[3],238,65,3,19);box(g,p[4],235,65,9,3);break;
+   case 1:
+    arch(g,p,155,8,90,176);arch(g,p,-38,30,118,146);arch(g,p,287,30,125,146);
+    for(int x:new int[]{72,304}){chain(g,p,x,46);box(g,p[0],x-22,46,44,74);line(g,p[3],2,x-22,46,x+22,46,x+22,120,x-22,120,x-22,46);for(int xx=x-17;xx<x+21;xx+=7)box(g,p[2],xx,49,2,68);box(g,p[3],x-2,81,5,7);}
+    poly(g,p[2],75,177,89,145,98,143,109,155,112,178,100,186);box(g,p[4],88,144,12,10);box(g,p[0],90,148,3,3);box(g,p[0],97,148,3,3);line(g,p[3],3,94,154,94,172,78,180);line(g,p[3],2,100,157,110,171,122,177);
+    poly(g,p[1],0,183,400,183,400,225,0,225);for(int x=0;x<400;x+=32)line(g,p[2],1,x,183,x+(x-200)/3,225);break;
+   case 2:
+    for(int x=-12;x<420;x+=38){int len=19+r.nextInt(62);poly(g,p[1],x,0,x+45,0,x+20,len);line(g,p[2],1,x+20,len,x+24,12);}
+    poly(g,p[1],0,153,49,106,82,141,137,111,203,159,256,106,324,145,366,91,400,123,400,225,0,225);
+    for(int[] q:new int[][]{{91,171,18,70},{145,171,13,47},{177,163,26,92},{209,177,16,59},{295,165,25,82},{325,175,14,55}})crystal(g,p,q[0],q[1],q[2],q[3]);
+    poly(g,p[0],258,179,340,179,327,197,269,197);line(g,p[3],2,258,179,340,179,327,197,269,197,258,179);
+    for(int x:new int[]{278,318}){g.setColor(new Color(p[2]));g.fillOval(x-5,195,10,10);box(g,p[0],x-2,198,4,4);}
+    line(g,p[2],2,216,225,276,196);line(g,p[2],2,367,225,319,196);break;
+   case 3:
+    arch(g,p,168,10,122,172);arch(g,p,-15,28,92,150);arch(g,p,320,28,94,150);
+    shelf(g,p,91,37,57,125,r);shelf(g,p,286,47,45,115,r);
+    for(int x:new int[]{155,266}){box(g,p[1],x,26,13,145);box(g,p[3],x,26,13,4);box(g,p[2],x-4,166,21,6);}
+    poly(g,p[2],180,183,201,125,251,125,277,183);poly(g,p[0],206,128,245,128,257,169,193,169);
+    line(g,p[4],2,226,137,214,150,226,160,239,150,226,137);
+    for(int y=181;y<225;y+=11)line(g,p[2],1,0,y,400,y);break;
+   default:
+    for(int x=-25;x<400;x+=95)arch(g,p,x,7,82,160);
+    poly(g,p[1],0,169,48,142,88,164,141,130,178,161,234,141,286,170,338,139,400,164,400,225,0,225);
+    for(int x:new int[]{73,197,322}){chain(g,p,x,45);poly(g,p[0],x-20,48,x,34,x+20,48,x+16,88,x,103,x-16,88);line(g,p[3],2,x-20,48,x,34,x+20,48,x+16,88,x,103,x-16,88,x-20,48);line(g,p[4],2,x,51,x-8,68,x,84,x+8,68,x,51);}
+    poly(g,p[2],0,225,101,184,144,197,198,172,252,205,296,181,400,225);line(g,p[4],2,101,184,144,197,198,172,252,205,296,181);
+    for(int x:new int[]{49,182,285,368}){poly(g,p[0],x-6,181,x-4,142,x+4,142,x+6,181);poly(g,p[3],x-5,143,x+2,128,x+7,143);box(g,p[4],x,137,2,6);}break;
+  }
+  for(int y=203;y<225;y++){g.setColor(new Color(8,9,13,(y-203)*5));g.fillRect(0,y,400,1);}g.dispose();
+  BufferedImage out=new BufferedImage(800,450,BufferedImage.TYPE_INT_RGB);Graphics2D h=out.createGraphics();h.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);h.drawImage(small,0,0,800,450,null);h.dispose();return out;
+ }
 }
