@@ -120,6 +120,7 @@ public final class AbyssArt {
                 if(!RegionalTerrainArt.water(rel))BarricadeArt.install(rel,result);
                 if(!RegionalTerrainArt.water(rel))AlchemyPotArt.install(rel,result);
                 if(!RegionalTerrainArt.water(rel))DoorFrontArt.install(rel,result);
+                if(!RegionalTerrainArt.water(rel))DoorVariantArt.install(rel,result);
                 if(rel.equals("environment/tiles_sewers.png"))SewerPropsArt.install(result);
                 if(rel.equals("environment/tiles_sewers.png"))SewerDrainArt.install(result);
                 if(RegionalTerrainArt.special(rel))FieldRelicArt.mining(rel,result);
@@ -3639,5 +3640,50 @@ final class RiftTerrainArt {
   BufferedImage out=new BufferedImage(hd.getWidth()/4,hd.getHeight()/4,BufferedImage.TYPE_INT_ARGB);
   for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++)out.setRGB(x,y,hd.getRGB(x*4+2,y*4+2));
   return out;
+ }
+}
+
+/** Authored open door jambs and crystal barriers; native aperture and alpha remain intact. */
+final class DoorVariantArt {
+ private static final String[] NAMES={"sewers","prison","caves","city","halls","caves_crystal","caves_gnoll"};
+ private static final int[][] P={{0x96734e,0x44332a,0x87938b},{0xa18b69,0x554435,0x96948a},{0x7d7262,0x383c40,0x899aa5},{0xa18060,0x503b38,0xc0a67e},{0x647e58,0x2d4239,0x9c8170},{0x82766b,0x35424b,0x8cabb5},{0x927951,0x4d392b,0x928c77}};
+ private static int region(String path){for(int i=0;i<NAMES.length;i++)if(path.equals("environment/tiles_"+NAMES[i]+".png"))return i;throw new IllegalArgumentException(path);}
+ static void install(String path,BufferedImage atlas){
+  if(atlas.getWidth()!=1024||atlas.getHeight()!=1024)throw new IllegalArgumentException("terrain size");
+  for(int state=0;state<2;state++){
+   boolean crystal=state==1;BufferedImage panel=draw(path,crystal);
+   for(int y=8;y<(crystal?60:52);y++)for(int x=14;x<50;x++){
+    int c=panel.getRGB(x,y);if((c>>>24)==0)continue;
+    put(atlas,57+state*2,x,y,c);
+    if(y>=16)put(atlas,113+state*2,x,y-16,c);
+    else put(atlas,225+state,x,y+48,c);
+   }
+  }
+ }
+ private static void put(BufferedImage b,int t,int x,int y,int c){int ax=t%16*64+x,ay=t/16*64+y,old=b.getRGB(ax,ay);if((old>>>24)!=0)b.setRGB(ax,ay,(old&0xff000000)|(c&0xffffff));}
+ static BufferedImage draw(String path,boolean crystal){
+  int r=region(path);int[] p=P[r];BufferedImage im=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);Graphics2D g=im.createGraphics();
+  g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+  g.setClip(14,8,36,crystal?52:44);
+  if(crystal){
+   g.setPaint(new GradientPaint(18,12,new Color(0x567d86),46,57,new Color(0x203f53)));g.fillRect(18,12,28,46);
+   Path2D facet=new Path2D.Double();facet.moveTo(32,14);facet.lineTo(44,25);facet.lineTo(40,47);facet.lineTo(31,56);facet.lineTo(20,40);facet.lineTo(21,24);facet.closePath();
+   g.setPaint(new GradientPaint(20,15,new Color(0x9fc8cc),43,53,new Color(0x416d86)));g.fill(facet);
+   g.setColor(new Color(0x315367));g.fillPolygon(new int[]{32,44,40,31},new int[]{14,25,47,56},4);
+   g.setColor(new Color(0xa6c9d1));g.setStroke(new BasicStroke(1.0f));g.drawLine(32,15,28,36);g.drawLine(21,25,28,36);g.drawLine(28,36,31,54);g.drawLine(28,36,42,26);
+  }
+  g.setColor(new Color(0x292c30));g.fillRect(14,8,36,8);g.fillRect(14,16,7,crystal?44:36);g.fillRect(43,16,7,crystal?44:36);
+  g.setPaint(new GradientPaint(14,9,new Color(p[2]),50,50,new Color(p[1])));g.fillRect(15,9,34,5);g.fillRect(15,14,4,crystal?44:36);g.fillRect(45,14,4,crystal?44:36);
+  g.setColor(new Color(p[0]));g.drawLine(16,16,16,crystal?55:48);g.drawLine(46,16,46,crystal?55:48);
+  g.setColor(new Color(p[2]));g.drawLine(16,10,47,10);
+  for(int y:new int[]{21,42})for(int x:new int[]{16,46}){g.setColor(new Color(0x25282c));g.fillRect(x-1,y,3,3);g.setColor(new Color(p[2]));g.fillRect(x,y,1,1);}
+  if(crystal){
+   g.setColor(new Color(0x272d38));g.fillRect(16,55,32,5);g.setColor(new Color(p[2]));g.drawLine(17,55,46,55);
+   g.setColor(new Color(0x253d50));g.fillRoundRect(26,31,12,12,3,3);g.setStroke(new BasicStroke(2.5f));g.drawArc(28,25,8,12,0,180);
+   g.setColor(new Color(0xb2d0d5));g.setStroke(new BasicStroke(1.3f));g.drawArc(29,26,6,10,0,180);
+   g.setPaint(new GradientPaint(27,32,new Color(0xc0d9d9),37,42,new Color(0x648d9a)));g.fillRoundRect(27,32,10,10,2,2);
+   g.setColor(new Color(0x243b4a));g.fillOval(30,34,4,4);g.fillRect(31,37,2,3);
+  }
+  g.dispose();return im;
  }
 }
