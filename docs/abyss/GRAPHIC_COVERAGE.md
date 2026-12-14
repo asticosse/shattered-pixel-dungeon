@@ -7,16 +7,16 @@ Objectif : terminer la couverture puis harmoniser l'ensemble ; ne pas assimiler 
 | Illustrations régionales | cinq compositions M1 à 800×450, recadrages natifs conservés | QA réussie, planches inspectées : profondeur et détail à renforcer pendant M6 ; Android |
 | Titre | 52 compositions originales M3a, quatre atlas, mêmes coordonnées logiques ; titre français conservé exactement | profondeur, perspective, mouvement et lisibilité mobile |
 | Héros | 6 héros et Artificier, poses/armures et 7 portraits originaux à 800×450 | proportions, détails, rendu Android et cohérence globale |
-| Ennemis et invocations | 32 atlas principaux et plusieurs atlas secondaires traités | audit exhaustif de chaque image et animation |
+| Ennemis et invocations | 32 atlas principaux et plusieurs atlas secondaires traités | M4a : 70 images dans six atlas ; audit des cellules réservées et animation en jeu |
 | Sols, murs, eaux | 7 terrains et 5 eaux, chambre Rift indépendante | raccords en situation réelle, matériaux et palette |
 | Portes | frontales redessinées ; profils latéraux M2 dessinés et découpés sur masques natifs | QA et planches M2 validées techniquement ; jonctions en jeu à confirmer |
 | Végétation | 42 dessins, 98 cases d'atlas réservées, trois états | rendu, occultation et lisibilité |
 | Accessoires | tonneaux, barricades, chaudrons, drains ; cage au sol, piédestaux, éboulis | cage suspendue et structures métalliques M2 traitées sur masques natifs ; QA et planches M2 examinées ; rendu en jeu et autres accessoires à confirmer |
-| Objets | 359 emplacements déclarés redessinés par les tests existants | slot natif 47 non référencé dans ItemSpriteSheet, audit de l'inventaire et des projectiles |
+| Objets | 359 emplacements déclarés redessinés par les tests existants | 359 cases et dimensions concordantes avec ItemSpriteSheet ; slot 47 sans déclaration conservé, usages indirects et projectiles à examiner |
 | Familier | 7 poses du rat, 8e case vide | validation de l'animation et audit d'autres familiers |
 | Salles/événements | autels, runes, marchand, marqueurs, chambre dimensionnelle | portail, icônes et interfaces des autres rencontres |
 | Interface | M3 : 430 glyphes déclarés, 98 badges, 26 icônes Artificier, 6 atlas décors, bannière FR, 8 matériaux sur géométries natives ; 277 historiques et identité conservés | harmonisation des motifs et contrastes, boutons radiaux à unifier, sélection, textes et teintes à tester sur téléphone |
-| Effets | 9 effets, 16 particules, 8 symboles de sorts redessinés en 4× | autres FX et projectiles, validation des teintes et lisibilité en combat |
+| Effets | 9 effets, 16 particules, 8 symboles de sorts redessinés en 4× ; M4b : 60 icônes objets, 58 glyphes combat, 48 flammes | flammes réduites, lisibilité des glyphes, projectiles et teintes à examiner en jeu |
 | Classique HD | reporté | pipeline indépendant après finition Abysses |
 
 ## Critères de fin

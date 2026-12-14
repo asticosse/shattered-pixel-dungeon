@@ -1,0 +1,27 @@
+# M4 — Audit de couverture au SHA 2e3342b
+
+M4a (c6f9b66), QA 49279473077 réussie : 70 images, six atlas, 495 075 assertions, ZIP 16747893299 SHA256 11bb6d594cd4eb6709641b9fdc098ec2277db14165ed2d17768964c65880ce6f. M4b (2e3342b), QA 49280333949 réussie : 166 images (60 objets, 58 états combat, 48 flammes), quatre atlas, 1 038 557 assertions, ZIP 16748067760 SHA256 458c037103fe7b6b87d355ace4337bac65adbc00cf4c3709701141b6ca57a755. Compilation, génération, intégration et planches vérifiées ; 172 chemins, zéro alpha22_derivative, 8 exclusions techniques. Les 359 emplacements natifs nommés correspondent exactement à RelicInventoryArt, dimensions comprises ; 1 126 933 assertions. Case 47 occupée en amont mais non déclarée ni découpée dans ItemSpriteSheet ; conservée, usages indirects non démontrés. Aucun APK ni test sur téléphone.
+
+## Exclusions techniques motivées
+
+| Ressource | Motif de conservation |
+|---|---|
+| environment/occlusion_shadows.png | Masque d'occlusion, préserver l'alpha et les raccords. |
+| environment/visual_grid.png | Grille de superposition technique, préserver les cellules et la géométrie. |
+| environment/wall_blocking.png | Masque visuel de blocage des murs, ne pas modifier la logique de masquage. |
+| interfaces/shadow.png | Masque d'ombre, préserver le canal alpha. |
+| fonts/pixel_font.png | Atlas de police, conserver métriques et découpes pour la lisibilité. |
+| gdx/cursor_controller.png | Curseur d'entrée manette, préserver point de référence et dimensions. |
+| gdx/cursor_mouse.png | Curseur souris, conserver son point de référence. |
+| gdx/textfield.png | Surface de saisie native, préserver la géométrie. |
+
+## Décisions et limites
+- PylonSprite utilise le pylône d'origine du boss mécanique : redessiné sur les trois états natifs, distinct d'AbyssPylonSprite.
+- Case 47 : CONTAINERS+15, non nommée, sans assignItemRect. Le contrôle RelicInventoryArtTest signale [47] comme seule case amont occupée restante. Conservée, sans conclure à l'absence de tout accès indirect.
+- Comparaison directe des déclarations et des boucles d'ItemSpriteSheet avec la table de RelicInventoryArt : 359/359 indices, aucun écart de taille, aucun indice supplémentaire. Les huit cases du fork sont séparées (503–510).
+- 6 fichiers art_source ; 3 existing_abyss_art (acteurs, coffre champion, pièges/tours) conservés, non confondus avec les exclusions. 2 ressources conservées pour identité/historique. 12 regional_material_pass et 8 ui_material_native_geometry : leur géométrie est préservée, finition à M6.
+- La revue exhaustive des accès directs et indirects aux cases réservées et des animations secondaires reste ouverte M4c ; ne pas supprimer une ressource sur simple absence de déclaration. Aucun test visuel en jeu. Les planches montrent encore des contrastes, des proportions et des styles de glyphes à harmoniser.
+
+## Preuves
+- [M4a](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49279473077), [M4b](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49280333949).
+- [Générateur](https://github.com/asticosse/shattered-pixel-dungeon/blob/2e3342bc7aa890b12084d9396c0f25fd37197c6d/docs/abyss/art/AbyssArt.java) ; [déclarations d'objets](https://github.com/asticosse/shattered-pixel-dungeon/blob/2e3342bc7aa890b12084d9396c0f25fd37197c6d/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/sprites/ItemSpriteSheet.java).

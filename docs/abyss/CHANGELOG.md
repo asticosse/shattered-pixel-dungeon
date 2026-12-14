@@ -9,6 +9,9 @@ M3a : quatre atlas du titre redessinés (52 éléments provisoires), QA 49273381
 Audit documentaire, remplacement des prompts, correction des règles de progression et plan M1 à M8. Version Gradle inchangée. Aucun nouveau binaire. [Sources et périmètre](AUDIT_2026_12_14.md) · [Plan actif](PLAN_DEVELOPPEMENT.md)
 
 
+M4a (c6f9b66), QA 49279473077 réussie : 70 images, six atlas, 495 075 assertions, ZIP 16747893299 SHA256 11bb6d594cd4eb6709641b9fdc098ec2277db14165ed2d17768964c65880ce6f. M4b (2e3342b), QA 49280333949 réussie : 166 images (60 objets, 58 états combat, 48 flammes), quatre atlas, 1 038 557 assertions, ZIP 16748067760 SHA256 458c037103fe7b6b87d355ace4337bac65adbc00cf4c3709701141b6ca57a755. Compilation, génération, intégration et planches vérifiées ; 172 chemins, zéro alpha22_derivative, 8 exclusions techniques. Les 359 emplacements natifs nommés correspondent exactement à RelicInventoryArt, dimensions comprises ; 1 126 933 assertions. Case 47 occupée en amont mais non déclarée ni découpée dans ItemSpriteSheet ; conservée, usages indirects non démontrés. Aucun APK ni test sur téléphone.
+M4 couverture du manifeste qualifiée ; clôture de la revue des usages indirects et des cellules réservées en M4c, puis M5 (régressions), M6 (harmonisation), M7 (candidat Android).
+
 ---
 
 ## Archives antérieures au 14 décembre 2026
