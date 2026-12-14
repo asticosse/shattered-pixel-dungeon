@@ -288,3 +288,12 @@ QA 49271957616 : nouveau test RegionalStructureArtTest réussi (14 560 956 asser
 
 
 Qualification M2 : QA 49272218314 réussie à 11547bb ; 14 560 956 assertions structures et 16 543 705 assertions terrains, compilation core, génération et intégration réussies. Planches régionales et eaux examinées, rendu Android non testé. Manifeste 171 chemins, 22 dérivées, 12 terrains en passe matériaux. ZIP vérifié : 16743326147. M3 ouverte. Aucun APK.
+
+
+## M3a/M3b — titre et revue des interfaces
+
+M3a (bf93aa9), [QA 49273381387](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49273381387) réussie : 920 547 assertions, 52 compositions originales des quatre atlas du titre, compilation core, génération, intégration et planches. ZIP 16743733324 vérifié (SHA256 8fce1d7de63668aea3c847d41f208a26223c146751f86dafa04a15f41da42323) ; 171 chemins/18 dérivées. Composition et profondeur à harmoniser en M6. [Détails](M3_TITLE.md).
+
+M3b (998ca3e), [QA 49274201644](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49274201644) réussie : maintien pixel à pixel de la lettre-titre française et des icônes historiques, compilation, intégration et 21 planches. ZIP 16744198235 vérifié (SHA256 57eb800aa76c1044c27ff1140f9a3899c612c1d85ad3f72f6458768d56943fcc). Manifeste 171 chemins/16 dérivées ; 1 358 lignes de revue, dont 374 cellules en relief seul, 56 redessinées (états et talents), 26 Artificier, 277 historiques conservées, 510 non référencées dans les consommateurs examinés, 3 sentinelles transparentes. Aucune cellule déclarée visible vide ni sentinelle opaque. Les 103 lignes dérivées comprennent 98 badges et 5 atlas entiers ; 8 passes de surface et 1 titre conservé. Pas d'APK ni d'essai Android. [Détails](M3_INTERFACE.md).
+
+Reprise M3c : six interfaces dérivées, huit surfaces, 374 cellules en relief seul et bannières françaises. M4 non commencée ; M5 avance avec les QA ; M6 après couverture complète, M7 au jalon groupé sur appareil, M8 après validation. Toutes les textures restent provisoires ; aucun APK intermédiaire.
