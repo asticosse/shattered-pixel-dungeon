@@ -117,6 +117,8 @@ public final class AbyssArt {
             else if(CompanionArt.supports(rel))result=CompanionArt.render(img);
             else if(InterfaceSurfaceArt.supports(rel))result=InterfaceSurfaceArt.render(rel,img);
             else if(CombatGlyphArt.supports(rel))result=CombatGlyphArt.render(rel,img);
+            else if(StatusTalentArt.supports(rel))result=StatusTalentArt.render(rel,img);
+            else if(ButtonFinishArt.supports(rel))result=ButtonFinishArt.render(rel,img);
             else if(creature)result=CreatureArt.render(rel,img);
             else if(environment){
                 result=RegionalTerrainArt.render(rel,img);
@@ -146,7 +148,7 @@ public final class AbyssArt {
             if(original) originals++;
             if(creature) creatureAtlases++;
             if(environment) environmentAtlases++;
-            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"interface_surface_pass":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
+            manifest.add(rel+"\t"+(engraved?"engraved_original":fallen?"bespoke_pixel_raster":SceneRelicArt.supports(rel)?"authored_scene_relics":RareEncounterArt.supports(rel)?"authored_rare_encounters":WildEncounterArt.supports(rel)?"authored_wild_encounters":CrystalEncounterArt.supports(rel)?"authored_mine_encounters":SummonArt.supports(rel)?"authored_summons":MineRaidersArt.supports(rel)?"authored_mine_raiders":InvocationArt.supports(rel)?"authored_invocations":DepthCreatureArt.supports(rel)?"authored_depth_creatures":StatueArt.supports(rel)?"authored_statues":CompanionArt.supports(rel)?"authored_companion_poses":InterfaceSurfaceArt.supports(rel)?"interface_surface_pass":CombatGlyphArt.supports(rel)?"authored_combat_and_menu_glyphs":StatusTalentArt.supports(rel)?"partial_status_talent_glyphs":ButtonFinishArt.supports(rel)?"button_surface_pass":creature?"bespoke_creature_frames":environment?"regional_material_pass":ArchitectureArt.featureAtlas(rel)?"authored_feature_materials":SpecialRoomArt.supports(rel)?"authored_special_room_materials":rel.equals("sprites/items.png")&&img.getWidth()==256&&img.getHeight()==512?"authored_relic_slots":rel.equals("sprites/mimic.png")?"authored_mimic":"alpha22_derivative"));
             count++;
         }
         if(Files.isRegularFile(source.resolve("abyss_source/artificer.design"))){
@@ -3924,4 +3926,112 @@ final class CombatGlyphArt {
    case 27: oval(g,col,5,7,7,34,34);stroke(g,GOLD,6,38,38,57,57);break;
   }
  }
+}
+
+/** Semantic icon redraws, with a conservative subpixel relief pass on the remaining cells. */
+final class StatusTalentArt {
+ static final Set<String> PATHS=Set.of("interfaces/buffs.png","interfaces/large_buffs.png","interfaces/talent_icons.png","interfaces/hero_icons.png");
+ static final int[] BUFFS={0,1,2,3,7,12,15,20,21,26,34,37,41,44,46,50};
+ static final int[] CLASS={0x9e7855,0x7299ba,0x8879a5,0x799969,0xb18aaf,0xc0a466};
+ static boolean supports(String p){return PATHS.contains(p);}
+ static int cell(String p){return p.equals("interfaces/buffs.png")?7:16;}
+ static boolean isBuff(String p){return p.endsWith("/buffs.png")||p.endsWith("/large_buffs.png");}
+ static boolean authored(String p,int id){if(isBuff(p)){for(int i:BUFFS)if(id==i)return true;return false;}return p.endsWith("/talent_icons.png")&&id>=0&&id<192&&id%32<4;}
+ private static int clamp(int x){return Math.max(0,Math.min(255,x));}
+ private static int shade(int c,int d){return c&0xff000000|clamp((c>>>16&255)+d)<<16|clamp((c>>>8&255)+d)<<8|clamp((c&255)+d);}
+ static BufferedImage render(String p,BufferedImage src){
+  if(!supports(p))throw new IllegalArgumentException(p);
+  int w=src.getWidth(),h=src.getHeight(),s=cell(p),cols=w/s;
+  int expectedW=p.endsWith("/buffs.png")||p.endsWith("/hero_icons.png")?128:p.endsWith("/large_buffs.png")?256:512;
+  int expectedH=p.endsWith("/buffs.png")?64:p.endsWith("/hero_icons.png")?256:128;
+  if(w!=expectedW||h!=expectedH)throw new IllegalArgumentException("native atlas size "+p);
+  BufferedImage out=new BufferedImage(w*4,h*4,BufferedImage.TYPE_INT_ARGB);
+  for(int y=0;y<h*4;y++)for(int x=0;x<w*4;x++){
+   int sx=x/4,sy=y/4,c=src.getRGB(sx,sy);int q=c;
+   // Only interior of an opaque original pixel, away from cell edges. No hue shift or new coverage.
+   if((c>>>24)==255&&sx% s>0&&sx%s<s-1&&sy%s>0&&sy%s<s-1&&sx+1<w&&sy+1<h&&x%4>0&&x%4<3&&y%4>0&&y%4<3){
+    int a=src.getRGB(sx-1,sy),b=src.getRGB(sx+1,sy),d=src.getRGB(sx,sy-1),e=src.getRGB(sx,sy+1);
+    if(a==c&&b==c&&d==c&&e==c)q=shade(c,(x%4==1&&y%4==1)?5:-3);
+   }
+   out.setRGB(x,y,q);
+  }
+  for(int id=0;id<cols*(h/s);id++)if(authored(p,id)){
+   int x=id%cols*s*4,y=id/cols*s*4;Graphics2D g=out.createGraphics();g.clipRect(x,y,s*4,s*4);g.setComposite(AlphaComposite.Clear);g.fillRect(x,y,s*4,s*4);g.setComposite(AlphaComposite.SrcOver);g.translate(x,y);g.scale(s/16.0,s/16.0);g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+   if(isBuff(p))buff(g,id);else talent(g,id/32,id%32);g.dispose();
+  }
+  return out;
+ }
+ private static Color c(int rgb){return new Color(rgb);}
+ private static void line(Graphics2D g,int col,float size,int... xy){Path2D p=new Path2D.Double();p.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)p.lineTo(xy[i],xy[i+1]);g.setColor(c(0x282b32));g.setStroke(new BasicStroke(size+3,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(p);g.setColor(c(col));g.setStroke(new BasicStroke(size,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(p);}
+ private static void poly(Graphics2D g,int col,int... xy){Path2D p=new Path2D.Double();p.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)p.lineTo(xy[i],xy[i+1]);p.closePath();g.setColor(c(col));g.fill(p);g.setColor(c(0x282b32));g.setStroke(new BasicStroke(1.7f));g.draw(p);}
+ private static void oval(Graphics2D g,int col,int x,int y,int w,int h){g.setColor(c(col));g.fillOval(x,y,w,h);g.setColor(c(0x282b32));g.setStroke(new BasicStroke(1.5f));g.drawOval(x,y,w,h);}
+ private static void heart(Graphics2D g,int col){poly(g,col,7,21,17,12,32,22,47,12,57,21,53,36,32,55,11,36);}
+ private static void shield(Graphics2D g,int col){poly(g,col,10,12,32,6,54,12,51,39,32,56,13,39);line(g,0xe2dfd1,3,32,14,32,45);}
+ private static void eye(Graphics2D g,int col){poly(g,col,5,32,18,18,32,13,46,18,59,32,46,46,32,51,18,46);oval(g,0x293d4b,23,20,18,24);oval(g,0xf0f0d8,28,23,5,7);}
+ private static void star(Graphics2D g,int col){poly(g,col,32,5,40,23,58,32,40,40,32,59,24,40,6,32,24,23);}
+ private static void blade(Graphics2D g,int col){poly(g,col,51,7,51,22,27,45,19,37,43,11);line(g,0xc3a17a,6,13,34,30,51);line(g,0x947555,6,20,44,10,54);}
+ private static void arrow(Graphics2D g,int col){poly(g,col,32,6,55,28,43,28,43,55,21,55,21,28,9,28);}
+ private static void buff(Graphics2D g,int id){switch(id){
+  case 0:eye(g,0x8db0d9);break;
+  case 1:line(g,0xf0f3f5,6,9,39,24,23,32,36,40,23,55,39);line(g,0xe5ebef,4,18,51,46,51);break;
+  case 2:poly(g,0xe69b42,32,5,43,26,50,20,57,40,49,53,32,59,15,53,7,40,17,21,24,30);poly(g,0xffd675,32,27,42,45,32,54,23,45);break;
+  case 3:poly(g,0x8dba62,32,5,53,34,54,44,43,56,21,56,10,44,11,34);oval(g,0x324a34,23,32,7,8);oval(g,0x324a34,35,32,7,8);line(g,0x324a34,3,25,48,39,48);break;
+  case 7:oval(g,0xe7e5d8,8,8,48,48);line(g,0x475159,5,32,16,32,32,44,39);break;
+  case 12:eye(g,0x8992a2);line(g,0xd4d8df,7,10,54,54,10);break;
+  case 15:for(int a=0;a<3;a++){Graphics2D q=(Graphics2D)g.create();q.rotate(a*Math.PI/3,32,32);line(q,0xbad9e4,4,32,5,32,59);line(q,0xbad9e4,3,23,11,32,19,41,11);line(q,0xbad9e4,3,23,53,32,45,41,53);q.dispose();}break;
+  case 20:shield(g,0xaab7bc);break;
+  case 21:heart(g,0xd35d64);break;
+  case 26:poly(g,0xc7434b,32,6,48,31,53,42,44,55,32,59,20,55,11,42,16,31);line(g,0xe99a8c,3,23,39,23,46);break;
+  case 34:poly(g,0xece9db,37,5,11,35,30,35,24,59,54,27,35,27);break;
+  case 37:star(g,0xe3c86e);break;
+  case 41:line(g,0xecece2,7,8,18,27,32,8,46);line(g,0xecece2,7,33,18,52,32,33,46);break;
+  case 44:heart(g,0x8ab67b);line(g,0xe8f2d8,6,32,23,32,43);line(g,0xe8f2d8,6,22,33,42,33);break;
+  case 46:shield(g,0xd58c71);line(g,0x462e32,5,38,10,26,28,37,31,25,49);break;
+  case 50:arrow(g,0xf0eee5);break;
+  default:throw new IllegalArgumentException("buff");
+ }}
+ private static void talent(Graphics2D g,int hero,int tier){int accent=CLASS[hero];g.setPaint(new GradientPaint(5,5,c(0x343b46),59,59,c(0x1d222b)));g.fillRoundRect(3,3,58,58,9,9);g.setColor(c(accent));g.setStroke(new BasicStroke(2.5f));g.drawRoundRect(4,4,56,56,8,8);Graphics2D q=(Graphics2D)g.create();q.translate(6,6);q.scale(.8125,.8125);
+  switch(hero*4+tier){
+   case 0:heart(q,0xcc8276);line(q,0xe3ca96,4,18,43,46,43);break;
+   case 1:eye(q,0xc0a482);break;
+   case 2:blade(q,0xd4b191);line(q,0xd88861,4,12,14,23,22);break;
+   case 3:shield(q,0xbfa283);break;
+   case 4:oval(q,0x7dacc8,10,18,44,33);line(q,0xc4e3ec,4,16,19,48,19);star(q,0xa7cfe4);break;
+   case 5:poly(q,0x9cbbd1,8,12,30,18,32,53,8,46,8,12);poly(q,0xc4d6e0,32,18,56,12,56,46,32,53);line(q,0x5c7796,3,32,19,32,49);break;
+   case 6:star(q,0xa8cde4);line(q,0x85a9cc,3,5,50,19,41);break;
+   case 7:shield(q,0x85a9cc);oval(q,0xc9dce6,24,24,16,16);break;
+   case 8:poly(q,0xa28bb3,13,25,21,13,43,13,51,25,48,54,16,54);line(q,0xd4c0dc,4,21,15,43,15);break;
+   case 9:eye(q,0xb1a1c8);line(q,0x74638e,4,5,42,59,42);break;
+   case 10:poly(q,0xb9a7cb,10,25,19,13,30,15,39,10,51,21,53,39,34,53,17,44);line(q,0xdecde5,3,21,22,40,22,47,31);break;
+   case 11:shield(q,0x9785b0);poly(q,0x302a40,19,20,45,20,32,46);break;
+   case 12:oval(q,0xb2c78a,12,24,24,27);oval(q,0x90ae78,31,18,22,30);line(q,0xa6c68b,3,31,22,40,9,50,8);break;
+   case 13:eye(q,0x9aba85);line(q,0x729960,3,8,49,19,56,30,50);break;
+   case 14:line(q,0xb2d0a1,5,12,12,40,32,12,52);line(q,0xe4ddbc,3,11,12,11,52);line(q,0xa1b77f,4,16,32,57,32);break;
+   case 15:poly(q,0x9cba86,9,48,15,22,51,9,46,39,27,56);line(q,0xd2ddab,4,16,48,45,17);break;
+   case 16:poly(q,0xc4a2c3,12,31,24,12,40,12,52,31,44,52,20,52);line(q,0xe7cce3,5,22,31,42,31);break;
+   case 17:eye(q,0xc4a2c3);star(q,0xe6c6d9);break;
+   case 18:blade(q,0xdbbbd1);line(q,0xe3d2df,4,7,15,19,15);break;
+   case 19:shield(q,0xc4a2c3);line(q,0xebd2e3,4,18,42,46,18);break;
+   case 20:oval(q,0xd9c38b,13,18,38,36);line(q,0xf3e7be,5,32,9,32,50);line(q,0xf3e7be,4,19,24,45,24);break;
+   case 21:eye(q,0xe1cc8c);line(q,0xe7d59e,3,32,5,32,11);break;
+   case 22:star(q,0xf0d89c);line(q,0xe6c782,4,9,52,21,41);break;
+   case 23:shield(q,0xd7bd7b);star(q,0xf0dca1);break;
+  }q.dispose();
+ }
+}
+
+/** Button and radial surfaces: preserve original alpha, geometry and hue. */
+final class ButtonFinishArt {
+ static final Set<String> PATHS=Set.of("interfaces/talent_button.png","interfaces/menu_button.png","interfaces/radial_menu.png");
+ static boolean supports(String p){return PATHS.contains(p);}
+ static BufferedImage render(String p,BufferedImage src){
+  if(!supports(p))throw new IllegalArgumentException(p);
+  BufferedImage out=new BufferedImage(src.getWidth()*4,src.getHeight()*4,BufferedImage.TYPE_INT_ARGB);
+  for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++){
+   int c=src.getRGB(x/4,y/4),r=c>>>16&255,g=c>>>8&255,b=c&255,max=Math.max(r,Math.max(g,b)),min=Math.min(r,Math.min(g,b));int n=c;
+   if((c>>>24)==255&&max-min<=25&&max>=32&&max<=180){int d=(x%4==1&&y%4==1)?3:0;int l=(r*54+g*183+b*19)/256;n=0xff000000|clamp(l-4+d)<<16|clamp(l+1+d)<<8|clamp(l+7+d);}
+   out.setRGB(x,y,n);
+  }return out;
+ }
+ private static int clamp(int x){return Math.max(0,Math.min(255,x));}
 }
