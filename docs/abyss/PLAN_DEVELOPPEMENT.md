@@ -1,8 +1,14 @@
 # Missions actives · 14 décembre 2026
 
+M6b2/M6c1 : f4c018b puis f71d4f1. QA 49289558774 a échoué sur la distinction chromatique de la troisième rune ; teinte active corrigée #B7D58D, tracé conservé, test inchangé. [QA 49289772369](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49289772369) réussie : EncounterHarmonyTest 598 384, EngravedHeroesTest 61 536, ForgedHeroArtTest 10 808, HeroPortraitArtTest 2 160 037, RelicInventoryArtTest 1 126 933 assertions. ZIP 16752146833 SHA256 e9205c05eb68799618851da4c93efceaaf8c582aaaf8e6a53e276a9be1bf89e8 vérifié. 18 variantes d'accessoires, 23 images de rencontre, 7 portraits au décor architectural commun, armures et détails objets ; 359 UV inchangés. Les sept portraits comparés visuellement : cohérence accrue, silhouettes conservées, rendu encore géométrique.
+
+M6c2 : 92c122a, [QA 49290239937](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49290239937) réussie : CreatureMaterialFinishTest 206 246, CreatureArtTest 2 355 740 (657 images dans 32 atlas), RareEncounterArtTest 30 829 (38 images), WildEncounterArtTest 219 361 (44 images), StatueArtTest 71 images distinctes. Compilation core, génération et planches réussies. ZIP 16753336816 SHA256 ca017476dcc125210d7d5f5aeee30fd8d58a456f2d2ce1da0954bf31a53bcc58 vérifié. 172 chemins, zéro alpha22_derivative, inventaire stable. Le nouvel export ne contient pas encore de planches individuelles des 32 principaux atlas ennemis et du compagnon ; tests réels réussis mais revue visuelle exhaustive non exécutée. Les neuf finitions de matière ne sont pas un redessin intégral. Aucun APK produit, aucun test Android de M6, aucun changement de gameplay.
+
+Reprise : M6c3 (invocations, acteurs secondaires, pièges et art du fork, revue objets et compagnon ; étendre ArtReview aux 32 atlas principaux et aux rencontres générées, planches à comparer à alpha.33 et à inspecter), puis M6d (interface et effets), M6e (revue globale) et M7 au jalon groupé ou demande explicite. M6b est techniquement traitée sur le périmètre prévu, avec revue en jeu encore ouverte ; M6c reste ouverte. Ne pas traiter les textures comme définitives.
+
 Retour utilisateur du 14/12/2026 sur alpha.33 (970, 6a2dde1) : 8/8 validés — mise à jour sans désinstallation, démarrage/nouvelle partie, lisibilité des sept héros et ennemis, qualité murs/sols/portes/objets, lisibilité interfaces/talents, fonctionnement arènes/événements, fluidité générale, bannière de défaite. Aucun défaut rapporté. Modèle appareil, mesures mémoire et cas rares détaillés non renseignés. Validation fonctionnelle déclarative, pas validation artistique définitive.
 
-Jalon alpha.33 (970) validé 8/8 par le joueur. M6a et première passe M6b qualifiées ; [charte et sous-lots M6](M6_HARMONISATION.md).
+Jalon alpha.33 (970) validé 8/8 par le joueur. M6a, M6b et M6c1/c2 qualifiées ; M6c3 ouverte ; [charte et sous-lots M6](M6_HARMONISATION.md).
 
 [Audit et preuves](AUDIT_2026_12_14.md) · [État courant](ETAT_PROJET.md) · [Prompts](PROMPT_REPRISE.md)
 

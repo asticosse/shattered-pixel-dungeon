@@ -130,3 +130,7 @@ Vérifications : ArenaEscalationTest enrichi avec 14 400 couples de PV, limite d
 
 ## Décision de chantier M6
 L'alpha.33 reste la référence fonctionnelle ; ordre M6a–e selon la charte. Ne pas modifier le gameplay validé ni produire d'APK intermédiaire sans demande.
+
+
+## M6b2/M6c2
+Conserver la taille des héros et les silhouettes de l'alpha.33. Renforcer le contraste de la troisième rune, sans modifier la règle d'activation. Neuf finitions de matière par famille, pas de filtre global ni d'effet ajouté. Revue des atlas et validation Android à venir.
