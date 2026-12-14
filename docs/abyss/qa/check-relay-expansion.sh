@@ -8,6 +8,8 @@ javac --release 11 -d "$out" "$src/FallRecovery.java" "$src/WaveRoster.java" "$s
 java -cp "$out" RelayExpansionTest
 java -cp "$out" ArenaEscalationTest
 java -cp "$out" ArenaLayoutTest
+javac --release 11 -d "$out" "$src/../encounters/EncounterRules.java" "$root/docs/abyss/qa/EncounterRulesTest.java"
+java -cp "$out" EncounterRulesTest
 java -cp "$out" TrapRulesTest
 java -cp "$out" ArtificerRulesTest
 java -cp "$out" ArenaBlessingsTest

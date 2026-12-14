@@ -126,8 +126,11 @@ public abstract class RegularLevel extends Level {
 		ArrayList<Room> initRooms = new ArrayList<>();
 		initRooms.add ( roomEntrance = EntranceRoom.createEntrance());
 		initRooms.add( roomExit = ExitRoom.createExit());
-		if (com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ExitDefenseRules.prototypeFloor(Dungeon.depth,Dungeon.branch,Dungeon.daily,Dungeon.dailyReplay))
-			initRooms.add(new com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.RelayDefenseRoom());
+		if (com.shatteredpixel.shatteredpixeldungeon.abyss.defense.ExitDefenseRules.prototypeFloor(Dungeon.depth,Dungeon.branch,Dungeon.daily,Dungeon.dailyReplay)){
+			com.shatteredpixel.shatteredpixeldungeon.abyss.encounters.EncounterRules.Room encounter=com.shatteredpixel.shatteredpixeldungeon.abyss.encounters.EncounterRules.room(Random.Int(4));
+			if(encounter==com.shatteredpixel.shatteredpixeldungeon.abyss.encounters.EncounterRules.Room.ARENA)initRooms.add(new com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.RelayDefenseRoom());
+			else initRooms.add(new com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.AbyssEncounterRoom(encounter));
+		}
 
 		//force max standard rooms and multiple by 1.5x for large levels
 		int standards = standardRooms(feeling == Feeling.LARGE);
