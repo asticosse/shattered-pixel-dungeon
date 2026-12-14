@@ -326,8 +326,11 @@ public class StatusPane extends Component {
 					hpCutout.x = hpleft - 2;
 					hpCutout.y = y;
 				}
-				hp.frame(50-hpWidth, 40, 50, 4);
-				shieldHP.frame(50-hpWidth, 44, 50, 4);
+				boolean ink = PrisonWash.active();
+				int span = ink ? hpWidth : 50;
+				hp.frame(50-hpWidth, 40, span, 4);
+				shieldHP.frame(50-hpWidth, 44, span, 4);
+				if (ink) Dot.frame(50-hpWidth, 40, span, 4);
 			}
 
 			hp.x = shieldHP.x = Dot.x = hpleft;
@@ -457,7 +460,7 @@ public class StatusPane extends Component {
 		int tier = Dungeon.hero.tier();
 		if (tier != lastTier) {
 			lastTier = tier;
-			avatar.copy( portrait() );
+			updateAvatar();
 		}
 
 		counter.setSweep((1f - Actor.now()%1f)%1f);
@@ -465,6 +468,9 @@ public class StatusPane extends Component {
 
 	public void updateAvatar(){
 		avatar.copy( portrait() );
+		avatar.x = bg.x - avatar.width / 2f + 15;
+		avatar.y = bg.y - avatar.height / 2f + 16;
+		PixelScene.align(avatar);
 	}
 
 	public void alpha( float value ){
