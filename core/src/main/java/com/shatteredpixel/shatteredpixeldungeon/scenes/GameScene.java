@@ -1094,6 +1094,7 @@ public class GameScene extends PixelScene {
 		Tilemap t = visual.create();
 		customWalls.add( t );
 		customTilemaps.add( t );
+		refreshPrison();
 	}
 
 	private void addHeapSprite( Heap heap ) {

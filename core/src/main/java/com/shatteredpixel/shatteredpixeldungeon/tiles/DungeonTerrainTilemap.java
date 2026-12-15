@@ -55,6 +55,14 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 		}
 
 		if (tile == Terrain.WATER) {
+			// Les Abysses 2026-12-15. Keep native joins at doors and interactive landmarks.
+			if (!flat && PrisonWash.curvedBanks()) {
+				return DungeonTileSheet.stitchWaterTile(
+						PrisonLayout.nativeWaterNeighbour(map[pos + PathFinder.CIRCLE4[0]]),
+						PrisonLayout.nativeWaterNeighbour(map[pos + PathFinder.CIRCLE4[1]]),
+						PrisonLayout.nativeWaterNeighbour(map[pos + PathFinder.CIRCLE4[2]]),
+						PrisonLayout.nativeWaterNeighbour(map[pos + PathFinder.CIRCLE4[3]]));
+			}
 			return DungeonTileSheet.stitchWaterTile(
 					map[pos + PathFinder.CIRCLE4[0]],
 					map[pos + PathFinder.CIRCLE4[1]],

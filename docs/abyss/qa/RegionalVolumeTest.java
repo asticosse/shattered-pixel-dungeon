@@ -93,6 +93,10 @@ public final class RegionalVolumeTest {
             map[11]=CHASM;check(relief(map,5,cave)[11]==114,"missing cliff under special floor");map[11]=WALL;
         }
         decks();crowns();
+        for(int t:new int[]{EMPTY,EMPTY_SP,EMPTY_DECO,GRASS,HIGH_GRASS,SECRET_TRAP,TRAP,INACTIVE_TRAP,FURROWED_GRASS})
+            check(PrisonLayout.nativeWaterNeighbour(t)==WATER,"double bank on "+t);
+        for(int t:new int[]{WALL,SECRET_DOOR,DOOR,LOCKED_DOOR,ENTRANCE,EXIT,STATUE,ALCHEMY,PEDESTAL,CHASM})
+            check(PrisonLayout.nativeWaterNeighbour(t)==t,"missing native shoreline near "+t);
         System.out.println("OK "+checks+" regional volume assertions");
     }
 }

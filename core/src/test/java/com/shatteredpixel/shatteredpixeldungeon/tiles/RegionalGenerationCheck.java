@@ -80,7 +80,19 @@ public final class RegionalGenerationCheck {
         }
         require(structural[l.exit()],"no structural route even allowing searchable and burnable obstacles");
     }
-    private static int crowns,diagonals,nativeDecks,chasmRoomDecks;
+    private static int crowns,diagonals,nativeDecks,chasmRoomDecks,blockedTimber,eternalFire;
+    private static void classifyBlocker(Level l,int cell){
+        blockedTimber++;
+        com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob fire=l.blobs.get(
+            com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.MagicalFireRoom.EternalFire.class);
+        boolean active=fire!=null && fire.volume>0 && fire.cur[cell]>0;
+        if(active){
+            eternalFire++;
+            require(!l.passable[cell] && !l.avoid[cell],"fire barrier no longer blocks movement");
+        }
+        System.out.println("Native EMPTY_SP blocker seed="+Dungeon.seed+" floor="+Dungeon.depth+" cell="+cell
+                +" eternalFire="+active+" solid="+l.solid[cell]+" avoid="+l.avoid[cell]);
+    }
     private static int relief(Level l,Region r){
         if(r==Region.PRISON)return 0;
         boolean compact=r==Region.CITY||r==Region.HALLS;
@@ -120,7 +132,7 @@ public final class RegionalGenerationCheck {
                 // A visual replacement of the native EMPTY_SP timber is not a new bridge.
                 // Live blockers can override passability; the earlier array equality check
                 // is the correct invariant. Preserve blockers and document their presence.
-                if(!l.passable[i])System.out.println("Native EMPTY_SP blocker seed="+Dungeon.seed+" floor="+Dungeon.depth+" cell="+i+" solid="+l.solid[i]+" avoid="+l.avoid[i]);
+                if(!l.passable[i])classifyBlocker(l,i);
             }
             if(t>=12&&t<=15){
                 require(r==Region.CAVES&&!l.pit[i]&&(l.passable[i]||l.avoid[i]),"bridge outside walkable route");
@@ -182,8 +194,10 @@ public final class RegionalGenerationCheck {
         }
         require(organic>0,"organic pass did not reach any actual sewer room");
         require(crowns>0 && diagonals>0,"generated maps lack regional volumes");
+        require(chasmRoomDecks>0,"no native ChasmBridgeRoom deck in sample");
         String coverage="crowns="+crowns+" diagonalJoints="+diagonals+" specialCaveDecks="+nativeDecks
-            +" inChasmBridgeRoom="+chasmRoomDecks;
+            +" inChasmBridgeRoom="+chasmRoomDecks+" blockedTimber="+blockedTimber
+            +" eternalFire="+eternalFire;
         System.out.println(coverage);
         Files.writeString(output.resolve("volumes.txt"),coverage+"\n");
         Files.writeString(output.resolve("generated-levels.txt"),report);

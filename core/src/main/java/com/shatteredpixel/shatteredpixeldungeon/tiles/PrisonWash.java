@@ -30,6 +30,12 @@ public final class PrisonWash extends Tilemap {
         return active() && Region.at(Dungeon.depth,Dungeon.branch)!=Region.PRISON;
     }
 
+    static boolean curvedBanks(){
+        if(!active())return false;
+        Region r=Region.at(Dungeon.depth,Dungeon.branch);
+        return r==Region.SEWERS || r==Region.CAVES;
+    }
+
     public static boolean paintedWater(){
         return active() && Region.at(Dungeon.depth,Dungeon.branch)==Region.SEWERS;
     }

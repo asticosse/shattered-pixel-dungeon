@@ -24,6 +24,11 @@ final class PrisonLayout {
         return floor(t) || t == Terrain.EMPTY_SP;
     }
 
+    // Suppress a square shoreline only where the regional contour paints that edge.
+    static int nativeWaterNeighbour(int t) {
+        return bank(t) ? Terrain.WATER : t;
+    }
+
     private static boolean front(int[] map, int i, int w, boolean regional) {
         if (!wall(map[i]) || i + w >= map.length) return false;
         int t = map[i + w];

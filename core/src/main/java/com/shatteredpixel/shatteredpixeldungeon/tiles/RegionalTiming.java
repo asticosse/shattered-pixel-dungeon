@@ -6,7 +6,7 @@ import java.util.Arrays;
 /** Render thread only. Intervals between scene draws, not GPU timings or a video FPS estimate. */
 public final class RegionalTiming {
     private final long[] intervals=new long[300];
-    private long previous,cpu;
+    private long previous,compositionNanos;
     private boolean started;
     private int count,slow,checks,rebuilds,changes;
 
@@ -24,7 +24,7 @@ public final class RegionalTiming {
     }
 
     void composition(long nanos,int cells,int status){
-        cpu+=nanos;
+        compositionNanos+=nanos;
         changes+=cells;
         if(status>=0)checks++;
         if(status>0)rebuilds++;
@@ -42,10 +42,10 @@ public final class RegionalTiming {
             report="n="+count+" p50_us="+intervals[(count-1)/2]/1000
                 +" p95_us="+intervals[(count*95-1)/100]/1000+" max_us="+intervals[count-1]/1000
                 +" over33ms="+slow+" checks="+checks+" rebuilds="+rebuilds
-                +" changes="+changes+" cpu_us="+cpu/1000;
+                +" changes="+changes+" composition_us="+compositionNanos/1000;
         }
         count=slow=checks=rebuilds=changes=0;
-        cpu=0;
+        compositionNanos=0;
         return report;
     }
 }

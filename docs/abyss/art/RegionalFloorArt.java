@@ -249,13 +249,13 @@ final class RegionalReliefArt {
         return b;
     }
 
-    private static double distance(int x,int y,int mask) {
+    private static double distance(int x,int y,int mask,boolean wet) {
         boolean east=x>=S/2,south=y>=S/2;
         int a=east?S-1-x:x,b=south?S-1-y:y;
         boolean v=(mask&(east?2:8))!=0,h=(mask&(south?4:1))!=0;
         boolean corner=(mask&(south?(east?32:64):(east?16:128)))!=0;
         if(v&&h){
-            double radius=24;
+            double radius=wet?45:24;
             return a<radius&&b<radius?radius-Math.hypot(radius-a,radius-b):Math.min(a,b);
         }
         if(v||h)return v?a:b;
@@ -264,7 +264,28 @@ final class RegionalReliefArt {
     private static void rim(BufferedImage atlas,BufferedImage source,boolean cave,int id,int mask,boolean wet) {
         int ox=(id%COLS)*S,oy=(id/COLS)*S;
         for(int y=0;y<S;y++)for(int x=0;x<S;x++){
-            double d=distance(x,y,mask);
+            double d=distance(x,y,mask,wet);
+            if(wet){
+                // Only the water cell changes. Match cross-sections at tile seams,
+                // and use the local limestone or shale for the outside of each arc.
+                int u=Math.min(x,95-x),v=Math.min(y,95-y);
+                double envelope=Math.min(1,Math.min(u,v)/6.);
+                double ripple=Math.sin(x*.17+y*.09)+.53*Math.cos(x*.43-y*.32);
+                double wave=Math.sin((u>v?u:v)*Math.PI/95.);
+                d-=envelope*(ripple*.85+wave*wave*.84);
+                if(d>=8.4)continue;
+                int c,alpha=255;
+                int stone=material(source,cave,x+127,y+229,cave?0x8c8275:0x938f70,.72*envelope);
+                if(d< -2)c=mix(stone,SHADE[cave?1:0],.17);
+                else if(d<0)c=mix(stone,LIGHT[cave?1:0],.68);
+                else if(d<2.1)c=mix(STONE[cave?1:0],stone,.55);
+                else if(d<3.6)c=mix(stone,LIGHT[cave?1:0],.78);
+                else if(d<5.4)c=mix(stone,SHADE[cave?1:0],.69);
+                else if(d<6.4)c=cave?0x6293a0:0x74a694;
+                else {c=cave?0x132732:0x10332c;alpha=(int)((8.4-d)*80);}
+                atlas.setRGB(ox+x,oy+y,(alpha<<24)|c);
+                continue;
+            }
             // End before the center even on corners; keep objects and paths readable.
             if(d>=13)continue;
             double n=Math.sin(x*.31+y*.14)*.9+Math.sin(y*.39-x*.18)*.7;
@@ -274,7 +295,6 @@ final class RegionalReliefArt {
             else if(d<5)c=material(source,cave,x+181,y+97,cave?0x8f826c:0x879378,.45);
             else if(d<6.4)c=cave?0xc0ad8e:0xc2c5a1;
             else if(d<9)c=material(source,cave,x+181,y+97,cave?0x605a50:0x65705c,.45);
-            else if(wet&&d<11)c=cave?0x639199:0x7dafa0;
             else {c=cave?0x131e29:0x152a23;alpha=(int)Math.max(0,Math.min(115,115*(13-d)/4));}
             atlas.setRGB(ox+x,oy+y,(alpha<<24)|c);
         }

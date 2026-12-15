@@ -17,7 +17,7 @@ public final class RegionalTimingTest {
             if(i<300)check(report==null,"premature allocation");
             else {
                 check(report.contains("n=300 p50_us=16000 p95_us=18000 max_us=40000 over33ms=15"),report);
-                check(report.contains("checks=300 rebuilds=1 changes=600 cpu_us=19500"),report);
+                check(report.contains("checks=300 rebuilds=1 changes=600 composition_us=19500"),report);
             }
         }
         check(t.end()==null,"duplicate flush");
