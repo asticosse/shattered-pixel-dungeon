@@ -741,6 +741,17 @@ public class Toolbar extends Component {
 		
 		private static final int BGCOLOR = 0x7B8073;
 		
+		private static final String ACTIONS = "abyss/v4/actions.png";
+
+		private static class Medal extends Image {
+			Medal(int cell, int size) {
+				super(ACTIONS);
+				frame(cell * 128, 0, 128, 128);
+				width = height = size;
+				updateVertices();
+			}
+		}
+
 		private Image base;
 		private Image icon;
 		
@@ -755,7 +766,7 @@ public class Toolbar extends Component {
 			if (base instanceof PrisonFrame) {
 				// Quick slots change width when the toolbar is flipped or regrouped.
 				((PrisonFrame) base).resize(width, height);
-			} else {
+			} else if (!(base instanceof Medal)) {
 				base.frame( x, y, width, height );
 			}
 
@@ -764,22 +775,27 @@ public class Toolbar extends Component {
 		}
 
 		public void icon( int x, int y, int width, int height){
-			if (icon == null) icon = new Image( Assets.Interfaces.TOOLBAR );
+			if (base instanceof Medal) {
+				// Original toolbar columns 160, 176, 192: bag, wait, examine.
+				icon = new Medal(1 + (x - 160) / 16, 16);
+			} else {
+				icon = new Image( Assets.Interfaces.TOOLBAR );
+				icon.frame( x, y, width, height);
+			}
 			add(icon);
-
-			icon.frame( x, y, width, height);
 		}
 		
 		@Override
 		protected void createChildren() {
 			super.createChildren();
 			
-			if (PrisonWash.active()) {
-				int material = this instanceof QuickslotTool ? PrisonFrame.NORMAL
-						: this instanceof SlotSwapTool ? PrisonFrame.HEADER : PrisonFrame.EQUIPPED;
+			if (!PrisonWash.active()) {
+				base = new Image( Assets.Interfaces.TOOLBAR );
+			} else if (this instanceof QuickslotTool || this instanceof SlotSwapTool) {
+				int material = this instanceof QuickslotTool ? PrisonFrame.NORMAL : PrisonFrame.HEADER;
 				base = new PrisonFrame(material, 1, 1);
 			} else {
-				base = new Image( Assets.Interfaces.TOOLBAR );
+				base = new Medal(0, 20);
 			}
 			add( base );
 		}
@@ -788,8 +804,8 @@ public class Toolbar extends Component {
 		protected void layout() {
 			super.layout();
 			
-			base.x = x;
-			base.y = y;
+			base.x = x + (width() - base.width()) / 2f;
+			base.y = y + (height() - base.height()) / 2f;
 
 			if (icon != null){
 				icon.x = x + (width()- icon.width())/2f;
@@ -812,7 +828,7 @@ public class Toolbar extends Component {
 			if (active) {
 				base.resetColor();
 			} else {
-				base.tint( base instanceof PrisonFrame ? 0x574636 : BGCOLOR, 0.7f );
+				base.tint( base instanceof PrisonFrame || base instanceof Medal ? 0x574636 : BGCOLOR, 0.7f );
 			}
 		}
 		

@@ -117,12 +117,38 @@ public class PrisonInk {
         }
         ImageIO.write(dim,"jpg",new File(out,"memory.jpg"));
     }
+    // The alternate bands share the same wall topology. The left and right
+    // thirds form a double arch, the centre is reserved for triples.
+    static void variant(Graphics2D g, BufferedImage source, int row, int first){
+        for(int i=0;i<6;i++){
+            int id=first+i, x=id%8*S, y=id/8*S;
+            int u=(i<3?i:i==4?2:0)*256, v=row*256;
+            g.drawImage(source,x,y,x+S,y+S,u,v,u+256,v+256,null);
+            if(i==5)g.drawImage(source,x+S-17,y,x+S,y+S,734,v,768,v+256,null);
+        }
+    }
+
+    static void vein(Graphics2D g, java.util.Random random, double x, double y,
+                     double angle, double length, int order) {
+        if(order<1)return;
+        double nx=x+Math.cos(angle)*length, ny=y+Math.sin(angle)*length;
+        Path2D p=new Path2D.Double();
+        p.moveTo(x,y);
+        p.quadTo((x+nx)/2+random.nextGaussian()*3,(y+ny)/2+random.nextGaussian()*3,nx,ny);
+        g.setStroke(new BasicStroke(order*0.86f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
+        g.setColor(new Color(0x56352a24,true));g.draw(p);
+        g.setStroke(new BasicStroke(order*0.44f));
+        g.setColor(new Color(0x8947201e,true));g.draw(p);
+        vein(g,random,nx,ny,angle+random.nextGaussian()*.32,length*.76,order-1);
+        vein(g,random,nx,ny,angle+(random.nextBoolean()?1:-1)*.84,length*.56,order-1);
+    }
+
     public static void main(String[] args) throws Exception {
         File in=new File(args[0],"abyss/v4"),out=new File(args[1],"abyss/v4");
         out.mkdirs();
         memory(in,out);
         BufferedImage bars=ImageIO.read(new File("docs/abyss/art/arcades.jpg"));
-        BufferedImage atlas=new BufferedImage(8*S,14*S,BufferedImage.TYPE_INT_ARGB);
+        BufferedImage atlas=new BufferedImage(8*S,16*S,BufferedImage.TYPE_INT_ARGB);
         Graphics2D g=pen(atlas);
         // Long, double and narrow bays use complete arches, never a sliced face.
         for(int n=1;n<=3;n++){
@@ -137,6 +163,17 @@ public class PrisonInk {
                 g.drawImage(bars,x,0,x+S,S,0,0,256,256,null);
                 g.drawImage(bars,x+S-17,0,x+S,S,734,0,768,256,null);
             }
+        }
+        BufferedImage depths=ImageIO.read(new File("docs/abyss/art/depth.jpg"));
+        if(depths.getWidth()!=768 || depths.getHeight()!=768)throw new IllegalStateException();
+        variant(g,depths,0,11);
+        variant(g,depths,1,112);
+        variant(g,depths,2,118);
+        for(int i=124;i<128;i++){
+            Graphics2D h=(Graphics2D)g.create(i%8*S,i/8*S,S,S);
+            java.util.Random random=new java.util.Random(9217L*i);
+            for(int j=0;j<4;j++)vein(h,random,64,64,j*1.57+i,15,5);
+            h.dispose();
         }
         for(int i=6;i<=10;i++){
             Graphics2D h=(Graphics2D)g.create(i%8*S,i/8*S,S,S);

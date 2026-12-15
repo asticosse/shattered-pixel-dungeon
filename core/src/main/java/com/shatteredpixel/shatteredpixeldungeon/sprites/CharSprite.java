@@ -208,6 +208,10 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			float x = destinationCenter().x;
 			float y = destinationCenter().y - height()/2f;
 			int pos = DungeonTilemap.worldToTile(x, y + height(), Dungeon.level.width());
+			// Preserve the destination tile as stack key. Reserve the outlined
+			// health bar lane even on the first hit, before the next UI update.
+			int pose = inkPose();
+			if (pose >= 0) y += inkTopOffset(pose) - (pose < 4 ? 2f : 5f);
 			if (ch != null) {
 				FloatingText.show( x, y, pos, text, color, icon, true );
 			} else {
@@ -823,10 +827,27 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		}
 	}
 
+	private float inkUnit(int pose) {
+		return height * (pose < 4 ? 1.50f : 1.29f) / 190f;
+	}
+
+	// Idle bounds contain the tallest pose in each row. Keep the same clearance
+	// through movement and attacks so the bar does not bounce with the frames.
+	private float inkTopOffset(int pose) {
+		if (pose < 0) return 0;
+		int idlePose = pose < 4 ? 0 : 4;
+		float top = height + (INK_TOP[idlePose] - INK_GROUND[idlePose]) * inkUnit(idlePose);
+		return Math.min(0f, origin.y + (top - origin.y) * scale.y);
+	}
+
+	public float inkBarY() {
+		return y + inkTopOffset(inkPose()) - 2f;
+	}
+
 	private void drawInkRegion(int pose, int region) {
 		frame = poses[region];
 		updateFrame();
-		float unit = height * (pose < 4 ? 1.50f : 1.29f) / 190f;
+		float unit = inkUnit(pose);
 		int pivot = (pose % 4) * 192 + 96;
 		int left = flipHorizontal ? pivot - INK_RIGHT[region] : INK_LEFT[region] - pivot;
 		int right = flipHorizontal ? pivot - INK_LEFT[region] : INK_RIGHT[region] - pivot;

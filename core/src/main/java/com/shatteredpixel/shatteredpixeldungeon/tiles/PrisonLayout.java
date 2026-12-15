@@ -68,21 +68,41 @@ final class PrisonLayout {
 
     // One linear pass. A four-cell remainder takes two paired bays.
     static void relief(int[] map, int w, int[] out) {
+        relief(map,w,out,0);
+    }
+
+    // Do not touch the gameplay RNG. One variant per complete bay, including its torches.
+    private static int mix(int value) {
+        value ^= value >>> 16;
+        value *= 0x7feb352d;
+        value ^= value >>> 15;
+        return value;
+    }
+
+    private static int bay(int ordinal, int stage) {
+        if (stage < 0) return 0;
+        int variant = ordinal%3==1 ? (stage==3 ? 2 : stage+1) : stage;
+        return variant==0 ? 11 : variant==1 ? 0 : variant==2 ? 112 : 118;
+    }
+
+    static void relief(int[] map, int w, int[] out, int depth) {
+        int stage = depth<6 ? -1 : Math.min(3,depth-6);
         for (int i = 0; i < map.length;) {
             int x = i % w;
             if (front(map, i, w)) {
                 int end = i + 1;
                 while (end < i - x + w && front(map, end, w)) end++;
+                int ordinal = (mix(i+913) & 0x7fff) % 3;
                 while (i < end) {
-                    int n = end - i;
-                    if (n == 1) out[i++] = 5;
+                    int n = end - i, first = bay(ordinal++, stage);
+                    if (n == 1) out[i++] = first + 5;
                     else if (n == 2 || n == 4) {
-                        out[i++] = 3;
-                        out[i++] = 4;
+                        out[i++] = first + 3;
+                        out[i++] = first + 4;
                     } else {
-                        out[i++] = 0;
-                        out[i++] = 1;
-                        out[i++] = 2;
+                        out[i++] = first + 0;
+                        out[i++] = first + 1;
+                        out[i++] = first + 2;
                     }
                 }
                 continue;
@@ -96,6 +116,10 @@ final class PrisonLayout {
                 if (x > 0 && edge(map[i-1], water)) mask |= 8;
             }
             out[i] = water || floor(map[i]) ? contour(map,i,w,x,mask,water) : threshold(map[i]);
+            if(stage>0 && out[i]<0 && floor(map[i])) {
+                int hash=mix(i+2357);
+                if((hash&31)<2*stage) out[i]=124+((hash>>>8)&3);
+            }
             i++;
         }
     }

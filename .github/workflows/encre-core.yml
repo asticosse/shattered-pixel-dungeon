@@ -28,7 +28,11 @@ jobs:
           python3 docs/abyss/qa/check-ink-actors.py .
           python3 docs/abyss/qa/check-ink-bars.py
           python3 docs/abyss/qa/check-bag.py
+          python3 docs/abyss/qa/check-toolbar.py
+          python3 docs/abyss/qa/check-overhead.py
           javac -cp /tmp/c -d /tmp/c docs/abyss/qa/PrisonProof.java
+          javac -cp /tmp/c -d /tmp/c docs/abyss/qa/PrisonDepthProof.java
+          java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonDepthProof core/src/main/assets /tmp/depth.jpg
           java -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonProof core/src/main/assets /tmp/controle.png
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
         with:

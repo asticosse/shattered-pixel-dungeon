@@ -49,7 +49,7 @@ public final class PrisonWash extends Tilemap {
         if (pending) {
             pending = false;
             boolean[] seen = Dungeon.level.visited, lit = Dungeon.level.heroFOV;
-            if (relief != null) PrisonLayout.relief(terrain, mapWidth, relief);
+            if (relief != null) PrisonLayout.relief(terrain, mapWidth, relief, Dungeon.depth);
             for (int i = 0; i < size; i++) {
                 int next = relief != null ? relief[i] : PrisonLayout.frame(layer, terrain, mapWidth, i, lit[i], seen[i]);
                 if (data[i] != next) {

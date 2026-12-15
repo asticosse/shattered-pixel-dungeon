@@ -52,7 +52,7 @@ public class CharHealthIndicator extends HealthBar {
 			CharSprite sprite = target.sprite;
 			width = sprite.width()*(4/6f);
 			x = sprite.x + sprite.width()/6f;
-			y = sprite.y - 2;
+			y = sprite.inkBarY();
 			enemyStyle(PrisonWash.active() && target.alignment == Char.Alignment.ENEMY);
 			level( target );
 			visible = target instanceof com.shatteredpixel.shatteredpixeldungeon.abyss.defense.TrapDevice || target.HP < target.HT || target.shielding() > 0 || target.incomingDOT() > 0;

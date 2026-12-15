@@ -12,6 +12,9 @@ s="""import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import java.io.File;
 class Check {
+ static class Axis {float y; Axis(float y){this.y=y;}}
+ Axis origin=new Axis(0),scale=new Axis(1);
+ float y;
  static class RectF{int l,t,r,b;RectF(int l,int t,int r,int b){this.l=l;this.t=t;this.r=r;this.b=b;}}
  static class SmartTexture{RectF uvRect(int l,int t,int r,int b){return new RectF(l,t,r,b);}}
  static class TextureCache{static SmartTexture get(String name){return new SmartTexture();}}

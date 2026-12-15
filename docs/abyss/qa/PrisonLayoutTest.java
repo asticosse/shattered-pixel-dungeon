@@ -100,6 +100,42 @@ public final class PrisonLayoutTest {
         m[3]=Terrain.WALL;
         PrisonLayout.relief(m,3,out);
         assert out[2]==-1 : "edge wraps to next row";
+        // Same geometry and hidden information at every depth.
+        int[] room=new int[31*25], decorated=new int[room.length];
+        Arrays.fill(room,Terrain.EMPTY);
+        Arrays.fill(room,0,31,Terrain.WALL);
+        int[] previous=new int[room.length];
+        int[] stageCounts=new int[4];
+        for(int depth=6;depth<=9;depth++){
+            PrisonLayout.relief(room,31,decorated,depth);
+            int dominant=0;
+            for(int j=0;j<room.length;j++){
+                int tile=decorated[j];
+                if(j<31){
+                    int stage=tile<6?1:tile<17?0:tile<118?2:3;
+                    assert Math.abs(stage-(depth-6))<=1;
+                    if (stage==depth-6 && j<9)dominant++;
+                    assert tile>=0 && (tile<=5 || tile>=11 && tile<=16 || tile>=112 && tile<=123);
+                    stageCounts[stage]++;
+                }else if(j>=62){
+                    assert tile==-1 || tile>=124 && tile<=127;
+                    if(depth>6 && previous[j]>=124)assert tile==previous[j];
+                }
+            }
+            assert dominant>=6 && dominant<9 : "dominant "+dominant;
+            int[] disguised=room.clone();
+            for(int j=0;j<room.length;j++)disguised[j]=j<31?Terrain.SECRET_DOOR:Terrain.SECRET_TRAP;
+            PrisonLayout.relief(disguised,31,previous,depth);
+            assert Arrays.equals(previous,decorated);
+            for(int terrain:specials){
+                disguised[300]=terrain;
+                PrisonLayout.relief(disguised,31,previous,depth);
+                assert previous[300]>=6 && previous[300]<=10;
+            }
+            previous=decorated.clone();
+        }
+        for(int n:stageCounts)assert n>0;
+        System.out.println("OK depth 6..9 "+Arrays.toString(stageCounts));
         System.out.println("OK "+count+" visibility/terrain cases, widths 1..47, secret doors, 32 edge masks, 256 shore neighborhoods, 5 thresholds, 256 wall neighborhoods");
     }
 }
