@@ -1,5 +1,11 @@
 # ETAT PROJET · Les Abysses V4
 
+## Lot angles organiques et résidence des reliefs — 15 décembre 2026
+
+CI `33a394cf` complète réussie, archive 16870921491 SHA-256 69177e6d97226d949d5a089202d2f1093e5107ced0078b2806d0197705a6bdc3 vérifiée. 150 niveaux, 11 524 couronnes, 7 096 raccords diagonaux, 2 654 voûtes, 22 pontons caves dont 12 ChasmBridgeRoom, 7 obstacles de feu préservés ; replays identiques. Lot suivant : coins de 3 cellules sur salles ordinaires autorisées, tests isolés 366 956 ; politique de résidence 11 016 assertions. Nouvelle CI intégration à qualifier, aucune mesure Android ni preuve de gain mémoire réel.
+
+---
+
 ## Lot voûtes longues et couverture 25 étages — 15 décembre 2026
 
 CI `d8ed9ad8` réussie, archive 16868552217 SHA-256 046d9be6dce034e273a442d913791ca82c36f2f2125f6982f52084178a6585d5 vérifiée localement. Replays phases.txt (4468 octets) et map-1-1.txt (2979 octets) identiques. Lot suivant : 853 overlays remplacés sur 90 cartes (363 Égouts,490 Grottes), sol et terrain strictement inchangés. Tests isolés RED/GREEN 46 704 géométrie + 22 294 art ; régressions 128 voûtes, 2 564 301 rythme, 621 952 cache, 8 706 compacts. Atlas 768×2016 au lieu de 768×1920, coût théorique +294912 octets par région RGBA8 sans mipmaps. Matrice 150 niveaux codée, pas encore exécutée intégralement.

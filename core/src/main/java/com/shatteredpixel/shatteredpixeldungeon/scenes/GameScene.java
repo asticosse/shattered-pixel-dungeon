@@ -286,6 +286,7 @@ public class GameScene extends PixelScene {
 		
 		tiles = new DungeonTerrainTilemap();
 		terrain.add( tiles );
+		com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash.prepareRegion();
 		if (com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash.active()) {
 			regionalTiming = new RegionalTiming();
 			sampledDepth = Dungeon.depth;

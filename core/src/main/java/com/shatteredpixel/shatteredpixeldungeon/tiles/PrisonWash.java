@@ -3,6 +3,7 @@ package com.shatteredpixel.shatteredpixeldungeon.tiles;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.watabou.noosa.Game;
+import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.Tilemap;
 
@@ -40,6 +41,13 @@ public final class PrisonWash extends Tilemap {
         return active() && Region.at(Dungeon.depth,Dungeon.branch)==Region.SEWERS;
     }
 
+    // Game.switchScene destroys the old scene before calling the new create().
+    // Retain the current atlas for same-region transitions and context reloads.
+    public static void prepareRegion(){
+        Region current=active()?Region.at(Dungeon.depth,Dungeon.branch):Region.NONE;
+        RegionalReliefResidency.prune(current,TextureCache::remove);
+    }
+
     public static PrisonWash[] layers() {
         Region region=Region.at(Dungeon.depth,Dungeon.branch);
         if(region==Region.NONE)return new PrisonWash[0];
@@ -52,15 +60,8 @@ public final class PrisonWash extends Tilemap {
             };
         }
         PrisonWash floor=new PrisonWash("abyss/v4/regions-floor.png",64,COMBINED_FLOOR,null);
-        String name;
-        switch(region){
-            case SEWERS: name="sewers"; break;
-            case CAVES: name="caves"; break;
-            case CITY: name="city"; break;
-            case HALLS: name="halls"; break;
-            default: throw new IllegalStateException("Unknown art region "+region);
-        }
-        String art="abyss/v4/"+name+"-relief.png";
+        String art=RegionalReliefResidency.atlas(region);
+        if(art==null)throw new IllegalStateException("Unknown art region "+region);
         RegionalRenderCache cache=new RegionalRenderCache(region);
         return new PrisonWash[]{floor,new PrisonWash(art,96,PrisonLayout.GRILLE,cache),
                 new PrisonWash(art,96,PrisonLayout.SIDE,cache)};

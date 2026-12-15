@@ -1,5 +1,11 @@
 # DECISIONS · Les Abysses V4
 
+## Lot angles organiques et résidence des reliefs — 15 décembre 2026
+
+Coins larges uniquement dans le whitelist existant, profondeur 1–4, branche principale, hors daily/replay. Min. 7×7 ; bloc intérieur 3×3 entièrement EMPTY/EMPTY_DECO, bordures WALL strictes, trois cases libres de heap/trap/plant/mob. Sinon repli au coin simple existant. Aucun tirage supplémentaire ; géométrie des anciennes graines potentiellement modifiée. Résidence : seulement les quatre reliefs régionaux exclusifs, après destruction de l'ancienne scène par Game.switchScene et avant construction des washes ; pas de suppression de l'atlas actif ni des ressources partagées/Prison/eau. Estimation RGBA8 maximale si les quatre précédemment chargés : 18 Mio -> 5,90625 Mio (Égouts/Grottes) ou 3,09375 Mio (Cité/Salles) ; économies théoriques 12,09375–14,90625 Mio, pas mesure appareil.
+
+---
+
 ## Lot voûtes longues et couverture 25 étages — 15 décembre 2026
 
 Voûtes longues : conserver les caps et les séquences de 1–3 cellules, répartir l'intérieur des longues suites en groupes complets de 2 ou 3, indices 160..166 ; 167 réservé. Aucun changement de terrain ou de sol. Une rangée atlas supplémentaire 96 px : +0,28125 Mio RGBA8 théorique par biome (sans mipmaps). Matrice étendue aux 25 étages de la progression principale, sans imposer une route de sortie directe aux boss verrouillés. Ne pas extrapoler aux sous-branches ni aux combats.

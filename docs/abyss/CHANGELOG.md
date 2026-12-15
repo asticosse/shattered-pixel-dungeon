@@ -1,5 +1,14 @@
 # CHANGELOG · Les Abysses V4
 
+## Lot angles organiques et résidence des reliefs — 15 décembre 2026
+
+- CI des voûtes longues et 150 niveaux validée.
+- Élargissement conditionnel des coins des Égouts à trois cellules, en conservant six cases de sol connectées et les protections d'occupation.
+- Éviction des quatre atlas de relief inactifs à l'entrée d'une scène de jeu, conservation du cache actif et des textures partagées.
+- Tests locaux et compteur organicWideCorners ; CI suivante à qualifier. Aucun APK.
+
+---
+
 ## Lot voûtes longues et couverture 25 étages — 15 décembre 2026
 
 - CI du correctif de génération d8ed9ad8 validée, replays identiques.

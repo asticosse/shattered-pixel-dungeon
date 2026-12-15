@@ -1,5 +1,11 @@
 # Prompt autonome · Les Abysses V4
 
+## Lot angles organiques et résidence des reliefs — 15 décembre 2026
+
+Base qualifiée `33a394cf` (CI 49524292742) : 150 niveaux sur les 25 étages, replays strictement identiques. Lot suivant : coins larges 3 cellules des seuls Égouts ordinaires et cache de résidence des quatre atlas de relief. Vérifier la CI du HEAD et le nombre réel organicWideCorners ; si zéro, ne pas annoncer un gain en jeu. Vérifier la mémoire GPU/CPU et les transitions sur Redmi au prochain jalon. Priorité P0 contours et passages organiques ; P1 UI/sols spéciaux. Dernier APK testé alpha.35/972 inchangé.
+
+---
+
 ## Lot voûtes longues et couverture 25 étages — 15 décembre 2026
 
 Base qualifiée `d8ed9ad8` (CI 49520165817) : replays indépendants graine 1 strictement identiques, guide en 536 et pièges 727,670,668. Lot suivant : longues voûtes par motifs de 2/3 cellules (160..166), extension matrice à 25 étages × 6 graines, contrôles boss spécifiques. Vérifier la CI du HEAD avant de qualifier les 150 niveaux. P0 : silhouettes et passages encore trop orthogonaux, mémoire et visibilité à mesurer sur Redmi. P1 : interfaces et sols spéciaux. Dernier APK testé alpha.35/972 inchangé.

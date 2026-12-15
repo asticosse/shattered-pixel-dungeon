@@ -83,6 +83,7 @@ public class SewerPainter extends RegularPainter {
     // Exact room classes: exclude entrances, exits, puzzles, arenas and quest rooms.
     private int softenCorners(Level level,ArrayList<Room> rooms){
         int changed=0,w=level.width();
+        ((SewerLevel)level).organicWideCorners=0;
         for(Room room:rooms){
             Class<?> type=room.getClass();
             if(type!=SewerPipeRoom.class&&type!=RingRoom.class&&type!=WaterBridgeRoom.class&&type!=RegionDecoPatchRoom.class)continue;
@@ -95,11 +96,23 @@ public class SewerPainter extends RegularPainter {
                 int x=dx<0?room.left+1:room.right-1,y=dy<0?room.top+1:room.bottom-1;
                 int i=y*w+x;
                 if(!OrganicSewerShape.canChamfer(level.map,w,i,dx,dy))continue;
-                if(level.heaps.get(i)!=null||level.traps.get(i)!=null||level.plants.get(i)!=null||level.findMob(i)!=null)continue;
+                if(occupied(level,i))continue;
+                // Larger corners stay within the same room and leave a connected
+                // six-cell floor. Never replace doors, special terrain or actors.
+                int a=i-dx,b=i-dy*w;
+                if(room.width()>=7&&room.height()>=7&&OrganicSewerShape.canRound(level.map,w,i,dx,dy)
+                        &&!occupied(level,a)&&!occupied(level,b)){
+                    level.map[a]=level.map[b]=Terrain.WALL;
+                    ((SewerLevel)level).organicWideCorners++;
+                }
                 level.map[i]=Terrain.WALL;
                 changed++;
             }
         }
         return changed;
+    }
+
+    private boolean occupied(Level level,int i){
+        return level.heaps.get(i)!=null||level.traps.get(i)!=null||level.plants.get(i)!=null||level.findMob(i)!=null;
     }
 }

@@ -1,5 +1,11 @@
 # TESTS · Les Abysses V4
 
+## Lot angles organiques et résidence des reliefs — 15 décembre 2026
+
+CI 49524292742 entièrement réussie. ZIP vérifié : 150 lignes de génération, replays phases/map identiques. Nouveau RED OrganicWideCornerTest : missing wide corner predicate ; GREEN 366 956 assertions sur 4 orientations et 512 combinaisons de sol, terrains interdits, bornes et connectivité. RED RegionalReliefResidencyTest : missing relief residency policy ; GREEN 11 016 assertions sur 216 suites de trois régions, conservation atlas actif/partagés. Tests isolés Java 21. Les nouveaux compteurs de génération et l'intégration GL restent à qualifier. Aucun test appareil.
+
+---
+
 ## Lot voûtes longues et couverture 25 étages — 15 décembre 2026
 
 CI 49520165817 complète réussie, replays strictement identiques vérifiés sur ZIP. Nouveau RED RegionalLongVaultTest : n=4 frame=111 ; GREEN 46 704 assertions. RED LongVaultArtTest : missing long vault row ; GREEN 22 294 assertions sur extension locale des atlas d8ed9ad8. Régressions isolées 128+2 564 301+621 952+8 706 assertions. 90 cartes natives comparées : 853 nouveaux indices 160..166 remplacent exclusivement 111. Matrice complète 150 niveaux et générateur complet à qualifier par CI ; pas d'Android. Tests boss vérifient classe et transitions initiales, pas la victoire.
