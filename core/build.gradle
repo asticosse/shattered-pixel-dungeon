@@ -12,14 +12,22 @@ dependencies {
 def abyssArtOutput = layout.buildDirectory.dir('generated/abyssArt')
 def abyssArtGenerator = rootProject.file('docs/abyss/art/AbyssArt.java')
 def abyssArtSource = file('src/main/assets')
+def regionalFloorGenerator = rootProject.file('docs/abyss/art/RegionalFloorArt.java')
 tasks.register('generateAbyssArt', Exec) {
     inputs.file(abyssArtGenerator)
+    inputs.file(regionalFloorGenerator)
     inputs.dir(abyssArtSource)
     outputs.dir(abyssArtOutput)
     doFirst {
         project.delete(abyssArtOutput.get().asFile)
         def javaExe = new File(System.getProperty('java.home'), 'bin/java' + (System.getProperty('os.name').startsWith('Windows') ? '.exe' : ''))
         commandLine javaExe.absolutePath, '-Djava.awt.headless=true', abyssArtGenerator.absolutePath, abyssArtSource.absolutePath, abyssArtOutput.get().asFile.absolutePath
+    }
+    doLast {
+        def javaExe = new File(System.getProperty('java.home'), 'bin/java' + (System.getProperty('os.name').startsWith('Windows') ? '.exe' : ''))
+        project.exec {
+            commandLine javaExe.absolutePath, '-Djava.awt.headless=true', regionalFloorGenerator.absolutePath, abyssArtSource.absolutePath, abyssArtOutput.get().asFile.absolutePath
+        }
     }
 }
 

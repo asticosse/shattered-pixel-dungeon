@@ -25,10 +25,10 @@ public final class PrisonWash extends Tilemap {
         Region region = Region.at(Dungeon.depth, Dungeon.branch);
         if (region == Region.NONE) return new PrisonWash[0];
         if (region != Region.PRISON) {
-            String art = "abyss/v4/regions.jpg";
-            PrisonWash memory = new PrisonWash(art, 64, PrisonLayout.MEMORY);
-            memory.hardlight(0x928C88);
-            return new PrisonWash[]{new PrisonWash(art, 64, PrisonLayout.LIGHT), memory};
+            return new PrisonWash[]{
+                new PrisonWash("abyss/v4/regions-seamless.png", 64, PrisonLayout.LIGHT),
+                new PrisonWash("abyss/v4/regions-memory.png", 64, PrisonLayout.MEMORY)
+            };
         }
         return new PrisonWash[]{
             new PrisonWash("abyss/v4/floor.jpg", 64, PrisonLayout.LIGHT),

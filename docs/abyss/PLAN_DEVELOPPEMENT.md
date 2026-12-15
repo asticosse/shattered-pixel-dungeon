@@ -1,5 +1,9 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Raccords · 15 décembre
+
+Routage des introductions qualifié par [CI](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49488354871). Contrôler le raccord des sols régionaux et les états de mémoire du nouveau lot. Ensuite créer les véritables volumes régionaux (Égouts, puis premières Grottes), préserver les masques secrets, les portes et les passages, et qualifier la génération réelle avant le jalon Android. Ne pas traiter les nouveaux sols seuls comme une conformité artistique.
+
 ## Lot transitions · 15 décembre
 
 Le routage des introductions et des fondus suit désormais les frontières visuelles ; vérifier en CI puis lors du trajet normal. Continuer les volumes des Égouts et des premières Grottes, et ajouter une recette de génération/descente multi-graines : connectivité, descente unique hors boss, quête du faiseur de baguettes avant 10, deux phases du boss, sortie vers 11, forgeron. Aucun changement de rythme ou d'équilibrage autorisé par le correctif des introductions.

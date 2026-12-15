@@ -1,5 +1,9 @@
 # TESTS · Les Abysses V4
 
+## Raccords et mémoire · 15 décembre
+
+Transitions : [CI 49488354871](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49488354871) réussie sur 4b46d372 : 2 268 contrôles d'entrée/première visite, tests isolés, compilation core, génération, intégration et inventaire (2 290 fichiers). Nouveau lot : [RegionalFloorArtTest](qa/RegionalFloorArtTest.java) local avec image synthétique 1024 × 1024, somme des écarts absolus RGB entre bords opposés 192 384 → 0, mémoire 0 ; centre intact, quadrants séparés, opacité conservée, mémoire moins lumineuse et moins saturée. La CI teste aussi le JPEG original et compare les deux PNG issus de la génération directe et de Gradle. Le contrôle n'évalue pas la beauté du raccord, la mémoire GPU, le filtrage des textures ou les captures en jeu. Aucun APK produit.
+
 ## Transitions régionales · 15 décembre
 
 Reproduction locale sous Java 21 de l'ancienne condition : manque l'introduction à 7, la déclenche à 11. [RegionEntryTest](qa/RegionEntryTest.java) : 2 268 contrôles passés sur Region.java avec un substitut de PrisonLayout inutilisé par le test ; 27 profondeurs × 3 branches × (1 test d'entrée + 27 historiques de progression). Le workflow encre-core compile ce test avec les vraies dépendances et la compilation core. Résultat CI du nouveau commit à vérifier séparément. Ce test n'exécute pas InterlevelScene, les générations de cartes, ni Android. Aucun APK produit.

@@ -22,7 +22,9 @@ public class PrisonDepthProof {
             assert count>0 : i;
             if(i<=5 || i>=11 && i<=16 || i>=112 && i<=123) assert count==16384;
         }
-        BufferedImage regions=ImageIO.read(new File(dir,"regions.jpg"));
+        File regionalDir=args.length>2 ? new File(args[2],"abyss/v4") : dir;
+        BufferedImage regions=ImageIO.read(new File(regionalDir,args.length>2?"regions-seamless.png":"regions.jpg"));
+        if(args.length<=2)System.out.println("Reference source atlas only, not the generated seamless atlas");
         assert regions.getWidth()==1024 && regions.getHeight()==1024;
         int w=9,s=106;
         BufferedImage proof=new BufferedImage(w*s,5*(2*s+50),BufferedImage.TYPE_INT_RGB);

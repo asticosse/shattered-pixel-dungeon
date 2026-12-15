@@ -1,5 +1,9 @@
 # ETAT PROJET · Les Abysses V4
 
+## Raccords et mémoire · 15 décembre 2026
+
+Après [4b46d372](https://github.com/asticosse/shattered-pixel-dungeon/commit/4b46d37261821670a1f6a5cdc854bc5d3fda2487) (transitions, [CI réussie](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49488354871), 2 268 contrôles), génération de deux atlas périodiques et câblage des états sol visible/mémorisé hors Prison. Test local sur atlas synthétique réussi ; le workflow compare les sorties de deux générations et exécute le même test sur les illustrations réelles. Résultat CI de ce nouveau lot à vérifier. Pas d'APK. La prochaine priorité reste la production des volumes illustrés des Égouts et des Grottes selon les planches V et XIII, sans décor fixe ni simple recoloration de l'ancien mur.
+
 ## Transitions régionales · 15 décembre 2026
 
 Reprise depuis [0660e7fa](https://github.com/asticosse/shattered-pixel-dungeon/commit/0660e7fa4a21d4823f93509e1341c9178ef39999) ; les cinq fichiers originaux de planches et le cahier V4 ont été relus. Ce lot corrige l'introduction des Grottes, jusque-là décalée de 7 à 11 par le calcul historique modulo 5. Les entrées et les premières visites suivent Region.at ; les annexes ne déclenchent pas une nouvelle introduction. Le titre français devient Grottes, le dialogue du faiseur de baguettes situe le jardin souterrain sans assimiler son étage à la Prison. Règles des quêtes, boss, génération et butin inchangées. Test Java isolé local : 2 268 contrôles ; qualification complète CI et téléphone à distinguer. Pas d'APK. Les volumes des Égouts et Grottes demeurent le chantier artistique prioritaire. Voir TESTS.md.

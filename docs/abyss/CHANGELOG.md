@@ -1,5 +1,12 @@
 # CHANGELOG · Les Abysses V4
 
+## 15 décembre 2026 — raccords et mémoire
+
+- Les quatre sols régionaux se raccordent au bord de chaque motif 8 × 8, sans changer l'illustration source ni le centre du motif.
+- Deux atlas générés, états éclairé et mémorisé distincts ; rendu de Prison inchangé.
+- Test ciblé sur image synthétique réussi ; test réel et comparaison byte à byte des sorties ajoutés à la CI.
+- CI des transitions réussie ; pas de nouvelle version Android. Volumes régionaux, relief des rives et génération multi-graines restent ouverts.
+
 ## 15 décembre 2026 — transitions
 
 - Region : entrées visuelles et introduction à la première visite, indépendantes des paliers de butin.

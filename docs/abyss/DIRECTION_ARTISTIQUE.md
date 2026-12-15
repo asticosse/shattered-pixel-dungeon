@@ -1,5 +1,9 @@
 # Les Abysses · Cible illustrée du 15 décembre 2026
 
+## Raccords et mémoire · 15 décembre 2026
+
+[RegionalFloorArt](art/RegionalFloorArt.java) produit deux PNG 1024 × 1024 à partir du fichier original regions.jpg (SHA-256 inchangé ; voir registre ci-dessous). Chaque matériau 512 × 512 est traité séparément ; bandes périphériques de 24 px, mélange progressif des bords opposés, intérieur 464 × 464 intact. Les surfaces mémorisées sont désaturées (25 % de la composante chromatique avant atténuation) et assombries à 66 % ; les valeurs sont provisoires et à comparer aux planches dans le moteur. PrisonWash conserve les mêmes UV et la logique de visibilité ; la Prison garde son atlas dédié. Aucun volume nouveau ni capture Android dans ce lot. Les deux PNG sont générés par Gradle, pas de dérivé binaire commité. En RGBA8 sans mipmap, le second atlas ajoute théoriquement 4 Mio pour une région concernée, non mesurés sur Redmi. Le tracé de la Cité traverse une bande de raccord : vérifier les motifs répétitifs et les éventuels effets de miroir. Les nouveaux volumes illustrés des Égouts et des Grottes restent le prochain chantier.
+
 Décision du joueur du 15 décembre 2026. La Prison occupe un seul étage. Les huit planches ci-dessous définissent le rendu final. Le nom historique de la branche et du canal de démarrage rapide ne définit pas la direction du jeu.
 
 Ouvrir les originaux dans [Abysses_V4.zip](https://chatgpt.com/library?file_id=libfile_fde3_f-f5d1116bbc008191bf6720339b09604a_535ddfdb96d48191989a6e555858a0b3&account_id=personal), dossier Planches. Plusieurs numéros partagent un fichier. L'ancien code et l'ordre des tâches de cette archive sont dépassés.
