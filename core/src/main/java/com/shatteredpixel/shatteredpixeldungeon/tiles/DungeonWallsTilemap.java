@@ -77,6 +77,9 @@ public class DungeonWallsTilemap extends DungeonTilemap {
 			return DungeonTileSheet.EXIT_UNDERHANG;
 		} else if (pos + mapWidth < size && DungeonTileSheet.wallStitcheable(map[pos+mapWidth])) {
 
+			// Les Abysses 2026-12-15. The painted crown replaces only a plain wall lip.
+			if (PrisonWash.regionalWalls() && PrisonLayout.crown(map, mapWidth, pos) >= 0) return -1;
+
 			return DungeonTileSheet.stitchWallOverhangTile(
 					tile,
 					(pos+1) % mapWidth != 0 ?   map[pos + 1 + mapWidth] : -1,

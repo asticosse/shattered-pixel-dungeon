@@ -80,16 +80,42 @@ public final class RegionalGenerationCheck {
         }
         require(structural[l.exit()],"no structural route even allowing searchable and burnable obstacles");
     }
+    private static int crowns,diagonals,nativeDecks,chasmRoomDecks;
     private static int relief(Level l,Region r){
-        if(r!=Region.SEWERS&&r!=Region.CAVES)return 0;
+        if(r==Region.PRISON)return 0;
+        boolean compact=r==Region.CITY||r==Region.HALLS;
         int[] before=l.map.clone(),frames=new int[l.length()];
         boolean[] passable=l.passable.clone(),pit=l.pit.clone();
-        PrisonLayout.regionalRelief(l.map,l.width(),frames,r==Region.CAVES);
+        RegionalRenderCache c=new RegionalRenderCache(r);
+        require(c.ensureFresh(l.map,l.width())==1,"first composition absent");
+        require(c.ensureFresh(l.map,l.width())==-1,"unnecessary recheck on second layer");
+        for(int i=0;i<frames.length;i++){
+            int top=c.overlay(i);
+            frames[i]=c.ground(i);
+            int lip=compact?19:140;
+            require(top==-1 || (top>=(compact?12:129)&&top<lip+19),"invalid wall overlay");
+            if(top>=lip&&top<lip+4){
+                require(PrisonLayout.crown(l.map,l.width(),i)>=0,"native overhang incorrectly suppressed");
+                crowns++;
+            }
+            if(top>=lip+4)diagonals++;
+            int cell=l.map[i];
+            if(cell==Terrain.ENTRANCE||cell==Terrain.EXIT||cell==Terrain.DOOR||cell==Terrain.LOCKED_DOOR
+                    ||cell==Terrain.CRYSTAL_DOOR||cell==Terrain.PEDESTAL||cell==Terrain.BOOKSHELF)
+                require(top==-1 && frames[i]==-1,"landmark obscured");
+        }
         require(Arrays.equals(before,l.map)&&Arrays.equals(passable,l.passable)&&Arrays.equals(pit,l.pit),"decoration changes gameplay");
         int bridge=0;
         for(int i=0;i<frames.length;i++){
-            int t=frames[i];require(t>=-1&&t<144,"invalid atlas frame");
-            if(t>=136){
+            int t=frames[i];require(t>=-1&&t<(compact?12:140),"invalid atlas frame");
+            if(t>=136 && r==Region.CAVES){
+                int across=t<138?l.width():1;
+                require(l.map[i]==Terrain.EMPTY_SP && !l.pit[i] && l.insideMap(i)
+                    && l.map[i-across]==Terrain.CHASM && l.map[i+across]==Terrain.CHASM,"invalid cave deck");
+                nativeDecks++;
+                if(l instanceof RegularLevel && ((RegularLevel)l).room(i) instanceof
+                        com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.ChasmBridgeRoom)chasmRoomDecks++;
+            } else if(t>=136){
                 require(r==Region.SEWERS&&l.map[i]==Terrain.EMPTY_SP&&l.insideMap(i),"painted wood on non-special or border cell");
                 // A visual replacement of the native EMPTY_SP timber is not a new bridge.
                 // Live blockers can override passability; the earlier array equality check
@@ -103,13 +129,21 @@ public final class RegionalGenerationCheck {
         }
         return bridge;
     }
+    // A repeatable source for offline comparisons. No player saves or actors exported.
+    private static void export(Path output,Level l,long seed,int depth)throws Exception{
+        StringBuilder text=new StringBuilder();
+        text.append(seed).append(' ').append(depth).append(' ').append(l.width()).append(' ').append(l.height()).append('\n');
+        for(int i=0;i<l.length();i++)text.append(l.map[i]).append((i+1)%l.width()==0?'\n':' ');
+        Files.writeString(output.resolve("map-"+seed+"-"+depth+".txt"),text);
+    }
+
     private static void run(Path output)throws Exception{
         Files.createDirectories(output);
         Path profile=Files.createTempDirectory("abyss-generation-profile-");
         FileUtils.setDefaultFileProperties(com.badlogic.gdx.Files.FileType.Absolute,profile.toString()+java.io.File.separator);
         new Game(null,null);
-        Game.version="0.1.0-alpha.34-ENCRE-INDEV";
-        Game.versionCode=971;
+        Game.version="0.1.0-alpha.35-ENCRE-INDEV";
+        Game.versionCode=972;
         SPDSettings.challenges(0);
         Journal.loadGlobal();
         StringBuilder report=new StringBuilder("seed floor width height class wandmakers blacksmiths bridges organicCorners\n");
@@ -119,7 +153,7 @@ public final class RegionalGenerationCheck {
             GamesInProgress.selectedClass=HeroClass.WARRIOR;
             Dungeon.init();
             int wandmakers=0,smiths=0;
-            for(int d=1;d<=14;d++){
+            for(int d:new int[]{1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,21}){
                 Dungeon.depth=d;Dungeon.branch=0;
                 Level l=Dungeon.newLevel();
                 Dungeon.level=l;Dungeon.hero.pos=l.entrance();
@@ -127,6 +161,8 @@ public final class RegionalGenerationCheck {
                 require(d!=6||l instanceof PrisonLevel,"floor 6 not prison");
                 require(d<7||d>9||l instanceof CavesLevel,"upper caves routing failed");
                 require(d!=10||l instanceof PrisonBossLevel,"floor 10 boss missing");
+                require(d!=16||l instanceof CityLevel,"floor 16 not city");
+                require(d!=21||l instanceof HallsLevel,"floor 21 not halls");
                 if(l instanceof RegularLevel)regular(l,d);
                 else if(d==10)require(((PrisonBossLevel)l).state()==PrisonBossLevel.State.START,"incorrect initial boss state");
                 int wand=(int)l.mobs.stream().filter(m->m instanceof Wandmaker).count();
@@ -135,6 +171,7 @@ public final class RegionalGenerationCheck {
                 require(smith==0||d>=12&&d<=14,"blacksmith outside intended floors");
                 wandmakers+=wand;smiths+=smith;
                 int b=relief(l,Region.at(d,0));bridges+=b;maps++;
+                if(d!=6)export(output,l,seed,d);
                 int corners=l instanceof SewerLevel?((SewerLevel)l).organicCorners:0;
                 organic+=corners;
                 report.append(seed).append(' ').append(d).append(' ').append(l.width()).append(' ').append(l.height()).append(' ')
@@ -144,6 +181,11 @@ public final class RegionalGenerationCheck {
             require(smiths==1,"expected one blacksmith, got "+smiths);
         }
         require(organic>0,"organic pass did not reach any actual sewer room");
+        require(crowns>0 && diagonals>0,"generated maps lack regional volumes");
+        String coverage="crowns="+crowns+" diagonalJoints="+diagonals+" specialCaveDecks="+nativeDecks
+            +" inChasmBridgeRoom="+chasmRoomDecks;
+        System.out.println(coverage);
+        Files.writeString(output.resolve("volumes.txt"),coverage+"\n");
         Files.writeString(output.resolve("generated-levels.txt"),report);
         System.out.println("RegionalGenerationCheck: "+maps+" real levels, "+assertions+" assertions, "+bridges+" bridge cells, "+organic+" organic corners");
         Dungeon.level=null;Dungeon.hero=null;Actor.clear();

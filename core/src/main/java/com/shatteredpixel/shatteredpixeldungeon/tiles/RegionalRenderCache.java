@@ -6,20 +6,62 @@ import java.util.Arrays;
 /** Per-scene immutable snapshot of art topology; neither FOV nor movement changes it. */
 final class RegionalRenderCache {
     private final Region region;
-    private int[] source, snapshot, frames;
+    private int[] source, snapshot, frames, overlays;
     private int width, revision;
     RegionalRenderCache(Region region){this.region=region;}
+    // A custom wall can be added or removed without changing the terrain array.
+    private java.util.HashSet<Integer> exclusions;
+    boolean updateExclusions(java.util.Set<Integer> skip){
+        if(skip.isEmpty() && (exclusions==null || exclusions.isEmpty()))return false;
+        if(exclusions==null)exclusions=new java.util.HashSet<>();
+        if(exclusions.equals(skip))return false;
+        exclusions.clear();
+        exclusions.addAll(skip);
+        return true;
+    }
+    boolean excluded(int i){return exclusions!=null && !exclusions.isEmpty() && exclusions.contains(i);}
+
+    private volatile boolean dirty=true;
+    void invalidate(){dirty=true;}
+
+    // Both layers consume one shared snapshot on the render thread.
+    int ensureFresh(int[] map,int w){
+        if(!dirty && source==map && width==w)return -1;
+        dirty=false;
+        return refresh(map,w)?1:0;
+    }
+
     boolean refresh(int[] map,int w){
         if(source==map&&width==w&&Arrays.equals(snapshot,map))return false;
         source=map;width=w;
         if(snapshot==null||snapshot.length!=map.length){
             snapshot=new int[map.length];frames=new int[map.length];
+            if(region!=Region.PRISON)overlays=new int[map.length];
         }
         System.arraycopy(map,0,snapshot,0,map.length);
         if(region==Region.PRISON)PrisonLayout.decorate(snapshot,w,frames);
-        else PrisonLayout.regionalRelief(snapshot,w,frames,region==Region.CAVES);
+        else {
+            boolean compact=region==Region.CITY || region==Region.HALLS;
+            if(compact) PrisonLayout.regionalRelief(snapshot,w,frames);
+            else PrisonLayout.regionalRelief(snapshot,w,frames,region==Region.CAVES);
+            for(int i=0;i<frames.length;i++){
+                int top=PrisonLayout.overlay(snapshot,w,i,frames[i]);
+                if(compact){
+                    // 12 facade, 7 side, 4 crown and 15 corner patches.
+                    if(frames[i]>=12)frames[i]=-1;
+                    if(top>=140)top-=121;
+                    else if(top>=129)top-=117;
+                }
+                overlays[i]=top;
+            }
+        }
         revision++;
         return true;
+    }
+    int overlay(int i){return overlays[i];}
+    int ground(int i){
+        int id=frames[i];
+        return region!=Region.PRISON && id>=129 && id<=135 ? -1 : id;
     }
     int revision(){return revision;}
     int[] frames(){return frames;}

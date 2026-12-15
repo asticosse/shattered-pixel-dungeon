@@ -20,14 +20,18 @@ final class PrisonLayout {
         return floor(t) || t == Terrain.WATER || t == Terrain.EXIT || t == Terrain.ENTRANCE;
     }
 
-    private static boolean front(int[] map, int i, int w) {
+    private static boolean bank(int t) {
+        return floor(t) || t == Terrain.EMPTY_SP;
+    }
+
+    private static boolean front(int[] map, int i, int w, boolean regional) {
         if (!wall(map[i]) || i + w >= map.length) return false;
         int t = map[i + w];
-        return roomEdge(t);
+        return roomEdge(t) || (regional && t == Terrain.EMPTY_SP);
     }
 
     private static boolean edge(int neighbor, boolean water, boolean regional) {
-        return water ? floor(neighbor) : wall(neighbor) || (regional && neighbor == Terrain.CHASM);
+        return water ? floor(neighbor) || (regional && neighbor == Terrain.EMPTY_SP) : wall(neighbor) || (regional && neighbor == Terrain.CHASM);
     }
 
     // Reserve 32..47 for floor borders. Only isolated diagonal contacts matter.
@@ -106,6 +110,20 @@ final class PrisonLayout {
                 || t == Terrain.TRAP || t == Terrain.INACTIVE_TRAP;
     }
 
+    // A native ChasmBridgeRoom uses EMPTY_SP, also used by ordinary platforms.
+    // Paint complete runs only, bounded by two landings and flanked by pits throughout.
+    private static void deck(int[] map,int w,int[] out,int start,int step,int across) {
+        if(!floor(map[start-step]))return;
+        int end=start;
+        while(map[end]==Terrain.EMPTY_SP){
+            if(end<w || end>=map.length-w || end%w==0 || end%w==w-1
+                    || map[end-across]!=Terrain.CHASM || map[end+across]!=Terrain.CHASM)return;
+            end+=step;
+        }
+        if(!floor(map[end]))return;
+        for(int i=start;i<end;i+=step)out[i]=(step==1?136:138)+(mix(i+1771)&1);
+    }
+
     /** Visual-only overlay: a straight existing path between two open chasm banks. */
     static void regionalRelief(int[] map, int w, int[] out, boolean caves) {
         regionalRelief(map,w,out);
@@ -124,7 +142,13 @@ final class PrisonLayout {
         }
         for (int i=w; i<map.length-w; i++) {
             int x=i%w;
-            if(x==0 || x==w-1 || !bridgeFloor(map[i])) continue;
+            if(x==0 || x==w-1)continue;
+            if(map[i]==Terrain.EMPTY_SP){
+                deck(map,w,out,i,1,w);
+                deck(map,w,out,i,w,1);
+                continue;
+            }
+            if(!bridgeFloor(map[i]))continue;
             int north=map[i-w],south=map[i+w],west=map[i-1],east=map[i+1];
             int variant=mix(i+1771)&1;
             if(north==Terrain.CHASM && south==Terrain.CHASM && bridgeFloor(west) && bridgeFloor(east))
@@ -134,29 +158,60 @@ final class PrisonLayout {
         }
     }
 
+    // A shallow crown occupies the bottom strip of a floor, not the wall cell.
+    // The historical layer and our overlay must take the same eligibility decision.
+    static int crown(int[] m,int w,int i) {
+        if(i+w>=m.length || !wall(m[i+w]) || !(bank(m[i]) || m[i]==Terrain.WATER))return -1;
+        int x=i%w;
+        return 140+(x>0 && wall(m[i+w-1])?1:0)+(x+1<w && wall(m[i+w+1])?2:0);
+    }
+
+    private static boolean opening(int t){return roomEdge(t)||t==Terrain.EMPTY_SP;}
+
+    private static boolean reserved(int t) {
+        return t==Terrain.DOOR || t==Terrain.OPEN_DOOR || t==Terrain.LOCKED_DOOR
+                || t==Terrain.HERO_LKD_DR || t==Terrain.CRYSTAL_DOOR || t==Terrain.BOOKSHELF
+                || t==Terrain.LOCKED_EXIT || t==Terrain.UNLOCKED_EXIT
+                || t==Terrain.STATUE || t==Terrain.STATUE_SP || t==Terrain.REGION_DECO
+                || t==Terrain.REGION_DECO_ALT || t==Terrain.MINE_CRYSTAL || t==Terrain.MINE_BOULDER
+                || t==Terrain.ALCHEMY || t==Terrain.BARRICADE;
+    }
+
+    static int overlay(int[] m,int w,int i,int base) {
+        if(base>=129 && base<=135)return base;
+        if(!wall(m[i]))return crown(m,w,i);
+        if(base>=0 || i+w<m.length && reserved(m[i+w]))return -1;
+        // A diagonal-only contact closes the gap between a side and a rear wall.
+        int x=i%w,mask=0;
+        if(i>=w){
+            if(x>0 && opening(m[i-w-1]))mask|=1;
+            if(x+1<w && opening(m[i-w+1]))mask|=2;
+        }
+        if(i+w<m.length){
+            if(x+1<w && opening(m[i+w+1]))mask|=4;
+            if(x>0 && opening(m[i+w-1]))mask|=8;
+        }
+        return mask==0?-1:143+mask;
+    }
+
     // Side profiles belong to the wall overlay, after the historical overhang layer.
     // Keep native sideways door artwork and bookshelf caps visible.
     static int sideWallFrame(int[] map,int w,int i) {
-        if(!wall(map[i])||front(map,i,w))return -1;
-        if(i+w<map.length){
-            int below=map[i+w];
-            if(below==Terrain.DOOR||below==Terrain.OPEN_DOOR||below==Terrain.LOCKED_DOOR
-                    ||below==Terrain.HERO_LKD_DR||below==Terrain.CRYSTAL_DOOR||below==Terrain.BOOKSHELF)
-                return -1;
-        }
+        if(!wall(map[i])||front(map,i,w,true))return -1;
+        if(i+w<map.length && reserved(map[i+w]))return -1;
         int x=i%w,sides=0;
-        if(i>=w&&roomEdge(map[i-w]))sides|=1;
-        if(x+1<w&&roomEdge(map[i+1]))sides|=2;
-        if(x>0&&roomEdge(map[i-1]))sides|=4;
+        if(i>=w && opening(map[i-w]))sides|=1;
+        if(x+1<w && opening(map[i+1]))sides|=2;
+        if(x>0 && opening(map[i-1]))sides|=4;
         return sides==0?-1:128+sides;
     }
 
     private static void compose(int[] map, int w, int[] out, boolean decorated, boolean regional) {
         for (int i = 0; i < map.length;) {
             int x = i % w;
-            if (front(map, i, w)) {
+            if (front(map, i, w, regional)) {
                 int end = i + 1;
-                while (end < i - x + w && front(map, end, w)) end++;
+                while (end < i - x + w && front(map, end, w, regional)) end++;
                 int ordinal = (mix(i+913) & 0x7fff) % 3;
                 while (i < end) {
                     int n = end - i, first = regional ? (ordinal++ & 1)*6 : decorated ? bay(ordinal++) : 0;
@@ -179,10 +234,10 @@ final class PrisonLayout {
             }
             if (regional && map[i] == Terrain.CHASM) {
                 int banks=0;
-                if(i>=w && floor(map[i-w])) banks|=1;
-                if(x+1<w && floor(map[i+1])) banks|=2;
-                if(i+w<map.length && floor(map[i+w])) banks|=4;
-                if(x>0 && floor(map[i-1])) banks|=8;
+                if(i>=w && bank(map[i-w])) banks|=1;
+                if(x+1<w && bank(map[i+1])) banks|=2;
+                if(i+w<map.length && bank(map[i+w])) banks|=4;
+                if(x>0 && bank(map[i-1])) banks|=8;
                 out[i++]=banks==0?-1:112+banks;
                 continue;
             }

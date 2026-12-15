@@ -18,12 +18,13 @@ def regionalFloorGenerator = rootProject.file('docs/abyss/art/RegionalFloorArt.j
 def regionalFloorOutput = layout.buildDirectory.dir('generated/abyssRegional')
 tasks.register('generateRegionalFloorArt', Exec) {
     inputs.file(regionalFloorGenerator)
+    inputs.file(rootProject.file('docs/abyss/art/arcades.jpg'))
     inputs.file(file('src/main/assets/abyss/v4/regions.jpg'))
     outputs.dir(regionalFloorOutput)
     doFirst {
         project.delete(regionalFloorOutput.get().asFile)
         def javaExe = new File(System.getProperty('java.home'), 'bin/java' + (System.getProperty('os.name').startsWith('Windows') ? '.exe' : ''))
-        commandLine javaExe.absolutePath, '-Djava.awt.headless=true', regionalFloorGenerator.absolutePath, abyssArtSource.absolutePath, regionalFloorOutput.get().asFile.absolutePath
+        commandLine javaExe.absolutePath, '-Djava.awt.headless=true', regionalFloorGenerator.absolutePath, abyssArtSource.absolutePath, regionalFloorOutput.get().asFile.absolutePath, rootProject.file('docs/abyss/art/arcades.jpg').absolutePath
     }
 }
 tasks.register('generateAbyssArt', Exec) {

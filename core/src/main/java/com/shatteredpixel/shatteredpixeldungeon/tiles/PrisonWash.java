@@ -14,6 +14,8 @@ public final class PrisonWash extends Tilemap {
     private int[] terrain;
     private int lastRevision=-1;
     private volatile boolean pending;
+    private RegionalTiming timing;
+    public void measureWith(RegionalTiming timing){this.timing=timing;}
 
     public static boolean preview() {
         return Game.version != null && Game.version.endsWith("-PRISON-INDEV");
@@ -22,6 +24,10 @@ public final class PrisonWash extends Tilemap {
     public static boolean active() {
         return Dungeon.level != null && Region.at(Dungeon.depth, Dungeon.branch) != Region.NONE && (preview()
                 || (Game.version != null && Game.version.endsWith("-ENCRE-INDEV")));
+    }
+
+    static boolean regionalWalls(){
+        return active() && Region.at(Dungeon.depth,Dungeon.branch)!=Region.PRISON;
     }
 
     public static boolean paintedWater(){
@@ -40,13 +46,18 @@ public final class PrisonWash extends Tilemap {
             };
         }
         PrisonWash floor=new PrisonWash("abyss/v4/regions-floor.png",64,COMBINED_FLOOR,null);
-        if(region==Region.SEWERS||region==Region.CAVES){
-            String art="abyss/v4/"+(region==Region.SEWERS?"sewers-relief":"caves-relief")+".png";
-            RegionalRenderCache cache=new RegionalRenderCache(region);
-            return new PrisonWash[]{floor,new PrisonWash(art,96,PrisonLayout.GRILLE,cache),
-                new PrisonWash(art,96,PrisonLayout.SIDE,cache)};
+        String name;
+        switch(region){
+            case SEWERS: name="sewers"; break;
+            case CAVES: name="caves"; break;
+            case CITY: name="city"; break;
+            case HALLS: name="halls"; break;
+            default: throw new IllegalStateException("Unknown art region "+region);
         }
-        return new PrisonWash[]{floor};
+        String art="abyss/v4/"+name+"-relief.png";
+        RegionalRenderCache cache=new RegionalRenderCache(region);
+        return new PrisonWash[]{floor,new PrisonWash(art,96,PrisonLayout.GRILLE,cache),
+                new PrisonWash(art,96,PrisonLayout.SIDE,cache)};
     }
 
     private PrisonWash(String art,int patch,int layer,RegionalRenderCache geometry){
@@ -59,40 +70,52 @@ public final class PrisonWash extends Tilemap {
     public void bind(int[] cells,int columns){
         terrain=cells;lastRevision=-1;
         super.map(new int[cells.length],columns);
-        pending=true;
+        invalidateVisibility();
     }
 
     public boolean isSideWallLayer(){return layer==PrisonLayout.SIDE;}
-    public void invalidateVisibility(){pending=true;}
+    public void invalidateVisibility(){
+        if(geometry!=null)geometry.invalidate();
+        pending=true;
+    }
+
+    private void compose(){
+        pending=false;
+        long start=System.nanoTime();
+        int status=-1,changed=0;
+        if(geometry!=null){
+            status=geometry.ensureFresh(terrain,mapWidth);
+            boolean maskChanged=isSideWallLayer() && geometry.updateExclusions(DungeonWallsTilemap.skipCells);
+            if(!maskChanged && lastRevision==geometry.revision()){
+                if(timing!=null)timing.composition(System.nanoTime()-start,0,status);
+                return;
+            }
+            lastRevision=geometry.revision();
+        }
+        boolean[] seen=Dungeon.level.visited,lit=Dungeon.level.heroFOV;
+        boolean side=isSideWallLayer();
+        for(int i=0;i<size;i++){
+            int next;
+            if(geometry!=null){
+                next=side?geometry.overlay(i):geometry.ground(i);
+                if(side && next>=0 && geometry.excluded(i))next=-1;
+            }else if(layer==COMBINED_FLOOR){
+                next=region.floorFrame(i,mapWidth,terrain[i],lit[i],seen[i]);
+            }else{
+                next=PrisonLayout.frame(layer,terrain,mapWidth,i,lit[i],seen[i]);
+            }
+            if(data[i]!=next){
+                data[i]=next;
+                super.updateMapCell(i);
+                changed++;
+            }
+        }
+        if(timing!=null)timing.composition(System.nanoTime()-start,changed,status);
+    }
 
     @Override public void draw(){
         if(Dungeon.level==null||terrain!=Dungeon.level.map)return;
-        if(pending){
-            pending=false;
-            int[] frames=null;
-            if(geometry!=null){
-                geometry.refresh(terrain,mapWidth);
-                if(lastRevision==geometry.revision()){super.draw();return;}
-                lastRevision=geometry.revision();
-                frames=geometry.frames();
-            }
-            boolean[] seen=Dungeon.level.visited,lit=Dungeon.level.heroFOV;
-            for(int i=0;i<size;i++){
-                int next;
-                if(frames!=null){
-                    next=frames[i];
-                    if(region!=Region.PRISON){
-                        boolean side=next>=129&&next<=135;
-                        if(side!=isSideWallLayer())next=-1;
-                    }
-                } else if(layer==COMBINED_FLOOR){
-                    next=region.floorFrame(i,mapWidth,terrain[i],lit[i],seen[i]);
-                } else {
-                    next=PrisonLayout.frame(layer,terrain,mapWidth,i,lit[i],seen[i]);
-                }
-                if(data[i]!=next){data[i]=next;super.updateMapCell(i);}
-            }
-        }
+        if(pending)compose();
         super.draw();
     }
 }

@@ -91,6 +91,7 @@ import com.shatteredpixel.shatteredpixeldungeon.tiles.RaisedTerrainTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.TerrainFeaturesTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.WallBlockingTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.WallOcclusionTilemap;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalTiming;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.AttackIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Banner;
@@ -160,6 +161,20 @@ public class GameScene extends PixelScene {
 
 	private SkinnedBlock water;
 	private DungeonTerrainTilemap tiles;
+	private RegionalTiming regionalTiming;
+	private int sampledDepth;
+
+	private void reportTiming(String report) {
+		if (report != null && com.badlogic.gdx.Gdx.app != null) {
+			com.badlogic.gdx.Gdx.app.log("EncreFrame", "depth=" + sampledDepth + " " + report);
+		}
+	}
+
+	@Override
+	public synchronized void draw() {
+		if (regionalTiming != null) reportTiming(regionalTiming.begin(System.nanoTime()));
+		super.draw();
+	}
 	// Les Abysses 2026-12-14: separate layers in the isolated Prison variant.
 	private com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash[] washes;
 	private void refreshPrison() {
@@ -272,8 +287,11 @@ public class GameScene extends PixelScene {
 		tiles = new DungeonTerrainTilemap();
 		terrain.add( tiles );
 		if (com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash.active()) {
+			regionalTiming = new RegionalTiming();
+			sampledDepth = Dungeon.depth;
 			washes = com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash.layers();
 			for (com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash w : washes) {
+				w.measureWith(regionalTiming);
 				w.bind(Dungeon.level.map, Dungeon.level.width());
 				if(!w.isSideWallLayer())terrain.add(w);
 			}
@@ -801,6 +819,7 @@ public class GameScene extends PixelScene {
 	}
 	
 	public void destroy() {
+		if (regionalTiming != null) reportTiming(regionalTiming.end());
 		
 		//tell the actor thread to finish, then wait for it to complete any actions it may be doing.
 		if (!waitForActorThread( 4500, true )){
@@ -842,6 +861,7 @@ public class GameScene extends PixelScene {
 	
 	@Override
 	public synchronized void onPause() {
+		if (regionalTiming != null) reportTiming(regionalTiming.end());
 		try {
 			if (!Dungeon.hero.ready) waitForActorThread(500, false);
 			Dungeon.saveAll();

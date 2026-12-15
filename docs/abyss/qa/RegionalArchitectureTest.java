@@ -1,0 +1,52 @@
+// Les Abysses 2026-12-15. SPDX-License-Identifier: GPL-3.0-or-later
+import java.awt.image.BufferedImage;
+import java.io.File;
+import javax.imageio.ImageIO;
+
+public final class RegionalArchitectureTest {
+    static int checks;
+    static void check(boolean ok,String msg){if(!ok)throw new AssertionError(msg);checks++;}
+    static int pixel(BufferedImage a,int id,int x,int y){return a.getRGB(id%8*96+x,id/8*96+y);}
+    public static void main(String[] args)throws Exception{
+        BufferedImage stripe=new BufferedImage(1152,768,BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics2D g=stripe.createGraphics();
+        g.setColor(java.awt.Color.RED);g.fillRect(0,45,1152,38);g.dispose();
+        BufferedImage probe=RegionalReliefArt.render(new BufferedImage(1024,1024,BufferedImage.TYPE_INT_RGB),stripe,0);
+        for(int x=12;x<276;x++){
+            boolean red=false;
+            for(int y=20;y<48;y++)red|=((pixel(probe,x/96,x%96,y)>>>16)&255)>140;
+            check(red,"lost painted band near arch "+x);
+        }
+        int region=0;
+        for(String name:new String[]{"sewers","caves","city","halls"}){
+            BufferedImage a=ImageIO.read(new File(args[0],"abyss/v4/"+name+"-relief.png"));
+            boolean compact=region++>=2;
+            check(a.getWidth()==768&&a.getHeight()==(compact?480:1920),"missing architectural atlas "+name);
+            int start=compact?19:140;
+            for(int j=0;j<4;j++){
+                int min=96,max=0;
+                for(int x=0;x<96;x++){
+                    int height=0;
+                    for(int y=0;y<96;y++)if((pixel(a,start+j,x,y)>>>24)>0)height++;
+                    check(height>0&&height<=32,"unsafe crown depth "+height);
+                    min=Math.min(min,height);max=Math.max(max,height);
+                }
+                check(max-min>=5,"rectangular crown");
+                for(int y=0;y<96;y++){
+                    if((j&1)!=0)check(pixel(a,start+j,0,y)==pixel(a,start+3,95,y),"left cap join");
+                    if((j&2)!=0)check(pixel(a,start+j,95,y)==pixel(a,start+3,0,y),"right cap join");
+                }
+            }
+            for(int i=0;i<38;i++){
+                if(i>=19&&i<23)continue;
+                int id=compact||i<12?i:i<19?i+117:i+121;
+                for(int y=0;y<96;y++)for(int x=0;x<96;x++)
+                    check((pixel(a,id,x,y)>>>24)==255,"missing opaque wall");
+            }
+            for(int y=0;y<96;y++)for(int first:new int[]{0,3,5,6,9,11})
+                for(int last:new int[]{2,4,5,8,10,11})
+                    check(pixel(a,first,0,y)==pixel(a,last,95,y),"facade connection");
+        }
+        System.out.println("OK "+checks+" regional architecture assertions");
+    }
+}
