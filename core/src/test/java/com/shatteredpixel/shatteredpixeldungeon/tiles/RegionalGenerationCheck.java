@@ -105,7 +105,7 @@ public final class RegionalGenerationCheck {
             int top=c.overlay(i);
             frames[i]=c.ground(i);
             int lip=compact?19:140;
-            boolean vault=!compact&&(top==16||top==32||top==79||top==111||top>=160&&top<=166);
+            boolean vault=compact?top>=120&&top<=130:(top==16||top==32||top==79||top==111||top>=160&&top<=166);
             boolean sideRun=compact?top>=88&&top<=102:top>=168&&top<=182;
             require(top==-1 || vault || sideRun || (top>=(compact?12:129)&&top<lip+19),"invalid wall overlay");
             if(sideRun){

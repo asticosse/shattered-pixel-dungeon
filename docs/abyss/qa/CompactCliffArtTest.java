@@ -10,7 +10,7 @@ public final class CompactCliffArtTest {
         BufferedImage previous=null;
         for(String name:new String[]{"city","halls"}){
             BufferedImage a=ImageIO.read(new File(args[0],"abyss/v4/"+name+"-relief.png"));
-            require(a.getWidth()==768&&a.getHeight()==1440,"compact cliff atlas missing: "+name);
+            require(a.getWidth()==768&&a.getHeight()==1632,"compact cliff atlas missing: "+name);
             for(int mask=1;mask<16;mask++){
                 int id=103+mask,visible=0,distinct=0;
                 for(int y=0;y<96;y++)for(int x=0;x<96;x++){

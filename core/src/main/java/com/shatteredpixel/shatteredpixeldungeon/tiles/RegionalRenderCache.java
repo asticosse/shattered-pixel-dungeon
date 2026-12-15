@@ -56,8 +56,11 @@ final class RegionalRenderCache {
             boolean compact=region==Region.CITY || region==Region.HALLS;
             if(compact) PrisonLayout.regionalRelief(snapshot,w,frames);
             else PrisonLayout.regionalRelief(snapshot,w,frames,region==Region.CAVES);
+            // Compose on the native topology before translating compact atlas IDs.
+            for(int i=0;i<frames.length;i++)overlays[i]=PrisonLayout.overlay(snapshot,w,i,frames[i]);
+            PrisonLayout.composeVaults(snapshot,w,frames,overlays);
             for(int i=0;i<frames.length;i++){
-                int top=PrisonLayout.overlay(snapshot,w,i,frames[i]);
+                int top=overlays[i];
                 if(compact){
                     // Preserve dry rims in the compact atlas; water and native landmarks stay native.
                     int f=frames[i];
@@ -65,13 +68,15 @@ final class RegionalRenderCache {
                     else if(f>=80 && f<=110)frames[i]=f-25;
                     else if(f>=113 && f<=127)frames[i]=f-9;
                     else if(f>=12)frames[i]=-1;
-                    if(top>=140)top-=121;
+                    if(top==16)top=120;
+                    else if(top==32)top=121;
+                    else if(top==79)top=122;
+                    else if(top==111)top=123;
+                    else if(top>=160&&top<=166)top=124+top-160;
+                    else if(top>=140)top-=121;
                     else if(top>=129)top-=117;
                 }
                 overlays[i]=top;
-            }
-            if(!compact){
-                PrisonLayout.composeVaults(snapshot,w,frames,overlays);
             }
             PrisonLayout.composeSideRuns(overlays,w,compact);
         }

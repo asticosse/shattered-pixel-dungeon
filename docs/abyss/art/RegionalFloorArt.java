@@ -777,9 +777,56 @@ final class CompactCliffArt {
         if(d>=6&&Math.cos(u*6+d*.20)>.85)c=mix(c,light,.22);
         return rgba(c,d<4?255:(int)Math.min(255,210*(width-d)/(width-4)));
     }
+    // Upper wall silhouettes are composed in a single coordinate system across
+    // two or three cells. Shared boundary samples prevent visible atlas seams.
+    private static int vaultPixel(int region,int family,int mask,double u,int y){
+        boolean halls=region==3;
+        int stone=halls?0x986557:0xa99a81,light=halls?0xe2a58c:0xe9d5af,shadow=halls?0x24101b:0x151923;
+        double envelope=(u==0||u==1)?0:Math.sin(Math.PI*u);
+        double crest=halls?48-27*envelope+5*envelope*Math.sin(6*Math.PI*u+family):
+                41-28*Math.pow(envelope,.72)+3*envelope*Math.sin(2*Math.PI*u+family);
+        if((mask&1)==0)crest+=20*Math.pow(Math.max(0,1-3*u),2);
+        if((mask&2)==0)crest+=20*Math.pow(Math.max(0,3*u-2),2);
+        double d=y-crest;
+        if(d<=-1)return 0;
+        int alpha=(int)Math.min(255,(d+1)*170);
+        double depth=Math.max(0,d)/(95-crest);
+        int c=mix(stone,shadow,.19+.76*depth);
+        if(d<1)c=mix(c,shadow,.60);
+        else if(d<4)c=mix(c,light,.77);
+        else if(d<7)c=mix(c,shadow,.49);
+        else if(d<10)c=mix(c,light,.36);
+        if(d>=10){
+            // City: pointed interlaced stone ribs; halls: swollen curved tendons.
+            double rib=halls?Math.cos(6*Math.PI*u+1.6*Math.sin(depth*5+family)+depth*2):
+                    Math.cos(8*Math.PI*u+2.7*Math.abs(depth-.52)+family*.6);
+            double strength=envelope*(1-depth);
+            if(rib>.68)c=mix(c,light,strength*.70*(rib-.68)/.32);
+            if(rib<-.64)c=mix(c,shadow,strength*.72*(-rib-.64)/.36);
+            double inner=halls?Math.sin(17*Math.PI*u+depth*18):Math.sin(depth*24+2*Math.cos(u*14));
+            if(inner>.90)c=mix(c,shadow,strength*.45);
+            if(Math.sin(u*147+depth*43+family)>.92)c=mix(c,light,strength*.18);
+        }
+        if(y>=84)c=mix(c,shadow,(y-84)/11.0*.83);
+        return rgba(c,alpha);
+    }
+    private static void upperVaults(java.awt.image.BufferedImage out,int region){
+        for(int mask=0;mask<4;mask++)for(int x=0;x<S;x++)for(int y=0;y<S;y++){
+            int id=120+mask;
+            out.setRGB(id%8*S+x,id/8*S+y,vaultPixel(region,0,mask,x/95.,y));
+        }
+        for(int family=0;family<3;family++){
+            int first=124+2*family,n=family==2?3:2;
+            for(int j=0;j<n;j++)for(int x=0;x<S;x++)for(int y=0;y<S;y++){
+                int id=first+j;
+                double u=(j*95+x)/(double)(n*95);
+                out.setRGB(id%8*S+x,id/8*S+y,vaultPixel(region,family,3,u,y));
+            }
+        }
+    }
     static java.awt.image.BufferedImage extend(java.awt.image.BufferedImage src,int region){
         if(src.getWidth()!=768||src.getHeight()!=1248||region<2||region>3)throw new IllegalArgumentException("compact cliff input");
-        java.awt.image.BufferedImage out=new java.awt.image.BufferedImage(768,1440,java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        java.awt.image.BufferedImage out=new java.awt.image.BufferedImage(768,1632,java.awt.image.BufferedImage.TYPE_INT_ARGB);
         out.setRGB(0,0,768,1248,src.getRGB(0,0,768,1248,null,0,768),0,768);
         for(int mask=1;mask<16;mask++)for(int y=0;y<S;y++)for(int x=0;x<S;x++){
             int c=0,xx=x==95?0:x,yy=y==95?0:y;
@@ -789,6 +836,7 @@ final class CompactCliffArt {
             if((mask&4)!=0)c=over(c,edge(xx,95-y,region,true));
             int id=103+mask;out.setRGB(id%8*S+x,id/8*S+y,c);
         }
+        upperVaults(out,region);
         return out;
     }
 }

@@ -1,5 +1,11 @@
 # Prompt autonome · Les Abysses V4
 
+## Lot voûtes continues Cité/Salles — 15 décembre 2026
+
+Base b1098f2 : [CI 49550313777](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49550313777) réussie, APK volontairement ignoré. Nouveau lot : les quatre régions bénéficient maintenant de voûtes hautes à l'échelle de plusieurs cases. Cité et Salles reçoivent chacune 11 profils (120..130), dont trois motifs sur 2 ou 3 cases, silhouettes et nervures propres. Raccords RGBA exacts, atlas 768×1632, 0,5625 Mio RGBA8 théorique supplémentaire par atlas sans mipmaps. Les anciens profils et indices 0..119 sont conservés, 131..135 réservés. La composition des voûtes utilise la topologie native avant conversion d'indices, sans modifier la carte, les collisions ou les règles. Tests de topologie étendus aux régions compactes et contrôle des atlas générés adapté. Test RED/GREEN du composant graphique extrait localement : 98 344 assertions sur entrée synthétique. Qualification CI complète, rendu appareil et évaluation picturale encore ouverts ; aucun APK intermédiaire. Les compositions monumentales de boss, les décors spécifiques aux salles, les portraits et le reste du bestiaire demeurent prioritaires.
+
+---
+
 ## Lot silhouettes de Yog-Dzewa — 15 décembre 2026
 
 Base bc34811 : CI 49547851783 entièrement réussie, compilation et preuve des 38 poses et sept médaillons. Nouveau lot sans APK.
