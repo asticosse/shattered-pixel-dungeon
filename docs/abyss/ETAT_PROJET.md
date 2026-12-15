@@ -1,5 +1,11 @@
 # ETAT PROJET · Les Abysses V4
 
+## Références originales récupérées — 15 décembre 2026
+
+Le ZIP exact Abysses_V4.zip (42 598 538 octets) a été récupéré et ouvert. Les neuf planches originales et trois documents sont identifiés par [le manifeste](references/manifest.json). [Procédure permanente](references/README.md) et `check-reference.py` : intégrité du ZIP et des douze membres, test positif et refus d'une archive absente/altérée observés localement. Les fichiers d'origine restent privés dans la bibliothèque, le dépôt étant public. Chaque session doit rouvrir les planches pertinentes avant production visuelle. Ne pas substituer des aperçus d'atlas. Comparaison réelle XIII / Alpha.36 à 01:05 : héros disproportionné, raccords de portes et parois discontinus, profondeur insuffisante. Premier ajustement du dessin spécial Guerrier (1,50 → 1,10, -26,7 %, ancrages inchangés), test de proportions ajouté au contrôle existant ; CI et rendu téléphone à qualifier. Aucun APK. La composition de salle demeure le P0.1 ; menu et sélection validés ne sont pas à refaire. Ne pas considérer les objectifs Alpha.37 comme acquis.
+
+---
+
 ## Retour Alpha.36 — priorité à la fidélité visuelle (15 décembre 2026)
 
 [Recette utilisateur et audit vidéo](RECETTE_ALPHA36.md) : installation et menu/sélection 5/5, environnements et profondeur 3/5, continuité/acteurs/interfaces 2/5, fluidité 4/5, fidélité 1/5. La validation technique ne vaut pas validation artistique. Cette décision de reprise remplace les anciennes priorités de simple multiplication des textures. P0 : retrouver les planches V4 originales, produire une scène témoin Égouts cohérente au niveau salle/couloir, traiter raccords portes/parois/eau et profondeur, harmoniser échelle des acteurs/objets et interfaces/refuge. Garder la grille logique, les règles de jeu, le menu et le canal signé. Étendre aux cinq régions seulement après preuve visuelle ; Prison un seul étage. Pas de nouvelle palette arbitraire, pas de refonte de gameplay, pas d'APK intermédiaire. Les références illustrées n'ont pas été retrouvées lors de cette recette : comparaison directe à effectuer avant de présenter un rendu comme fidèle. Aucun test appareil des régions tardives dans la vidéo échantillonnée. Objectifs de sortie proposés détaillés dans la recette.

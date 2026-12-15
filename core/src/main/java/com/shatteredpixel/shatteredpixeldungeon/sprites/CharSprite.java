@@ -828,7 +828,9 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 
 	private float inkUnit(int pose) {
-		return height * (pose < 4 ? 1.50f : 1.29f) / 190f;
+		// XIII: the warrior must read as an inhabitant, not fill the corridor.
+		// The same foot pivot drives the resized drawing and the status bar.
+		return height * (pose < 4 ? 1.10f : 1.29f) / 190f;
 	}
 
 	// Idle bounds contain the tallest pose in each row. Keep the same clearance

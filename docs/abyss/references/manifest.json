@@ -1,0 +1,19 @@
+{
+  "archive": "Abysses_V4.zip",
+  "size_bytes": 42598538,
+  "sha256": "c251e34dc9cf5bd2c3f75cd13cb500f2e2659479ec4ab8600581c05123cbcdea",
+  "members": {
+    "V4/Cahier_des_charges_V4.md": "62451111c58b0fa7e407a8ea232e840954791afbb3fabc4b831c52415b70331e",
+    "V4/ETAT.md": "569f9c999e864707b99183ce08f9c99eacdb4e5c509b8dafb50944eed0b40b1f",
+    "V4/Planches/III_Royaume.png": "ee45bd313b7c7d89504de880a36d87a0807611eba172e42fcaee6a3a0ddee550",
+    "V4/Planches/II_Membranes.png": "83a84bfef1e4c0d67d18bce098c1220c5827cbd555813388270937eb35d88388",
+    "V4/Planches/IV_Dechus.png": "857f3d442cce4bdf8133bde1b34d1da08441269983294fd9bc9e612b81ff4fde",
+    "V4/Planches/IX_XI_XII_Refuge.png": "3ecb18898b4b119239acad1b9a299c87853d87b8711d4f1804b4fd60d25d497e",
+    "V4/Planches/I_Suintements.png": "514bfe2f276f8b084850ca1b3e57769086e2ccca13c5d1665fe2ef8738b16279",
+    "V4/Planches/VII_VIII_Bestiaire.png": "8779f8847974ce3719ad6a258703d9b80fb05b04c89fe08109486132abcf5d93",
+    "V4/Planches/VI_X_Menu.png": "bc24cd04880912b5b9cc889e74e2611a7a492f2fe0ff9c27c607f16dd0c5117f",
+    "V4/Planches/V_Regions.png": "363b47a976d4ee2278349b3dcd9fae324c15fb2b1920cecf0225e80f4c0ba35c",
+    "V4/Planches/XIII_Dedale.png": "88962797f570fbc63b94877acbc9426456f5d681cc4f0024e31ceee9cfc313f5",
+    "V4/Prompt_V4.md": "f36002a0c10033e5a09c36e258379737636f426c229b948fd1f040221845b83f"
+  }
+}

@@ -55,6 +55,10 @@ class Check {
  int[] expected=new int[8];
  for(int y=0;y<384;y++)for(int x=0;x<768;x++)if(img.getRGB(x,y)>>>24>=8)expected[owner(x,y)]++;
  Check a=new Check();
+ for(int pose=0;pose<8;pose++){
+   float expectedScale=pose<4?1.10f:1.29f;
+   check(Math.abs(a.inkUnit(pose)*190/a.height-expectedScale)<.00001f,"XIII scale "+pose);
+ }
  for(a.i=0;a.i<8;a.i++)for(boolean flip:new boolean[]{false,true}){
  a.flipHorizontal=flip;a.pixels=0;SmartTexture t=a.texture;RectF f=a.frame;a.draw();
  check(t==a.texture&&f==a.frame,"restore");
