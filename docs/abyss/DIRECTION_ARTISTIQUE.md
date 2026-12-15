@@ -1,5 +1,9 @@
 # Les Abysses · Cible illustrée du 15 décembre 2026
 
+## Murs latéraux et arrière · 15 décembre
+
+Sept profils de parois supplémentaires par biome : rives arrière et latérales, jonctions sur deux ou trois côtés, relief de roche texturé, nervures minérales ou maçonnerie et racines. Seules les cellules solides bordant une salle sont habillées ; les façades existantes restent prioritaires, les portes secrètes sont strictement équivalentes aux murs. Atlas 768 × 1632, 126 modules Égouts et 130 Grottes. La taille théorique RGBA8 augmente de 0,28 Mio par atlas (hors cache). Aucun changement de terrain. Le jalon demandé vise une partie normale sur Android, non une conformité artistique définitive.
+
 ## Ponts d'os des Grottes · 15 décembre
 
 Ajout de quatre modules de pont (deux sens, deux variantes) à l'atlas Grottes existant, sans augmenter sa taille. Balustrades osseuses irrégulières, joints continus, centre transparent. Seules les cellules de sol ordinaire entre deux gouffres opposés et deux cellules de sol longitudinales sont sélectionnées ; les états des pièges sont visuellement équivalents, les repères spéciaux et autres biomes ne sont pas modifiés. Ce choix volontairement conservateur ne transforme pas les cartes ni les collisions. Les ponts se substituent au liseré sec de la cellule, les parois restent calculées dans les gouffres voisins. Le montage illustratif utilise un chemin préexistant synthétique, pas un niveau généré. Poursuivre les volumes organiques, vérifier la fréquence réelle des ponts sur les graines et leur lisibilité en jeu.

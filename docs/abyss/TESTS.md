@@ -1,5 +1,9 @@
 # TESTS · Les Abysses V4
 
+## Parois et génération · 15 décembre
+
+[CI 49493378931](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49493378931) échec génération seed 1 floor 1, no structural route. Nouvelle recette compare trajet initial et trajet avec obstacles recherchables/destructibles ; journalise les différences, ne prouve pas disponibilité des consommables. RED [49496782758](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49496782758) : missing side/rear wall for 1. Ajout de huit masques (sept visibles) et contrôle des portes secrètes, 256 modules au total, contrôle PNG. CI suivante à vérifier.
+
 ## Génération réelle · 15 décembre
 
 [CI 49492934664](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49492934664) réussie sur [221c503f](https://github.com/asticosse/shattered-pixel-dungeon/commit/221c503f621cdac80a71817c3728b94aa0340aea) : 18 759 assertions ponts, 119 modules Égouts et 123 Grottes, 203 contrôles d'intégration, compilation/génération/cmp validés. Artefact 16857010363. Nouveau banc headless : six graines, 14 étages, accès structurel à la sortie en autorisant l'ouverture des portes verrouillées (ne démontre pas la disponibilité des clés), présence des quêtes, état initial du boss 10, intégrité des cartes et indices de relief. Résultats à vérifier. Aucun combat ni affichage testé.

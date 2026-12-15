@@ -11,15 +11,15 @@ import java.util.Arrays;
 /** Checks actual generated atlases and composes a static comparison, not a game screenshot. */
 public final class RegionalReliefProof {
     static void require(boolean value,String msg){if(!value)throw new AssertionError(msg);}
-    static boolean occupied(int i,boolean cave){return i<12||cave&&i>=12&&i<=15||i>=17&&i<=31||i>=33&&i<=47||i>=48&&i<=78||i>=80&&i<=110||i>=113&&i<=127;}
+    static boolean occupied(int i,boolean cave){return i<12||cave&&i>=12&&i<=15||i>=17&&i<=31||i>=33&&i<=47||i>=48&&i<=78||i>=80&&i<=110||i>=113&&i<=127||i>=129&&i<=135;}
     static void check(BufferedImage a,boolean cave) {
-        require(a.getWidth()==768&&a.getHeight()==1536,"wrong atlas size");
+        require(a.getWidth()==768&&a.getHeight()==1632,"wrong atlas size");
         int count=0,maxRim=0;
-        for(int i=0;i<128;i++){
+        for(int i=0;i<136;i++){
             int ox=i%8*96,oy=i/8*96,pixels=0;
             for(int y=0;y<96;y++)for(int x=0;x<96;x++)if((a.getRGB(ox+x,oy+y)>>>24)>0)pixels++;
             require((pixels>0)==occupied(i,cave),"invalid occupancy "+i);
-            if(i<12)require(pixels==9216,"wall not opaque "+i);
+            if(i<12||i>=129)require(pixels==9216,"wall not opaque "+i);
             else if(pixels>0&&i<112&&!(i>=12&&i<=15)){
                 require((a.getRGB(ox+48,oy+48)>>>24)==0,"walkable centre obscured "+i);
                 require(pixels<9216/2,"oversized rim "+i+" pixels="+pixels);
@@ -37,7 +37,7 @@ public final class RegionalReliefProof {
                     require(start==end&&start==adjacent,"bridge joint mismatch "+i+"/"+k);
                 }
             }
-            if(i>=113){
+            if(i>=113&&i<=127){
                 require(pixels>0&&pixels<9216,"solid or empty cliff "+i);
                 int mask=i-112;
                 int centerBottom=a.getRGB(ox+48,oy+94)>>>24;
@@ -47,7 +47,7 @@ public final class RegionalReliefProof {
             }
             if(pixels>0)count++;
         }
-        require(count==(cave?123:119),"wrong occupied frames "+count);
+        require(count==(cave?130:126),"wrong occupied frames "+count);
         for(int i=0;i<6;i++){
             int changed=0;
             for(int y=0;y<96;y++)for(int x=0;x<96;x++){
@@ -81,6 +81,8 @@ public final class RegionalReliefProof {
             for(int y=1;y<h-1;y++)for(int x=1;x<w-1;x++)map[y*w+x]=Terrain.EMPTY;
             for(int x=1;x<w-1;x++)map[x]=Terrain.WALL;
             for(int x:new int[]{1,2,6,7,8})map[3*w+x]=Terrain.WALL;
+            for(int y=1;y<=4;y++)map[y*w]=Terrain.WALL;
+            for(int y=4;y<=7;y++)map[y*w+w-1]=Terrain.WALL;
             for(int x:new int[]{1,2,3,7,8,9})map[7*w+x]=Terrain.WATER;
             for(int y=4;y<=6;y++)for(int x=4;x<=6;x++)map[y*w+x]=Terrain.CHASM;
             if(cave)for(int x=4;x<=6;x++)map[5*w+x]=Terrain.EMPTY;

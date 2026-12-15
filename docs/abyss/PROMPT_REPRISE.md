@@ -1,5 +1,9 @@
 # Prompt autonome · Les Abysses V4
 
+## Complément actif — jalon Android demandé
+
+Le joueur demande une version testable à l'issue de ce lot. Vérifier la CI du SHA courant, corriger la recette multi-graines sans modifier le terrain pour faire passer un test, puis lancer un jalon Encre normal signé. Conserver la distinction entre APK privé et mise à jour publiée. Le premier banc a échoué sur un trajet structurel : le nouveau test documente les obstacles recherchables/destructibles. Les parois sont ajoutées, RED constaté ; GREEN à vérifier.
+
 ## Complément actif — recette réelle
 
 [CI 49492934664](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49492934664) réussie sur [221c503f](https://github.com/asticosse/shattered-pixel-dungeon/commit/221c503f621cdac80a71817c3728b94aa0340aea) : 18 759 assertions ponts, 119 modules Égouts et 123 Grottes, 203 contrôles d'intégration, compilation/génération/cmp validés. Artefact 16857010363. La nouvelle tâche :core:regionalGenerationCheck exécute la génération native, sans rendu ni fichier de sauvegarde du joueur. Vérifier son résultat avant de poursuivre ; en cas d'échec distinguer défaut du banc headless et défaut de la génération. Conserver les ponts qualifiés.

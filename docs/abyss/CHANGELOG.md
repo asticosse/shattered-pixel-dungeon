@@ -1,5 +1,11 @@
 # CHANGELOG · Les Abysses V4
 
+## 15 décembre — parois latérales
+
+- Sept profils latéraux et arrière par biome, atlas agrandi à 768 × 1632.
+- Diagnostic du premier échec de génération, distinction des obstacles ouvrables/recherchables/destructibles, sans modifier la génération.
+- Jalon signé normal demandé ; résultats CI à vérifier avant livraison.
+
 ## 15 décembre — recette de génération
 
 - Ponts qualifiés en CI : 18 759 assertions et 242 modules au total.

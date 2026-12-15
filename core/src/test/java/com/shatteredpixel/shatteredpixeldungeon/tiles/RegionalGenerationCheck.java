@@ -88,7 +88,7 @@ public final class RegionalGenerationCheck {
         require(Arrays.equals(before,l.map)&&Arrays.equals(passable,l.passable)&&Arrays.equals(pit,l.pit),"decoration changes gameplay");
         int bridge=0;
         for(int i=0;i<frames.length;i++){
-            int t=frames[i];require(t>=-1&&t<128,"invalid atlas frame");
+            int t=frames[i];require(t>=-1&&t<136,"invalid atlas frame");
             if(t>=12&&t<=15){
                 require(r==Region.CAVES&&!l.pit[i]&&(l.passable[i]||l.avoid[i]),"bridge outside walkable route");
                 bridge++;

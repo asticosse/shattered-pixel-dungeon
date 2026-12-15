@@ -75,7 +75,7 @@ public final class RegionalFloorArt {
 
 /** New architectural modules, independent of the historical 16px wall art. */
 final class RegionalReliefArt {
-    static final int S=96, COLS=8, ROWS=16;
+    static final int S=96, COLS=8, ROWS=17;
     private static int clamp(int x) {return Math.max(0,Math.min(255,x));}
     private static int mix(int a,int b,double t) {
         int c=0;
@@ -401,6 +401,58 @@ final class RegionalReliefArt {
         return rotated;
     }
 
+    // Side and rear banks: carved rock occupies only the original solid wall cell.
+    // Continuous contour endpoints and rough interior give a non-square silhouette.
+    private static BufferedImage sideWall(BufferedImage source,boolean cave,int mask) {
+        BufferedImage b=new BufferedImage(S,S,BufferedImage.TYPE_INT_ARGB);
+        for(int y=0;y<S;y++)for(int x=0;x<S;x++){
+            double d=200;
+            if((mask&1)!=0)d=Math.min(d,y);
+            if((mask&2)!=0)d=Math.min(d,S-1-x);
+            if((mask&4)!=0)d=Math.min(d,x);
+            double bend=2.2*Math.sin(x*.17+y*.09)+1.4*Math.sin(x*.29-y*.21);
+            double q=d+bend;
+            int base=cave?0x353942:0x303b34;
+            int rgb=material(source,cave,x+91+mask*17,y+233,base,.46);
+            double shadow=.56*Math.min(1,Math.max(0,(q-13)/38));
+            rgb=mix(rgb,0x15191b,shadow);
+            if(q<3)rgb=mix(rgb,0x252922,.63);
+            else if(q<6)rgb=mix(rgb,cave?0xc0ad8e:0xb8bb99,.78);
+            else if(q<15)rgb=mix(rgb,cave?0x786952:0x78836a,.35);
+            b.setRGB(x,y,0xff000000|rgb);
+        }
+        java.awt.Graphics2D g=pen(b);
+        java.util.Random rng=new java.util.Random(891+mask*37+(cave?17:0));
+        for(int i=0;i<30;i++){
+            int x=4+rng.nextInt(88),y=4+rng.nextInt(88);
+            boolean near=((mask&1)!=0&&y<29)||((mask&2)!=0&&x>66)||((mask&4)!=0&&x<29);
+            if(!near)continue;
+            double len=4+rng.nextInt(12);
+            stroke(g,new java.awt.geom.Line2D.Double(x,y,x+len*.6,y+len),0x743c392f,.8f);
+        }
+        // Exposed edges carry carved ribs in caves and masonry joints in sewers.
+        for(int side:new int[]{1,2,4})if((mask&side)!=0){
+            java.awt.geom.AffineTransform old=g.getTransform();
+            if(side==2){g.translate(S,0);g.rotate(Math.PI/2);}
+            if(side==4){g.translate(0,S);g.rotate(-Math.PI/2);}
+            for(int x=13;x<90;x+=22){
+                if(cave){
+                    java.awt.geom.Path2D p=new java.awt.geom.Path2D.Double();
+                    p.moveTo(x-3,7);p.curveTo(x+7,16,x+6,25,x-2,36);
+                    stroke(g,p,0xff29282a,9);
+                    stroke(g,p,0xff9a886b,5);
+                    stroke(g,p,0xbfd9c39d,1.3f);
+                } else {
+                    stroke(g,new java.awt.geom.Line2D.Double(x,5,x-3,21),0xff384236,2.1f);
+                    if(x%2==1)root(g,rng,x,12,Math.PI*.52,12,3);
+                }
+            }
+            g.setTransform(old);
+        }
+        g.dispose();
+        return b;
+    }
+
     static BufferedImage render(BufferedImage source,boolean cave) {
         BufferedImage a=new BufferedImage(COLS*S,ROWS*S,BufferedImage.TYPE_INT_ARGB);
         java.awt.Graphics2D g=pen(a);
@@ -428,6 +480,10 @@ final class RegionalReliefArt {
         for(int mask=1;mask<16;mask++){
             int id=112+mask;
             g.drawImage(cliff(source,cave,mask),id%COLS*S,id/COLS*S,null);
+        }
+        for(int mask=1;mask<8;mask++){
+            int id=128+mask;
+            g.drawImage(sideWall(source,cave,mask),id%COLS*S,id/COLS*S,null);
         }
         g.dispose();
         return a;

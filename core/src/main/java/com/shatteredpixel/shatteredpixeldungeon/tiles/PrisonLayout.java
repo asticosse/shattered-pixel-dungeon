@@ -16,10 +16,14 @@ final class PrisonLayout {
         return t == Terrain.WALL || t == Terrain.WALL_DECO || t == Terrain.SECRET_DOOR;
     }
 
+    private static boolean roomEdge(int t) {
+        return floor(t) || t == Terrain.WATER || t == Terrain.EXIT || t == Terrain.ENTRANCE;
+    }
+
     private static boolean front(int[] map, int i, int w) {
         if (!wall(map[i]) || i + w >= map.length) return false;
         int t = map[i + w];
-        return floor(t) || t == Terrain.WATER || t == Terrain.EXIT || t == Terrain.ENTRANCE;
+        return roomEdge(t);
     }
 
     private static boolean edge(int neighbor, boolean water, boolean regional) {
@@ -137,6 +141,14 @@ final class PrisonLayout {
                         out[i++] = first + 2;
                     }
                 }
+                continue;
+            }
+            if (regional && wall(map[i])) {
+                int sides=0;
+                if(i>=w && roomEdge(map[i-w])) sides|=1;
+                if(x+1<w && roomEdge(map[i+1])) sides|=2;
+                if(x>0 && roomEdge(map[i-1])) sides|=4;
+                out[i++]=sides==0?-1:128+sides;
                 continue;
             }
             if (regional && map[i] == Terrain.CHASM) {

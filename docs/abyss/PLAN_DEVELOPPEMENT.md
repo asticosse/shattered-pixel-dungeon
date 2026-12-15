@@ -1,5 +1,9 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Jalon demandé · 15 décembre
+
+Qualifier la recette native, les parois latérales et les nouveaux atlas. Après succès, produire une version privée Encre à départ normal, code supérieur à 971, sans publication GitHub. Les autres régions et la fidélité aux planches restent des chantiers ; ce jalon est destiné à mesurer le rendu réel, la caméra, la lecture des interactions et la performance avant généralisation.
+
 ## Génération réelle · 15 décembre
 
 Ponts qualifiés sur 221c503f. La nouvelle recette headless doit vérifier les 84 cartes réellement générées, routage et descente structurelle hors boss, PNJ des quêtes, relief et fréquence des ponts. Corriger les erreurs reproductibles de cette recette avant d'élargir la direction graphique ; elle ne joue pas les combats ou la navigation tactile.
