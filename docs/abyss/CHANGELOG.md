@@ -1,5 +1,11 @@
 # CHANGELOG · Les Abysses V4
 
+## 15 décembre — ponts des Grottes
+
+- Ponts d'os visuels sur les chemins existants, deux orientations et deux variantes ; aucune modification du terrain.
+- Quatre cellules supplémentaires dans l'atlas existant ; contrôle des jonctions, des pièges et des repères.
+- RED constaté ; qualification du nouveau SHA à vérifier.
+
 ## Qualification des reliefs · 15 décembre
 
 - Qualification du lot [98287bc4](https://github.com/asticosse/shattered-pixel-dungeon/commit/98287bc43b8f2ecb82895ea24c6aa809e08fa531) : 1 674 cas, 238 modules dans deux atlas, 203 contrôles intégration, CI verte. Montage inspecté. Aucun APK.

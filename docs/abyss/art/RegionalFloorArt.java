@@ -351,6 +351,56 @@ final class RegionalReliefArt {
         g.dispose();
         return b;
     }
+    // Bone balustrades follow the existing walkable deck; leave the central
+    // corridor and its interactable objects entirely to the native renderer.
+    private static BufferedImage bridge(BufferedImage source,int family,boolean vertical) {
+        BufferedImage b=new BufferedImage(S,S,BufferedImage.TYPE_INT_ARGB);
+        // Pixel-exact joint cross-section, shared by both variants.
+        for(int x=0;x<S;x++){
+            double t=x/(double)(S-1),envelope=Math.pow(Math.sin(Math.PI*t),2);
+            for(int side=0;side<2;side++){
+                double centre=side==0?10:85;
+                centre+=envelope*(side==0?1:-1)*(2.2*Math.sin(2*Math.PI*t+family)+1.4*Math.sin(5*Math.PI*t));
+                for(int y=0;y<S;y++){
+                    double d=Math.abs(y-centre);
+                    if(d>=9)continue;
+                    int c;
+                    int shade=material(source,true,x+69+family*91,y+301,0xb9a686,.35);
+                    int joint=side==0?0xb5a180:0x9b896e;
+                    c=mix(joint,shade,envelope);
+                    c=mix(c,0x211c1e,Math.min(.78,Math.max(0,(d-2)/7)));
+                    if(d<1.6)c=mix(c,0xe2cdaa,.72);
+                    int alpha=d<6?255:(int)(160*(9-d)/3);
+                    b.setRGB(x,y,(alpha<<24)|c);
+                }
+            }
+        }
+        java.awt.Graphics2D g=pen(b);
+        java.util.Random rng=new java.util.Random(712+family*13);
+        for(int x=15;x<=81;x+=22)for(int side=0;side<2;side++){
+            int y=side==0?10:85,dy=side==0?1:-1;
+            double offset=rng.nextInt(7)-3;
+            java.awt.geom.Path2D p=new java.awt.geom.Path2D.Double();
+            p.moveTo(x-3,y);p.curveTo(x+2,y+dy*3,x+offset,y+dy*10,x+offset+3,y+dy*15);
+            stroke(g,p,0xff3a302a,8.5f);
+            stroke(g,p,0xffc7b18b,5.5f);
+            stroke(g,p,0xdbe7d1aa,1.3f);
+            g.setColor(new java.awt.Color(0xff9a825f,true));
+            g.fillOval(x-5,y-4,9,8);
+            stroke(g,new java.awt.geom.Ellipse2D.Double(x-4,y-3,7,6),0xf5dfc19b,1);
+        }
+        // Sparse engraved cross-joints, confined to the outer 24 px.
+        for(int x=28;x<85;x+=24)for(int side=0;side<2;side++){
+            int y=side==0?20:75;
+            stroke(g,new java.awt.geom.Line2D.Double(x-4,y,x+2,y+(side==0?3:-3)),0x6d5f4c38,1);
+        }
+        g.dispose();
+        if(!vertical)return b;
+        BufferedImage rotated=new BufferedImage(S,S,BufferedImage.TYPE_INT_ARGB);
+        for(int y=0;y<S;y++)for(int x=0;x<S;x++)rotated.setRGB(S-1-y,x,b.getRGB(x,y));
+        return rotated;
+    }
+
     static BufferedImage render(BufferedImage source,boolean cave) {
         BufferedImage a=new BufferedImage(COLS*S,ROWS*S,BufferedImage.TYPE_INT_ARGB);
         java.awt.Graphics2D g=pen(a);
@@ -362,6 +412,8 @@ final class RegionalReliefArt {
                 g.drawImage(whole,x,y,x+S,y+S,j*S,0,(j+1)*S,S,null);
             }
         }
+        if(cave)for(int id=12;id<=15;id++)
+            g.drawImage(bridge(source,id%2,id>=14),id%COLS*S,id/COLS*S,null);
         g.dispose();
         int next=48;
         for(int bits=1;bits<256;bits++){

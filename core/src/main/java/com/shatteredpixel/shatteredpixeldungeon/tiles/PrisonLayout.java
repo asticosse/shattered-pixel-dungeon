@@ -97,6 +97,27 @@ final class PrisonLayout {
         compose(map,w,out,false,true);
     }
 
+    private static boolean bridgeFloor(int t) {
+        return t == Terrain.EMPTY || t == Terrain.EMPTY_DECO || t == Terrain.SECRET_TRAP
+                || t == Terrain.TRAP || t == Terrain.INACTIVE_TRAP;
+    }
+
+    /** Visual-only overlay: a straight existing path between two open chasm banks. */
+    static void regionalRelief(int[] map, int w, int[] out, boolean caves) {
+        regionalRelief(map,w,out);
+        if (!caves) return;
+        for (int i=w; i<map.length-w; i++) {
+            int x=i%w;
+            if(x==0 || x==w-1 || !bridgeFloor(map[i])) continue;
+            int north=map[i-w],south=map[i+w],west=map[i-1],east=map[i+1];
+            int variant=mix(i+1771)&1;
+            if(north==Terrain.CHASM && south==Terrain.CHASM && bridgeFloor(west) && bridgeFloor(east))
+                out[i]=12+variant;
+            else if(west==Terrain.CHASM && east==Terrain.CHASM && bridgeFloor(north) && bridgeFloor(south))
+                out[i]=14+variant;
+        }
+    }
+
     private static void compose(int[] map, int w, int[] out, boolean decorated, boolean regional) {
         for (int i = 0; i < map.length;) {
             int x = i % w;

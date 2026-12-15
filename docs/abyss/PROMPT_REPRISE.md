@@ -1,5 +1,9 @@
 # Prompt autonome · Les Abysses V4
 
+## Complément actif — ponts des Grottes
+
+Les ponts sont désormais traités en surcharge visuelle de regionalRelief(..., caves), exclusivement sur chemins étroits existants des Grottes. Vérifier la dernière CI et le montage. La topologie historique des autres biomes reste inchangée. Les tests de cartes synthétiques ne démontrent pas la fréquence de ponts sur les niveaux réels ; c'est un prochain contrôle prioritaire.
+
 ## Qualification des reliefs · 15 décembre
 
 Reprendre le code [98287bc4](https://github.com/asticosse/shattered-pixel-dungeon/commit/98287bc43b8f2ecb82895ea24c6aa809e08fa531), ou ses évolutions vérifiées. [CI 49491376771](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49491376771) réussie. Ne pas refaire les reliefs/variantes/parois déjà qualifiés. Poursuivre les volumes latéraux, les contours organiques et la recette des vraies cartes ; prévoir un contrôle moteur avant d'étendre aux autres biomes. La dernière version installable reste alpha.34 code 971.

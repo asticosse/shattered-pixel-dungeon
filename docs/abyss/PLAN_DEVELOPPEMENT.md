@@ -1,5 +1,9 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Ponts des Grottes · 15 décembre
+
+Qualifier les quatre modules de pont sur la CI et le montage. Puis poursuivre la recette des cartes réelles multi-graines, les parois latérales et les silhouettes organiques. Ne pas élargir les ponts au terrain spécial ou aux gouffres eux-mêmes ; le chemin doit déjà être accessible. Tester en jeu avant une généralisation aux autres biomes.
+
 ## Qualification des reliefs · 15 décembre
 
 Lot Égouts/Grottes techniquement qualifié sur [98287bc4](https://github.com/asticosse/shattered-pixel-dungeon/commit/98287bc43b8f2ecb82895ea24c6aa809e08fa531). Reste P0 : rendre les silhouettes et les chemins irréguliers sans modifier arbitrairement les règles, vérifier l'occultation réelle, les graines et les transitions, différencier les premières Grottes du cœur, puis développer les véritables ponts visuels sur chemins existants. La comparaison montre que les arcs, bien que texturés et variés, n'atteignent pas la richesse des planches. Ne pas se contenter d'une nouvelle passe colorimétrique.

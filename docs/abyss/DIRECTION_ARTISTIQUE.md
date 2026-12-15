@@ -1,5 +1,9 @@
 # Les Abysses · Cible illustrée du 15 décembre 2026
 
+## Ponts d'os des Grottes · 15 décembre
+
+Ajout de quatre modules de pont (deux sens, deux variantes) à l'atlas Grottes existant, sans augmenter sa taille. Balustrades osseuses irrégulières, joints continus, centre transparent. Seules les cellules de sol ordinaire entre deux gouffres opposés et deux cellules de sol longitudinales sont sélectionnées ; les états des pièges sont visuellement équivalents, les repères spéciaux et autres biomes ne sont pas modifiés. Ce choix volontairement conservateur ne transforme pas les cartes ni les collisions. Les ponts se substituent au liseré sec de la cellule, les parois restent calculées dans les gouffres voisins. Le montage illustratif utilise un chemin préexistant synthétique, pas un niveau généré. Poursuivre les volumes organiques, vérifier la fréquence réelle des ponts sur les graines et leur lisibilité en jeu.
+
 ## Qualification des reliefs · 15 décembre
 
 [98287bc4](https://github.com/asticosse/shattered-pixel-dungeon/commit/98287bc43b8f2ecb82895ea24c6aa809e08fa531), [CI 49491376771](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49491376771) réussie : 1 674 cas de topologie/variation/parois, 119 cellules par atlas, couverture maximale des rives 4 409/9 216 pixels (47,84 %), 203 contrôles d'intégration, génération identique octet par octet, 2 294 fichiers suivis. Artefact [16856142385](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49491376771/artifacts/16856142385), ZIP testé, trois fichiers, SHA-256 1356990b8bd6a09e589a4176d786c9cccd70aa7d0219b67ce214c6e78d26b8e6. Montage récupéré et inspecté : variation visible et parois sous le chemin, mais formes encore régulières, faces latérales peu développées et perspective loin de V/XIII. Ne pas considérer le rendu définitif. Aucun essai Android ou de niveau généré.

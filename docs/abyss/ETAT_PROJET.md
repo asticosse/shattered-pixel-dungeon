@@ -1,5 +1,9 @@
 # ETAT PROJET · Les Abysses V4
 
+## Ponts des Grottes · 15 décembre
+
+Base 6d916f67, dernier code qualifié 98287bc4. RED [49492722611](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49492722611) : Cave bridge selection is absent. Ajout du routage visuel des ponts et des quatre modules dans les emplacements libres de l'atlas Grottes, contrôle des jonctions et des centres libres. CI du SHA courant à vérifier. Pas d'APK.
+
 ## Qualification des reliefs · 15 décembre
 
 [98287bc4](https://github.com/asticosse/shattered-pixel-dungeon/commit/98287bc43b8f2ecb82895ea24c6aa809e08fa531), [CI 49491376771](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49491376771) réussie : 1 674 cas de topologie/variation/parois, 119 cellules par atlas, couverture maximale des rives 4 409/9 216 pixels (47,84 %), 203 contrôles d'intégration, génération identique octet par octet, 2 294 fichiers suivis. Artefact [16856142385](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49491376771/artifacts/16856142385), ZIP testé, trois fichiers, SHA-256 1356990b8bd6a09e589a4176d786c9cccd70aa7d0219b67ce214c6e78d26b8e6. Montage récupéré et inspecté : variation visible et parois sous le chemin, mais formes encore régulières, faces latérales peu développées et perspective loin de V/XIII. Ne pas considérer le rendu définitif. Aucun essai Android ou de niveau généré.

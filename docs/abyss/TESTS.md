@@ -1,5 +1,9 @@
 # TESTS · Les Abysses V4
 
+## Ponts des Grottes · 15 décembre
+
+RED [49492722611](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49492722611) constaté : méthode de sélection absente. RegionalBridgeTest vérifie 625 combinaisons cardinales, états des pièges, repères, absence dans les Égouts, continuité d'un chemin et déterminisme, sans modifier la carte. RegionalReliefProof vérifie 119 modules Égouts et 123 Grottes, jonctions identiques entre variantes et transparence du centre. GREEN et compilation complète à vérifier sur la CI suivante. Aucun APK.
+
 ## Qualification des reliefs · 15 décembre
 
 [98287bc4](https://github.com/asticosse/shattered-pixel-dungeon/commit/98287bc43b8f2ecb82895ea24c6aa809e08fa531), [CI 49491376771](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49491376771) réussie : 1 674 cas de topologie/variation/parois, 119 cellules par atlas, couverture maximale des rives 4 409/9 216 pixels (47,84 %), 203 contrôles d'intégration, génération identique octet par octet, 2 294 fichiers suivis. Artefact [16856142385](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49491376771/artifacts/16856142385), ZIP testé, trois fichiers, SHA-256 1356990b8bd6a09e589a4176d786c9cccd70aa7d0219b67ce214c6e78d26b8e6. Montage récupéré et inspecté : variation visible et parois sous le chemin, mais formes encore régulières, faces latérales peu développées et perspective loin de V/XIII. Ne pas considérer le rendu définitif. Aucun essai Android ou de niveau généré.

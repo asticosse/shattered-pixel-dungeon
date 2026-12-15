@@ -11,19 +11,31 @@ import java.util.Arrays;
 /** Checks actual generated atlases and composes a static comparison, not a game screenshot. */
 public final class RegionalReliefProof {
     static void require(boolean value,String msg){if(!value)throw new AssertionError(msg);}
-    static boolean occupied(int i){return i<12||i>=17&&i<=31||i>=33&&i<=47||i>=48&&i<=78||i>=80&&i<=110||i>=113&&i<=127;}
-    static void check(BufferedImage a) {
+    static boolean occupied(int i,boolean cave){return i<12||cave&&i>=12&&i<=15||i>=17&&i<=31||i>=33&&i<=47||i>=48&&i<=78||i>=80&&i<=110||i>=113&&i<=127;}
+    static void check(BufferedImage a,boolean cave) {
         require(a.getWidth()==768&&a.getHeight()==1536,"wrong atlas size");
         int count=0,maxRim=0;
         for(int i=0;i<128;i++){
             int ox=i%8*96,oy=i/8*96,pixels=0;
             for(int y=0;y<96;y++)for(int x=0;x<96;x++)if((a.getRGB(ox+x,oy+y)>>>24)>0)pixels++;
-            require((pixels>0)==occupied(i),"invalid occupancy "+i);
+            require((pixels>0)==occupied(i,cave),"invalid occupancy "+i);
             if(i<12)require(pixels==9216,"wall not opaque "+i);
-            else if(pixels>0&&i<112){
+            else if(pixels>0&&i<112&&!(i>=12&&i<=15)){
                 require((a.getRGB(ox+48,oy+48)>>>24)==0,"walkable centre obscured "+i);
                 require(pixels<9216/2,"oversized rim "+i+" pixels="+pixels);
                 maxRim=Math.max(maxRim,pixels);
+            }
+            if(cave&&i>=12&&i<=15){
+                require(pixels>0&&pixels<9216/2,"bridge obscures floor "+i);
+                for(int y=32;y<64;y++)for(int x=32;x<64;x++)
+                    require((a.getRGB(ox+x,oy+y)>>>24)==0,"bridge hides center "+i);
+                int pair=i%2==0?i+1:i-1,px=pair%8*96,py=pair/8*96;
+                for(int k=0;k<96;k++){
+                    int start=i<14?a.getRGB(ox,oy+k):a.getRGB(ox+k,oy);
+                    int end=i<14?a.getRGB(ox+95,oy+k):a.getRGB(ox+k,oy+95);
+                    int adjacent=i<14?a.getRGB(px,py+k):a.getRGB(px+k,py);
+                    require(start==end&&start==adjacent,"bridge joint mismatch "+i+"/"+k);
+                }
             }
             if(i>=113){
                 require(pixels>0&&pixels<9216,"solid or empty cliff "+i);
@@ -35,7 +47,7 @@ public final class RegionalReliefProof {
             }
             if(pixels>0)count++;
         }
-        require(count==119,"wrong occupied frames "+count);
+        require(count==(cave?123:119),"wrong occupied frames "+count);
         for(int i=0;i<6;i++){
             int changed=0;
             for(int y=0;y<96;y++)for(int x=0;x<96;x++){
@@ -58,7 +70,7 @@ public final class RegionalReliefProof {
         for(Region region:new Region[]{Region.SEWERS,Region.CAVES}){
             boolean cave=region==Region.CAVES;
             BufferedImage atlas=ImageIO.read(new File(dir,cave?"caves-relief.png":"sewers-relief.png"));
-            check(atlas);
+            check(atlas,cave);
             if(prev!=null){
                 int changed=0;
                 for(int y=0;y<96;y++)for(int x=0;x<576;x++)if(prev.getRGB(x,y)!=atlas.getRGB(x,y))changed++;
@@ -71,10 +83,10 @@ public final class RegionalReliefProof {
             for(int x:new int[]{1,2,6,7,8})map[3*w+x]=Terrain.WALL;
             for(int x:new int[]{1,2,3,7,8,9})map[7*w+x]=Terrain.WATER;
             for(int y=4;y<=6;y++)for(int x=4;x<=6;x++)map[y*w+x]=Terrain.CHASM;
-            map[5*w+5]=Terrain.CHASM;
+            if(cave)for(int x=4;x<=6;x++)map[5*w+x]=Terrain.EMPTY;
             // Keep a narrow existing walkable route along the left and right banks.
             for(int x=4;x<=6;x++)map[7*w+x]=Terrain.EMPTY;
-            PrisonLayout.regionalRelief(map,w,out);
+            PrisonLayout.regionalRelief(map,w,out,cave);
             int top=row++*(h*s+42);
             g.setFont(new Font("Serif",Font.PLAIN,22));g.setColor(new Color(0xe4d3ad));
             g.drawString((cave?"GROTTES":"ÉGOUTS")+" · relief natif / montage hors moteur",12,29+top);
