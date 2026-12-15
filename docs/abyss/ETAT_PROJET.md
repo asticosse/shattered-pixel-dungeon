@@ -1,5 +1,11 @@
 # ETAT PROJET · Les Abysses V4
 
+## M8 · 15 décembre 2026
+
+La M7.3 est rejetée comme base artistique. [Prototype M8](../../prototypes/prison) sur abyss/m7-prison-v4, source 51b1f939. Laboratoire HTML autonome hors ligne. Le dernier APK est toujours fa7bbd13, Encre 971. Aucun portage Android de M8 ni validation sur appareil. La vidéo du joueur concerne M7.3. Attendre son appréciation de la nouvelle composition avant de généraliser la production.
+
+---
+
 ## M7.3 · 14 décembre 2026
 
 Premier APK signé Encre · 0.1.0-alpha.34-PRISON-INDEV, code 971. Paquet fr.abyssguardians.game.indev.encre, distinct des anciennes installations. Source [fa7bbd13](https://github.com/asticosse/shattered-pixel-dungeon/tree/fa7bbd13e9dce16f84692b35ca3f1ba3866cac6d) sur abyss/m7-prison-v4. [Compilation Android et signature](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49365732464). Départ à l’étage 6. Installation et rendu sur téléphone à confirmer. Aucune publication GitHub Releases. Prochain code à distribuer au minimum 972 avec une version supérieure.

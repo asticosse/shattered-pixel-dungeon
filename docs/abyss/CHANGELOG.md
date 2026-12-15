@@ -1,5 +1,11 @@
 # CHANGELOG · Les Abysses V4
 
+## M8 · 15 décembre 2026
+
+[Prototype M8](../../prototypes/prison) · décor de Prison peint, grille de navigation invisible, atlas séparé de seize illustrations, geôlier, besace, coffre et herse. Cinq commandes utilisables. [Contrôle tactile](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49448017765). Aucun changement dans le client Android.
+
+---
+
 ## M7.3 · 14 décembre 2026
 
 [Sources du jalon](https://github.com/asticosse/shattered-pixel-dungeon/tree/fa7bbd13e9dce16f84692b35ca3f1ba3866cac6d) · 47 configurations de rive dont l’eau libre. Deux escaliers et trois cadres de porte. Séparation de la main du squelette et de la pose au sol, ancrages des huit poses corrigés dans les deux orientations. Remplacement de 28 apparences au sol. Bandeau bronze, jauges des ennemis, contraste du journal, correction des découpes de 21 à 50 unités et recentrage du portrait après changement d’apparence. Voir [couverture et limites](QUALIFICATION_M73.md).

@@ -1,5 +1,11 @@
 # DECISIONS · Les Abysses V4
 
+## M8 · 15 décembre 2026
+
+Retour du joueur sur M7.3, vidéo 1000060754.mp4 de 96 s. Cohérence 0/10, décor 3, personnages 2, animations 2, objets 0, interface 1, fluidité 5, fidélité 2. Le rendu par surimpression sur les anciennes cases est écarté. La composition de la planche XIII prime. L’héroïne encapuchonnée reprend le visuel de cette planche pour cet essai seulement. Le choix du Chevalier reste valable. Les règles du prototype ne modifient pas les règles du projet.
+
+---
+
 ## M7.3 · 14 décembre 2026
 
 La validation du pilote devient utile après regroupement des travaux sur géométrie des rives, seuils, acteurs, objets et interface. Le test démarre avec un héros débutant à l’étage 6. Ne tirer aucune conclusion d’équilibrage d’une mort rapide. Ne pas traiter une simulation Java2D comme une capture Android. Les conditions de redistribution restent à étudier avant toute diffusion. [Registre et provenance](QUALIFICATION_M73.md).

@@ -1,5 +1,13 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## M8 · 15 décembre 2026
+
+1. Comparer les proportions et la lisibilité de M8 à la planche XIII et recueillir l’avis du joueur. Conserver une caméra à échelle stable et cinq actions basses.
+2. Extraire un ensemble de murs courbes, seuils et dalles peints raccordables. Construire deux salles communicantes à partir des composants, avec masque de circulation et occultation synchronisés. Vérifier les contacts et les trajectoires. Le décor unique de M8 ne permet pas la génération du labyrinthe.
+3. Compléter les cycles de marche et de combat par des poses dessinées, restaurer le Chevalier selon VI, puis relier le rendu au modèle de jeu Android existant sans importer l’équilibrage simplifié. Vérifier le brouillard, les secrets et la descente unique. Préserver le canal de mise à jour Encre et réserver le prochain APK à un vrai jalon ou à une demande.
+
+---
+
 ## M7.3 · 14 décembre 2026
 
 1. Qualifier [la Prison sur téléphone](QUALIFICATION_M73.md) avant de dupliquer la méthode dans les autres régions. En cas de chevauchement, capturer le zoom, l’action et l’orientation. Priorité au clair-obscur, à la lisibilité et à la continuité des matières.
