@@ -101,6 +101,17 @@ public final class RegionalReliefTest {
         }
         int[] cliffWrap=new int[9];Arrays.fill(cliffWrap,Terrain.CHASM);cliffWrap[3]=Terrain.EMPTY;
         require(relief(cliffWrap,3)[2]==-1,"cliff face wraps across rows");
-        System.out.println("OK "+(checks+1)+" regional relief topology, variation and cliff cases");
+        // Rear and side walls must not retain the old native wall art when they border a room.
+        for(int mask=0;mask<8;mask++){
+            int[] walls=new int[9];Arrays.fill(walls,Terrain.WALL);
+            int[] sides={1,5,3};
+            for(int k=0;k<3;k++)if((mask&(1<<k))!=0)walls[sides[k]]=Terrain.EMPTY;
+            int expected=mask==0?-1:128+mask;
+            require(relief(walls,3)[4]==expected,"missing side/rear wall for "+mask);
+            walls[4]=Terrain.SECRET_DOOR;
+            require(relief(walls,3)[4]==expected,"side wall reveals secret");
+            checks++;
+        }
+        System.out.println("OK "+(checks+1)+" regional relief topology, variation, cliff and side wall cases");
     }
 }

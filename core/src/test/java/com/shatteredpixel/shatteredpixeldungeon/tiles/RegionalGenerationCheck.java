@@ -32,12 +32,12 @@ public final class RegionalGenerationCheck {
         if(!value)throw new AssertionError("seed "+Dungeon.seed+", floor "+Dungeon.depth+": "+msg);
         assertions++;
     }
-    private static boolean routeTile(Level l,int i){
+    private static boolean routeTile(Level l,int i,boolean structural){
         if(l.pit[i]||!l.insideMap(i))return false;
         int t=l.map[i];
-        return l.passable[i]||l.avoid[i]||t==Terrain.LOCKED_DOOR||t==Terrain.HERO_LKD_DR||t==Terrain.CRYSTAL_DOOR||t==Terrain.LOCKED_EXIT;
+        return l.passable[i]||l.avoid[i]||t==Terrain.LOCKED_DOOR||t==Terrain.HERO_LKD_DR||t==Terrain.CRYSTAL_DOOR||t==Terrain.LOCKED_EXIT||(structural&&(t==Terrain.SECRET_DOOR||t==Terrain.BARRICADE||t==Terrain.BOOKSHELF));
     }
-    private static boolean[] reachable(Level l,int start){
+    private static boolean[] reachable(Level l,int start,boolean structural){
         boolean[] seen=new boolean[l.length()];
         ArrayDeque<Integer> q=new ArrayDeque<>();
         q.add(start);seen[start]=true;
@@ -49,7 +49,7 @@ public final class RegionalGenerationCheck {
                 int x=i%w+dx,y=i/w+dy;
                 if(x<0||y<0||x>=w||y>=l.height())continue;
                 int n=y*w+x;
-                if(!seen[n]&&routeTile(l,n)){seen[n]=true;q.add(n);}
+                if(!seen[n]&&routeTile(l,n,structural)){seen[n]=true;q.add(n);}
             }
         }
         return seen;
@@ -66,7 +66,19 @@ public final class RegionalGenerationCheck {
         }
         require(up==1&&down==1,"ordinary floor must have one entrance and descent");
         require(l.insideMap(l.entrance())&&l.insideMap(l.exit()),"stairs outside playable map");
-        require(reachable(l,l.entrance())[l.exit()],"no structural route to descent (locked doors may be opened)");
+        boolean[] strict=reachable(l,l.entrance(),false), structural=reachable(l,l.entrance(),true);
+        if(!strict[l.exit()]){
+            System.out.println("Route diagnostic seed="+Dungeon.seed+" floor="+d+" after allowing searchable/burnable obstacles="+structural[l.exit()]);
+            for(int y=0;y<l.height();y++){
+                StringBuilder row=new StringBuilder();
+                for(int x=0;x<l.width();x++){
+                    int i=y*l.width()+x,t=l.map[i];
+                    row.append(i==l.entrance()?'E':i==l.exit()?'X':strict[i]?'.':structural[i]?'o':t==Terrain.CHASM?'~':t==Terrain.SECRET_DOOR?'s':t==Terrain.BARRICADE?'b':t==Terrain.BOOKSHELF?'B':l.solid[i]?'#':'?');
+                }
+                System.out.println(row);
+            }
+        }
+        require(structural[l.exit()],"no structural route even allowing searchable and burnable obstacles");
     }
     private static int relief(Level l,Region r){
         if(r!=Region.SEWERS&&r!=Region.CAVES)return 0;
