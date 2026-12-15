@@ -1,5 +1,11 @@
 # Les Abysses · Cible illustrée du 15 décembre 2026
 
+## Lot P0 post-alpha.35 — 15 décembre 2026
+
+Comparatif post-alpha.35 : rythme des travées moins mécanique sur les quatre régions ; recomposition à échelle identique de cartes générées par le moteur, hors moteur et sans acteurs. Aucun nouvel atlas. Cette étape ne suffit pas à atteindre V/XIII : poursuivre les silhouettes continues, les angles rentrants, la hauteur, la variété des parois et les ombres.
+
+---
+
 ## Architecture peinte du 15 décembre 2026
 
 [Sources du rendu](https://github.com/asticosse/shattered-pixel-dungeon/tree/71272d100a68a1083216dd4d361619350f85fd5e) · [Générateur](art/RegionalFloorArt.java) · [Planche source du projet](art/arcades.jpg) · [Protocole de comparaison](TESTS.md)

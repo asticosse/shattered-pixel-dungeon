@@ -1,5 +1,11 @@
 # DECISIONS · Les Abysses V4
 
+## Lot P0 post-alpha.35 — 15 décembre 2026
+
+Choix technique de ce lot : varier les modules déjà qualifiés plutôt que changer les dimensions de l'atlas ou les collisions. Le cache ne considère équivalents que les terrains partageant les prédicats du relief ; la visibilité et le terrain natif restent indépendants. Les portes et changements non équivalents déclenchent une reconstruction. Le rendu Android et les gains de performances restent à mesurer.
+
+---
+
 ## Volumes et mesures · 15 décembre 2026
 
 Choix techniques réversibles sur [71272d10](https://github.com/asticosse/shattered-pixel-dungeon/tree/71272d100a68a1083216dd4d361619350f85fd5e). Les atlas régionaux sont générés à la compilation. Les sommets de murs utilisent la couche latérale existante. Les repères interactifs et les éléments personnalisés ont priorité. Les tabliers des Grottes utilisent uniquement des sols déjà présents entre deux rives. Le masque de collision et les règles de progression restent ceux du jeu. Les métriques Encre sont agrégées localement par scène sans envoi réseau. Les planches sont comparées sur des cartes identiques et séparément des mesures en jeu. [Méthode](TESTS.md).

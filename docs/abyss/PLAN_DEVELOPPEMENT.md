@@ -1,5 +1,11 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Lot P0 post-alpha.35 — 15 décembre 2026
+
+P0 rythme des façades et équivalence du cache : implémentés, tests isolés passants, qualification distante à vérifier. P0 restant : silhouettes organiques continues et variation de hauteur réelle, angles rentrants/sortants, raccords entre couches, profondeur ; profiler sur appareil. P0 reproductibilité : tracer paintDoors/paintWater/paintGrass/paintTraps/decorate dans deux JVM indépendantes pour la graine 1 au premier étage ; cause non établie. P1 : cinq biomes et interfaces. Ne pas produire d'APK intermédiaire.
+
+---
+
 ## Priorités après [71272d10](https://github.com/asticosse/shattered-pixel-dungeon/tree/71272d100a68a1083216dd4d361619350f85fd5e) · 15 décembre 2026
 
 | Priorité | Objectif | Critère de contrôle |

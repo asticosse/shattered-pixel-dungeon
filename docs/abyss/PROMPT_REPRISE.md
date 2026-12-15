@@ -1,5 +1,11 @@
 # Prompt autonome · Les Abysses V4
 
+## Lot P0 post-alpha.35 — 15 décembre 2026
+
+Reprendre le HEAD distant de `abyss/m7-prison-v4`. Lot P0 suivant la base `28ec5807` : rythme irrégulier des travées et cache d'équivalence du relief. Deux tests RED/GREEN isolés passent ; qualification Java distante à vérifier sur le nouveau commit. Dernier APK testé inchangé alpha.35/972. Priorité : silhouettes continues, angles rentrants, hauteurs et profondeur ; diagnostic graine 1 en JVM indépendantes avec traces de peinture. Ne pas confondre recomposition hors moteur et rendu Android.
+
+---
+
 ## Reprise active du 15 décembre 2026 après les reliefs
 
 Travailler sur le dépôt personnel asticosse/shattered-pixel-dungeon, branche abyss/m7-prison-v4. Relire le SHA courant. Dernier code qualifié [71272d10](https://github.com/asticosse/shattered-pixel-dungeon/tree/71272d100a68a1083216dd4d361619350f85fd5e), [contrôle Java 49510975593](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49510975593) réussi. Dernier APK testé sur téléphone [alpha.35, code 972](https://github.com/asticosse/shattered-pixel-dungeon/tree/8b2c0895b95fa520c6410c3c4e23e933f6a7a2ab). Ne pas réutiliser 972 et ne pas fabriquer de paquet intermédiaire. Les contrôles Java suffisent hors jalon.

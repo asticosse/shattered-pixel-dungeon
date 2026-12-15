@@ -1,5 +1,11 @@
 # ETAT PROJET · Les Abysses V4
 
+## Lot P0 post-alpha.35 — 15 décembre 2026
+
+Lot post-alpha.35 : façades régionales de 2/3 cases, variation déterministe indépendante du RNG de gameplay, deux motifs consécutifs identiques au maximum. Cache : les changements de terrain équivalents pour le relief actualisent le snapshot sans reconstruire les deux couches. Aucun changement de terrain, de progression ni d'atlas ; Prison conserve sa composition. 90 cartes de l'artefact 16863908349 de la CI 49510975593 : 160 815 cellules, 4 434 indices de façade différents, overlays inchangés. Tests isolés RED/GREEN : 2 564 301 + 621 952 assertions. Compilation intégrale et téléphone non qualifiés sur ce lot au moment de la rédaction.
+
+---
+
 ## État au 15 décembre 2026 · Reliefs après l’alpha.35
 
 La branche abyss/m7-prison-v4 contient les [sources de rendu qualifiées](https://github.com/asticosse/shattered-pixel-dungeon/tree/71272d100a68a1083216dd4d361619350f85fd5e). Le [contrôle Java 49510975593](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49510975593) a réussi. Le binaire installé reste [alpha.35, code 972](https://github.com/asticosse/shattered-pixel-dungeon/tree/8b2c0895b95fa520c6410c3c4e23e933f6a7a2ab). Le joueur a testé cette version avant les modifications. Aucune nouvelle compilation APK ou publication.

@@ -1,5 +1,11 @@
 # TESTS · Les Abysses V4
 
+## Lot P0 post-alpha.35 — 15 décembre 2026
+
+Lot base `28ec5807` : RegionalBayRhythmTest échoue avant correctif (rythme de largeur fixe) puis passe 2 564 301 assertions, dont 12 341 longs segments présentant tous des largeurs mixtes et une alternance non stricte. RegionalCacheEquivalenceTest échoue avant correctif (reconstruction sur EMPTY -> EMPTY_DECO) puis passe 621 952 assertions. Exécutés en Java 21 isolé avec classes de terrain et rendu ; pas de compilation Gradle locale complète. Recomposition hors moteur sur les 90 cartes de l'artefact 16863908349 (SHA-256 595bea1e93e9c53d76532eefa57bcfa002f67bcb556d56bd74e6ccd2df9ef7c9) : 160 815 cellules, 4 434 indices de façade changés, terrain et overlays inchangés. CI Encre core à vérifier. Pas de mesure de FPS, ni test Android.
+
+---
+
 ## Rendu régional et mesures de trame · 15 décembre 2026
 
 [Sources 71272d10](https://github.com/asticosse/shattered-pixel-dungeon/tree/71272d100a68a1083216dd4d361619350f85fd5e) · [Contrôle Java réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49510975593) · [Artefact 16863908349](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49510975593/artifacts/16863908349) · [Table des niveaux](qa/cartes-71272d10/generated-levels.txt) · [Couverture](qa/cartes-71272d10/volumes.txt)

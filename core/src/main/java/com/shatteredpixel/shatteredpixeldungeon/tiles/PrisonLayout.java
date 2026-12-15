@@ -115,6 +115,12 @@ final class PrisonLayout {
                 || t == Terrain.TRAP || t == Terrain.INACTIVE_TRAP;
     }
 
+    // Only the relief layers share this equivalence; native terrain and FOV do not.
+    static boolean sameReliefTerrain(int a,int b) {
+        return a==b || wall(a)&&wall(b) || bridgeFloor(a)&&bridgeFloor(b)
+            || floor(a)&&floor(b)&&!bridgeFloor(a)&&!bridgeFloor(b);
+    }
+
     // A native ChasmBridgeRoom uses EMPTY_SP, also used by ordinary platforms.
     // Paint complete runs only, bounded by two landings and flanked by pits throughout.
     private static void deck(int[] map,int w,int[] out,int start,int step,int across) {
@@ -218,10 +224,24 @@ final class PrisonLayout {
                 int end = i + 1;
                 while (end < i - x + w && front(map, end, w, regional)) end++;
                 int ordinal = (mix(i+913) & 0x7fff) % 3;
+                int previousFamily = -1, familyRun = 0;
                 while (i < end) {
-                    int n = end - i, first = regional ? (ordinal++ & 1)*6 : decorated ? bay(ordinal++) : 0;
+                    int n = end - i;
+                    int first;
+                    boolean pair = n == 2 || n == 4;
+                    if (regional) {
+                        // Stable art-only irregular rhythm: complete two/three-cell modules,
+                        // no stranded single cell, and at most two identical families in a row.
+                        int h = mix(i + w*271 + 913);
+                        int family = h & 1;
+                        if (family == previousFamily && familyRun == 2) family ^= 1;
+                        familyRun = family == previousFamily ? familyRun + 1 : 1;
+                        previousFamily = family;
+                        first = family*6;
+                        if (n >= 5) pair = (h & 2) != 0;
+                    } else first = decorated ? bay(ordinal++) : 0;
                     if (n == 1) out[i++] = first + 5;
-                    else if (n == 2 || n == 4) {
+                    else if (pair) {
                         out[i++] = first + 3;
                         out[i++] = first + 4;
                     } else {

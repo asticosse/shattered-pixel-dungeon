@@ -1,5 +1,14 @@
 # CHANGELOG · Les Abysses V4
 
+## Lot P0 post-alpha.35 — 15 décembre 2026
+
+- P0 : variation déterministe des travées complètes de 2/3 cases dans les quatre régions hors Prison ; pas d'usage du RNG de gameplay.
+- P0 : équivalence géométrique du cache et actualisation du snapshot sans recomposition pour les groupes de terrains visuellement identiques.
+- Tests RED/GREEN isolés et intégration des deux nouveaux tests à Encre core.
+- Aucun APK ni publication ; alpha.35/972 reste le dernier binaire testé.
+
+---
+
 ## 15 décembre 2026 · Encre, après l’alpha.35
 
 - [8221f7e8](https://github.com/asticosse/shattered-pixel-dungeon/commit/8221f7e8c435075a5002d78051118d0310c3fc5c) introduit huit motifs originaux, quatre familles de murs, les couronnes et raccords, les tabliers des gouffres natifs et les relevés locaux de trame. Les exclusions des murs personnalisés sont contrôlées indépendamment du terrain.

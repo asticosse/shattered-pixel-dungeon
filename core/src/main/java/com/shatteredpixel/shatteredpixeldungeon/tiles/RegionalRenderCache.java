@@ -32,7 +32,19 @@ final class RegionalRenderCache {
     }
 
     boolean refresh(int[] map,int w){
-        if(source==map&&width==w&&Arrays.equals(snapshot,map))return false;
+        if(source==map&&width==w){
+            if(Arrays.equals(snapshot,map))return false;
+            boolean same=true;
+            for(int i=0;i<map.length;i++)if(!PrisonLayout.sameReliefTerrain(snapshot[i],map[i])){
+                same=false;
+                break;
+            }
+            if(same){
+                // Keep the exact terrain snapshot current without rebuilding either relief layer.
+                System.arraycopy(map,0,snapshot,0,map.length);
+                return false;
+            }
+        }
         source=map;width=w;
         if(snapshot==null||snapshot.length!=map.length){
             snapshot=new int[map.length];frames=new int[map.length];
