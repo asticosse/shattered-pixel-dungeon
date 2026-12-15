@@ -110,12 +110,35 @@ jobs:
           fi
           test -s android/build/outputs/apk/debug/android-debug.apk
           python3 - <<'PY'
-          import zipfile
+          import struct, zipfile
+          expected = {
+              "abyss/v4/regions-seamless.png": None,
+              "abyss/v4/regions-memory.png": None,
+              "abyss/v4/regions-floor.png": None,
+              "abyss/v4/sewers-water.png": None,
+              "abyss/v4/sewers-relief.png": (768,2208),
+              "abyss/v4/caves-relief.png": (768,2208),
+              "abyss/v4/city-relief.png": (768,1632),
+              "abyss/v4/halls-relief.png": (768,1632),
+              "abyss/v4/yog-hall.png": (144,144),
+              "abyss_hd/abyss/v4/yog-hall.png.png": (576,576),
+              "abyss/v4/hero-medallions.png": None,
+              "abyss_hd/sprites/crab.png.png": None,
+              "abyss_hd/sprites/spinner.png.png": None,
+              "abyss_hd/sprites/eye.png.png": None,
+              "abyss_hd/sprites/yog.png.png": None,
+              "abyss_hd/sprites/yog_fists.png.png": None,
+          }
           with zipfile.ZipFile("android/build/outputs/apk/debug/android-debug.apk") as apk:
-              for name in ("regions-seamless.png","regions-memory.png","regions-floor.png","sewers-water.png","sewers-relief.png","caves-relief.png"):
-                  item=apk.getinfo("assets/abyss/v4/"+name)
-                  assert item.file_size>0, name
-                  print(name,item.file_size)
+              assert apk.testzip() is None, "corrupt APK entry"
+              for name, dimensions in expected.items():
+                  item=apk.getinfo("assets/"+name)
+                  with apk.open(item) as f:
+                      header=f.read(24)
+                  assert header[:8]==b"\x89PNG\r\n\x1a\n" and header[12:16]==b"IHDR", name
+                  actual=struct.unpack(">II",header[16:24])
+                  assert item.file_size>24 and (dimensions is None or actual==dimensions),(name,actual,dimensions)
+                  print(name,item.file_size,actual)
           PY
           mkdir -p dist
           cp android/build/outputs/apk/debug/android-debug.apk dist/LesAbysses-encre.apk

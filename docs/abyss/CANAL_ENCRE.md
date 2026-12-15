@@ -1,5 +1,11 @@
 # Mises à jour en jeu · canal de test Encre
 
+## Jalon demandé alpha.36 / 973 — 15 décembre 2026
+
+Candidat privé Encre, départ standard. Le code cumulatif a2b5857 est qualifié par [CI 49553166272](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49553166272) : compilation core, génération, tests d'intégration, 531463 assertions synthétiques du sanctuaire, 531460 sur ressources générées, 73729 rectangles, 98344 voûtes compactes, 606478 assertions des 100 poses et sept médaillons, relectures indépendantes identiques. La livraison demandée incrémente le code à 973 et la version à alpha.36 ; préflight APK renforcé sur 16 PNG emballés, dimensions des atlas critiques, intégrité ZIP, certificat et paquet inchangés. Validation de la compilation signée et du binaire en attente ; aucun APK ne doit être annoncé disponible avant vérification. Pas de release publique ni OTA sans autorisation. Recette : mise à jour alpha.35 sans désinstallation, menu/refuge, nouvelle partie, Égouts/Grottes, Cité/Salles, boss, lisibilité, fluidité et fidélité aux planches. La qualité picturale définitive n'est pas acquise.
+
+---
+
 ## Jalon alpha.35 qualifié · 15 décembre
 
 [CI 49497535069](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49497535069) réussie. APK Encre privé **0.1.0-alpha.35 / 972**, départ normal, [sources exactes 8b2c0895](https://github.com/asticosse/shattered-pixel-dungeon/tree/8b2c0895b95fa520c6410c3c4e23e933f6a7a2ab), artefact [16858666128](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49497535069/artifacts/16858666128), 54 017 298 octets. SHA-256 APK `7ec7b5ffba14b68053899dc5730fb68cea6412e2e064c3f180159abbf1a2d02d`. Certificat permanent SHA-256 `d6209398ee26f1f7e230b7000fc09212fde75319dd5c980eac30f8ff72705f9b`, paquet fr.abyssguardians.game.indev.encre, Android API 36. ZIP récupéré et vérifié, APK et quatre ressources régionales présents, empreinte concordante. 1 688 cas topologiques, 18 759 assertions ponts, 203 contrôles moteur, 84 niveaux / 133 672 assertions / 11 cases de pont. Premier lancement signé échoué sur omission de Region.java, corrigé sans modifier la version. Aucun test sur téléphone ni publication OTA.
