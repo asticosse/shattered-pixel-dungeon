@@ -96,10 +96,19 @@ final class RegionalReliefArt {
         g.setStroke(new java.awt.BasicStroke(width,java.awt.BasicStroke.CAP_ROUND,java.awt.BasicStroke.JOIN_ROUND));
         g.setColor(new java.awt.Color(rgb,true));g.draw(p);
     }
-    private static java.awt.geom.Path2D arch(int w,boolean cave) {
+    private static java.awt.geom.Path2D arch(int w,boolean cave,int family) {
         java.awt.geom.Path2D p=new java.awt.geom.Path2D.Double();
         p.moveTo(12,86);
-        if(cave) {
+        if(family==1 && cave) {
+            p.curveTo(w*.10,58,w*.18,17,w*.38,22);
+            p.curveTo(w*.48,22,w*.47,4,w*.63,15);
+            p.curveTo(w*.79,22,w*.91,48,w-12,86);
+        } else if(family==1) {
+            p.lineTo(12,61);
+            p.curveTo(w*.12,38,w*.31,29,w*.49,9);
+            p.curveTo(w*.64,27,w*.91,34,w-12,59);
+            p.lineTo(w-12,86);
+        } else if(cave) {
             p.curveTo(w*.08,45,w*.22,23,w*.51,12);
             p.curveTo(w*.70,21,w*.93,42,w-12,86);
         } else {
@@ -119,20 +128,20 @@ final class RegionalReliefArt {
         root(g,r,nx,ny,angle+r.nextGaussian()*.36,length*.78,level-1);
         root(g,r,nx,ny,angle+(r.nextBoolean()?1:-1)*.86,length*.62,level-1);
     }
-    private static BufferedImage bay(BufferedImage source,boolean cave,int n) {
+    private static BufferedImage bay(BufferedImage source,boolean cave,int n,int family) {
         int w=n*S;
         BufferedImage b=new BufferedImage(w,S,BufferedImage.TYPE_INT_ARGB);
         for(int y=0;y<S;y++)for(int x=0;x<w;x++){
             int base=cave?0x29323a:0x22352f;
-            int c=material(source,cave,x+29*n,y+109,base,.38);
+            int c=material(source,cave,x+29*n+family*143,y+109+family*71,base,.38);
             double shade=.20+.38*Math.sin(Math.PI*y/S);
             if(y>82)shade=.10;
             c=mix(c,0x101719,shade);
             b.setRGB(x,y,0xff000000|c);
         }
         java.awt.Graphics2D g=pen(b);
-        java.util.Random r=new java.util.Random((cave?811:419)+n*31);
-        java.awt.geom.Path2D opening=arch(w,cave);
+        java.util.Random r=new java.util.Random((cave?811:419)+n*31+family*997);
+        java.awt.geom.Path2D opening=arch(w,cave,family);
         java.awt.geom.Path2D voidShape=(java.awt.geom.Path2D)opening.clone();
         voidShape.lineTo(w-12,93);voidShape.lineTo(12,93);voidShape.closePath();
         g.setPaint(new java.awt.GradientPaint(0,10,new java.awt.Color(cave?0x1d303d:0x122923),0,94,new java.awt.Color(0x101817)));
@@ -169,7 +178,15 @@ final class RegionalReliefArt {
         stroke(g,opening,0xff151b1c,cave?19:18);
         stroke(g,opening,cave?0xff827b68:0xff7f8570,cave?14:13);
         stroke(g,opening,cave?0xffb7aa8d:0xffb3af8c,cave?8:7);
-        stroke(g,opening,cave?0xffe0cba6:0xffd8d2ac,2.1f);
+        // Texture the carved material itself, not just its background.
+        BufferedImage stone=new BufferedImage(96,96,BufferedImage.TYPE_INT_RGB);
+        for(int y=0;y<96;y++)for(int x=0;x<96;x++){
+            int base=cave?0xc2a98a:0xc2c0a1;
+            stone.setRGB(x,y,material(source,cave,x+91+family*153,y+217,base,.55));
+        }
+        g.setPaint(new java.awt.TexturePaint(stone,new java.awt.Rectangle(0,0,96,96)));
+        g.fill(new java.awt.BasicStroke(cave?8:7,java.awt.BasicStroke.CAP_ROUND,java.awt.BasicStroke.JOIN_ROUND).createStrokedShape(opening));
+        stroke(g,opening,cave?0xb7e0cba6:0xb7d8d2ac,1.3f);
         // Hatching follows the curve rather than a rectangular tile outline.
         java.awt.geom.PathIterator it=opening.getPathIterator(null,.6);
         double[] xy=new double[6];double px=0,py=0;
@@ -191,7 +208,11 @@ final class RegionalReliefArt {
             it.next();
         }
         if(!cave){
-            for(int x:new int[]{7,w-7,w/3})root(g,r,x,6,Math.PI*.47,17,5);
+            for(int x:new int[]{7,w-7,w/3})root(g,r,x,6,Math.PI*.47,family==1?22:17,5);
+            if(family==1)for(int x=w/6;x<w;x+=Math.max(14,w/5)){
+                root(g,r,x,10,Math.PI*.53,26,4);
+                stroke(g,new java.awt.geom.Line2D.Double(x+2,28,x+1,60),0x807d9b78,1.1f);
+            }
             for(int j=0;j<w/12;j++){
                 int x=r.nextInt(w),y=4+r.nextInt(18);
                 g.setColor(new java.awt.Color(0xb6758760,true));g.fillOval(x,y,3+r.nextInt(4),2);
@@ -205,6 +226,14 @@ final class RegionalReliefArt {
                 stroke(g,rib,0xff343437,8);
                 stroke(g,rib,0xffa4967a,5);stroke(g,rib,0xffd6c6a5,1.3f);
                 g.setColor(new java.awt.Color(0xb58d5036,true));g.fillOval(x-5,y+1,7,5);
+            }
+            if(family==1)for(int x=17;x<w-10;x+=31){
+                int y=54+r.nextInt(13),ww=12+r.nextInt(11);
+                stroke(g,new java.awt.geom.Line2D.Double(x,y,x-1,y+17),0xff8a7960,3.8f);
+                java.awt.geom.Ellipse2D cap=new java.awt.geom.Ellipse2D.Double(x-ww/2.0,y-5,ww,9);
+                g.setPaint(new java.awt.GradientPaint(0,y-6,new java.awt.Color(0xd19a6c),0,y+6,new java.awt.Color(0x51332a)));
+                g.fill(cap);stroke(g,cap,0xffd6ac80,.8f);
+                stroke(g,new java.awt.geom.Line2D.Double(x-ww*.3,y,x+ww*.3,y),0x777e4932,1.1f);
             }
         }
         // Continuous sill and a thin contact shadow. Native wall cell remains solid.
@@ -247,9 +276,13 @@ final class RegionalReliefArt {
     static BufferedImage render(BufferedImage source,boolean cave) {
         BufferedImage a=new BufferedImage(COLS*S,ROWS*S,BufferedImage.TYPE_INT_ARGB);
         java.awt.Graphics2D g=pen(a);
-        for(int n=1;n<=3;n++){
-            int start=n==3?0:n==2?3:5;
-            g.drawImage(bay(source,cave,n),start*S,0,null);
+        for(int family=0;family<2;family++)for(int n=1;n<=3;n++){
+            int start=family*6+(n==3?0:n==2?3:5);
+            BufferedImage whole=bay(source,cave,n,family);
+            for(int j=0;j<n;j++){
+                int id=start+j,x=id%COLS*S,y=id/COLS*S;
+                g.drawImage(whole,x,y,x+S,y+S,j*S,0,(j+1)*S,S,null);
+            }
         }
         g.dispose();
         int next=48;

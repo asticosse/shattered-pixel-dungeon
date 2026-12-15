@@ -88,6 +88,19 @@ public final class RegionalReliefTest {
         int[] wrap=new int[9];Arrays.fill(wrap,Terrain.EMPTY);wrap[3]=Terrain.CHASM;
         require(relief(wrap,3)[2]==-1,"row wrap");
         checks++;
-        System.out.println("OK "+checks+" regional relief topology cases");
+        System.out.println("OK "+checks+" regional relief topology and variation cases");
+        int[] card={1,5,7,3};
+        for(int mask=0;mask<16;mask++){
+            int[] cliff=new int[9];Arrays.fill(cliff,Terrain.CHASM);
+            for(int k=0;k<4;k++)if((mask&(1<<k))!=0)cliff[card[k]]=Terrain.EMPTY;
+            int expected=mask==0?-1:112+mask;
+            require(relief(cliff,3)[4]==expected,"missing vertical cliff face for mask "+mask);
+            for(int k:card)if(cliff[k]==Terrain.EMPTY)cliff[k]=Terrain.SECRET_TRAP;
+            require(relief(cliff,3)[4]==expected,"cliff face reveals hidden trap");
+            checks++;
+        }
+        int[] cliffWrap=new int[9];Arrays.fill(cliffWrap,Terrain.CHASM);cliffWrap[3]=Terrain.EMPTY;
+        require(relief(cliffWrap,3)[2]==-1,"cliff face wraps across rows");
+        System.out.println("OK "+(checks+1)+" regional relief topology, variation and cliff cases");
     }
 }

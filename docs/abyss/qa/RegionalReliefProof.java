@@ -11,7 +11,7 @@ import java.util.Arrays;
 /** Checks actual generated atlases and composes a static comparison, not a game screenshot. */
 public final class RegionalReliefProof {
     static void require(boolean value,String msg){if(!value)throw new AssertionError(msg);}
-    static boolean occupied(int i){return i<6||i>=17&&i<=31||i>=33&&i<=47||i>=48&&i<=78||i>=80&&i<=110;}
+    static boolean occupied(int i){return i<12||i>=17&&i<=31||i>=33&&i<=47||i>=48&&i<=78||i>=80&&i<=110;}
     static void check(BufferedImage a) {
         require(a.getWidth()==768&&a.getHeight()==1344,"wrong atlas size");
         int count=0,maxRim=0;
@@ -19,7 +19,7 @@ public final class RegionalReliefProof {
             int ox=i%8*96,oy=i/8*96,pixels=0;
             for(int y=0;y<96;y++)for(int x=0;x<96;x++)if((a.getRGB(ox+x,oy+y)>>>24)>0)pixels++;
             require((pixels>0)==occupied(i),"invalid occupancy "+i);
-            if(i<6)require(pixels==9216,"wall not opaque "+i);
+            if(i<12)require(pixels==9216,"wall not opaque "+i);
             else if(pixels>0){
                 require((a.getRGB(ox+48,oy+48)>>>24)==0,"walkable centre obscured "+i);
                 require(pixels<9216/2,"oversized rim "+i+" pixels="+pixels);
@@ -27,7 +27,15 @@ public final class RegionalReliefProof {
             }
             if(pixels>0)count++;
         }
-        require(count==98,"wrong occupied frames "+count);
+        require(count==104,"wrong occupied frames "+count);
+        for(int i=0;i<6;i++){
+            int changed=0;
+            for(int y=0;y<96;y++)for(int x=0;x<96;x++){
+                int j=i+6;
+                if(a.getRGB(i%8*96+x,i/8*96+y)!=a.getRGB(j%8*96+x,j/8*96+y))changed++;
+            }
+            require(changed>9216/3,"facade variants too similar "+i);
+        }
         System.out.println("OK "+count+" occupied relief frames, opaque walls, transparent floor centres, maximum rim "+maxRim+"/9216 pixels");
     }
     public static void main(String[] args)throws Exception{

@@ -105,7 +105,7 @@ final class PrisonLayout {
                 while (end < i - x + w && front(map, end, w)) end++;
                 int ordinal = (mix(i+913) & 0x7fff) % 3;
                 while (i < end) {
-                    int n = end - i, first = decorated ? bay(ordinal++) : 0;
+                    int n = end - i, first = regional ? (ordinal++ & 1)*6 : decorated ? bay(ordinal++) : 0;
                     if (n == 1) out[i++] = first + 5;
                     else if (n == 2 || n == 4) {
                         out[i++] = first + 3;
