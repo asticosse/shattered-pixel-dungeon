@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon;
 
+import com.shatteredpixel.shatteredpixeldungeon.tiles.Region;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amok;
@@ -337,7 +338,7 @@ public class Dungeon {
 				case 7:
 				case 8:
 				case 9:
-					level = new PrisonLevel();
+					level = Region.at(depth, branch) == Region.PRISON ? new PrisonLevel() : new CavesLevel();
 					break;
 				case 10:
 					level = new PrisonBossLevel();

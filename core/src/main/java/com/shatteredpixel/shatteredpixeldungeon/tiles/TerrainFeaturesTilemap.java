@@ -66,7 +66,8 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 			return plants.get(pos).image + 7*16;
 		}
 
-		int stage = (Dungeon.depth-1)/5;
+		Region region = Region.at(Dungeon.depth, Dungeon.branch);
+		int stage = region == Region.NONE ? (Dungeon.depth-1)/5 : region.splash-1;
 		if (Dungeon.depth == 21 && Dungeon.level instanceof LastShopLevel) stage--;
 		stage = Math.min(stage, 4);
 		if (tile == Terrain.HIGH_GRASS){

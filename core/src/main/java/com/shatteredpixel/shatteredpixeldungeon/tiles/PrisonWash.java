@@ -2,13 +2,13 @@
 package com.shatteredpixel.shatteredpixeldungeon.tiles;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.levels.PrisonLevel;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.Tilemap;
 
 public final class PrisonWash extends Tilemap {
     private final int layer;
+    private final Region region;
     private int[] terrain, relief;
     private volatile boolean pending;
 
@@ -17,11 +17,19 @@ public final class PrisonWash extends Tilemap {
     }
 
     public static boolean active() {
-        return Dungeon.level instanceof PrisonLevel && (preview()
+        return Dungeon.level != null && Region.at(Dungeon.depth, Dungeon.branch) != Region.NONE && (preview()
                 || (Game.version != null && Game.version.endsWith("-ENCRE-INDEV")));
     }
 
     public static PrisonWash[] layers() {
+        Region region = Region.at(Dungeon.depth, Dungeon.branch);
+        if (region == Region.NONE) return new PrisonWash[0];
+        if (region != Region.PRISON) {
+            String art = "abyss/v4/regions.jpg";
+            PrisonWash memory = new PrisonWash(art, 64, PrisonLayout.MEMORY);
+            memory.hardlight(0x928C88);
+            return new PrisonWash[]{new PrisonWash(art, 64, PrisonLayout.LIGHT), memory};
+        }
         return new PrisonWash[]{
             new PrisonWash("abyss/v4/floor.jpg", 64, PrisonLayout.LIGHT),
             new PrisonWash("abyss/v4/memory.jpg", 64, PrisonLayout.MEMORY),
@@ -32,6 +40,7 @@ public final class PrisonWash extends Tilemap {
     private PrisonWash(String art, int patch, int layer) {
         super(art, new TextureFilm(art, patch, patch));
         this.layer = layer;
+        region = Region.at(Dungeon.depth, Dungeon.branch);
         scale.set(DungeonTilemap.SIZE / (float) patch);
     }
 
@@ -49,9 +58,10 @@ public final class PrisonWash extends Tilemap {
         if (pending) {
             pending = false;
             boolean[] seen = Dungeon.level.visited, lit = Dungeon.level.heroFOV;
-            if (relief != null) PrisonLayout.relief(terrain, mapWidth, relief, Dungeon.depth);
+            if (relief != null) PrisonLayout.decorate(terrain, mapWidth, relief);
             for (int i = 0; i < size; i++) {
                 int next = relief != null ? relief[i] : PrisonLayout.frame(layer, terrain, mapWidth, i, lit[i], seen[i]);
+                if (next >= 0 && region != Region.PRISON) next = region.patch(i, mapWidth, terrain[i]);
                 if (data[i] != next) {
                     data[i] = next;
                     super.updateMapCell(i);

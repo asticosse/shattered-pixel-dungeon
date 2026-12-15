@@ -94,7 +94,7 @@ public class PrisonBossLevel extends Level {
 		if (state == State.START){
 			Music.INSTANCE.end();
 		} else if (state == State.WON) {
-			Music.INSTANCE.playTracks(PrisonLevel.PRISON_TRACK_LIST, PrisonLevel.PRISON_TRACK_CHANCES, false);
+			Music.INSTANCE.playTracks(CavesLevel.CAVES_TRACK_LIST, CavesLevel.CAVES_TRACK_CHANCES, false);
 		} else {
 			Music.INSTANCE.play(Assets.Music.PRISON_BOSS, true);
 		}
@@ -106,12 +106,12 @@ public class PrisonBossLevel extends Level {
 	
 	@Override
 	public String tilesTex() {
-		return Assets.Environment.TILES_PRISON;
+		return Assets.Environment.TILES_CAVES;
 	}
 	
 	@Override
 	public String waterTex() {
-		return Assets.Environment.WATER_PRISON;
+		return Assets.Environment.WATER_CAVES;
 	}
 	
 	private static final String STATE	        = "state";
@@ -297,15 +297,7 @@ public class PrisonBossLevel extends Level {
 			}
 		}
 		
-		CustomTilemap vis = new ExitVisual();
-		vis.pos(11, 10);
-		customTiles.add(vis);
-		GameScene.add(vis, false);
-		
-		vis = new ExitVisualWalls();
-		vis.pos(11, 10);
-		customWalls.add(vis);
-		GameScene.add(vis, true);
+		// Keep the native exit terrain and transition visible without the old prison façade.
 		
 		Painter.set(this, tenguCell.left+4, tenguCell.top, Terrain.DOOR);
 		
@@ -401,7 +393,7 @@ public class PrisonBossLevel extends Level {
 	@Override
 	public Group addVisuals() {
 		super.addVisuals();
-		PrisonLevel.addPrisonVisuals(this, visuals);
+		CavesLevel.addCavesVisuals(this, visuals);
 		return visuals;
 	}
 	
@@ -751,10 +743,10 @@ public class PrisonBossLevel extends Level {
 	public String tileName( int tile ) {
 		switch (tile) {
 			case Terrain.WATER:
-				return Messages.get(PrisonLevel.class, "water_name");
+				return Messages.get(CavesLevel.class, "water_name");
 			case Terrain.REGION_DECO:
 			case Terrain.REGION_DECO_ALT:
-				return Messages.get(PrisonLevel.class, "region_deco_name");
+				return Messages.get(CavesLevel.class, "region_deco_name");
 			default:
 				return super.tileName( tile );
 		}
@@ -763,13 +755,13 @@ public class PrisonBossLevel extends Level {
 	@Override
 	public String tileDesc(int tile) {
 		switch (tile) {
-			case Terrain.EMPTY_DECO:
-				return Messages.get(PrisonLevel.class, "empty_deco_desc");
+			case Terrain.WALL_DECO:
+				return Messages.get(CavesLevel.class, "wall_deco_desc");
 			case Terrain.BOOKSHELF:
-				return Messages.get(PrisonLevel.class, "bookshelf_desc");
+				return Messages.get(CavesLevel.class, "bookshelf_desc");
 			case Terrain.REGION_DECO:
 			case Terrain.REGION_DECO_ALT:
-				return Messages.get(PrisonLevel.class, "region_deco_desc");
+				return Messages.get(CavesLevel.class, "region_deco_desc");
 			default:
 				return super.tileDesc( tile );
 		}

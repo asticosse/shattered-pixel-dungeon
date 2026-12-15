@@ -125,6 +125,10 @@ public class PrisonLevel extends RegularLevel {
 	
 	@Override
 	protected Class<?>[] trapClasses() {
+		return earlyTraps();
+	}
+
+	static Class<?>[] earlyTraps() {
 		return new Class[]{
 				ChillingTrap.class, ShockingTrap.class, ToxicTrap.class, BurningTrap.class, PoisonDartTrap.class,
 				AlarmTrap.class, OozeTrap.class, GrippingTrap.class,

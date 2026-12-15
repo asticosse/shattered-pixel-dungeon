@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
+import com.shatteredpixel.shatteredpixeldungeon.tiles.Region;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -143,7 +144,7 @@ public class InterlevelScene extends PixelScene {
 					else                        loadingDepth = Dungeon.depth;
 					if (Statistics.deepestFloor >= loadingDepth) {
 						fadeTime = FAST_FADE;
-					} else if (loadingDepth == 6 || loadingDepth == 11
+					} else if (loadingDepth == 6 || loadingDepth == 7
 							|| loadingDepth == 16 || loadingDepth == 21 || loadingDepth == 26) {
 						fadeTime = SLOW_FADE;
 					}
@@ -164,7 +165,8 @@ public class InterlevelScene extends PixelScene {
 		}
 
 		//flush the texture cache whenever moving between regions, helps reduce memory load
-		int region = (int)Math.ceil(loadingDepth / 5f);
+		Region art = Region.at(loadingDepth, 0);
+		int region = art == Region.NONE ? (int)Math.ceil(loadingDepth / 5f) : art.splash;
 		if (region != lastRegion){
 			TextureCache.clear();
 			TitleBackground.reset();

@@ -68,7 +68,7 @@ final class PrisonLayout {
 
     // One linear pass. A four-cell remainder takes two paired bays.
     static void relief(int[] map, int w, int[] out) {
-        relief(map,w,out,0);
+        compose(map,w,out,false);
     }
 
     // Do not touch the gameplay RNG. One variant per complete bay, including its torches.
@@ -79,14 +79,20 @@ final class PrisonLayout {
         return value;
     }
 
-    private static int bay(int ordinal, int stage) {
-        if (stage < 0) return 0;
-        int variant = ordinal%3==1 ? (stage==3 ? 2 : stage+1) : stage;
-        return variant==0 ? 11 : variant==1 ? 0 : variant==2 ? 112 : 118;
+    private static int bay(int ordinal) {
+        switch (ordinal % 4) {
+            case 0: return 11;
+            case 1: return 0;
+            case 2: return 112;
+            default: return 118;
+        }
     }
 
-    static void relief(int[] map, int w, int[] out, int depth) {
-        int stage = depth<6 ? -1 : Math.min(3,depth-6);
+    static void decorate(int[] map, int w, int[] out) {
+        compose(map,w,out,true);
+    }
+
+    private static void compose(int[] map, int w, int[] out, boolean decorated) {
         for (int i = 0; i < map.length;) {
             int x = i % w;
             if (front(map, i, w)) {
@@ -94,7 +100,7 @@ final class PrisonLayout {
                 while (end < i - x + w && front(map, end, w)) end++;
                 int ordinal = (mix(i+913) & 0x7fff) % 3;
                 while (i < end) {
-                    int n = end - i, first = bay(ordinal++, stage);
+                    int n = end - i, first = decorated ? bay(ordinal++) : 0;
                     if (n == 1) out[i++] = first + 5;
                     else if (n == 2 || n == 4) {
                         out[i++] = first + 3;
@@ -116,9 +122,9 @@ final class PrisonLayout {
                 if (x > 0 && edge(map[i-1], water)) mask |= 8;
             }
             out[i] = water || floor(map[i]) ? contour(map,i,w,x,mask,water) : threshold(map[i]);
-            if(stage>0 && out[i]<0 && floor(map[i])) {
+            if(decorated && out[i]<0 && floor(map[i])) {
                 int hash=mix(i+2357);
-                if((hash&31)<2*stage) out[i]=124+((hash>>>8)&3);
+                if((hash&31)<3) out[i]=124+((hash>>>8)&3);
             }
             i++;
         }

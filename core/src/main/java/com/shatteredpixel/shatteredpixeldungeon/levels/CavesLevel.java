@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Wandmaker;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -88,7 +89,18 @@ public class CavesLevel extends RegularLevel {
 
 	@Override
 	protected ArrayList<Room> initRooms() {
+		if (upperCaves()) return Wandmaker.Quest.spawnRoom(super.initRooms());
 		return Blacksmith.Quest.spawn(super.initRooms());
+	}
+
+	private boolean upperCaves() {
+		return Dungeon.branch == 0 && Dungeon.depth >= 7 && Dungeon.depth <= 9;
+	}
+
+	@Override
+	protected void createMobs() {
+		if (upperCaves()) Wandmaker.Quest.spawnWandmaker(this, roomEntrance);
+		super.createMobs();
 	}
 	
 	@Override
@@ -176,6 +188,7 @@ public class CavesLevel extends RegularLevel {
 	
 	@Override
 	protected Class<?>[] trapClasses() {
+		if (upperCaves()) return PrisonLevel.earlyTraps();
 		return new Class[]{
 				BurningTrap.class, PoisonDartTrap.class, FrostTrap.class, StormTrap.class, CorrosionTrap.class,
 				GrippingTrap.class, RockfallTrap.class,  GuardianTrap.class,
