@@ -485,7 +485,7 @@ final class RegionalReliefArt {
         for(int mask=1;mask<8;mask++)put(g,(compact?11:128)+mask,stone(source,region,mask,0));
         for(int mask=0;mask<4;mask++)put(g,(compact?19:140)+mask,crown(source,region,mask));
         for(int mask=1;mask<16;mask++)put(g,(compact?22:143)+mask,stone(source,region,0,mask));
-        if(compact){g.dispose();return a;}
+        if(compact){g.dispose();return CompactRimArt.extend(a,region);}
         if(cave)for(int id=12;id<=15;id++)
             g.drawImage(bridge(source,id%2,id>=14),id%COLS*S,id/COLS*S,null);
         g.dispose();
@@ -516,5 +516,53 @@ final class RegionalReliefArt {
         }
         g.dispose();
         return a;
+    }
+}
+
+// Les Abysses 2026-12-15. SPDX-License-Identifier: GPL-3.0-or-later
+final class CompactRimArt {
+    private static final int S=96;
+    private static int mix(int a,int b,double t){
+        t=Math.max(0,Math.min(1,t));int out=0;
+        for(int shift=0;shift<24;shift+=8)out|=(int)Math.round(((a>>>shift)&255)*(1-t)+((b>>>shift)&255)*t)<<shift;
+        return out;
+    }
+    private static double distance(int x,int y,int mask){
+        boolean east=x>=48,south=y>=48;
+        int a=east?95-x:x,b=south?95-y:y;
+        boolean v=(mask&(east?2:8))!=0,h=(mask&(south?4:1))!=0;
+        if(v&&h){double r=25;return a<r&&b<r?r-Math.hypot(r-a,r-b):Math.min(a,b);}
+        if(v||h)return v?a:b;
+        return (mask&(south?(east?32:64):(east?16:128)))!=0?Math.hypot(a,b):1000;
+    }
+    static java.awt.image.BufferedImage extend(java.awt.image.BufferedImage walls,int region){
+        if(walls.getWidth()!=768||walls.getHeight()!=480||(region!=2&&region!=3))throw new IllegalArgumentException("compact rim input");
+        java.awt.image.BufferedImage out=new java.awt.image.BufferedImage(768,1056,java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        out.setRGB(0,0,768,480,walls.getRGB(0,0,768,480,null,0,768),0,768);
+        int next=55;
+        boolean halls=region==3;
+        int base=halls?0x643a37:0x81725c,light=halls?0xc38d71:0xc9ae83,shadow=halls?0x210f19:0x231e21;
+        for(int bits=1;bits<256;bits++){
+            int sides=bits&15,corners=bits>>4;
+            if((corners&(sides|(sides>>1)|((sides&1)<<3)))!=0)continue;
+            int id=bits<16?39+bits:next++;
+            for(int y=0;y<S;y++)for(int x=0;x<S;x++){
+                int edge=Math.min(Math.min(x,95-x),Math.min(y,95-y));
+                double envelope=Math.min(1,edge/7.);
+                double rough=envelope*(Math.sin(.19*x+.12*y)+.55*Math.cos(.41*y-.13*x));
+                double d=distance(x,y,bits)+rough;
+                if(d>=12.0)continue;
+                int material=mix(base,walls.getRGB((x+47)%288,(y+23)%96),.32*envelope);
+                int color,alpha=255;
+                if(d<1.6)color=mix(material,shadow,.65);
+                else if(d<3.1)color=mix(material,light,.66);
+                else if(d<6.4)color=mix(material,shadow,.21+.12*Math.cos(d));
+                else {color=shadow;alpha=(int)(125*(12-d)/5.6);}
+                if(d>=2&&d<6.4&&envelope>.5&&Math.sin(.23*x+.17*y+rough)>.93)color=mix(color,shadow,.36);
+                if(alpha>0)out.setRGB(id%8*S+x,id/8*S+y,(alpha<<24)|color);
+            }
+        }
+        if(next!=86)throw new IllegalStateException("compact dry rim atlas index");
+        return out;
     }
 }

@@ -1,5 +1,11 @@
 # TESTS · Les Abysses V4
 
+## Lot raccords et reproductibilité — 15 décembre 2026
+
+6bd57419 : CI 49515517238 entièrement réussie. Comparaison ZIP 16867405007 et 16863908349 : 90 cartes natives identiques octet pour octet ; aucune preuve de reproductibilité à SHA identique. Lot suivant : RED RegionalCompactRimTest (CITY/1 manque) puis GREEN 8 706 assertions ; RED CompactRimArtTest (dimensions anciennes) puis GREEN 168 460 assertions sur extension locale des deux atlas qualifiés, ancien atlas conservé ; régressions rythme 2 564 301 et cache 621 952 passantes. 12 cartes natives recomposées, 2 644 nouveaux indices, cartes et overlays identiques. Générateur complet et intégration Gradle du nouveau lot non exécutés localement. Encre core compile les atlas et le code, puis lance replay-A et replay-B dans des JVM distinctes et archive map-1-1, phases, trace. La différence de replay est diagnostique, pas masquée ni présentée comme une réussite de déterminisme. Aucune mesure appareil.
+
+---
+
 ## Lot P0 post-alpha.35 — 15 décembre 2026
 
 Lot base `28ec5807` : RegionalBayRhythmTest échoue avant correctif (rythme de largeur fixe) puis passe 2 564 301 assertions, dont 12 341 longs segments présentant tous des largeurs mixtes et une alternance non stricte. RegionalCacheEquivalenceTest échoue avant correctif (reconstruction sur EMPTY -> EMPTY_DECO) puis passe 621 952 assertions. Exécutés en Java 21 isolé avec classes de terrain et rendu ; pas de compilation Gradle locale complète. Recomposition hors moteur sur les 90 cartes de l'artefact 16863908349 (SHA-256 595bea1e93e9c53d76532eefa57bcfa002f67bcb556d56bd74e6ccd2df9ef7c9) : 160 815 cellules, 4 434 indices de façade changés, terrain et overlays inchangés. CI Encre core à vérifier. Pas de mesure de FPS, ni test Android.

@@ -1,5 +1,11 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Lot raccords et reproductibilité — 15 décembre 2026
+
+P0 continuité visuelle : raccords secs Cité/Salles implémentés ; étendre ensuite les volumes organiques des Égouts/Grottes, angles, variation de hauteur réelle, puis sols spéciaux de quête et passerelles sans masquer les repères. P0 reproductibilité : 90 exports identiques sur les deux CI antérieures ; replay A/B et traces opt-in ajoutés, résultats à vérifier. P0 fluidité : nouveau coût atlas compact RGBA8 théorique +1 769 472 octets (1,6875 Mio) par atlas sans mipmaps ; mesurer sur Redmi. P1 interfaces puis P2 acteurs/refuge. Pas de paquet intermédiaire.
+
+---
+
 ## Lot P0 post-alpha.35 — 15 décembre 2026
 
 P0 rythme des façades et équivalence du cache : implémentés, tests isolés passants, qualification distante à vérifier. P0 restant : silhouettes organiques continues et variation de hauteur réelle, angles rentrants/sortants, raccords entre couches, profondeur ; profiler sur appareil. P0 reproductibilité : tracer paintDoors/paintWater/paintGrass/paintTraps/decorate dans deux JVM indépendantes pour la graine 1 au premier étage ; cause non établie. P1 : cinq biomes et interfaces. Ne pas produire d'APK intermédiaire.

@@ -1,5 +1,11 @@
 # DECISIONS · Les Abysses V4
 
+## Lot raccords et reproductibilité — 15 décembre 2026
+
+Choix technique : étendre les atlas compacts à 768 × 1056, conserver les 38 indices d'architecture existants ; réserver 38,39,86,87 ; 46 raccords secs 40..85. Les seuils, statues, étendues d'eau et EMPTY_SP gardent leur apparence native. Pas de modification de collision ni de zoom. Diagnostic de génération activé seulement par propriété JVM `abyss.trace.generation` pour graine 1 étage 1 branche 0 ; deux JVM et profils séparés, sans toucher aux tirages.
+
+---
+
 ## Lot P0 post-alpha.35 — 15 décembre 2026
 
 Choix technique de ce lot : varier les modules déjà qualifiés plutôt que changer les dimensions de l'atlas ou les collisions. Le cache ne considère équivalents que les terrains partageant les prédicats du relief ; la visibilité et le terrain natif restent indépendants. Les portes et changements non équivalents déclenchent une reconstruction. Le rendu Android et les gains de performances restent à mesurer.

@@ -1,5 +1,11 @@
 # Prompt autonome · Les Abysses V4
 
+## Lot raccords et reproductibilité — 15 décembre 2026
+
+Dernier lot sur base `6bd57419` (CI 49515517238 réussie). 46 raccords secs par région Cité/Salles intégrés au cache et au générateur ; deux relectures graine 1 en JVM indépendantes avec trace de peinture ajoutées à Encre core. Vérifier la CI du HEAD et les exports replay-A/B, ne pas annoncer la cause résolue sans comparaison. Continuer les volumes de grande hauteur et silhouettes organiques Égouts/Grottes, puis sols spéciaux et interfaces. Dernier APK testé alpha.35/972, aucune nouvelle distribution.
+
+---
+
 ## Lot P0 post-alpha.35 — 15 décembre 2026
 
 Reprendre le HEAD distant de `abyss/m7-prison-v4`. Lot P0 suivant la base `28ec5807` : rythme irrégulier des travées et cache d'équivalence du relief. Deux tests RED/GREEN isolés passent ; qualification Java distante à vérifier sur le nouveau commit. Dernier APK testé inchangé alpha.35/972. Priorité : silhouettes continues, angles rentrants, hauteurs et profondeur ; diagnostic graine 1 en JVM indépendantes avec traces de peinture. Ne pas confondre recomposition hors moteur et rendu Android.

@@ -59,8 +59,11 @@ final class RegionalRenderCache {
             for(int i=0;i<frames.length;i++){
                 int top=PrisonLayout.overlay(snapshot,w,i,frames[i]);
                 if(compact){
-                    // 12 facade, 7 side, 4 crown and 15 corner patches.
-                    if(frames[i]>=12)frames[i]=-1;
+                    // Preserve dry rims in the compact atlas; water and native landmarks stay native.
+                    int f=frames[i];
+                    if(f>=33 && f<=47)frames[i]=f+7;
+                    else if(f>=80 && f<=110)frames[i]=f-25;
+                    else if(f>=12)frames[i]=-1;
                     if(top>=140)top-=121;
                     else if(top>=129)top-=117;
                 }

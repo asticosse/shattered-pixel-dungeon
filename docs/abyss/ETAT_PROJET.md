@@ -1,5 +1,11 @@
 # ETAT PROJET · Les Abysses V4
 
+## Lot raccords et reproductibilité — 15 décembre 2026
+
+CI précédente 49515517238 réussie au SHA 6bd57419, archive 16867405007 SHA-256 6030b369d7f01601dee120b86f3f3487fb975164a6752dc0b5f67edf07a32247. 90/90 terrains identiques aux exports de 71272d10, deux SHA différents. Lot suivant : 46 raccords de sol par biome Cité et Salles démoniaques, anciens indices 0..37 préservés, nouveaux 40..85. 2 644 cases affectées sur 12 cartes natives, 878 Cité/1 766 Salles. Tests isolés RED/GREEN 8 706 topologie et 168 460 pixels/masques sur atlas précédents étendus localement. CI complète du nouveau lot à qualifier. Deux tâches JVM de diagnostic sans APK ajoutées. Pas de modification des règles de placement ni de résultats téléphone.
+
+---
+
 ## Lot P0 post-alpha.35 — 15 décembre 2026
 
 Lot post-alpha.35 : façades régionales de 2/3 cases, variation déterministe indépendante du RNG de gameplay, deux motifs consécutifs identiques au maximum. Cache : les changements de terrain équivalents pour le relief actualisent le snapshot sans reconstruire les deux couches. Aucun changement de terrain, de progression ni d'atlas ; Prison conserve sa composition. 90 cartes de l'artefact 16863908349 de la CI 49510975593 : 160 815 cellules, 4 434 indices de façade différents, overlays inchangés. Tests isolés RED/GREEN : 2 564 301 + 621 952 assertions. Compilation intégrale et téléphone non qualifiés sur ce lot au moment de la rédaction.

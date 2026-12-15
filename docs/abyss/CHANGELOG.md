@@ -1,5 +1,14 @@
 # CHANGELOG · Les Abysses V4
 
+## Lot raccords et reproductibilité — 15 décembre 2026
+
+- CI du lot travées/cache 6bd57419 validée.
+- Cité/Salles : 92 nouveaux modules de raccords secs, intégration dans le cache et le générateur, palette régionale et centre transparent.
+- Tests de topologie et d'alpha ; 12 cartes comparées localement, pas d'APK.
+- Banc de relectures graine 1 à processus indépendants et traces opt-in (portes, eau, herbe, pièges, décor, ordre des candidats), sans changer le RNG. Nouvelle CI à qualifier.
+
+---
+
 ## Lot P0 post-alpha.35 — 15 décembre 2026
 
 - P0 : variation déterministe des travées complètes de 2/3 cases dans les quatre régions hors Prison ; pas d'usage du RNG de gameplay.

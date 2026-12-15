@@ -54,3 +54,15 @@ tasks.register('regionalGenerationCheck', JavaExec) {
     workingDir = file('src/main/assets')
     args layout.buildDirectory.dir('reports/regional-generation').get().asFile.absolutePath
 }
+
+/* Same seed, separate JVM and profile for each replay. No APK. */
+['A','B'].each { label ->
+    tasks.register("regionalGenerationReplay${label}", JavaExec) {
+        dependsOn tasks.named('testClasses')
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalGenerationCheck'
+        workingDir = file('src/main/assets')
+        systemProperty 'abyss.trace.generation', 'true'
+        args layout.buildDirectory.dir("reports/regional-generation/replay-${label}").get().asFile.absolutePath, 'replay'
+    }
+}

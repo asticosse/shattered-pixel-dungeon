@@ -1,5 +1,11 @@
 # Les Abysses · Cible illustrée du 15 décembre 2026
 
+## Lot raccords et reproductibilité — 15 décembre 2026
+
+Raccords secs de la Cité et des Salles démoniaques : 46 modules par région avec marbre chaud ou matière rouge brune, angles arrondis, liseré et ombre de contact, transparence centrale. Atlas étendus à 768 × 1056, soit +1 769 472 octets RGBA8 théoriques par atlas sans mipmaps ; 38 modules existants inchangés. Montage local sur vraies cartes de 6bd57419 à fond neutre, hors moteur. Les contours restent trop proches de la grille : prochaine priorité, volumes de grande hauteur et silhouettes plus continues, en particulier les Égouts et Grottes.
+
+---
+
 ## Lot P0 post-alpha.35 — 15 décembre 2026
 
 Comparatif post-alpha.35 : rythme des travées moins mécanique sur les quatre régions ; recomposition à échelle identique de cartes générées par le moteur, hors moteur et sans acteurs. Aucun nouvel atlas. Cette étape ne suffit pas à atteindre V/XIII : poursuivre les silhouettes continues, les angles rentrants, la hauteur, la variété des parois et les ombres.

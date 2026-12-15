@@ -131,6 +131,8 @@ public abstract class RegularPainter extends Painter {
 		}
 		
 		paintDoors( level, rooms );
+        boolean trace=traceGenerationEnabled();
+        if(trace)traceGeneration(level,rooms,"doors");
 
 		//use a separate RNG here so that extra painting variance doesn't affect the rest of levelgen
 		//e.g. this minimizes mossy clump's effect on levelgen
@@ -140,21 +142,39 @@ public abstract class RegularPainter extends Painter {
 				paintWater( level, rooms );
 			}
 
+            if(trace)traceGeneration(level,rooms,"water");
 			if (grassFill > 0f){
 				paintGrass( level, rooms );
 			}
 
+            if(trace)traceGeneration(level,rooms,"grass");
 			if (nTraps > 0){
 				paintTraps( level, rooms );
 			}
 		
+            if(trace)traceGeneration(level,rooms,"traps");
 			decorate( level, rooms );
+            if(trace)traceGeneration(level,rooms,"decorate");
 
 		Random.popGenerator();
 		
 		return true;
 	}
 	
+    // Diagnostic opt-in for independent headless runs. Never consumes game RNG.
+    private static boolean traceGenerationEnabled(){
+        return Boolean.getBoolean("abyss.trace.generation")&&Dungeon.seed==1L&&Dungeon.depth==1&&Dungeon.branch==0;
+    }
+    private static void traceGeneration(Level l,ArrayList<Room> rooms,String phase){
+        StringBuilder order=new StringBuilder(),traps=new StringBuilder();
+        for(Room r:rooms)order.append(r.getClass().getSimpleName()).append(':')
+            .append(r.left).append(',').append(r.top).append(',').append(r.right).append(',').append(r.bottom).append(';');
+        for(int i=0;i<l.map.length;i++)if(l.map[i]==Terrain.SECRET_TRAP||l.map[i]==Terrain.TRAP||l.map[i]==Terrain.INACTIVE_TRAP)
+            traps.append(i).append(':').append(l.map[i]).append(',');
+        System.out.println("ABYSS_GENERATION phase="+phase+" size="+l.width()+"x"+l.height()
+            +" mapHash="+java.util.Arrays.hashCode(l.map)+" roomOrder="+order+" traps="+traps);
+    }
+
 	protected abstract void decorate(Level level, ArrayList<Room> rooms);
 	
 	private void placeDoors( Room r ) {
@@ -468,6 +488,9 @@ public abstract class RegularPainter extends Painter {
 		//no more than one trap every 5 valid tiles.
 		nTraps = Math.min(nTraps, validCells.size()/5);
 
+        boolean trace=traceGenerationEnabled();
+        if(trace)System.out.println("ABYSS_GENERATION candidates="+validCells.size()+":"+validCells.hashCode()
+            +" open="+validOpenSpace.size()+":"+validOpenSpace.hashCode()+" traps="+nTraps);
 		float revealedChance = TrapMechanism.revealHiddenTrapChance();
 		float revealInc = 0;
 
@@ -482,6 +505,7 @@ public abstract class RegularPainter extends Painter {
 			} else {
 				trapPos = Random.element(validCells);
 			}
+            if(trace)System.out.println("ABYSS_GENERATION selected="+i+":"+trapPos+":"+trap.getClass().getSimpleName());
 			//removes the integer object, not at the index
 			validCells.remove(trapPos);
 			validOpenSpace.remove(trapPos);

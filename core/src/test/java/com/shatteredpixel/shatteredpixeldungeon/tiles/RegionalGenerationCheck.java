@@ -119,7 +119,7 @@ public final class RegionalGenerationCheck {
         require(Arrays.equals(before,l.map)&&Arrays.equals(passable,l.passable)&&Arrays.equals(pit,l.pit),"decoration changes gameplay");
         int bridge=0;
         for(int i=0;i<frames.length;i++){
-            int t=frames[i];require(t>=-1&&t<(compact?12:140),"invalid atlas frame");
+            int t=frames[i];require(t>=-1&&(compact?(t<12||t>=40&&t<=85):t<140),"invalid atlas frame");
             if(t>=136 && r==Region.CAVES){
                 int across=t<138?l.width():1;
                 require(l.map[i]==Terrain.EMPTY_SP && !l.pit[i] && l.insideMap(i)
@@ -149,7 +149,7 @@ public final class RegionalGenerationCheck {
         Files.writeString(output.resolve("map-"+seed+"-"+depth+".txt"),text);
     }
 
-    private static void run(Path output)throws Exception{
+    private static void run(Path output,boolean replay)throws Exception{
         Files.createDirectories(output);
         Path profile=Files.createTempDirectory("abyss-generation-profile-");
         FileUtils.setDefaultFileProperties(com.badlogic.gdx.Files.FileType.Absolute,profile.toString()+java.io.File.separator);
@@ -160,12 +160,12 @@ public final class RegionalGenerationCheck {
         Journal.loadGlobal();
         StringBuilder report=new StringBuilder("seed floor width height class wandmakers blacksmiths bridges organicCorners\n");
         int maps=0,bridges=0,organic=0;
-        for(long seed:new long[]{1,17,42,1001,17923,77777}){
+        for(long seed:replay?new long[]{1}:new long[]{1,17,42,1001,17923,77777}){
             Dungeon.level=null;Dungeon.seed=seed;Dungeon.daily=false;Dungeon.dailyReplay=false;
             GamesInProgress.selectedClass=HeroClass.WARRIOR;
             Dungeon.init();
             int wandmakers=0,smiths=0;
-            for(int d:new int[]{1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,21}){
+            for(int d:replay?new int[]{1}:new int[]{1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,21}){
                 Dungeon.depth=d;Dungeon.branch=0;
                 Level l=Dungeon.newLevel();
                 Dungeon.level=l;Dungeon.hero.pos=l.entrance();
@@ -189,6 +189,10 @@ public final class RegionalGenerationCheck {
                 report.append(seed).append(' ').append(d).append(' ').append(l.width()).append(' ').append(l.height()).append(' ')
                     .append(l.getClass().getSimpleName()).append(' ').append(wand).append(' ').append(smith).append(' ').append(b).append(' ').append(corners).append('\n');
             }
+            if(replay){
+                Files.writeString(output.resolve("generated-levels.txt"),report);
+                Dungeon.level=null;Dungeon.hero=null;Actor.clear();return;
+            }
             require(wandmakers==1,"expected one wandmaker, got "+wandmakers);
             require(smiths==1,"expected one blacksmith, got "+smiths);
         }
@@ -206,17 +210,26 @@ public final class RegionalGenerationCheck {
     }
     public static void main(String[] args)throws Exception{
         Path output=Path.of(args[0]);
+        boolean replay=args.length>1&&"replay".equals(args[1]);
+        java.io.PrintStream original=System.out;
+        java.io.PrintStream trace=null;
+        if(replay){
+            Files.createDirectories(output);
+            trace=new java.io.PrintStream(Files.newOutputStream(output.resolve("trace.txt")),true,"UTF-8");
+            System.setOut(trace);
+        }
         HeadlessApplicationConfiguration config=new HeadlessApplicationConfiguration();
         config.preferencesDirectory=Files.createTempDirectory("abyss-generation-prefs-").toString()+java.io.File.separator;
         CompletableFuture<Void> done=new CompletableFuture<>();
         new HeadlessApplication(new ApplicationAdapter(){
             @Override public void create(){
-                try{run(output);done.complete(null);}
+                try{run(output,replay);done.complete(null);}
                 catch(Throwable t){done.completeExceptionally(t);}
                 finally{Gdx.app.exit();}
             }
         },config);
         try{done.get(120,TimeUnit.SECONDS);}
         catch(Exception e){e.printStackTrace();System.exit(1);}
+        finally{if(trace!=null){System.setOut(original);trace.close();}}
     }
 }
