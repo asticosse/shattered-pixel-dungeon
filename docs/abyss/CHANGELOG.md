@@ -1,5 +1,11 @@
 # CHANGELOG · Les Abysses V4
 
+## Reprise Android · 15 décembre 2026
+
+[b2dba40c](https://github.com/asticosse/shattered-pixel-dungeon/tree/b2dba40c919f0313c5bc6b4a4bef9be39e79f4fd) · Les apparences de 12 potions, 12 parchemins et 4 clés suivent désormais les mêmes indices dans les emplacements et au sol dans la Prison pilote. Introduction d’un atlas de parchemin, cuir et dorure pour le sac et les cases de l’inventaire natif. Ni conversion des sauvegardes ni modification des règles.
+
+## Historique antérieur à la reprise
+
 ## M8 · 15 décembre 2026
 
 [Prototype M8](../../prototypes/prison) · décor de Prison peint, grille de navigation invisible, atlas séparé de seize illustrations, geôlier, besace, coffre et herse. Cinq commandes utilisables. [Contrôle tactile](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49448017765). Aucun changement dans le client Android.

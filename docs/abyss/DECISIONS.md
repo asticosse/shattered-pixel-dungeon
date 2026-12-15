@@ -1,5 +1,11 @@
 # DECISIONS · Les Abysses V4
 
+## Reprise Android · 15 décembre 2026
+
+La demande de reprise de l’alpha.34 prime sur les anciennes consignes M8. Les notes sur les insuffisances graphiques restent valables. La référence fonctionnelle est le jeu Android complet. La référence visuelle reste le cahier V4 illustré. La question sur une réécriture appelle une [évaluation](REPRISE_971.md). Aucun changement de moteur décidé.
+
+## Historique antérieur à la reprise
+
 ## M8 · 15 décembre 2026
 
 Retour du joueur sur M7.3, vidéo 1000060754.mp4 de 96 s. Cohérence 0/10, décor 3, personnages 2, animations 2, objets 0, interface 1, fluidité 5, fidélité 2. Le rendu par surimpression sur les anciennes cases est écarté. La composition de la planche XIII prime. L’héroïne encapuchonnée reprend le visuel de cette planche pour cet essai seulement. Le choix du Chevalier reste valable. Les règles du prototype ne modifient pas les règles du projet.

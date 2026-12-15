@@ -1,5 +1,11 @@
 # TESTS · Les Abysses V4
 
+## Reprise Android · 15 décembre 2026
+
+[Contrôle Java et intégration](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49475713738) réussi sur [b2dba40c](https://github.com/asticosse/shattered-pixel-dungeon/tree/b2dba40c919f0313c5bc6b4a4bef9be39e79f4fd). Avant correction, l’icône 55 restait native dans un emplacement actif. Après correction, test isolé de la méthode de sélection sur 512 indices et 8 combinaisons de scène, emplacement et tas. 4 096 résultats conformes. Les contrôles existants de terrain, acteurs, jauges et objets ont également réussi. À vérifier sur téléphone au prochain jalon, stockage des objets, raccourcis, curseurs de sélection, lisibilité des états inconnus et maudits, titres longs et onglets. Aucune validation visuelle sur appareil de ces modifications.
+
+## Historique antérieur à la reprise
+
 ## M8 · 15 décembre 2026
 
 [Contrôle tactile](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49448017765) réussi sur 51b1f939. Contrôle Chrome avec écran tactile émulé de 360 × 800 à densité 3, capture de 1080 × 2400. Test de la besace, des cinq actions, du combat, de la clef, du coffre, de la victoire, du redémarrage, de la défaite et de l’aide. Fichier autonome local identique octet par octet à celui exécuté en CI. Parcours également contrôlé hors navigateur avec render.cjs. La vidéo reproduit les actions par le code Canvas à horloge simulée. Elle ne mesure pas la fluidité réelle du téléphone.

@@ -1,5 +1,13 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Reprise Android · 15 décembre 2026
+
+1. Retrouver la composition de la planche XIII dans les salles générées. Isoler l’affichage du terrain, traiter murs latéraux, occultation, raccords et lumière. Garder la grille logique, les passages et les secrets. Mesurer le toucher et la caméra sur un trajet réel.
+2. Compléter le Chevalier VI et ses poses, les ennemis et la barre inférieure. Vérifier la lisibilité de l’inventaire natif, terminer onglets, équipements et catégories selon X.
+3. Réunir les essais dans une prochaine version de test signée, code supérieur à 971. Comparer captures et temps de trame au Redmi avant généralisation. La réécriture complète reste à arbitrer selon [ces critères](REPRISE_971.md).
+
+## Historique antérieur à la reprise
+
 ## M8 · 15 décembre 2026
 
 1. Comparer les proportions et la lisibilité de M8 à la planche XIII et recueillir l’avis du joueur. Conserver une caméra à échelle stable et cinq actions basses.
