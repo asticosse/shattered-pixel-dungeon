@@ -1,5 +1,9 @@
 # ETAT PROJET · Les Abysses V4
 
+## Qualification des reliefs · 15 décembre
+
+[98287bc4](https://github.com/asticosse/shattered-pixel-dungeon/commit/98287bc43b8f2ecb82895ea24c6aa809e08fa531), [CI 49491376771](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49491376771) réussie : 1 674 cas de topologie/variation/parois, 119 cellules par atlas, couverture maximale des rives 4 409/9 216 pixels (47,84 %), 203 contrôles d'intégration, génération identique octet par octet, 2 294 fichiers suivis. Artefact [16856142385](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49491376771/artifacts/16856142385), ZIP testé, trois fichiers, SHA-256 1356990b8bd6a09e589a4176d786c9cccd70aa7d0219b67ce214c6e78d26b8e6. Montage récupéré et inspecté : variation visible et parois sous le chemin, mais formes encore régulières, faces latérales peu développées et perspective loin de V/XIII. Ne pas considérer le rendu définitif. Aucun essai Android ou de niveau généré.
+
 ## Variation et profondeur · 15 décembre
 
 Premier lot qualifié : [43fa50b5](https://github.com/asticosse/shattered-pixel-dungeon/commit/43fa50b543e6b442735328da17efa015b548958d), [CI 49490550506](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49490550506) réussie. 1 655 cas, 98 cellules par atlas, couverture maximale 4 409/9 216 pixels sur les rives, 203 contrôles d'intégration, 2 294 fichiers inventoriés. Montage récupéré et inspecté, répétition et absence de profondeur notées. Le nouveau lot ajoute variantes des voûtes et parois des gouffres (RED variation, puis RED paroi ; tests réels en CI). Vérifier le résultat final du SHA courant. Aucun APK produit, pas d'essai Android ni de génération multi-graines.

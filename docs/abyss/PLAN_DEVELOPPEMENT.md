@@ -1,5 +1,9 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Qualification des reliefs · 15 décembre
+
+Lot Égouts/Grottes techniquement qualifié sur [98287bc4](https://github.com/asticosse/shattered-pixel-dungeon/commit/98287bc43b8f2ecb82895ea24c6aa809e08fa531). Reste P0 : rendre les silhouettes et les chemins irréguliers sans modifier arbitrairement les règles, vérifier l'occultation réelle, les graines et les transitions, différencier les premières Grottes du cœur, puis développer les véritables ponts visuels sur chemins existants. La comparaison montre que les arcs, bien que texturés et variés, n'atteignent pas la richesse des planches. Ne pas se contenter d'une nouvelle passe colorimétrique.
+
 ## Variation et profondeur · 15 décembre
 
 Premiers reliefs qualifiés, comparaison au montage statique : arcs répétitifs, chemins encore trop carrés. Le nouveau lot complète les variantes, les parois dans les gouffres et le dessin texturé des arcs. Vérifier les atlas et le montage avant généralisation. Restent prioritaires : génération réelle multi-graines, projection et occultation au contact des parois, composition irrégulière des chemins, ponts d'os exclusivement sur les chemins existants, différence premières/profondes Grottes. Puis Cité et Salles démoniaques, acteurs, HUD, reliques et refuge selon les planches. Aucun APK intermédiaire.

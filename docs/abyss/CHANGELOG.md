@@ -1,5 +1,9 @@
 # CHANGELOG · Les Abysses V4
 
+## Qualification des reliefs · 15 décembre
+
+- Qualification du lot [98287bc4](https://github.com/asticosse/shattered-pixel-dungeon/commit/98287bc43b8f2ecb82895ea24c6aa809e08fa531) : 1 674 cas, 238 modules dans deux atlas, 203 contrôles intégration, CI verte. Montage inspecté. Aucun APK.
+
 ## 15 décembre 2026 — variation et profondeur
 
 - Deux familles de voûtes par biome, alternance stable sans RNG de gameplay, arches texturées.

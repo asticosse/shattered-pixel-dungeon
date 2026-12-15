@@ -1,5 +1,9 @@
 # Prompt autonome · Les Abysses V4
 
+## Qualification des reliefs · 15 décembre
+
+Reprendre le code [98287bc4](https://github.com/asticosse/shattered-pixel-dungeon/commit/98287bc43b8f2ecb82895ea24c6aa809e08fa531), ou ses évolutions vérifiées. [CI 49491376771](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49491376771) réussie. Ne pas refaire les reliefs/variantes/parois déjà qualifiés. Poursuivre les volumes latéraux, les contours organiques et la recette des vraies cartes ; prévoir un contrôle moteur avant d'étendre aux autres biomes. La dernière version installable reste alpha.34 code 971.
+
 ## Complément actif — variation et parois
 
 Le lot 43fa50b5 a été qualifié et inspecté. Poursuivre depuis le SHA réel intégrant la variation des façades et les quinze profils de parois CHASM après vérification CI. Les atlas générés 768 × 1536 remplacent les 768 × 1344 du premier lot. Les tests de murs, rives, secrets et repères sont conservés. Comparer les volumes à XIII/V sur vraie carte, puis poursuivre les priorités sans revenir sur les décisions. Ne pas traiter la composition statique comme un rendu final.
