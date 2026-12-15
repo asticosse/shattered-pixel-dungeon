@@ -10,7 +10,7 @@ public final class LongVaultArtTest {
     public static void main(String[] args)throws Exception{
         for(String region:new String[]{"sewers","caves"}){
             BufferedImage a=ImageIO.read(new File(args[0],"abyss/v4/"+region+"-relief.png"));
-            require(a.getWidth()==768&&a.getHeight()==2016,"missing long vault row");
+            require(a.getWidth()==768&&a.getHeight()==2208,"missing long vault row");
             for(int[] motif:new int[][]{{160,2},{162,2},{164,3}}){
                 int first=motif[0],n=motif[1],low=96,high=0;
                 for(int y=0;y<96;y++){

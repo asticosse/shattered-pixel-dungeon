@@ -80,7 +80,7 @@ public final class RegionalGenerationCheck {
         }
         require(structural[l.exit()],"no structural route even allowing searchable and burnable obstacles");
     }
-    private static int crowns,diagonals,vaults,nativeDecks,chasmRoomDecks,blockedTimber,eternalFire;
+    private static int crowns,diagonals,vaults,sideRuns,nativeDecks,chasmRoomDecks,blockedTimber,eternalFire;
     private static void classifyBlocker(Level l,int cell){
         blockedTimber++;
         com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob fire=l.blobs.get(
@@ -106,7 +106,13 @@ public final class RegionalGenerationCheck {
             frames[i]=c.ground(i);
             int lip=compact?19:140;
             boolean vault=!compact&&(top==16||top==32||top==79||top==111||top>=160&&top<=166);
-            require(top==-1 || vault || (top>=(compact?12:129)&&top<lip+19),"invalid wall overlay");
+            boolean sideRun=!compact&&top>=168&&top<=182;
+            require(top==-1 || vault || sideRun || (top>=(compact?12:129)&&top<lip+19),"invalid wall overlay");
+            if(sideRun){
+                int expected=(top-168)/5==0?129:(top-168)/5==1?130:132;
+                require(PrisonLayout.sideWallFrame(l.map,l.width(),i)==expected&&frames[i]==-1,"side run outside wall");
+                sideRuns++;
+            }
             if(vault){
                 int t=l.map[i];
                 require(t==Terrain.WALL||t==Terrain.WALL_DECO||t==Terrain.SECRET_DOOR,"vault outside wall");
@@ -117,7 +123,7 @@ public final class RegionalGenerationCheck {
                 require(PrisonLayout.crown(l.map,l.width(),i)>=0,"native overhang incorrectly suppressed");
                 crowns++;
             }
-            if(!vault&&top>=lip+4)diagonals++;
+            if(!vault&&!sideRun&&top>=lip+4)diagonals++;
             int cell=l.map[i];
             if(cell==Terrain.ENTRANCE||cell==Terrain.EXIT||cell==Terrain.DOOR||cell==Terrain.LOCKED_DOOR
                     ||cell==Terrain.CRYSTAL_DOOR||cell==Terrain.PEDESTAL||cell==Terrain.BOOKSHELF)
@@ -222,9 +228,9 @@ public final class RegionalGenerationCheck {
         }
         require(maps==150,"incomplete 25-floor matrix");
         require(organic>0,"organic pass did not reach any actual sewer room");
-        require(crowns>0 && diagonals>0 && vaults>0,"generated maps lack regional volumes");
+        require(crowns>0 && diagonals>0 && vaults>0 && sideRuns>0,"generated maps lack regional volumes");
         require(chasmRoomDecks>0,"no native ChasmBridgeRoom deck in sample");
-        String coverage="crowns="+crowns+" diagonalJoints="+diagonals+" vaults="+vaults+" specialCaveDecks="+nativeDecks
+        String coverage="crowns="+crowns+" diagonalJoints="+diagonals+" vaults="+vaults+" sideRuns="+sideRuns+" specialCaveDecks="+nativeDecks
             +" inChasmBridgeRoom="+chasmRoomDecks+" blockedTimber="+blockedTimber
             +" eternalFire="+eternalFire;
         System.out.println(coverage);

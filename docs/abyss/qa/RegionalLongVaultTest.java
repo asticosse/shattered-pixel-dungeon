@@ -15,7 +15,7 @@ public final class RegionalLongVaultTest {
                 boolean large=r==Region.SEWERS||r==Region.CAVES;
                 for(int i=0;i<m.length;i++){
                     int f=c.overlay(i);
-                    if(f>=160){require(large&&i>=start+1&&i<start+n-1&&m[i]==WALL&&c.ground(i)==-1,"long vault outside interior");}
+                    if(f>=160&&f<=166){require(large&&i>=start+1&&i<start+n-1&&m[i]==WALL&&c.ground(i)==-1,"long vault outside interior");}
                 }
                 if(!large){for(int i=0;i<n;i++)require(c.overlay(start+i)==-1,"compact vault changed");continue;}
                 if(n==1)require(c.overlay(start)==16,"isolated vault");

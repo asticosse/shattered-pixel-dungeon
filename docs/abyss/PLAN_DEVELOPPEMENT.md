@@ -1,5 +1,11 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Lot parois continues — 15 décembre 2026
+
+CI 31dab807 (49526382764) réussie, 150 niveaux et replay identique. Un seul virage élargi (graine 17, étage 11) : changer d'échelle. Lot suivant : profils continus des parois de 2/3 cellules dans les Égouts/Grottes, 15 indices 168..182, 183 réservé. 144 cartes hors Prison comparées : 9743 overlays remplacés (3340 Égouts,6403 Grottes), terrain, sol et autres overlays identiques. Tests RED/GREEN isolés : 36912 topologie, 298958 art ; régressions 2564301 rythme,621952 cache,8706 compact,128 voûtes,46704 longues voûtes. Atlas 768×2208 (+0,5625 Mio RGBA8 théorique par atlas sans mipmaps), compatibilité GL_MAX_TEXTURE_SIZE à mesurer sur Redmi. Aucun changement de terrain ou gameplay. CI du nouveau lot à qualifier. Les silhouettes restent trop rectilignes et les façades trop séparées, poursuivre la liaison des volumes puis décors et UI. Demande utilisateur explicite : pas de version intermédiaire, pas d'APK avant jalon graphique significatif.
+
+---
+
 ## Lot virages organiques — 15 décembre 2026
 
 P0 couverture et reproductibilité validées sur 150 niveaux et replay graine 1. P0 contours : 3 angles larges seulement sur le dernier échantillon, effet global limité. Nouveau lot ouvertures de virages isolés, qualifier fréquence et intégration ; pour un gain significatif, prochaine étape silhouettes continues à plus grande échelle et variation des passages. P0 mémoire : politique compilée, mesure Android et transitions encore à tester. P1 UI/sols spéciaux, P2 acteurs/refuge. Pas d'APK intermédiaire.

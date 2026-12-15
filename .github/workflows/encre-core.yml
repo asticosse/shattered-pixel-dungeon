@@ -31,12 +31,13 @@ jobs:
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalBridgeTest
           javac -cp /tmp/c -d /tmp/c core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/tiles/RegionalRenderCache.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/painters/OrganicSewerShape.java docs/abyss/qa/RegionalRenderCacheTest.java docs/abyss/qa/OrganicSewerShapeTest.java docs/abyss/qa/OrganicWideCornerTest.java docs/abyss/qa/OrganicPassageTest.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/tiles/RegionalReliefResidency.java docs/abyss/qa/RegionalReliefResidencyTest.java
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalRenderCacheTest
-          javac -cp /tmp/c -d /tmp/c docs/abyss/qa/RegionalBayRhythmTest.java docs/abyss/qa/RegionalCacheEquivalenceTest.java docs/abyss/qa/RegionalCompactRimTest.java docs/abyss/qa/RegionalVaultTest.java docs/abyss/qa/RegionalLongVaultTest.java
+          javac -cp /tmp/c -d /tmp/c docs/abyss/qa/RegionalBayRhythmTest.java docs/abyss/qa/RegionalCacheEquivalenceTest.java docs/abyss/qa/RegionalCompactRimTest.java docs/abyss/qa/RegionalVaultTest.java docs/abyss/qa/RegionalLongVaultTest.java docs/abyss/qa/RegionalSideRunTest.java
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalBayRhythmTest
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalCacheEquivalenceTest
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalCompactRimTest
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalVaultTest
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalLongVaultTest
+          java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalSideRunTest
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.levels.painters.OrganicSewerShapeTest
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.levels.painters.OrganicWideCornerTest
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.levels.painters.OrganicPassageTest
@@ -60,11 +61,12 @@ jobs:
           javac -d /tmp/regional-floor docs/abyss/art/RegionalFloorArt.java docs/abyss/qa/RegionalFloorArtTest.java
           java -ea -cp /tmp/regional-floor RegionalFloorArtTest core/src/main/assets/abyss/v4/regions.jpg
           java -Djava.awt.headless=true -cp /tmp/regional-floor RegionalFloorArt core/src/main/assets /tmp/regional-output
-          javac -cp /tmp/regional-floor -d /tmp/regional-floor docs/abyss/qa/RegionalArchitectureTest.java docs/abyss/qa/CompactRimArtTest.java docs/abyss/qa/VaultArtTest.java docs/abyss/qa/LongVaultArtTest.java
+          javac -cp /tmp/regional-floor -d /tmp/regional-floor docs/abyss/qa/RegionalArchitectureTest.java docs/abyss/qa/CompactRimArtTest.java docs/abyss/qa/VaultArtTest.java docs/abyss/qa/LongVaultArtTest.java docs/abyss/qa/SideRunArtTest.java
           java -ea -cp /tmp/regional-floor RegionalArchitectureTest /tmp/regional-output
           java -ea -cp /tmp/regional-floor CompactRimArtTest /tmp/regional-output
           java -ea -cp /tmp/regional-floor VaultArtTest /tmp/regional-output
           java -ea -cp /tmp/regional-floor LongVaultArtTest /tmp/regional-output
+          java -ea -cp /tmp/regional-floor SideRunArtTest /tmp/regional-output/abyss/v4
           javac -cp /tmp/c -d /tmp/c docs/abyss/qa/RegionalReliefProof.java
           java -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalReliefProof /tmp/regional-output /tmp/relief-regions.png
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonDepthProof core/src/main/assets /tmp/regions.jpg /tmp/regional-output

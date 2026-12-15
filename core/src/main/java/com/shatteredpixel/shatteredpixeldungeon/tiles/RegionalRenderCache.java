@@ -69,7 +69,10 @@ final class RegionalRenderCache {
                 }
                 overlays[i]=top;
             }
-            if(!compact)PrisonLayout.composeVaults(snapshot,w,frames,overlays);
+            if(!compact){
+                PrisonLayout.composeVaults(snapshot,w,frames,overlays);
+                PrisonLayout.composeSideRuns(overlays,w);
+            }
         }
         revision++;
         return true;

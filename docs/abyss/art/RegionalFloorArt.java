@@ -111,7 +111,7 @@ public final class RegionalFloorArt {
 
 /** New architectural modules, independent of the historical 16px wall art. */
 final class RegionalReliefArt {
-    static final int S=96, COLS=8, ROWS=21;
+    static final int S=96, COLS=8, ROWS=23;
     private static int clamp(int x) {return Math.max(0,Math.min(255,x));}
     private static int mix(int a,int b,double t) {
         int c=0;
@@ -517,6 +517,7 @@ final class RegionalReliefArt {
         g.dispose();
         VaultArt.install(a,region);
         LongVaultArt.install(a,region);
+        SideRunArt.install(a,region);
         return a;
     }
 }
@@ -578,7 +579,7 @@ final class VaultArt {
         return out;
     }
     static void install(java.awt.image.BufferedImage a,int region){
-        if(a.getWidth()!=768||a.getHeight()!=2016||region<0||region>1)throw new IllegalArgumentException("upper vault atlas");
+        if(a.getWidth()!=768||a.getHeight()!=2208||region<0||region>1)throw new IllegalArgumentException("upper vault atlas");
         boolean cave=region==1;
         int shadow=cave?0x141923:0x101b17,stone=cave?0x746e70:0x777960,light=cave?0xc6b399:0xc9c39c;
         int[] ids={16,32,79,111};
@@ -626,7 +627,7 @@ final class LongVaultArt {
         return out;
     }
     static void install(java.awt.image.BufferedImage a,int region){
-        if(a.getWidth()!=768||a.getHeight()!=2016||region<0||region>1)throw new IllegalArgumentException("long vault atlas");
+        if(a.getWidth()!=768||a.getHeight()!=2208||region<0||region>1)throw new IllegalArgumentException("long vault atlas");
         boolean cave=region==1;
         int shadow=cave?0x141923:0x101b17,stone=cave?0x746e70:0x777960,light=cave?0xc6b399:0xc9c39c;
         for(int family=0;family<3;family++){
@@ -655,6 +656,55 @@ final class LongVaultArt {
                     if(d>12&&d<45&&Math.sin(.39*x+.31*y+rib)>.94)c=mix(c,shadow,.32*env);
                     if(y>=80)c=mix(c,shadow,(y-80)/15.0*.84);
                     a.setRGB(ox,oy+y,(alpha<<24)|c);
+                }
+            }
+        }
+    }
+}
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+final class SideRunArt {
+    private static final int S=96;
+    private static int mix(int a,int b,double t){
+        t=Math.max(0,Math.min(1,t));int out=0xff000000;
+        for(int shift=0;shift<24;shift+=8)out|=(int)Math.round(((a>>>shift)&255)*(1-t)+((b>>>shift)&255)*t)<<shift;
+        return out;
+    }
+    private static int px(java.awt.image.BufferedImage a,int id,int t,int d,int dir){
+        int x=dir==0?t:dir==1?95-d:d,y=dir==0?d:t;
+        return a.getRGB(id%8*S+x,id/8*S+y);
+    }
+    private static int sample(java.awt.image.BufferedImage a,int id,double t,double d,int dir){
+        t=Math.max(0,Math.min(95,t));d=Math.max(0,Math.min(95,d));
+        int x=(int)t,y=(int)d,x1=Math.min(95,x+1),y1=Math.min(95,y+1);
+        return mix(mix(px(a,id,x,y,dir),px(a,id,x1,y,dir),t-x),mix(px(a,id,x,y1,dir),px(a,id,x1,y1,dir),t-x),d-y);
+    }
+    static void install(java.awt.image.BufferedImage a,int region){
+        if(a.getWidth()!=768||a.getHeight()!=2208||region<0||region>1)throw new IllegalArgumentException("side run atlas");
+        int shade=region==0?0x101b17:0x151924,light=region==0?0xc6bd93:0xbdb29e;
+        for(int dir=0;dir<3;dir++)for(int n=2;n<=3;n++){
+            int legacy=dir==0?129:dir==1?130:132,first=168+5*dir+(n==3?2:0);
+            for(int j=0;j<n;j++)for(int t=0;t<S;t++){
+                double u=(j*95+t)/(double)(n*95),env=Math.pow(Math.sin(Math.PI*u),2);
+                // A shared, slow curve across the entire module, not a scallop per tile.
+                double swell=env*(18+10*Math.sin(2*Math.PI*u+dir*.6)+3*Math.cos(5*Math.PI*u+region));
+                double sourceT=u*95,oldWidth=23+env*(11+5*Math.sin(7*u+region)+1.4*Math.cos(31*u));
+                double width=oldWidth+swell;
+                for(int d=0;d<S;d++){
+                    int x=dir==0?t:dir==1?95-d:d,y=dir==0?d:t,id=first+j;
+                    int color;
+                    if(u==0||u==1)color=px(a,legacy,u==0?0:95,d,dir);
+                    else{
+                        double sourceD=d<=width?d*oldWidth/width:oldWidth+(d-width)*(95-oldWidth)/(95-width);
+                        color=sample(a,legacy,sourceT,sourceD,dir);
+                        double fold=Math.sin(.085*(j*95+t)+.14*d+2.3*Math.sin(.046*d+region));
+                        double weight=env*Math.max(0,1-Math.abs(d-width*.56)/(width*.62));
+                        // Fine ink folds are concentrated in the solid face, not the dark void.
+                        if(fold>.82)color=mix(color,light,weight*.28*(fold-.82)/.18);
+                        if(fold<-.83)color=mix(color,shade,weight*.42*(-fold-.83)/.17);
+                        color=mix(color,shade,env*.28*Math.max(0,(d-width)/(95-width)));
+                    }
+                    a.setRGB(id%8*S+x,id/8*S+y,color);
                 }
             }
         }

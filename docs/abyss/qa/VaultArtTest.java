@@ -10,7 +10,7 @@ public final class VaultArtTest {
         int[] ids={16,32,79,111};BufferedImage prev=null;
         for(String name:new String[]{"sewers","caves"}){
             BufferedImage a=ImageIO.read(new File(args[0],"abyss/v4/"+name+"-relief.png"));
-            require(a.getWidth()==768&&a.getHeight()==2016,"changed atlas allocation");
+            require(a.getWidth()==768&&a.getHeight()==2208,"changed atlas allocation");
             for(int id:ids){
                 int min=96,max=0,changed=0;
                 for(int x=0;x<96;x++){
