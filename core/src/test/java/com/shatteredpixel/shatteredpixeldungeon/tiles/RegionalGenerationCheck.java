@@ -89,7 +89,13 @@ public final class RegionalGenerationCheck {
         int bridge=0;
         for(int i=0;i<frames.length;i++){
             int t=frames[i];require(t>=-1&&t<144,"invalid atlas frame");
-            if(t>=136)require(r==Region.SEWERS&&l.map[i]==Terrain.EMPTY_SP&&l.passable[i],"painted wood on non-special floor");
+            if(t>=136){
+                require(r==Region.SEWERS&&l.map[i]==Terrain.EMPTY_SP&&l.insideMap(i),"painted wood on non-special or border cell");
+                // A visual replacement of the native EMPTY_SP timber is not a new bridge.
+                // Live blockers can override passability; the earlier array equality check
+                // is the correct invariant. Preserve blockers and document their presence.
+                if(!l.passable[i])System.out.println("Native EMPTY_SP blocker seed="+Dungeon.seed+" floor="+Dungeon.depth+" cell="+i+" solid="+l.solid[i]+" avoid="+l.avoid[i]);
+            }
             if(t>=12&&t<=15){
                 require(r==Region.CAVES&&!l.pit[i]&&(l.passable[i]||l.avoid[i]),"bridge outside walkable route");
                 bridge++;

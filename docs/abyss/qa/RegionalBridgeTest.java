@@ -42,6 +42,14 @@ public final class RegionalBridgeTest {
         require(!bridge(a[14])&&!bridge(a[20]),"bridge wraps at edge");
         for(int i=15;i<20;i++)require(a[i]==12||a[i]==13,"discontinuous existing bridge");
         require(Arrays.equals(a,relief(map,7,true)),"unstable bridge selection");
-        System.out.println("OK "+checks+" cave bridge assertions");
+        int[] deck=new int[25];Arrays.fill(deck,Terrain.WATER);
+        for(int x=0;x<5;x++)deck[10+x]=Terrain.EMPTY_SP;
+        int[] painted=relief(deck,5,false);
+        require(painted[10]<136&&painted[14]<136,"map border painted as deck");
+        for(int i=11;i<14;i++)require(painted[i]>=136&&painted[i]<=137,"horizontal special timber missing");
+        deck[12]=Terrain.PEDESTAL;
+        require(relief(deck,5,false)[12]<136,"wood covers pedestal");
+        require(relief(deck,5,true)[11]<136,"sewer timber leaks to caves");
+        System.out.println("OK "+checks+" cave bridge and special timber assertions");
     }
 }

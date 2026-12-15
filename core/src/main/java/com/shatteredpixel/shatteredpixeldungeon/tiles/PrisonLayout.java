@@ -110,8 +110,9 @@ final class PrisonLayout {
     static void regionalRelief(int[] map, int w, int[] out, boolean caves) {
         regionalRelief(map,w,out);
         if (!caves) {
-            for(int i=0;i<map.length;i++)if(map[i]==Terrain.EMPTY_SP){
+            for(int i=w;i<map.length-w;i++)if(map[i]==Terrain.EMPTY_SP){
                 int x=i%w;
+                if(x==0||x==w-1)continue;
                 int horizontal=0,vertical=0;
                 if(x>0&&map[i-1]==Terrain.EMPTY_SP)horizontal++;
                 if(x+1<w&&map[i+1]==Terrain.EMPTY_SP)horizontal++;
