@@ -1,5 +1,61 @@
 # TESTS · Les Abysses V4
 
+## Rendu régional et mesures de trame · 15 décembre 2026
+
+[Sources 71272d10](https://github.com/asticosse/shattered-pixel-dungeon/tree/71272d100a68a1083216dd4d361619350f85fd5e) · [Contrôle Java réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49510975593) · [Artefact 16863908349](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49510975593/artifacts/16863908349) · [Table des niveaux](qa/cartes-71272d10/generated-levels.txt) · [Couverture](qa/cartes-71272d10/volumes.txt)
+
+La compilation du cœur, les comparaisons binaires des textures, les 203 contrôles d’intégration et l’inventaire des 2 305 fichiers suivis ont réussi au SHA testé. L’archive CI a été téléchargée et vérifiée. Son SHA-256 est `595bea1e93e9c53d76532eefa57bcfa002f67bcb556d56bd74e6ccd2df9ef7c9`. Les cinq PNG de textures exportés par la CI sont identiques aux sorties locales. La génération directe et la génération Gradle donnent les mêmes huit PNG. Aucun APK produit.
+
+| Vérification | Résultat |
+|---|---|
+| Génération du moteur | 96 niveaux, 335 288 assertions, 9 routes nécessitant la recherche étendue |
+| Volumes régionaux | 1 038 assertions, 7 490 couronnes et 4 513 jonctions diagonales sur les 90 cartes contrôlées hors Prison |
+| Relief sur les gouffres | 11 cases de chemin ordinaire et 22 de sol spécial, dont 12 dans ChasmBridgeRoom |
+| Architecture | 1 270 948 assertions sur les formes, raccords et masques, 4 409 pixels de bord au maximum pour 9 216 pixels par case dans le contrôle des contours |
+| Ponts et bois | 18 768 assertions de topologie et de conservation du terrain |
+| Cache et mesures | 1 266 contrôles du cache et des sols, 1 000 paires d’invalidations, 300 intervalles simulés, pause et reprise |
+| Forme des salles | 1 024 configurations de coin, 11 coins biseautés dans la génération des Égouts |
+
+Les tests locaux ont d’abord reproduit les défauts de façade près du sol spécial, d’absence de tablier, de perte de bande peinte et de recouvrement des statues. Le premier arrondi de canal dépassait le plafond de couverture, avec 4 676 pixels pour un seuil strict de 4 608. La courbe a été ajustée et le seuil conservé. La vérification finale porte sur les dimensions et les indices de production.
+
+### Ce que vérifie le banc
+
+Les six graines 1, 17, 42, 1001, 17923 et 77777 servent à générer les cartes sans écran. Chaque séquence couvre les étages 1 à 14, puis 16 et 21. Les 96 niveaux incluent six Prisons. Le banc exporte 90 terrains régionaux hors Prison. Le contrôle des trajets se limite à la connectivité structurelle sur les niveaux ordinaires. La recherche autorise les obstacles ouvrables, puis, si nécessaire, les passages secrets, barricades et bibliothèques. Elle ne simule ni inventaire, ni clés, ni combat.
+
+Sur la graine 77777 au quatrième étage, les sept cases 743 à 749 sont couvertes par EternalFire. La [salle de feu magique](../../core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/special/MagicalFireRoom.java) désactive le passage sur ces cases. Le [test de génération](../../core/src/test/java/com/shatteredpixel/shatteredpixeldungeon/tiles/RegionalGenerationCheck.java) vérifie la présence de l’effet et les indicateurs natifs. La peinture ne leur ouvre aucun accès.
+
+En comparant les exports de la [première exécution](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49509993028) et de la dernière, 89 cartes sur 90 sont identiques octet par octet. Une différence concerne la graine 1 à l’étage 1, hors des quatre extraits. Les exports [8221f7e8](qa/cartes-71272d10/avant-8221f7e8-1-1.txt) et [71272d10](qa/cartes-71272d10/map-1-1.txt) divergent sur 24 cellules, dont 14 changements de décoration du sol, 2 de mur, 2 d’herbe et 6 changements de présence de piège. Trois pièges par carte, à des positions différentes. Les révisions testées diffèrent. Cause non confirmée. Répéter à SHA constant avant attribution à une phase de génération.
+
+### Reproduire les extraits
+
+Depuis la racine du dépôt, avec JDK 21 et les [cartes témoins](qa/cartes-71272d10), exécuter les commandes suivantes. Pour le montage antérieur, compiler le même [outil](qa/RegionalMapProof.java) avec les sources et les atlas du commit e484345d. Pour cette ancienne révision, ne lancer que les extraits des Égouts et des Grottes. Le décor de la Cité et des Salles démoniaques se limitait alors à leurs sols régionaux.
+
+```bash
+set -eu
+source_dir=core/src/main/java/com/shatteredpixel/shatteredpixeldungeon
+mkdir -p controle/classes
+javac -encoding UTF-8 -d controle/classes "$source_dir"/levels/Terrain.java "$source_dir"/abyss/defense/TowerArt.java "$source_dir"/tiles/{PrisonLayout,Region,RegionalRenderCache}.java docs/abyss/qa/RegionalMapProof.java
+java -Djava.awt.headless=true docs/abyss/art/RegionalFloorArt.java core/src/main/assets controle/atlas
+render_region() {
+    java -Djava.awt.headless=true -cp controle/classes com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalMapProof controle/atlas "docs/abyss/qa/cartes-71272d10/map-$1.txt" "$2" "$3" 10 6 72 "controle/$1.png"
+}
+render_region 42-4 7 22
+render_region 77777-12 21 10
+render_region 17-16 0 32
+render_region 77777-21 2 12
+```
+
+Le montage recombine les couches peintes selon les coordonnées absolues, sans caméra, acteurs, éléments natifs, interface, brouillard ni rendu OpenGL. Le fond sombre comprend les emplacements sans matériau peint. Les deux ponts de la graine 77777 existaient avant la modification. Les anciens tabliers natifs manquent donc dans la vue de gauche. Les extraits sont choisis pour montrer les motifs, sans prétention de représentativité statistique.
+
+### Protocole Redmi Note 12 au prochain jalon
+
+1. Sur une partie neuve Encre, conserver le zoom utilisateur, noter le niveau et le nombre de cases visibles en largeur et en hauteur. Relever les mêmes zones nettes et mémorisées, à l’arrêt, en marche, en combat, puis après un retour d’arrière-plan.
+2. Filtrer localement le journal avec `adb logcat -s EncreFrame:I`. Mesurer plusieurs fenêtres de 300 intervalles comparables par scénario. La pause clôt la fenêtre. La reprise exclut l’intervalle d’inactivité. Aucun envoi réseau ajouté.
+3. Relever `p50_us`, `p95_us`, `max_us`, `over33ms` et `n`. Ce sont les intervalles entre débuts de dessin de scène. Les champs `checks`, `rebuilds` et `changes` comptent les vérifications, les reconstructions du relief et les changements de cellules par couche. `composition_us` cumule le temps écoulé dans la préparation des couches, hors dessin GPU. Le test d’horloge utilise des temps simulés. Aucune conclusion de fluidité ne découle de ce test, ni du débit de la vidéo alpha.35.
+4. Contrôler particulièrement les portes de profil, statues, alchimie, bords de canaux, feux magiques, traversées de ponts dans les deux orientations, retours de brouillard, étage 6 et transition 6 vers 7. Comparer les étages 16 et 21 aux planches V et XIII en mouvement. Préserver la zone tactile au centre des cases.
+
+---
+
 ## Qualification du lot post-alpha.35 · 15 décembre
 
 [CI 49506487190](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49506487190) réussie sur [f2c9de5c](https://github.com/asticosse/shattered-pixel-dungeon/commit/f2c9de5c24489ef3fd66ac624c01257a5d20ec2e) : 84 cartes natives, 135 814 assertions, 11 cellules de pont et 11 coins organiques, 18 768 assertions ponts/bois, 1 266 cache/atlas, 1 024 configurations de coins, 203 contrôles moteur, 130 modules dans chaque atlas, génération et cmp réussis, 2 300 fichiers suivis. Artefact [16862082774](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49506487190/artifacts/16862082774), SHA-256 ZIP `cf4e4eaf2179f2d46c8cf14dc1d3fd9b5206b08468e659d67a3ca17cd7145b0c`, récupéré et vérifié. RED initial sur cache absent ; correction de la jonction du bois puis adaptation de la vérification des sols spéciaux : sept EMPTY_SP avec passable=false/solid=false/avoid=false natifs sur graine 77777 étage 4, comportement préservé, cause précise non établie ; test vérifie l'identité des flags et exclut le bord de carte. Aucun APK produit depuis alpha.35 / 972.

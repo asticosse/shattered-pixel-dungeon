@@ -1,5 +1,19 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Priorités après [71272d10](https://github.com/asticosse/shattered-pixel-dungeon/tree/71272d100a68a1083216dd4d361619350f85fd5e) · 15 décembre 2026
+
+| Priorité | Objectif | Critère de contrôle |
+|---|---|---|
+| P0 | Améliorer la silhouette V/XIII des Égouts et des Grottes | Varier les longues enfilades d’arches, prolonger les courbes jusqu’aux angles rentrants et réduire le quadrillage sur les [mêmes cartes](qa/cartes-71272d10) sans masquer une case centrale. |
+| P0 | Mesurer la fluidité réelle | Comparer les intervalles médians et au 95e centile, les longues trames et les reconstructions sur Redmi à zoom constant, en marche et en combat. [Protocole](TESTS.md). |
+| P0 de qualification | Isoler la variation de la graine 1 | Deux lancements indépendants du même commit, comparaison avant et après pose des pièges. Conserver les exports bruts. |
+| P1 | Approfondir les régions 16–20 et 21–25 | Les premières façades sont intégrées. Vérifier les sols spéciaux, les décors de quête, les boss et les jonctions entre seuils et parois. |
+| P1 | Harmoniser les interfaces historiques | Remplacer les panneaux rouges du catalogue et des réglages tout en maintenant leurs zones tactiles et le contraste des libellés. |
+
+Maintenir le principe d’un APK réservé à un vrai jalon d’essai ou à une demande explicite. L’alpha.35 reste la dernière installation. Les objectifs de validation artistique et de fluidité ne sont pas acquis.
+
+---
+
 ## Qualification du lot post-alpha.35 · 15 décembre
 
 [CI 49506487190](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49506487190) réussie sur [f2c9de5c](https://github.com/asticosse/shattered-pixel-dungeon/commit/f2c9de5c24489ef3fd66ac624c01257a5d20ec2e) : 84 cartes natives, 135 814 assertions, 11 cellules de pont et 11 coins organiques, 18 768 assertions ponts/bois, 1 266 cache/atlas, 1 024 configurations de coins, 203 contrôles moteur, 130 modules dans chaque atlas, génération et cmp réussis, 2 300 fichiers suivis. Artefact [16862082774](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49506487190/artifacts/16862082774), SHA-256 ZIP `cf4e4eaf2179f2d46c8cf14dc1d3fd9b5206b08468e659d67a3ca17cd7145b0c`, récupéré et vérifié. RED initial sur cache absent ; correction de la jonction du bois puis adaptation de la vérification des sols spéciaux : sept EMPTY_SP avec passable=false/solid=false/avoid=false natifs sur graine 77777 étage 4, comportement préservé, cause précise non établie ; test vérifie l'identité des flags et exclut le bord de carte. Aucun APK produit depuis alpha.35 / 972.

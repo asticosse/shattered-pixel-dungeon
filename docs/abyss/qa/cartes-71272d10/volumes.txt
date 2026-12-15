@@ -1,0 +1,1 @@
+crowns=7490 diagonalJoints=4513 specialCaveDecks=22 inChasmBridgeRoom=12 blockedTimber=7 eternalFire=7

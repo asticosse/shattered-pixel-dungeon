@@ -1,5 +1,24 @@
 # Les Abysses · Cible illustrée du 15 décembre 2026
 
+## Architecture peinte du 15 décembre 2026
+
+[Sources du rendu](https://github.com/asticosse/shattered-pixel-dungeon/tree/71272d100a68a1083216dd4d361619350f85fd5e) · [Générateur](art/RegionalFloorArt.java) · [Planche source du projet](art/arcades.jpg) · [Protocole de comparaison](TESTS.md)
+
+Le 15 décembre 2026, génération originale pour Les Abysses avec OpenAI ImageGen. La planche de 1 536 × 1 024 est conservée pour la fabrication sous forme JPEG 1 152 × 768, qualité 91, sous-échantillonnage 4:4:4. Empreinte SHA-256 du JPEG `e4d3f0f0ebf742305c1dfe245de85c1d67f7993683b22441424f900d4b359ca8`. Quatre bandes de deux motifs, découpées à la compilation pour des largeurs d’une à trois cases. Conserver ce fichier dans les sources des futurs binaires. Les mentions et licences du socle sont conservées. Aucune diffusion publique.
+
+| Région | Motifs | Couverture des atlas de relief |
+|---|---|---|
+| Égouts | Roue de cuivre, grilles et racines | 149 modules, 768 × 1 920 |
+| Grottes | Fossile, champignons et ponts d’os | 153 modules, 768 × 1 920 |
+| Cité | Vitraux et bibliothèque | 38 modules, 768 × 480 |
+| Salles démoniaques | Œil ambré, côtes et membranes | 38 modules, 768 × 480 |
+
+La Prison garde son atlas propre et son unique étage. Les deux atlas compacts réservent 12 façades, 7 parois, 4 couronnes et 15 raccords. Coût RGBA8 théorique par atlas sans mipmaps, 768 × 480 × 4 = 1 474 560 octets, soit 1,41 Mio. Pour chacun des grands atlas, l’ajout de 192 lignes représente 768 × 192 × 4 = 589 824 octets, soit 0,56 Mio. La mémoire réelle et le filtrage sur téléphone restent à contrôler.
+
+Le comparatif des cartes témoins montre le remplacement des façades et l’arrondi de certains angles du canal. Le tracé reste surtout orthogonal et les motifs se répètent sur les longues parois. Les proportions, ombres, superpositions, passages et contrastes doivent encore être revus dans le moteur.
+
+---
+
 ## Qualification du lot post-alpha.35 · 15 décembre
 
 [CI 49506487190](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49506487190) réussie sur [f2c9de5c](https://github.com/asticosse/shattered-pixel-dungeon/commit/f2c9de5c24489ef3fd66ac624c01257a5d20ec2e) : 84 cartes natives, 135 814 assertions, 11 cellules de pont et 11 coins organiques, 18 768 assertions ponts/bois, 1 266 cache/atlas, 1 024 configurations de coins, 203 contrôles moteur, 130 modules dans chaque atlas, génération et cmp réussis, 2 300 fichiers suivis. Artefact [16862082774](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49506487190/artifacts/16862082774), SHA-256 ZIP `cf4e4eaf2179f2d46c8cf14dc1d3fd9b5206b08468e659d67a3ca17cd7145b0c`, récupéré et vérifié. RED initial sur cache absent ; correction de la jonction du bois puis adaptation de la vérification des sols spéciaux : sept EMPTY_SP avec passable=false/solid=false/avoid=false natifs sur graine 77777 étage 4, comportement préservé, cause précise non établie ; test vérifie l'identité des flags et exclut le bord de carte. Aucun APK produit depuis alpha.35 / 972.

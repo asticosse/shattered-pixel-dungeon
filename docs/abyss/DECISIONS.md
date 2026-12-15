@@ -1,5 +1,11 @@
 # DECISIONS · Les Abysses V4
 
+## Volumes et mesures · 15 décembre 2026
+
+Choix techniques réversibles sur [71272d10](https://github.com/asticosse/shattered-pixel-dungeon/tree/71272d100a68a1083216dd4d361619350f85fd5e). Les atlas régionaux sont générés à la compilation. Les sommets de murs utilisent la couche latérale existante. Les repères interactifs et les éléments personnalisés ont priorité. Les tabliers des Grottes utilisent uniquement des sols déjà présents entre deux rives. Le masque de collision et les règles de progression restent ceux du jeu. Les métriques Encre sont agrégées localement par scène sans envoi réseau. Les planches sont comparées sur des cartes identiques et séparément des mesures en jeu. [Méthode](TESTS.md).
+
+---
+
 ## Cinq régions · 15 décembre 2026
 
 La Prison occupe un seul étage. Les planches XIII, V, VI, VII, VIII, XI, XII et IX constituent la cible finale. Voir la [direction artistique](DIRECTION_ARTISTIQUE.md). Choix de mise en œuvre réversible pour préserver les 25 étages principaux et les quêtes existantes, Prison au 6, premières Grottes aux étages 7 à 10. Les paliers d’économie et la logique du boss sont indépendants du décor. La répartition définitive des autres étages reste ouverte.

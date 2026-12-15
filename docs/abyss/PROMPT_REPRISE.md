@@ -1,5 +1,18 @@
 # Prompt autonome · Les Abysses V4
 
+## Reprise active du 15 décembre 2026 après les reliefs
+
+Travailler sur le dépôt personnel asticosse/shattered-pixel-dungeon, branche abyss/m7-prison-v4. Relire le SHA courant. Dernier code qualifié [71272d10](https://github.com/asticosse/shattered-pixel-dungeon/tree/71272d100a68a1083216dd4d361619350f85fd5e), [contrôle Java 49510975593](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49510975593) réussi. Dernier APK testé sur téléphone [alpha.35, code 972](https://github.com/asticosse/shattered-pixel-dungeon/tree/8b2c0895b95fa520c6410c3c4e23e933f6a7a2ab). Ne pas réutiliser 972 et ne pas fabriquer de paquet intermédiaire. Les contrôles Java suffisent hors jalon.
+
+1. P0 visuel. Ouvrir les planches V et XIII dans l’archive indiquée par [DIRECTION_ARTISTIQUE](DIRECTION_ARTISTIQUE.md) et les [quatre terrains témoins](qa/cartes-71272d10). Conserver le travail sur les rives, les ponts et les murs. Rompre la répétition des baies sur les longues façades, traiter les angles rentrants, le raccord des piliers et les transitions en diagonale. Les canaux restent droits sur les longs segments. Garder la Prison au seul étage 6 et les passages lisibles. Étendre les reliefs aux sols spéciaux de la Cité et des Salles avec une distinction explicite entre sol de quête, seuil et passerelle.
+2. P0 fluidité. Les intervalles entre dessins et les reconstructions sont maintenant instrumentés. Profiler sur Redmi au prochain jalon selon [TESTS](TESTS.md). Conserver le zoom utilisateur et mesurer le champ visible. Éviter de déduire une amélioration du débit vidéo ou des tests de cache.
+3. Reproductibilité. Les quatre extraits sont stables. Sur la graine 1 au premier étage, les positions de trois pièges varient entre deux exécutions. Rejouer deux fois le même SHA en processus distincts et tracer les phases de pose d’herbes, pièges et décors avant de modifier le générateur. La cause reste à établir. L’obstacle des sept cases de la graine 77777 au quatrième étage est en revanche expliqué par le feu magique.
+4. Puis reprendre les panneaux historiques rouges du catalogue et des réglages vus dans la vidéo. Préserver la lisibilité des acteurs, la sobriété des effets et les contrôles tactiles. Continuer sans diffusion externe.
+
+Les notes plus anciennes ci-dessous restent historiques quand elles contredisent cette reprise.
+
+---
+
 ## Qualification du lot post-alpha.35 · 15 décembre
 
 [CI 49506487190](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49506487190) réussie sur [f2c9de5c](https://github.com/asticosse/shattered-pixel-dungeon/commit/f2c9de5c24489ef3fd66ac624c01257a5d20ec2e) : 84 cartes natives, 135 814 assertions, 11 cellules de pont et 11 coins organiques, 18 768 assertions ponts/bois, 1 266 cache/atlas, 1 024 configurations de coins, 203 contrôles moteur, 130 modules dans chaque atlas, génération et cmp réussis, 2 300 fichiers suivis. Artefact [16862082774](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49506487190/artifacts/16862082774), SHA-256 ZIP `cf4e4eaf2179f2d46c8cf14dc1d3fd9b5206b08468e659d67a3ca17cd7145b0c`, récupéré et vérifié. RED initial sur cache absent ; correction de la jonction du bois puis adaptation de la vérification des sols spéciaux : sept EMPTY_SP avec passable=false/solid=false/avoid=false natifs sur graine 77777 étage 4, comportement préservé, cause précise non établie ; test vérifie l'identité des flags et exclut le bord de carte. Aucun APK produit depuis alpha.35 / 972.
