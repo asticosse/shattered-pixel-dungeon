@@ -41,6 +41,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.IconButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
+import com.shatteredpixel.shatteredpixeldungeon.ui.V4TitleLayout;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndSettings;
@@ -98,11 +99,17 @@ public class TitleScene extends PixelScene {
 
 		RectF insets = getCommonInsets();
 
-		TitleBackground BG = new TitleBackground( w, h );
-		add( BG );
-
+		int fullWidth=w,fullHeight=h;
 		w -= insets.left + insets.right;
 		h -= insets.top + insets.bottom;
+		V4TitleLayout v4=V4TitleLayout.fit(w,h,landscape());
+		if(v4!=null){
+			Image background=new Image(landscape()?"abyss/v4/title-landscape.png":"abyss/v4/title-portrait.png");
+			background.scale.set(fullWidth/background.width,fullHeight/background.height);
+			add(background);
+		}else{
+			add(new TitleBackground(fullWidth,fullHeight));
+		}
 
 		title = BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_LAND : BannerSprites.Type.TITLE_PORT);
 		add( title );
@@ -112,8 +119,16 @@ public class TitleScene extends PixelScene {
 		title.x = insets.left + (w - title.width()) / 2f;
 		title.y = insets.top + 2 + (topRegion - title.height()) / 2f;
 
+		if(v4!=null){
+			int[] r=v4.rect(8);
+			float scale=Math.min(1f,Math.min(r[2]/title.width,r[3]/title.height));
+			title.scale.set(scale);
+			title.x=insets.left+r[0]+(r[2]-title.width())/2;
+			title.y=insets.top+r[1]+(r[3]-title.height())*(landscape()?.52f:.85f);
+		}
 		align(title);
 
+		if(v4==null){
 		if (landscape()){
 			leftFB = placeTorch(title.x + 30, title.y + 35);
 			rightFB = placeTorch(title.x + title.width - 30, title.y + 35);
@@ -141,10 +156,11 @@ public class TitleScene extends PixelScene {
 		signs.x = title.x + (title.width() - signs.width())/2f;
 		signs.y = title.y;
 		add( signs );
+		}
 
 		final Chrome.Type GREY_TR = Chrome.Type.GREY_BUTTON_TR;
 		
-		btnPlay = new StyledButton(GREY_TR, Messages.get(this, "enter")){
+		btnPlay = new StyledButton(v4==null?GREY_TR:Chrome.Type.RED_BUTTON, Messages.get(this, "enter")){
 			@Override
 			protected void onClick() {
 				if (GamesInProgress.checkAll().size() == 0){
@@ -171,7 +187,7 @@ public class TitleScene extends PixelScene {
 		btnPlay.icon(Icons.get(Icons.ENTER));
 		add(btnPlay);
 
-		btnSupport = new StyledButton(GREY_TR, "Camp") {
+		btnSupport = new StyledButton(v4==null?GREY_TR:Chrome.Type.GREY_BUTTON, v4==null?"Camp":"Refuge") {
             @Override protected void onClick() {
                 TitleScene.this.add(new WndOptions("Camp des Abysses","Les fragments se trouvent au sol dès l’étage 2, dans les étages ordinaires des parties normales. Ramassez-les : ils restent acquis même après une mort. Bonus à la prochaine partie.",
                     "Bâtiments","Talents — Bastion","Talents — Éclaireur","Talents — Gardien","Obtenir 20 fragments (test)","Réinitialiser (test)","Fermer"){
@@ -210,7 +226,7 @@ public class TitleScene extends PixelScene {
         };
 		add(btnSupport);
 
-		btnRankings = new StyledButton(GREY_TR,Messages.get(this, "rankings")){
+		btnRankings = new StyledButton(GREY_TR,Messages.get(this, "rankings"),v4==null?9:7){
 			@Override
 			protected void onClick() {
 				ShatteredPixelDungeon.switchNoFade( RankingsScene.class );
@@ -220,7 +236,7 @@ public class TitleScene extends PixelScene {
 		add(btnRankings);
 		Dungeon.daily = Dungeon.dailyReplay = false;
 
-		btnJournal = new StyledButton(GREY_TR, Messages.get(this, "journal")){
+		btnJournal = new StyledButton(GREY_TR, Messages.get(this, "journal"),v4==null?9:7){
 			@Override
 			protected void onClick() {
 				ShatteredPixelDungeon.switchNoFade( JournalScene.class );
@@ -229,22 +245,22 @@ public class TitleScene extends PixelScene {
 		btnJournal.icon(Icons.get(Icons.JOURNAL));
 		add(btnJournal);
 
-		btnNews = new StyledButton(GREY_TR, "Mises à jour") {
+		btnNews = new StyledButton(GREY_TR, "Mises à jour",v4==null?9:7) {
             @Override protected void onClick() { Game.platform.openAbyssUpdates(); }
         };
 		btnNews.icon(Icons.get(Icons.NEWS));
 		add(btnNews);
 
-		btnChanges = new StyledButton(GREY_TR, Messages.get(this, "changes")) {
-            @Override protected void onClick() { com.badlogic.gdx.Gdx.net.openURI("https://github.com/asticosse/shattered-pixel-dungeon/blob/abyss/develop/docs/abyss/CHANGELOG.md"); }
+		btnChanges = new StyledButton(GREY_TR, Messages.get(this, "changes"),v4==null?9:7) {
+            @Override protected void onClick() { com.badlogic.gdx.Gdx.net.openURI("https://github.com/asticosse/shattered-pixel-dungeon/blob/abyss/m7-prison-v4/docs/abyss/CHANGELOG.md"); }
         };
 		btnChanges.icon(Icons.get(Icons.CHANGES));
 		add(btnChanges);
 
-		btnSettings = new SettingsButton(GREY_TR, Messages.get(this, "settings"));
+		btnSettings = new SettingsButton(GREY_TR, Messages.get(this, "settings"),v4==null?9:7);
 		add(btnSettings);
 
-		btnAbout = new StyledButton(GREY_TR, Messages.get(this, "about")){
+		btnAbout = new StyledButton(GREY_TR, Messages.get(this, "about"),v4==null?9:7){
 			@Override
 			protected void onClick() {
 				ShatteredPixelDungeon.switchScene( AboutScene.class );
@@ -260,7 +276,16 @@ public class TitleScene extends PixelScene {
 
 		float buttonAreaWidth = landscape() ? PixelScene.MIN_WIDTH_L-6 : PixelScene.MIN_WIDTH_P-2;
 		float btnAreaLeft = insets.left + (w - buttonAreaWidth) / 2f;
-		if (landscape()) {
+		if(v4!=null){
+			StyledButton[] buttons={btnPlay,btnSupport,btnRankings,btnJournal,btnNews,btnChanges,btnSettings,btnAbout};
+			for(int i=0;i<buttons.length;i++){
+				int[] r=v4.rect(i);
+				if(i>=2&&buttons[i].reqWidth()>r[2]-4)buttons[i].icon(null);
+				buttons[i].setRect(insets.left+r[0],insets.top+r[1],r[2],r[3]);
+			}
+			btnPlay.textColor(0xffe6b2);
+			btnSupport.textColor(0xdac59c);
+		}else if (landscape()) {
 			btnPlay.setRect(btnAreaLeft, insets.top + topRegion+GAP, (buttonAreaWidth/2)-1, BTN_HEIGHT);
 			align(btnPlay);
 			btnSupport.setRect(btnPlay.right()+2, btnPlay.top(), btnPlay.width(), BTN_HEIGHT);
@@ -306,7 +331,7 @@ public class TitleScene extends PixelScene {
 		};
 		btnFade.icon().originToCenter();
 		btnFade.icon().angle = 180f;
-		btnFade.setRect(btnAreaLeft + (buttonAreaWidth-16)/2, camera.main.height - 16 - insets.bottom, 16, 16);
+		btnFade.setRect(v4==null?btnAreaLeft+(buttonAreaWidth-16)/2:insets.left+4, camera.main.height - 16 - insets.bottom, 16, 16);
 		add(btnFade);
 
 		PointerArea fadeResetter = new PointerArea(0, 0, Camera.main.width, Camera.main.height){
@@ -350,8 +375,8 @@ public class TitleScene extends PixelScene {
 		float alpha = GameMath.gate(0f, uiAlpha, 1f);
 
 		title.am = alpha;
-		leftFB.am = alpha;
-		rightFB.am = alpha;
+		if(leftFB!=null)leftFB.am = alpha;
+		if(rightFB!=null)rightFB.am = alpha;
 		//signs.am = alpha; handles this itself
 
 		btnPlay.enable(alpha != 0);
@@ -487,8 +512,8 @@ public class TitleScene extends PixelScene {
 
 	private static class SettingsButton extends StyledButton {
 
-		public SettingsButton( Chrome.Type type, String label ){
-			super(type, label);
+		public SettingsButton( Chrome.Type type, String label, int size ){
+			super(type, label, size);
 			if (Messages.lang().status() == Languages.Status.X_UNFINISH){
 				icon(Icons.get(Icons.LANGS));
 				icon.hardlight(1.5f, 0, 0);

@@ -144,5 +144,74 @@ public final class V4FinishArt {
     public static void main(String[] args)throws IOException{
         File output=new File(args[0],"abyss/v4");if(!output.isDirectory()&&!output.mkdirs())throw new IOException("Cannot create "+output);
         if(!ImageIO.write(equipment(),"png",new File(output,"relics-equipment.png"))||!ImageIO.write(refuge(),"png",new File(output,"refuge.png"))||!ImageIO.write(refugeUpgrades(),"png",new File(output,"refuge-upgrades.png")))throw new IOException("PNG encoder unavailable");
+        V4TitleArt.write(output);
     }
+}
+
+/** Original ink-and-wash backdrop, no baked labels or interactive controls. */
+final class V4TitleArt {
+    private static Color c(int rgb){return new Color(rgb);}
+    private static Path2D p(double... xy){Path2D a=new Path2D.Double();a.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)a.lineTo(xy[i],xy[i+1]);a.closePath();return a;}
+    private static void stroke(Graphics2D g,Shape s,Color c,float w){g.setColor(c);g.setStroke(new BasicStroke(w,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(s);}
+    private static void wash(Graphics2D g,Shape s,int top,int bottom,float line){Rectangle r=s.getBounds();g.setPaint(new GradientPaint(r.x,r.y,c(top),r.x+r.width*.5f,r.y+Math.max(1,r.height),c(bottom)));g.fill(s);if(line>0)stroke(g,s,c(0x28272a),line);}
+    private static void hatch(Graphics2D g,Shape s,Random r,int n){Graphics2D h=(Graphics2D)g.create();h.clip(s);Rectangle b=s.getBounds();for(int i=0;i<n;i++){int x=b.x+r.nextInt(Math.max(1,b.width)),y=b.y+r.nextInt(Math.max(1,b.height));h.setColor(i%4==0?new Color(244,223,174,70):new Color(31,32,34,65));h.drawLine(x,y,x+r.nextInt(3)-1,y+2+r.nextInt(9));}h.dispose();}
+    private static Shape lancet(double x,double y,double w,double h){Path2D a=new Path2D.Double();a.moveTo(x,y+h);a.lineTo(x,y+h*.34);a.quadTo(x+w*.08,y+h*.13,x+w*.5,y);a.quadTo(x+w*.92,y+h*.13,x+w,y+h*.34);a.lineTo(x+w,y+h);a.closePath();return a;}
+    private static void tower(Graphics2D g,Random r,double x,double y,double w,double h,boolean near){
+        int top=near?0xd9c4a0:0x786f63,low=near?0x655a4b:0x353a3a,lit=near?0xeed8ac:0x9a8b72;
+        Shape s=p(x-w*.53,y,x+w*.49,y-5,x+w*.44,y+h*.36,x+w*.34,y+h*.40,x+w*.37,y+h*.62,x+w*.13,y+h*.73,x+w*.04,y+h,x-w*.09,y+h*.79,x-w*.25,y+h*.66,x-w*.29,y+h*.48,x-w*.51,y+h*.42);
+        wash(g,s,top,low,1.3f);hatch(g,s,r,(int)(w*h/29));
+        for(int i=0;i<3;i++){
+            double cx=x-w*.36+i*w*.25,yy=y+h*.10;
+            Shape opening=lancet(cx,yy,w*.19,h*.34);wash(g,opening,near?0x51483e:0x343b3c,0x151d22,.8f);stroke(g,opening,c(lit),near?1.5f:.8f);
+            Shape base=p(cx-w*.018,yy+h*.34,cx+w*.21,yy+h*.34,cx+w*.16,yy+h*.37,cx,yy+h*.37);wash(g,base,lit,low,.5f);
+        }
+        for(int i=-1;i<=1;i++){
+            double cx=x+i*w*.33;Path2D rib=new Path2D.Double();rib.moveTo(cx,y);rib.curveTo(cx+w*.05,y+h*.3,x+i*w*.23,y+h*.56,x+i*w*.06,y+h*.85);
+            stroke(g,rib,c(low),near?4:2);stroke(g,rib,c(lit),near?1.5f:.75f);
+        }
+        stroke(g,new Line2D.Double(x-w*.47,y+h*.06,x+w*.43,y+h*.06),c(lit),1.5f);
+        stroke(g,new Line2D.Double(x-w*.43,y+h*.45,x+w*.34,y+h*.45),c(low),2);
+    }
+    private static void arch(Graphics2D g,double x,double y,double w,double h,boolean near){
+        Path2D a=new Path2D.Double();a.moveTo(x,y+h);a.curveTo(x+w*.04,y+h*.23,x+w*.26,y+h*.17,x+w*.5,y);a.curveTo(x+w*.74,y+h*.17,x+w*.96,y+h*.23,x+w,y+h);
+        stroke(g,a,c(0x292c2d),near?12:6);stroke(g,a,c(near?0x91806a:0x545754),near?8:4);stroke(g,a,c(near?0xd9c39b:0x817969),near?2:1);
+    }
+    private static void roots(Graphics2D g,Random r,int x,int y,int length){
+        for(int j=0;j<3;j++){Path2D a=new Path2D.Double();a.moveTo(x,y);double end=x+r.nextInt(25)-12;int len=length/2+r.nextInt(Math.max(1,length/2));a.curveTo(x+15-r.nextInt(30),y+len*.25,end+8-r.nextInt(16),y+len*.6,end,y+len);stroke(g,a,new Color(199,181,145,130),.8f);}
+    }
+    static BufferedImage render(boolean land){
+        int w=land?800:480,h=land?480:800;BufferedImage a=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);Graphics2D g=a.createGraphics();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setPaint(new GradientPaint(0,0,c(0x303a3d),0,h,c(0x11181d)));g.fillRect(0,0,w,h);
+        int sceneW=land?430:w;Graphics2D art=(Graphics2D)g.create();art.clipRect(0,0,sceneW,h);art.scale(sceneW/480.,h/800.);
+        Random r=new Random(6143);
+        // Distant suspended architecture, then brighter foreground vaults.
+        for(int i=0;i<14;i++){double x=12+i*36+r.nextInt(12),y=-8+r.nextInt(26);tower(art,r,x,y,40+r.nextInt(16),103+r.nextInt(166),false);}
+        for(int i=0;i<5;i++)arch(art,i*100-20,15,114,128,false);
+        for(int i=0;i<5;i++){
+            double x=18+i*112;arch(art,x-24,2,128,112,true);
+            tower(art,r,x,0,65+r.nextInt(22),127+r.nextInt(88),true);roots(art,r,(int)x,147+r.nextInt(38),80);
+        }
+        tower(art,r,237,-2,104,235,true);roots(art,r,234,189,92);
+        // A central rose window, carved into the suspended front.
+        int cx=237,cy=65,rad=24;art.setColor(c(0x303239));art.fillOval(cx-rad,cy-rad,2*rad,2*rad);stroke(art,new Ellipse2D.Double(cx-rad,cy-rad,2*rad,2*rad),c(0xdac6a0),2.6f);
+        for(int j=0;j<8;j++){double q=j*Math.PI/4;stroke(art,new Line2D.Double(cx,cy,cx+rad*Math.cos(q),cy+rad*Math.sin(q)),c(0xb7a381),1.3f);}
+        // Faint ink wisps at the outside, never an animated full-screen effect.
+        for(int side:new int[]{-1,1})for(int j=0;j<5;j++){
+            int x=side<0?0:480,y=274+j*81;Path2D a1=new Path2D.Double();a1.moveTo(x,y);a1.curveTo(x-side*78,y+24,x+side*14,y+64,x-side*37,y+105);stroke(art,a1,new Color(148,151,143,32),2+j*.25f);
+        }
+        // Foreground suspended terrace at the bottom, kept subdued behind controls.
+        Shape island=p(37,747,112,715,210,719,300,692,399,719,452,744,359,758,329,787,269,772,221,800,189,771,119,788,94,764);
+        wash(art,island,0x5b594f,0x191e20,1.4f);hatch(art,island,r,600);
+        Shape surface=p(37,747,112,715,210,719,300,692,399,719,452,744,350,751,240,743,147,755);wash(art,surface,0x766c57,0x3e403a,1.2f);hatch(art,surface,r,310);
+        for(int i=0;i<5;i++)roots(art,r,80+i*72,750,50);
+        art.dispose();
+        // Keep the action area calm, without baking any text into the image.
+        if(land){g.setPaint(new GradientPaint(w*.38f,0,new Color(12,18,23,0),w*.58f,0,new Color(12,18,23,235)));g.fillRect((int)(w*.38),0,w,h);}
+        else{g.setPaint(new GradientPaint(0,h*.36f,new Color(10,15,20,0),0,h*.59f,new Color(10,15,20,190)));g.fillRect(0,(int)(h*.36),w,h);}
+        g.dispose();return a;
+    }
+    static void write(File output)throws IOException{
+        if(!ImageIO.write(render(false),"png",new File(output,"title-portrait.png"))||!ImageIO.write(render(true),"png",new File(output,"title-landscape.png")))throw new IOException("title PNG encoder unavailable");
+    }
+    public static void main(String[] args)throws IOException{write(new File(args[0]));}
 }
