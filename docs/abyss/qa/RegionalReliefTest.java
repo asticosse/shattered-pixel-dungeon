@@ -33,9 +33,11 @@ public final class RegionalReliefTest {
                 Arrays.fill(map,0,len,Terrain.WALL);
                 int[] a=relief(map,w);
                 for(int x=0;x<len;) {
-                    int t=a[x++];
-                    if(t==0) {require(x+1<len&&a[x]==1&&a[x+1]==2,"broken triple");x+=2;}
-                    else if(t==3) {require(x<len&&a[x]==4,"broken double");x++;}
+                    int frame=a[x++];
+                    require(frame>=0&&frame<12,"invalid wall frame");
+                    int base=frame/6*6,t=frame-base;
+                    if(t==0) {require(x+1<len&&a[x]==base+1&&a[x+1]==base+2,"broken triple");x+=2;}
+                    else if(t==3) {require(x<len&&a[x]==base+4,"broken double");x++;}
                     else require(t==5&&len==1,"broken single");
                 }
                 for(int x=0;x<len;x++)map[x]=Terrain.SECRET_DOOR;
@@ -43,6 +45,14 @@ public final class RegionalReliefTest {
                 checks++;
             }
         }
+        int[] longWall=new int[3*45];Arrays.fill(longWall,Terrain.EMPTY);
+        Arrays.fill(longWall,0,45,Terrain.WALL);
+        int[] varied=relief(longWall,45);
+        boolean aFamily=false,bFamily=false;
+        for(int x=0;x<45;x++){aFamily|=varied[x]<6;bFamily|=varied[x]>=6;}
+        require(aFamily&&bFamily,"long facade repeats a single motif");
+        require(Arrays.equals(varied,relief(longWall,45)),"unstable wall variation");
+        checks+=2;
         int[] ring={1,5,7,3,2,8,6,0};
         for(int bits=0;bits<256;bits++) {
             int[] map=new int[9];
