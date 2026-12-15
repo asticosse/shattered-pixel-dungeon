@@ -1,5 +1,10 @@
 # CHANGELOG · Les Abysses V4
 
+## 15 décembre — recette de génération
+
+- Ponts qualifiés en CI : 18 759 assertions et 242 modules au total.
+- Ajout de la tâche de génération réelle sur six graines, rapport des étages, PNJ et ponts ; résultat CI à vérifier.
+
 ## 15 décembre — ponts des Grottes
 
 - Ponts d'os visuels sur les chemins existants, deux orientations et deux variantes ; aucune modification du terrain.

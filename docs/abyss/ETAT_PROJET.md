@@ -1,5 +1,9 @@
 # ETAT PROJET · Les Abysses V4
 
+## Génération réelle · 15 décembre
+
+[CI 49492934664](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49492934664) réussie sur [221c503f](https://github.com/asticosse/shattered-pixel-dungeon/commit/221c503f621cdac80a71817c3728b94aa0340aea) : 18 759 assertions ponts, 119 modules Égouts et 123 Grottes, 203 contrôles d'intégration, compilation/génération/cmp validés. Artefact 16857010363. Ajout de RegionalGenerationCheck, exécution de Dungeon.init/newLevel sans fenêtre sur six graines, étages 1 à 14, profils isolés et rapport par étage. Vérifier la CI du nouveau SHA ; aucune validation multi-graines revendiquée avant résultat. Pas d'APK.
+
 ## Ponts des Grottes · 15 décembre
 
 Base 6d916f67, dernier code qualifié 98287bc4. RED [49492722611](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49492722611) : Cave bridge selection is absent. Ajout du routage visuel des ponts et des quatre modules dans les emplacements libres de l'atlas Grottes, contrôle des jonctions et des centres libres. CI du SHA courant à vérifier. Pas d'APK.

@@ -1,5 +1,9 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Génération réelle · 15 décembre
+
+Ponts qualifiés sur 221c503f. La nouvelle recette headless doit vérifier les 84 cartes réellement générées, routage et descente structurelle hors boss, PNJ des quêtes, relief et fréquence des ponts. Corriger les erreurs reproductibles de cette recette avant d'élargir la direction graphique ; elle ne joue pas les combats ou la navigation tactile.
+
 ## Ponts des Grottes · 15 décembre
 
 Qualifier les quatre modules de pont sur la CI et le montage. Puis poursuivre la recette des cartes réelles multi-graines, les parois latérales et les silhouettes organiques. Ne pas élargir les ponts au terrain spécial ou aux gouffres eux-mêmes ; le chemin doit déjà être accessible. Tester en jeu avant une généralisation aux autres biomes.

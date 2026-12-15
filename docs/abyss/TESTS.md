@@ -1,5 +1,9 @@
 # TESTS · Les Abysses V4
 
+## Génération réelle · 15 décembre
+
+[CI 49492934664](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49492934664) réussie sur [221c503f](https://github.com/asticosse/shattered-pixel-dungeon/commit/221c503f621cdac80a71817c3728b94aa0340aea) : 18 759 assertions ponts, 119 modules Égouts et 123 Grottes, 203 contrôles d'intégration, compilation/génération/cmp validés. Artefact 16857010363. Nouveau banc headless : six graines, 14 étages, accès structurel à la sortie en autorisant l'ouverture des portes verrouillées (ne démontre pas la disponibilité des clés), présence des quêtes, état initial du boss 10, intégrité des cartes et indices de relief. Résultats à vérifier. Aucun combat ni affichage testé.
+
 ## Ponts des Grottes · 15 décembre
 
 RED [49492722611](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49492722611) constaté : méthode de sélection absente. RegionalBridgeTest vérifie 625 combinaisons cardinales, états des pièges, repères, absence dans les Égouts, continuité d'un chemin et déterminisme, sans modifier la carte. RegionalReliefProof vérifie 119 modules Égouts et 123 Grottes, jonctions identiques entre variantes et transparence du centre. GREEN et compilation complète à vérifier sur la CI suivante. Aucun APK.

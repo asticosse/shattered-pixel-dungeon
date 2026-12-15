@@ -1,5 +1,9 @@
 # Prompt autonome · Les Abysses V4
 
+## Complément actif — recette réelle
+
+[CI 49492934664](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49492934664) réussie sur [221c503f](https://github.com/asticosse/shattered-pixel-dungeon/commit/221c503f621cdac80a71817c3728b94aa0340aea) : 18 759 assertions ponts, 119 modules Égouts et 123 Grottes, 203 contrôles d'intégration, compilation/génération/cmp validés. Artefact 16857010363. La nouvelle tâche :core:regionalGenerationCheck exécute la génération native, sans rendu ni fichier de sauvegarde du joueur. Vérifier son résultat avant de poursuivre ; en cas d'échec distinguer défaut du banc headless et défaut de la génération. Conserver les ponts qualifiés.
+
 ## Complément actif — ponts des Grottes
 
 Les ponts sont désormais traités en surcharge visuelle de regionalRelief(..., caves), exclusivement sur chemins étroits existants des Grottes. Vérifier la dernière CI et le montage. La topologie historique des autres biomes reste inchangée. Les tests de cartes synthétiques ne démontrent pas la fréquence de ponts sur les niveaux réels ; c'est un prochain contrôle prioritaire.
