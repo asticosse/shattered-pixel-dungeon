@@ -84,14 +84,7 @@ jobs:
             grep '^ABYSS_GENERATION' "$root/replay-$label/trace.txt" > "$root/replay-$label/phases.txt"
             test -s "$root/replay-$label/map-1-1.txt"
           done
-          for file in phases.txt map-1-1.txt; do
-            if cmp -s "$root/replay-A/$file" "$root/replay-B/$file"; then
-              echo "$file identical"
-            else
-              echo "$file differs"
-              diff -u "$root/replay-A/$file" "$root/replay-B/$file" || test "$?" -eq 1
-            fi
-          done
+          python3 docs/abyss/qa/check-generation-replay.py "$root"
       - name: Vérification des sources suivies
         run: |
           set -euo pipefail
@@ -99,6 +92,7 @@ jobs:
           python3 -B docs/abyss/distribution/verifier.py "$GITHUB_SHA" > "$RUNNER_TEMP/sources.json"
           python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["count"], "fichiers suivis")' "$RUNNER_TEMP/sources.json"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: encre-reliefs
           path: |

@@ -1,5 +1,14 @@
 # CHANGELOG · Les Abysses V4
 
+## Lot reproductibilité — 15 décembre 2026
+
+- CI des voûtes dc668575 validée.
+- Première divergence localisée sur une case occupée, décalant la RNG d'herbe puis de pièges.
+- Guide de départ déterministe via RNG indépendante dérivée de la graine du niveau ; tirage de hauteur consommé même si case occupée, herbe basse préservée.
+- Contrôle strict des replays, conservation des artefacts en cas d'échec. Pas d'APK.
+
+---
+
 ## Lot voûtes et diagnostic herbe — 15 décembre 2026
 
 - CI du lot raccords d847ce9c validée.

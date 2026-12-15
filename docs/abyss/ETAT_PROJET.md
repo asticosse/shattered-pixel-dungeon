@@ -1,5 +1,11 @@
 # ETAT PROJET · Les Abysses V4
 
+## Lot reproductibilité — 15 décembre 2026
+
+CI `dc668575` réussie (49518886238), archive 16867722744 SHA-256 62e7fa00d05431f650feeea5397bdc6fb75d44d93a6b64bc72ac488eb1cba197 vérifiée localement. RED reproduit sur les exports : mêmes tirages jusqu'à l'herbe 592, case 622 occupée dans B uniquement, A pièges 727,670,668 et B 885,731,582. Occupant exact non tracé. Correctif ciblé du flux RNG herbe et du guide indépendant, test strict de replay ajouté. CI complète du correctif à qualifier ; aucun changement graphique ni APK dans ce lot.
+
+---
+
 ## Lot voûtes et diagnostic herbe — 15 décembre 2026
 
 CI `d847ce9c` complète réussie, archive 16867671261 SHA-256 ce07f97f85245d320ed6a04f8be1426be5e5d0ea9dd95c636b717798347a637e vérifiée. Replays indépendants graine 1 : portes/eau identiques, divergence dès herbe, pièges A 885,731,582 vs B 727,670,668 ; candidats identiques. Lot suivant : 4 voûtes par atlas Égouts/Grottes, 2 563 ajouts sur 90 cartes (984 Égouts,1 579 Grottes,0 autres) sans modifier terrain, sol ni autres overlays. 128 assertions topologie, 8 462 art, 2 564 301 rythme, 621 952 cache, 8 706 raccords locaux passants. CI nouveau lot à qualifier. Rendu Android et cause exacte de divergence encore non confirmés.

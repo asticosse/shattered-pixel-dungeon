@@ -436,8 +436,12 @@ public abstract class RegularPainter extends Painter {
 		//low smoothing, or very low fill, will begin to push the ratio down, normally to 50-30%
         if(trace)System.out.println("ABYSS_GENERATION grassCandidates="+grassCells.size()+":"+grassCells.hashCode());
 		for (int i : grassCells) {
+            // One height roll per candidate, even if occupancy forces low grass.
+            // Subsequent trap draws must not depend on tutorial item placement.
+            float roll=Random.Float();
 			if (l.heaps.get(i) != null || l.findMob(i) != null) {
-                if(trace)System.out.println("ABYSS_GENERATION grassOccupied="+i);
+                if(trace)System.out.println("ABYSS_GENERATION grassOccupied="+i+":"+Float.floatToIntBits(roll)
+                        +":"+(l.heaps.get(i)!=null? "heap":"mob"));
 				l.map[i] = Terrain.GRASS;
 				continue;
 			}
@@ -448,7 +452,6 @@ public abstract class RegularPainter extends Painter {
 					count++;
 				}
 			}
-            float roll=Random.Float();
             if(trace)System.out.println("ABYSS_GENERATION grassHeight="+i+":"+count+":"+Float.floatToIntBits(roll));
 			l.map[i] = (roll < count / 12f) ? Terrain.HIGH_GRASS : Terrain.GRASS;
 		}

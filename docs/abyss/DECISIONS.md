@@ -1,5 +1,11 @@
 # DECISIONS · Les Abysses V4
 
+## Lot reproductibilité — 15 décembre 2026
+
+Le guide garde son générateur indépendant (ne décale pas la RNG principale), initialisé avec `Dungeon.seedCurDepth() ^ 0x4755494445424F4FL`. L'herbe consomme un tirage par candidat, même en présence d'un objet ou personnage ; dans ce cas elle reste basse. Cela change potentiellement les résultats des anciennes graines mais pas les règles de hauteur ni d'occupation. Comparaison stricte uniquement pour profils neufs identiques ; pas de garantie de carte identique entre progressions de tutoriel différentes. Le type exact de l'occupant historique reste non confirmé.
+
+---
+
 ## Lot voûtes et diagnostic herbe — 15 décembre 2026
 
 Voûtes : atlas 768 × 1920 inchangé, réutilisation des indices 16,32,79,111 uniquement en overlay des Égouts/Grottes. Candidats : mur existant au-dessus d'une façade, aucun relief existant, raccord gauche/droite déterministe ; portes secrètes traitées comme murs. Le filtre natif skipCells de PrisonWash reste appliqué. Ne pas étendre sur sol ou landmark. Traces de peinture en diagnostic opt-in, sans tirage additionnel. La cause exacte de la divergence herbe reste inconnue.

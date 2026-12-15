@@ -1,5 +1,11 @@
 # Prompt autonome · Les Abysses V4
 
+## Lot reproductibilité — 15 décembre 2026
+
+Base voûtes `dc668575` : CI 49518886238 complète réussie. Replay A/B à même SHA : graine de peinture, masque/candidats herbe identiques ; première divergence à la case 622 occupée seulement en B, un tirage absent décale les pièges. Le guide de départ utilisait une RNG non initialisée : correctif par stream séparé dérivé de seedCurDepth et un tirage d'herbe par candidat même si occupé. Vérifier la CI du HEAD : comparaison des traces et carte 1-1 désormais bloquante, artefacts même en échec. Cause exacte de l'occupant historique non confirmée. Suite : étendre tests 25 étages, continuité graphique des voûtes/angles, cycle de vie textures, puis interfaces. Alpha.35/972 inchangée.
+
+---
+
 ## Lot voûtes et diagnostic herbe — 15 décembre 2026
 
 Base qualifiée `d847ce9c` (CI 49517248301). Replay A/B : portes et eau identiques, herbe première phase divergente, listes de candidats pièges identiques mais tirages différents. Ne pas modifier le RNG sans preuve. Lot suivant : traces graine de peinture, masque/candidats/occupation/tirages de hauteur d'herbe ; voûtes hautes Égouts/Grottes sur murs épais (indices libres 16,32,79,111). Vérifier CI HEAD et comparer replay. Prochain P0 : rompre répétition des crêtes, intégrer les hauteurs plus continûment, tester mémoire et visibilité sur Redmi ; P1 interfaces. APK alpha.35/972 inchangé.

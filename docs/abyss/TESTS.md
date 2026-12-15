@@ -1,5 +1,11 @@
 # TESTS · Les Abysses V4
 
+## Lot reproductibilité — 15 décembre 2026
+
+RED vérifié localement : exécution `python3 docs/abyss/qa/check-generation-replay.py <exports dc668575>` retourne 1 sur phases.txt et map-1-1.txt. Comparaison exacte, présence des cinq phases et validation taille/seed de chaque carte. La CI précédente était seulement diagnostique ; la nouvelle échoue si les replays divergent et archive les traces même en échec. GREEN intégration non confirmé avant nouvelle CI. Nouveau log de position du guide et type d'occupation de l'herbe. Aucun test Android.
+
+---
+
 ## Lot voûtes et diagnostic herbe — 15 décembre 2026
 
 CI 49517248301 entièrement réussie. Archive téléchargée, SHA-256 vérifié ; replay-A/B diverge après grass, pas après doors/water, mêmes listes de candidats pièges. Nouveau lot RED RegionalVaultTest (manque upper vault SEWERS mask=0), GREEN 128 ; RED VaultArtTest (missing or rectangular upper wall 16), GREEN 8 462 sur extension locale des atlas d847ce9c. Régressions isolées : rythme 2 564 301, cache 621 952, raccords compacts 8 706. Comparaison 90 cartes natives : 2 563 overlays ajoutés exclusivement sur murs, aucun autre changement. CI du nouveau lot reconstruit les atlas et vérifie intégration. Traces opt-in supplémentaires ne changent ni nombre ni ordre des tirages ; pas de correction de génération revendiquée.

@@ -1,5 +1,11 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Lot reproductibilité — 15 décembre 2026
+
+P0 reproductibilité : divergence localisée et correctif candidat appliqué ; qualification stricte en deux JVM sur graine 1. Les seeds historiques peuvent donner des positions différentes, mais les règles de jeu restent inchangées. Étendre ensuite la matrice aux 25 étages et aux états de progression du guide. P0 visuel : voûtes qualifiées techniquement par dc668575 ; variation à grande échelle et formes organiques restent ouvertes. P0 mémoire/mesures téléphone, P1 UI/sols spéciaux et P2 acteurs/refuge inchangés. Pas d'APK intermédiaire.
+
+---
+
 ## Lot voûtes et diagnostic herbe — 15 décembre 2026
 
 P0 voûtes hautes ajoutées sur épaisseur de mur existante, sans croissance atlas. Priorité suivante : alternance de crêtes à grande échelle, liaison des volumes et tracés moins orthogonaux. Diagnostic graine 1 reproduit ; traces renforcées du masque/ordre/occupation/tirages herbe, cause à établir. P0 mémoire : vérifier cycle de vie textures et coût réel sur appareil. P1 interfaces et sols spéciaux restent ouverts. Pas d'APK intermédiaire.
