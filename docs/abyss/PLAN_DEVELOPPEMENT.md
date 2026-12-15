@@ -1,5 +1,11 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Reliefs · 15 décembre
+
+1. Vérifier la CI du lot Égouts/Grottes et inspecter encre-reliefs (montage hors moteur).
+2. Compléter les parois latérales et internes, les volumes suspendus, la variation des silhouettes, les ponts d'os exclusivement sur les cellules praticables existantes. Ne pas étendre le pilote à la Cité et aux Salles démoniaques avant contrôle.
+3. Vérifier les niveaux réels sur plusieurs graines, les transitions et quêtes, le boss du 10. Préparer ensuite un jalon Android normal avec héros et HUD, selon XIII et V. Ne pas déclarer la conformité aux planches d'après les seuls atlas.
+
 ## Raccords · 15 décembre
 
 Routage des introductions qualifié par [CI](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49488354871). Contrôler le raccord des sols régionaux et les états de mémoire du nouveau lot. Ensuite créer les véritables volumes régionaux (Égouts, puis premières Grottes), préserver les masques secrets, les portes et les passages, et qualifier la génération réelle avant le jalon Android. Ne pas traiter les nouveaux sols seuls comme une conformité artistique.

@@ -39,6 +39,8 @@ jobs:
           javac -d /tmp/regional-floor docs/abyss/art/RegionalFloorArt.java docs/abyss/qa/RegionalFloorArtTest.java
           java -ea -cp /tmp/regional-floor RegionalFloorArtTest core/src/main/assets/abyss/v4/regions.jpg
           java -Djava.awt.headless=true -cp /tmp/regional-floor RegionalFloorArt core/src/main/assets /tmp/regional-output
+          javac -cp /tmp/c -d /tmp/c docs/abyss/qa/RegionalReliefProof.java
+          java -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalReliefProof /tmp/regional-output /tmp/relief-regions.png
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonDepthProof core/src/main/assets /tmp/regions.jpg /tmp/regional-output
           java -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonProof core/src/main/assets /tmp/controle.png
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
@@ -51,9 +53,19 @@ jobs:
           bash gradlew :core:compileJava :core:generateAbyssArt :core:abyssIntegrationCheck -PabyssAndroidSdk=36 --console=plain
           cmp /tmp/regional-output/abyss/v4/regions-seamless.png core/build/generated/abyssRegional/abyss/v4/regions-seamless.png
           cmp /tmp/regional-output/abyss/v4/regions-memory.png core/build/generated/abyssRegional/abyss/v4/regions-memory.png
+          cmp /tmp/regional-output/abyss/v4/sewers-relief.png core/build/generated/abyssRegional/abyss/v4/sewers-relief.png
+          cmp /tmp/regional-output/abyss/v4/caves-relief.png core/build/generated/abyssRegional/abyss/v4/caves-relief.png
       - name: Vérification des sources suivies
         run: |
           set -euo pipefail
           python3 -B docs/abyss/distribution/test_verifier.py -v
           python3 -B docs/abyss/distribution/verifier.py "$GITHUB_SHA" > "$RUNNER_TEMP/sources.json"
           python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["count"], "fichiers suivis")' "$RUNNER_TEMP/sources.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: encre-reliefs
+          path: |
+            /tmp/relief-regions.png
+            /tmp/regional-output/abyss/v4/sewers-relief.png
+            /tmp/regional-output/abyss/v4/caves-relief.png
+          retention-days: 7

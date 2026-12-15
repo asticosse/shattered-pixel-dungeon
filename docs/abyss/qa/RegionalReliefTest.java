@@ -57,6 +57,17 @@ public final class RegionalReliefTest {
             require(relief(map,3)[4]==pit,"secret trap revealed");
             checks++;
         }
+        java.util.Set<Integer> wetFrames=new java.util.HashSet<>();
+        for(int bits=0;bits<256;bits++){
+            int[] map=new int[9];Arrays.fill(map,Terrain.WATER);
+            for(int k=0;k<8;k++)if((bits&(1<<k))!=0)map[ring[k]]=Terrain.EMPTY;
+            int wet=relief(map,3)[4];wetFrames.add(wet);
+            require(wet==-1||wet>=17&&wet<=31||wet>=48&&wet<=78,"wrong wet frame");
+            for(int k:ring)if(map[k]==Terrain.EMPTY)map[k]=Terrain.SECRET_TRAP;
+            require(relief(map,3)[4]==wet,"shore reveals hidden trap");
+            checks++;
+        }
+        require(wetFrames.size()==47,"shore topology incomplete");
         int[] doors={Terrain.ENTRANCE,Terrain.EXIT,Terrain.DOOR,Terrain.OPEN_DOOR,
             Terrain.LOCKED_DOOR,Terrain.CRYSTAL_DOOR,Terrain.HERO_LKD_DR,Terrain.LOCKED_EXIT,Terrain.UNLOCKED_EXIT,
             Terrain.PEDESTAL,Terrain.ALCHEMY,Terrain.BARRICADE,Terrain.REGION_DECO,Terrain.CUSTOM_DECO};

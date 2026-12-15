@@ -22,8 +22,8 @@ final class PrisonLayout {
         return floor(t) || t == Terrain.WATER || t == Terrain.EXIT || t == Terrain.ENTRANCE;
     }
 
-    private static boolean edge(int neighbor, boolean water) {
-        return water ? floor(neighbor) : wall(neighbor);
+    private static boolean edge(int neighbor, boolean water, boolean regional) {
+        return water ? floor(neighbor) : wall(neighbor) || (regional && neighbor == Terrain.CHASM);
     }
 
     // Reserve 32..47 for floor borders. Only isolated diagonal contacts matter.
@@ -40,14 +40,14 @@ final class PrisonLayout {
         }
     }
 
-    private static int contour(int[] m, int i, int w, int x, int mask, boolean water) {
+    private static int contour(int[] m, int i, int w, int x, int mask, boolean water, boolean regional) {
         if (i>=w) {
-            if (x+1<w && edge(m[i-w+1], water)) mask |= 16;
-            if (x>0 && edge(m[i-w-1], water)) mask |= 128;
+            if (x+1<w && edge(m[i-w+1], water, regional)) mask |= 16;
+            if (x>0 && edge(m[i-w-1], water, regional)) mask |= 128;
         }
         if (i+w<m.length) {
-            if (x+1<w && edge(m[i+w+1], water)) mask |= 32;
-            if (x>0 && edge(m[i+w-1], water)) mask |= 64;
+            if (x+1<w && edge(m[i+w+1], water, regional)) mask |= 32;
+            if (x>0 && edge(m[i+w-1], water, regional)) mask |= 64;
         }
         int tile = COAST[mask];
         // Same adjacency rules, independent atlas ranges for dry recesses.
@@ -68,7 +68,7 @@ final class PrisonLayout {
 
     // One linear pass. A four-cell remainder takes two paired bays.
     static void relief(int[] map, int w, int[] out) {
-        compose(map,w,out,false);
+        compose(map,w,out,false,false);
     }
 
     // Do not touch the gameplay RNG. One variant per complete bay, including its torches.
@@ -89,10 +89,15 @@ final class PrisonLayout {
     }
 
     static void decorate(int[] map, int w, int[] out) {
-        compose(map,w,out,true);
+        compose(map,w,out,true,false);
     }
 
-    private static void compose(int[] map, int w, int[] out, boolean decorated) {
+    // The regional pilot keeps native doors, stairs and landmarks intact.
+    static void regionalRelief(int[] map, int w, int[] out) {
+        compose(map,w,out,false,true);
+    }
+
+    private static void compose(int[] map, int w, int[] out, boolean decorated, boolean regional) {
         for (int i = 0; i < map.length;) {
             int x = i % w;
             if (front(map, i, w)) {
@@ -116,12 +121,12 @@ final class PrisonLayout {
             boolean water = map[i] == Terrain.WATER;
             int mask = 0;
             if (water || floor(map[i])) {
-                if (i >= w && edge(map[i-w], water)) mask |= 1;
-                if (x + 1 < w && edge(map[i+1], water)) mask |= 2;
-                if (i + w < map.length && edge(map[i+w], water)) mask |= 4;
-                if (x > 0 && edge(map[i-1], water)) mask |= 8;
+                if (i >= w && edge(map[i-w], water, regional)) mask |= 1;
+                if (x + 1 < w && edge(map[i+1], water, regional)) mask |= 2;
+                if (i + w < map.length && edge(map[i+w], water, regional)) mask |= 4;
+                if (x > 0 && edge(map[i-1], water, regional)) mask |= 8;
             }
-            out[i] = water || floor(map[i]) ? contour(map,i,w,x,mask,water) : threshold(map[i]);
+            out[i] = water || floor(map[i]) ? contour(map,i,w,x,mask,water,regional) : regional ? -1 : threshold(map[i]);
             if(decorated && out[i]<0 && floor(map[i])) {
                 int hash=mix(i+2357);
                 if((hash&31)<3) out[i]=124+((hash>>>8)&3);

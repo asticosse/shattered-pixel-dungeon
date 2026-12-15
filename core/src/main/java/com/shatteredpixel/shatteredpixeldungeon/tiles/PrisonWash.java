@@ -25,10 +25,14 @@ public final class PrisonWash extends Tilemap {
         Region region = Region.at(Dungeon.depth, Dungeon.branch);
         if (region == Region.NONE) return new PrisonWash[0];
         if (region != Region.PRISON) {
-            return new PrisonWash[]{
-                new PrisonWash("abyss/v4/regions-seamless.png", 64, PrisonLayout.LIGHT),
-                new PrisonWash("abyss/v4/regions-memory.png", 64, PrisonLayout.MEMORY)
-            };
+            PrisonWash light = new PrisonWash("abyss/v4/regions-seamless.png", 64, PrisonLayout.LIGHT);
+            PrisonWash memory = new PrisonWash("abyss/v4/regions-memory.png", 64, PrisonLayout.MEMORY);
+            if (region == Region.SEWERS || region == Region.CAVES) {
+                String art = region == Region.SEWERS ? "sewers-relief" : "caves-relief";
+                return new PrisonWash[]{light, memory,
+                    new PrisonWash("abyss/v4/" + art + ".png", 96, PrisonLayout.GRILLE)};
+            }
+            return new PrisonWash[]{light, memory};
         }
         return new PrisonWash[]{
             new PrisonWash("abyss/v4/floor.jpg", 64, PrisonLayout.LIGHT),
@@ -58,10 +62,13 @@ public final class PrisonWash extends Tilemap {
         if (pending) {
             pending = false;
             boolean[] seen = Dungeon.level.visited, lit = Dungeon.level.heroFOV;
-            if (relief != null) PrisonLayout.decorate(terrain, mapWidth, relief);
+            if (relief != null) {
+                if (region == Region.PRISON) PrisonLayout.decorate(terrain, mapWidth, relief);
+                else PrisonLayout.regionalRelief(terrain, mapWidth, relief);
+            }
             for (int i = 0; i < size; i++) {
                 int next = relief != null ? relief[i] : PrisonLayout.frame(layer, terrain, mapWidth, i, lit[i], seen[i]);
-                if (next >= 0 && region != Region.PRISON) next = region.patch(i, mapWidth, terrain[i]);
+                if (relief == null && next >= 0 && region != Region.PRISON) next = region.patch(i, mapWidth, terrain[i]);
                 if (data[i] != next) {
                     data[i] = next;
                     super.updateMapCell(i);

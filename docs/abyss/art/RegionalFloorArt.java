@@ -64,6 +64,203 @@ public final class RegionalFloorArt {
         if(!ImageIO.write(lit,"png",new File(output,"regions-seamless.png")) ||
            !ImageIO.write(memory(lit),"png",new File(output,"regions-memory.png")))
             throw new IOException("PNG encoder unavailable");
-        System.out.println("RegionalFloorArt: two periodic regional atlases, 1024x1024");
+        for(boolean cave : new boolean[]{false,true}) {
+            String name=cave?"caves-relief.png":"sewers-relief.png";
+            if(!ImageIO.write(RegionalReliefArt.render(lit,cave),"png",new File(output,name)))
+                throw new IOException("Cannot encode "+name);
+        }
+        System.out.println("RegionalFloorArt: two periodic floors and two sculpted relief atlases");
+    }
+}
+
+/** New architectural modules, independent of the historical 16px wall art. */
+final class RegionalReliefArt {
+    static final int S=96, COLS=8, ROWS=14;
+    private static int clamp(int x) {return Math.max(0,Math.min(255,x));}
+    private static int mix(int a,int b,double t) {
+        int c=0;
+        for(int s=0;s<24;s+=8)c|=clamp((int)Math.round(((a>>>s)&255)*(1-t)+((b>>>s)&255)*t))<<s;
+        return c;
+    }
+    private static int material(BufferedImage source,boolean cave,int x,int y,int base,double weight) {
+        int c=source.getRGB((cave?512:0)+Math.floorMod(x,512),Math.floorMod(y,512));
+        return mix(base,c,weight);
+    }
+    private static java.awt.Graphics2D pen(BufferedImage image) {
+        java.awt.Graphics2D g=image.createGraphics();
+        g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        return g;
+    }
+    private static void stroke(java.awt.Graphics2D g,java.awt.Shape p,int rgb,float width) {
+        g.setStroke(new java.awt.BasicStroke(width,java.awt.BasicStroke.CAP_ROUND,java.awt.BasicStroke.JOIN_ROUND));
+        g.setColor(new java.awt.Color(rgb,true));g.draw(p);
+    }
+    private static java.awt.geom.Path2D arch(int w,boolean cave) {
+        java.awt.geom.Path2D p=new java.awt.geom.Path2D.Double();
+        p.moveTo(12,86);
+        if(cave) {
+            p.curveTo(w*.08,45,w*.22,23,w*.51,12);
+            p.curveTo(w*.70,21,w*.93,42,w-12,86);
+        } else {
+            p.lineTo(12,51);
+            p.curveTo(12,10,w-12,10,w-12,51);
+            p.lineTo(w-12,86);
+        }
+        return p;
+    }
+    private static void root(java.awt.Graphics2D g,java.util.Random r,double x,double y,
+                             double angle,double length,int level) {
+        if(level==0 || length<3)return;
+        double nx=x+Math.cos(angle)*length,ny=y+Math.sin(angle)*length;
+        java.awt.geom.Path2D p=new java.awt.geom.Path2D.Double();p.moveTo(x,y);
+        p.quadTo((x+nx)/2+r.nextGaussian()*4,(y+ny)/2+r.nextGaussian()*3,nx,ny);
+        stroke(g,p,0xdf252c23,level*1.6f);stroke(g,p,0xdd8a8864,level*.68f);
+        root(g,r,nx,ny,angle+r.nextGaussian()*.36,length*.78,level-1);
+        root(g,r,nx,ny,angle+(r.nextBoolean()?1:-1)*.86,length*.62,level-1);
+    }
+    private static BufferedImage bay(BufferedImage source,boolean cave,int n) {
+        int w=n*S;
+        BufferedImage b=new BufferedImage(w,S,BufferedImage.TYPE_INT_ARGB);
+        for(int y=0;y<S;y++)for(int x=0;x<w;x++){
+            int base=cave?0x29323a:0x22352f;
+            int c=material(source,cave,x+29*n,y+109,base,.38);
+            double shade=.20+.38*Math.sin(Math.PI*y/S);
+            if(y>82)shade=.10;
+            c=mix(c,0x101719,shade);
+            b.setRGB(x,y,0xff000000|c);
+        }
+        java.awt.Graphics2D g=pen(b);
+        java.util.Random r=new java.util.Random((cave?811:419)+n*31);
+        java.awt.geom.Path2D opening=arch(w,cave);
+        java.awt.geom.Path2D voidShape=(java.awt.geom.Path2D)opening.clone();
+        voidShape.lineTo(w-12,93);voidShape.lineTo(12,93);voidShape.closePath();
+        g.setPaint(new java.awt.GradientPaint(0,10,new java.awt.Color(cave?0x1d303d:0x122923),0,94,new java.awt.Color(0x101817)));
+        g.fill(voidShape);
+        java.awt.Shape old=g.getClip();g.clip(voidShape);
+        if(cave) {
+            // Irregular descending mineral teeth, narrow glints and a black recess.
+            for(int j=0;j<w/7;j++){
+                int x=r.nextInt(w),len=18+r.nextInt(50),bw=3+r.nextInt(8);
+                java.awt.geom.Path2D tooth=new java.awt.geom.Path2D.Double();
+                tooth.moveTo(x-bw,12);tooth.lineTo(x+bw,12);tooth.lineTo(x+r.nextInt(5)-2,len);tooth.closePath();
+                g.setColor(new java.awt.Color(0xff3f4b52,true));g.fill(tooth);
+                stroke(g,tooth,0x805f7071,.7f);
+            }
+            for(int j=0;j<w/16;j++){
+                int x=4+r.nextInt(w-8),y=58+r.nextInt(22);
+                java.awt.geom.Path2D quartz=new java.awt.geom.Path2D.Double();
+                quartz.moveTo(x-3,y+10);quartz.lineTo(x-5,y+1);quartz.lineTo(x,y-8);quartz.lineTo(x+4,y);quartz.lineTo(x+2,y+10);quartz.closePath();
+                g.setColor(new java.awt.Color(0xff5d747b,true));g.fill(quartz);stroke(g,quartz,0xe29bb4b2,.8f);
+            }
+        } else {
+            // Recessed canal: narrow reflected lines, masonry at different depths.
+            for(int j=0;j<w/10;j++){
+                int x=r.nextInt(w),y=39+r.nextInt(50),len=4+r.nextInt(13);
+                stroke(g,new java.awt.geom.Line2D.Double(x,y,x+len,y),0x554f8a78,1);
+            }
+            for(int j=1;j<w/18;j++){
+                int x=j*18;
+                stroke(g,new java.awt.geom.Line2D.Double(x,30,x,78),0x50374539,2);
+            }
+        }
+        g.setClip(old);
+        // Arch spans are drawn as complete pieces then cut into 1/2/3 logical cells.
+        stroke(g,opening,0xff151b1c,cave?19:18);
+        stroke(g,opening,cave?0xff827b68:0xff7f8570,cave?14:13);
+        stroke(g,opening,cave?0xffb7aa8d:0xffb3af8c,cave?8:7);
+        stroke(g,opening,cave?0xffe0cba6:0xffd8d2ac,2.1f);
+        // Hatching follows the curve rather than a rectangular tile outline.
+        java.awt.geom.PathIterator it=opening.getPathIterator(null,.6);
+        double[] xy=new double[6];double px=0,py=0;
+        double distance=0;
+        while(!it.isDone()){
+            int k=it.currentSegment(xy);
+            if(k==java.awt.geom.PathIterator.SEG_MOVETO){px=xy[0];py=xy[1];}
+            else if(k==java.awt.geom.PathIterator.SEG_LINETO){
+                double dx=xy[0]-px,dy=xy[1]-py,len=Math.hypot(dx,dy);
+                if(len>0){
+                    for(double t=8-distance;t<=len;t+=8){
+                        double x=px+dx*t/len,y=py+dy*t/len;
+                        stroke(g,new java.awt.geom.Line2D.Double(x-dy*5/len,y+dx*5/len,x+dy*5/len,y-dx*5/len),0xa63c372c,.85f);
+                    }
+                    distance=(distance+len)%8;
+                }
+                px=xy[0];py=xy[1];
+            }
+            it.next();
+        }
+        if(!cave){
+            for(int x:new int[]{7,w-7,w/3})root(g,r,x,6,Math.PI*.47,17,5);
+            for(int j=0;j<w/12;j++){
+                int x=r.nextInt(w),y=4+r.nextInt(18);
+                g.setColor(new java.awt.Color(0xb6758760,true));g.fillOval(x,y,3+r.nextInt(4),2);
+            }
+        } else {
+            // Bone-like ribs taper into the arch, with rust-coloured concretions.
+            for(int x=10;x<w-5;x+=22){
+                int y=8+r.nextInt(11),len=12+r.nextInt(18);
+                java.awt.geom.Path2D rib=new java.awt.geom.Path2D.Double();
+                rib.moveTo(x-4,y);rib.quadTo(x+7,y+len*.5,x+2,y+len);
+                stroke(g,rib,0xff343437,8);
+                stroke(g,rib,0xffa4967a,5);stroke(g,rib,0xffd6c6a5,1.3f);
+                g.setColor(new java.awt.Color(0xb58d5036,true));g.fillOval(x-5,y+1,7,5);
+            }
+        }
+        // Continuous sill and a thin contact shadow. Native wall cell remains solid.
+        g.setPaint(new java.awt.GradientPaint(0,84,new java.awt.Color(cave?0x978c78:0x8e967c),0,95,new java.awt.Color(0x202827)));
+        g.fillRect(0,84,w,12);
+        stroke(g,new java.awt.geom.Line2D.Double(0,85,w,85),cave?0xffcbb996:0xffc5c7a2,1.2f);
+        g.dispose();
+        return b;
+    }
+    private static double distance(int x,int y,int mask) {
+        boolean east=x>=S/2,south=y>=S/2;
+        int a=east?S-1-x:x,b=south?S-1-y:y;
+        boolean v=(mask&(east?2:8))!=0,h=(mask&(south?4:1))!=0;
+        boolean corner=(mask&(south?(east?32:64):(east?16:128)))!=0;
+        if(v&&h){
+            double radius=31;
+            return a<radius&&b<radius?radius-Math.hypot(radius-a,radius-b):Math.min(a,b);
+        }
+        if(v||h)return v?a:b;
+        return corner?Math.hypot(a,b):1000;
+    }
+    private static void rim(BufferedImage atlas,BufferedImage source,boolean cave,int id,int mask,boolean wet) {
+        int ox=(id%COLS)*S,oy=(id/COLS)*S;
+        for(int y=0;y<S;y++)for(int x=0;x<S;x++){
+            double d=distance(x,y,mask);
+            // End before the center even on corners; keep objects and paths readable.
+            if(d>=19)continue;
+            double n=Math.sin(x*.31+y*.14)*.9+Math.sin(y*.39-x*.18)*.7;
+            d+=n;
+            int c,alpha=255;
+            if(d<2)c=cave?0x33343a:0x303d33;
+            else if(d<5)c=material(source,cave,x+181,y+97,cave?0x8f826c:0x879378,.45);
+            else if(d<6.4)c=cave?0xc0ad8e:0xc2c5a1;
+            else if(d<9)c=material(source,cave,x+181,y+97,cave?0x605a50:0x65705c,.45);
+            else if(wet&&d<11)c=cave?0x639199:0x7dafa0;
+            else {c=cave?0x131e29:0x152a23;alpha=(int)Math.max(0,115*(19-d)/10);}
+            atlas.setRGB(ox+x,oy+y,(alpha<<24)|c);
+        }
+    }
+    static BufferedImage render(BufferedImage source,boolean cave) {
+        BufferedImage a=new BufferedImage(COLS*S,ROWS*S,BufferedImage.TYPE_INT_ARGB);
+        java.awt.Graphics2D g=pen(a);
+        for(int n=1;n<=3;n++){
+            int start=n==3?0:n==2?3:5;
+            g.drawImage(bay(source,cave,n),start*S,0,null);
+        }
+        g.dispose();
+        int next=48;
+        for(int bits=1;bits<256;bits++){
+            int sides=bits&15,corners=bits>>4;
+            if((corners&(sides|(sides>>1)|((sides&1)<<3)))!=0)continue;
+            int id=bits<16?16+bits:next++;
+            rim(a,source,cave,id,bits,true);
+            rim(a,source,cave,id<32?id+16:id+32,bits,false);
+        }
+        if(next!=79)throw new IllegalStateException("coast index contract changed");
+        return a;
     }
 }

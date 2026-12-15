@@ -1,5 +1,11 @@
 # CHANGELOG · Les Abysses V4
 
+## 15 décembre 2026 — reliefs pilotes
+
+- Égouts et Grottes : façades texturées originales avec arches, racines, nervures et cristaux ; rives et corniches selon carte réelle.
+- Reprise des indices du relief sans dévoiler les secrets ni remplacer les repères spéciaux. Les gouffres gardent leur topologie et leur danger natifs.
+- Test RED constaté ; ajout des contrôles d'atlas et du montage de preuve en CI. Pas d'APK.
+
 ## 15 décembre 2026 — raccords et mémoire
 
 - Les quatre sols régionaux se raccordent au bord de chaque motif 8 × 8, sans changer l'illustration source ni le centre du motif.

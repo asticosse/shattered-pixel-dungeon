@@ -1,5 +1,9 @@
 # ETAT PROJET · Les Abysses V4
 
+## Reliefs régionaux · 15 décembre
+
+Base [53e43c8f](https://github.com/asticosse/shattered-pixel-dungeon/commit/53e43c8fcde59dbe71e6f1b6bb5507ed89b5bf53), [CI 49489378990](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49489378990) réussie. Test RED volontaire [d2849598](https://github.com/asticosse/shattered-pixel-dungeon/commit/d2849598489ec4e0e4ced5e22fa4e7ab035653b1), [CI](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49490055826) échouée sur absence de regionalRelief. Nouveau lot : atlas de façades, rives et corniches distincts pour Égouts/Grottes, couche PrisonWash adaptée, contrôle topologique et export d'une composition statique. CI du nouveau SHA à vérifier ; aucun APK. La prochaine priorité reste la profondeur de scène et la qualification des niveaux réellement générés.
+
 ## Raccords et mémoire · 15 décembre 2026
 
 Après [4b46d372](https://github.com/asticosse/shattered-pixel-dungeon/commit/4b46d37261821670a1f6a5cdc854bc5d3fda2487) (transitions, [CI réussie](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49488354871), 2 268 contrôles), génération de deux atlas périodiques et câblage des états sol visible/mémorisé hors Prison. Test local sur atlas synthétique réussi ; le workflow compare les sorties de deux générations et exécute le même test sur les illustrations réelles. La [CI 49489103970](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49489103970) valide les tests isolés sur l'image réelle (écart RGB 168 444 → 0), mais échoue sur Project.exec supprimé dans Gradle 9. Correctif : tâche Exec dédiée generateRegionalFloorArt, sortie distincte et intégration Android/desktop ; nouvelle CI à vérifier. Pas d'APK. La prochaine priorité reste la production des volumes illustrés des Égouts et des Grottes selon les planches V et XIII, sans décor fixe ni simple recoloration de l'ancien mur.

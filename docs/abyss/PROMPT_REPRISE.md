@@ -1,5 +1,9 @@
 # Prompt autonome · Les Abysses V4
 
+## Complément actif — volumes régionaux
+
+La CI du lot de raccords 53e43c8f a réussi. Le nouveau lot ajoute regionalRelief, deux atlas d'architecture générés dans generated/abyssRegional et une planche de contrôle. Vérifier la dernière CI et l'artefact encre-reliefs ; ne pas refaire les éléments qualifiés. Poursuivre les volumes au-delà du premier plan de tuiles, les parois latérales, les chemins en surplomb et la génération réelle avant le prochain jalon. Les tests de topologie ne valent pas une recette de navigation Android.
+
 ## Complément actif — raccords et mémoire
 
 La CI du correctif des transitions a réussi (4b46d372). Le lot suivant prépare les raccords tous les huit carreaux et la mémoire désaturée. Vérifier la CI du SHA réel, puis ne pas refaire ce lot si qualifié. Les murs, rives, arches, ponts et volumes dédiés des Égouts et Grottes demeurent ouverts. Les deux nouveaux atlas sont générés par generateRegionalFloorArt dans generated/abyssRegional, distinct de generated/abyssArt (compatibilité Gradle 9) ; ne pas chercher des PNG commitées dans les sources. Contrôler leur présence dans le prochain APK signé et le coût mémoire sur Redmi. La référence reste les planches V4, pas une simple correction chromatique.

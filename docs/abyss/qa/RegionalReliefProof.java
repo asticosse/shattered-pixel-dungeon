@@ -1,0 +1,73 @@
+// Les Abysses 2026-12-15. SPDX-License-Identifier: GPL-3.0-or-later
+package com.shatteredpixel.shatteredpixeldungeon.tiles;
+
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import javax.imageio.ImageIO;
+import java.util.Arrays;
+
+/** Checks actual generated atlases and composes a static comparison, not a game screenshot. */
+public final class RegionalReliefProof {
+    static void require(boolean value,String msg){if(!value)throw new AssertionError(msg);}
+    static boolean occupied(int i){return i<6||i>=17&&i<=31||i>=33&&i<=47||i>=48&&i<=78||i>=80&&i<=110;}
+    static void check(BufferedImage a) {
+        require(a.getWidth()==768&&a.getHeight()==1344,"wrong atlas size");
+        int count=0;
+        for(int i=0;i<112;i++){
+            int ox=i%8*96,oy=i/8*96,pixels=0;
+            for(int y=0;y<96;y++)for(int x=0;x<96;x++)if((a.getRGB(ox+x,oy+y)>>>24)>0)pixels++;
+            require((pixels>0)==occupied(i),"invalid occupancy "+i);
+            if(i<6)require(pixels==9216,"wall not opaque "+i);
+            else if(pixels>0){
+                require((a.getRGB(ox+48,oy+48)>>>24)==0,"walkable centre obscured "+i);
+                require(pixels<9216/2,"oversized rim "+i);
+            }
+            if(pixels>0)count++;
+        }
+        require(count==98,"wrong occupied frames "+count);
+        System.out.println("OK "+count+" occupied relief frames, opaque walls, transparent floor centres");
+    }
+    public static void main(String[] args)throws Exception{
+        File dir=new File(args[0],"abyss/v4");
+        BufferedImage floors=ImageIO.read(new File(dir,"regions-seamless.png"));
+        int w=11,h=9,s=72;
+        BufferedImage proof=new BufferedImage(w*s,2*(h*s+42),BufferedImage.TYPE_INT_RGB);
+        Graphics2D g=proof.createGraphics();g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        g.setColor(new Color(0x171b1c));g.fillRect(0,0,proof.getWidth(),proof.getHeight());
+        BufferedImage prev=null;
+        int row=0;
+        for(Region region:new Region[]{Region.SEWERS,Region.CAVES}){
+            boolean cave=region==Region.CAVES;
+            BufferedImage atlas=ImageIO.read(new File(dir,cave?"caves-relief.png":"sewers-relief.png"));
+            check(atlas);
+            if(prev!=null){
+                int changed=0;
+                for(int y=0;y<96;y++)for(int x=0;x<576;x++)if(prev.getRGB(x,y)!=atlas.getRGB(x,y))changed++;
+                require(changed>96*576/2,"regional wall art too similar");
+            }
+            prev=atlas;
+            int[] map=new int[w*h],out=new int[map.length];Arrays.fill(map,Terrain.CHASM);
+            for(int y=1;y<h-1;y++)for(int x=1;x<w-1;x++)map[y*w+x]=Terrain.EMPTY;
+            for(int x=1;x<w-1;x++)map[x]=Terrain.WALL;
+            for(int x:new int[]{1,2,6,7,8})map[3*w+x]=Terrain.WALL;
+            for(int x:new int[]{1,2,3,7,8,9})map[7*w+x]=Terrain.WATER;
+            for(int y=5;y<=7;y++)map[y*w+5]=Terrain.CHASM;
+            map[6*w+5]=Terrain.EMPTY;
+            PrisonLayout.regionalRelief(map,w,out);
+            int top=row++*(h*s+42);
+            g.setFont(new Font("Serif",Font.PLAIN,22));g.setColor(new Color(0xe4d3ad));
+            g.drawString((cave?"GROTTES":"ÉGOUTS")+" · relief natif / montage hors moteur",12,29+top);
+            for(int i=0;i<map.length;i++){
+                int x=i%w*s,y=top+42+i/w*s;
+                if(map[i]==Terrain.WATER){g.setColor(new Color(cave?0x253d4a:0x254d45));g.fillRect(x,y,s,s);}
+                int id=region.patch(i,w,map[i]);
+                if(id>=0)PrisonProof.patch(g,floors,x,y,id,16,64,s);
+                if(out[i]>=0)PrisonProof.patch(g,atlas,x,y,out[i],8,96,s);
+            }
+        }
+        g.dispose();ImageIO.write(proof,"png",new File(args[1]));
+        System.out.println("OK regional relief preview generated");
+    }
+}
