@@ -8,4 +8,6 @@ Reprends la dernière révision vérifiée de la branche Android, dans la contin
 
 Poursuis au maximum en autonomie. Regroupe les travaux, teste chaque étape et actualise les documents de suivi. Demande uniquement les informations décisives ou les arbitrages indispensables. Conserve le canal Encre. Pas de diffusion publique sans accord.
 
+Lis [la progression de la Prison](PRISON_PROFONDEUR.md) avant de retoucher les textures et les commandes. Pars du dernier commit vérifié après [ea4f7f03](https://github.com/asticosse/shattered-pixel-dungeon/tree/ea4f7f03df5aecedf553dae1dea18567e5ac245c). Distingue les contrôles de textures et de géométrie des essais en jeu. Les trois pictogrammes et les quatre stades de corruption demandent encore une vérification sur téléphone au prochain jalon.
+
 Chaque test commence sur une nouvelle partie. Aucune compatibilité de sauvegarde historique à maintenir. Préserver les fonctions de progression du nouveau projet. Regrouper les travaux et mettre à jour tous les éléments de reprise à chaque livraison. Hors version de test ou demande expresse, ne compile pas d’APK. Ne publie rien sans autorisation.

@@ -1,5 +1,13 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Profondeur et commandes · 15 décembre 2026
+
+1. Poursuivre la géométrie des murs latéraux et l’occultation dans le moteur, contrôler le raccord des sols sur onze cases et ajuster l’éclairage au contact des cages. Ne modifier ni les secrets ni les accès.
+2. Compléter les poses du Chevalier et ses équipements selon VI. Enrichir les cinq commandes de XIII en préservant les raccourcis personnalisés, la gestion des objets et les zones tactiles existantes.
+3. Réunir les prochains changements dans un jalon Android de test. Vérifier les silhouettes voisines, le combat, le brouillard, la mémoire graphique et la fluidité sur Redmi. Conserver le canal Encre, prévoir un code supérieur à 971 pour la prochaine distribution autorisée.
+
+---
+
 ## Prison et code ouvert · 15 décembre 2026
 
 1. Poursuivre la Prison générée. Vérifier la jonction des moulures avec le haut des murs et le masquage pendant la marche, varier les travées et mesurer l’impact de l’atlas sur la mémoire graphique. Le raccord des sols sur onze cases reste à examiner sur appareil.

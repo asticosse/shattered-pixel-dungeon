@@ -1,5 +1,11 @@
 # ETAT PROJET · Les Abysses V4
 
+## Profondeur et commandes · 15 décembre 2026
+
+Branche abyss/m7-prison-v4, code [ea4f7f03](https://github.com/asticosse/shattered-pixel-dungeon/tree/ea4f7f03df5aecedf553dae1dea18567e5ac245c). [Progression de la Prison](PRISON_PROFONDEUR.md), trois médaillons fonctionnels sur les commandes existantes et hauteur des indications ajustée. Le dernier binaire reste fa7bbd13, Encre alpha.34 code 971. Ce lot ne produit pas d’APK et n’a pas été essayé sur le Redmi. Maintenir le choix B.
+
+---
+
 ## Prison et code ouvert · 15 décembre 2026
 
 Branche abyss/m7-prison-v4. Code natif [edcbdb95](https://github.com/asticosse/shattered-pixel-dungeon/tree/edcbdb9510dbe1b72cdf3052cb2bedcfcf7f8c1d). Le dernier binaire reste Encre alpha.34 (971, fa7bbd13). Aucun paquet produit pour ce lot. Choix B confirmé. Le dallage, les façades, les contours et les fonds des commandes de la Prison changent sur la carte générée du jeu actuel. La qualification Android est en attente. Voir [préparation des sources](distribution/README.md).

@@ -1,5 +1,11 @@
 # TESTS · Les Abysses V4
 
+## Profondeur et commandes · 15 décembre 2026
+
+[Contrôle de la révision ea4f7f03](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49478698402) réussi. Compilation core, génération et intégration validées. Les contrôles incluent les 4 773 696 cas terrain et visibilité, les profondeurs 6 à 9, l’équivalence des secrets, les 125 cellules utilisées du relief, les 16 cas de la barre, les 54 cas géométriques des indications et les six tests de distribution. Le manifeste a inventorié 2 284 fichiers à cette révision. La reproduction locale des deux atlas a donné les mêmes octets. L’essai des interactions et la mesure de performance sur téléphone restent à réaliser lors du prochain jalon. [Méthode](PRISON_PROFONDEUR.md).
+
+---
+
 ## Prison et code ouvert · 15 décembre 2026
 
 [Contrôle du code edcbdb95](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49476891259) réussi. Compilation Java core, génération et intégration, 4 773 696 cas terrain et visibilité, 256 voisinages de rives, 256 voisinages des murs, portes et pièges secrets. Les 16 contours initiaux ont été portés à 47, vide inclus. Vérification des objets, des acteurs et des jauges. Les six tests de distribution sont passés et le manifeste de cette révision contient 2 276 fichiers suivis. Il ne valide pas les droits de diffusion.
