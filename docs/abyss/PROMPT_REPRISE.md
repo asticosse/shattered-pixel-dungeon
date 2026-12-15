@@ -1,5 +1,9 @@
 # Prompt autonome · Les Abysses V4
 
+## Complément actif — transitions du 15 décembre
+
+Le lot RegionEntryTest traite l'introduction à 7 et évite sa répétition à 11. Ne pas rejouer ce correctif si la CI du commit correspondant a réussi. Le reste des consignes V4 demeure actif. Reprendre en priorité les volumes des Égouts et Grottes, puis vérifier les vraies transitions et les quêtes. Ne pas confondre test de routage et génération de niveaux. Les textes du boss, la cohérence des salles et les décors dédiés restent à examiner.
+
 Reprends le projet Les Abysses V4 sur [abyss/m7-prison-v4](https://github.com/asticosse/shattered-pixel-dungeon/tree/abyss/m7-prison-v4). Vérifie le SHA réel. Lis [AGENTS.md](../../AGENTS.md), les [consignes](INSTRUCTIONS_PROJET.md), [l’état](ETAT_PROJET.md), [les priorités](PLAN_DEVELOPPEMENT.md), [les décisions](DECISIONS.md), [les tests](TESTS.md) et [le canal Encre](CANAL_ENCRE.md). Ne reprends pas le développement d’alpha.33. Le code existant peut être remplacé si cela sert la nouvelle direction.
 
 Le joueur souhaite des illustrations fines à l’encre en jeu. Utilise [la référence V4 et ses neuf planches](https://chatgpt.com/library?file_id=libfile_fde3_f-f5d1116bbc008191bf6720339b09604a_535ddfdb96d48191989a6e555858a0b3&account_id=personal) pour les visuels uniquement. Le code archivé dans ce dossier est antérieur à M7.1. Le dépôt courant fait foi. Les décisions ultérieures remplacent les consignes contradictoires. La Prison occupe un seul étage. Les planches XIII, V, VI, VII, VIII, XI, XII et IX constituent la cible finale. Ouvre la [direction artistique](DIRECTION_ARTISTIQUE.md) et les cinq fichiers qui regroupent les huit références.

@@ -1,5 +1,9 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Lot transitions · 15 décembre
+
+Le routage des introductions et des fondus suit désormais les frontières visuelles ; vérifier en CI puis lors du trajet normal. Continuer les volumes des Égouts et des premières Grottes, et ajouter une recette de génération/descente multi-graines : connectivité, descente unique hors boss, quête du faiseur de baguettes avant 10, deux phases du boss, sortie vers 11, forgeron. Aucun changement de rythme ou d'équilibrage autorisé par le correctif des introductions.
+
 ## Cinq régions · 15 décembre 2026
 
 Suivre la [direction artistique](DIRECTION_ARTISTIQUE.md) en priorité sur les lots historiques.

@@ -124,6 +124,7 @@ public class InterlevelScene extends PixelScene {
 		
 		String loadingAsset;
 		int loadingDepth;
+		int loadingBranch = Dungeon.branch;
 		fadeTime = NORM_FADE;
 
 		long seed = Dungeon.seed;
@@ -138,14 +139,15 @@ public class InterlevelScene extends PixelScene {
 			case DESCEND:
 				if (Dungeon.hero == null){
 					loadingDepth = 1;
+					loadingBranch = 0;
 					fadeTime = SLOW_FADE;
 				} else {
 					if (curTransition != null)  loadingDepth = curTransition.destDepth;
 					else                        loadingDepth = Dungeon.depth;
+					if (curTransition != null) loadingBranch = curTransition.destBranch;
 					if (Statistics.deepestFloor >= loadingDepth) {
 						fadeTime = FAST_FADE;
-					} else if (loadingDepth == 6 || loadingDepth == 7
-							|| loadingDepth == 16 || loadingDepth == 21 || loadingDepth == 26) {
+					} else if (Region.isEntrance(loadingDepth, loadingBranch) || loadingDepth == 26) {
 						fadeTime = SLOW_FADE;
 					}
 				}
@@ -279,7 +281,8 @@ public class InterlevelScene extends PixelScene {
 		add(loadingText);
 
 		if (mode == Mode.DESCEND && lastRegion <= 5 && !DeviceCompat.isDebug()){
-			if (Dungeon.hero == null || (loadingDepth > Statistics.deepestFloor && loadingDepth % 5 == 1)){
+			if (Region.shouldIntroduce(loadingDepth, loadingBranch,
+					Dungeon.hero == null ? 0 : Statistics.deepestFloor)){
 					storyMessage = PixelScene.renderTextBlock(Document.INTROS.pageBody(region), 6);
 					storyMessage.maxWidth( PixelScene.landscape() ? 180 : 125);
 					storyMessage.setPos(insets.left+(w-storyMessage.width())/2f, insets.top+(h-storyMessage.height())/2f);

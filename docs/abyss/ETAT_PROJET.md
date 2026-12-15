@@ -1,5 +1,9 @@
 # ETAT PROJET · Les Abysses V4
 
+## Transitions régionales · 15 décembre 2026
+
+Reprise depuis [0660e7fa](https://github.com/asticosse/shattered-pixel-dungeon/commit/0660e7fa4a21d4823f93509e1341c9178ef39999) ; les cinq fichiers originaux de planches et le cahier V4 ont été relus. Ce lot corrige l'introduction des Grottes, jusque-là décalée de 7 à 11 par le calcul historique modulo 5. Les entrées et les premières visites suivent Region.at ; les annexes ne déclenchent pas une nouvelle introduction. Le titre français devient Grottes, le dialogue du faiseur de baguettes situe le jardin souterrain sans assimiler son étage à la Prison. Règles des quêtes, boss, génération et butin inchangées. Test Java isolé local : 2 268 contrôles ; qualification complète CI et téléphone à distinguer. Pas d'APK. Les volumes des Égouts et Grottes demeurent le chantier artistique prioritaire. Voir TESTS.md.
+
 ## Cinq régions · 15 décembre 2026
 
 Branche abyss/m7-prison-v4, code [8c61c68c](https://github.com/asticosse/shattered-pixel-dungeon/commit/8c61c68cda758fc75b4136df98cab0344fcb277c). La Prison occupe un seul étage. Les planches XIII, V, VI, VII, VIII, XI, XII et IX constituent la cible finale. Voir la [direction artistique](DIRECTION_ARTISTIQUE.md). Encre applique le style commun aux cinq régions et réserve les arcades à l’étage 6. Les Grottes commencent provisoirement au 7. Le [contrôle Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49484838706) a réussi. Le dernier APK reste alpha.34 code 971 (fa7bbd13). Aucun essai de ce lot sur téléphone.

@@ -20,6 +20,17 @@ public enum Region {
         return depth <= 20 ? CITY : HALLS;
     }
 
+    /** True at the first floor of each visual region, excluding annexes. */
+    public static boolean isEntrance(int depth, int branch) {
+        Region current = at(depth, branch);
+        return current != NONE && at(depth - 1, branch) != current;
+    }
+
+    /** Introduce a region only on first descent, never on a revisit. */
+    public static boolean shouldIntroduce(int depth, int branch, int deepestFloor) {
+        return depth > deepestFloor && isEntrance(depth, branch);
+    }
+
     int patch(int i, int width, int terrain) {
         if (quadrant < 0 || !PrisonLayout.floor(terrain)) return -1;
         return 8*(quadrant%2) + (i%width)%8 + 16*(8*(quadrant/2) + (i/width)%8);

@@ -1,5 +1,9 @@
 # TESTS · Les Abysses V4
 
+## Transitions régionales · 15 décembre
+
+Reproduction locale sous Java 21 de l'ancienne condition : manque l'introduction à 7, la déclenche à 11. [RegionEntryTest](qa/RegionEntryTest.java) : 2 268 contrôles passés sur Region.java avec un substitut de PrisonLayout inutilisé par le test ; 27 profondeurs × 3 branches × (1 test d'entrée + 27 historiques de progression). Le workflow encre-core compile ce test avec les vraies dépendances et la compilation core. Résultat CI du nouveau commit à vérifier séparément. Ce test n'exécute pas InterlevelScene, les générations de cartes, ni Android. Aucun APK produit.
+
 ## Cinq régions · 15 décembre 2026
 
 Code [8c61c68c](https://github.com/asticosse/shattered-pixel-dungeon/commit/8c61c68cda758fc75b4136df98cab0344fcb277c), [contrôle Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49484838706) réussi. Tests Java isolés, compilation du cœur, intégration et vérification des sources. En local, 4 773 696 cas de visibilité et de terrain, routage des 25 étages principaux, une affectation Prison, exclusion des annexes testées, 64 cases distinctes par quadrant, 125 cases de relief occupées. [Planche de contrôle](art/regions.jpg). Ces contrôles ne parcourent pas les niveaux générés. Recette Android à réaliser selon la [direction artistique](DIRECTION_ARTISTIQUE.md).

@@ -1,5 +1,12 @@
 # CHANGELOG · Les Abysses V4
 
+## 15 décembre 2026 — transitions
+
+- Region : entrées visuelles et introduction à la première visite, indépendantes des paliers de butin.
+- InterlevelScene : introduction Grottes à 7, pas de réintroduction à 11 ; annexes exclues du déclenchement narratif.
+- FR : titre Grottes ; FR/EN : localisation du jardin de rancebaie harmonisée. Les autres traductions et la scénographie du boss du 10 restent à traiter.
+- Test ciblé local 2 268 contrôles ; ajout au workflow Java, sans APK ni publication.
+
 ## Cinq régions · 15 décembre 2026
 
 [8c61c68c](https://github.com/asticosse/shattered-pixel-dungeon/commit/8c61c68cda758fc75b4136df98cab0344fcb277c) · Une seule Prison, premières Grottes au 7, traitement de l’arène du 10, maintien de la quête du fabricant de baguettes dans la génération des étages 7–9. Quatre nouveaux sols et extension des éléments communs Encre. [contrôle Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49484838706) réussi. Aucun APK produit. Voir la [direction artistique](DIRECTION_ARTISTIQUE.md).
