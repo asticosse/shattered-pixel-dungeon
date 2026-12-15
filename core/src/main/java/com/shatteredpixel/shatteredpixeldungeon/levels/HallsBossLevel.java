@@ -410,6 +410,8 @@ public class HallsBossLevel extends Level {
 
 	public static class CenterPieceVisuals extends CustomTilemap {
 
+		public static final String ENCRE_HALL = "abyss/v4/yog-hall.png";
+
 		{
 			texture = Assets.Environment.HALLS_SP;
 
@@ -430,6 +432,9 @@ public class HallsBossLevel extends Level {
 
 		@Override
 		public Tilemap create() {
+			boolean encre = Game.version != null && Game.version.endsWith("-ENCRE-INDEV")
+					&& com.badlogic.gdx.Gdx.files.internal(ENCRE_HALL).exists();
+			texture = encre ? ENCRE_HALL : Assets.Environment.HALLS_SP;
 			Tilemap v = super.create();
 			updateState();
 			return v;
@@ -438,9 +443,12 @@ public class HallsBossLevel extends Level {
 		private void updateState(){
 			if (vis != null){
 				int[] data = map.clone();
+				boolean encre = ENCRE_HALL.equals(texture);
+				if (encre) for (int i=0;i<data.length;i++) data[i]=i;
 				if (Dungeon.level.map[Dungeon.level.exit()] == Terrain.EXIT) {
-					data[4] = 19;
-					data[12] = data[14] = 31;
+					data[4] = encre ? 72 : 19;
+					data[12] = encre ? 73 : 31;
+					data[14] = encre ? 74 : 31;
 				}
 				vis.map(data, tileW);
 			}

@@ -46,6 +46,8 @@ public final class PrisonWash extends Tilemap {
     public static void prepareRegion(){
         Region current=active()?Region.at(Dungeon.depth,Dungeon.branch):Region.NONE;
         RegionalReliefResidency.prune(current,TextureCache::remove);
+        if(!(Dungeon.level instanceof com.shatteredpixel.shatteredpixeldungeon.levels.HallsBossLevel))
+            TextureCache.remove(com.shatteredpixel.shatteredpixeldungeon.levels.HallsBossLevel.CenterPieceVisuals.ENCRE_HALL);
     }
 
     public static PrisonWash[] layers() {

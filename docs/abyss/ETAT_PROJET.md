@@ -1,5 +1,15 @@
 # ETAT PROJET · Les Abysses V4
 
+## Lot architecture de Yog-Dzewa et résidence des textures — 15 décembre 2026
+
+Base 420dd75 qualifiée : [CI 49551958577](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49551958577) réussie. Logs : 128 assertions de voûtes, 71 736 de composition longue et 98 344 d'art des voûtes compactes ; compilation réussie. APK ignoré.
+
+- Sanctuaire de Yog : atlas dédié Encre à l'échelle de la salle native 9×8, 72 cellules et 3 états de sortie alternatifs. Deux frises organiques continues sur 3×6 cases, nervures modelées, hachures, lumière intégrée et intensité bornée ; chemin central, rangées extrêmes, alpha et signaux natifs conservés. Les parois personnalisées, la géométrie, les règles et les sauvegardes restent inchangées. Ce premier décor n'agrandit pas le sprite ni le hitbox de Yog. Le mode historique conserve son atlas.
+- Texture logique 144×144, HD 576×576. Atlas dédié libéré hors de l'étage final après destruction de l'ancienne scène : au plus 1,27 Mio RGBA8 théorique, sans mipmaps (hors bitmap logique et structures). Pas de mesure de FPS disponible.
+- RED/GREEN du composant autonome Java : 531 463 assertions sur atlas synthétiques, transparence, intégrité des cellules réservées, états et axe central inchangés, différence visible, déterminisme et non-mutation de la source. Raccord moteur et preuve sur PNG générés inclus dans la prochaine CI, non exécutés localement. Pas de test Android ni APK. Reste à étendre les compositions iconiques à d'autres régions/boss, améliorer les portraits et reliques restantes, comparer aux planches originales et qualifier les performances appareil.
+
+---
+
 ## Lot voûtes continues Cité/Salles — 15 décembre 2026
 
 Base b1098f2 : [CI 49550313777](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49550313777) réussie, APK volontairement ignoré. Nouveau lot : les quatre régions bénéficient maintenant de voûtes hautes à l'échelle de plusieurs cases. Cité et Salles reçoivent chacune 11 profils (120..130), dont trois motifs sur 2 ou 3 cases, silhouettes et nervures propres. Raccords RGBA exacts, atlas 768×1632, 0,5625 Mio RGBA8 théorique supplémentaire par atlas sans mipmaps. Les anciens profils et indices 0..119 sont conservés, 131..135 réservés. La composition des voûtes utilise la topologie native avant conversion d'indices, sans modifier la carte, les collisions ou les règles. Tests de topologie étendus aux régions compactes et contrôle des atlas générés adapté. Test RED/GREEN du composant graphique extrait localement : 98 344 assertions sur entrée synthétique. Qualification CI complète, rendu appareil et évaluation picturale encore ouverts ; aucun APK intermédiaire. Les compositions monumentales de boss, les décors spécifiques aux salles, les portraits et le reste du bestiaire demeurent prioritaires.

@@ -161,6 +161,13 @@ public final class AbyssArt {
                 result=RelicInventoryArt.render(img,result);
             }
             if(!ImageIO.write(result,"png",target.toFile()))throw new IOException("PNG encoder missing");
+            if(rel.equals("environment/custom_tiles/halls_special.png")){
+                Path logical=dest.resolve(V4BossHallArt.PATH),hd=dest.resolve("abyss_hd/"+V4BossHallArt.PATH+".png");
+                Files.createDirectories(logical.getParent());Files.createDirectories(hd.getParent());
+                if(!ImageIO.write(V4BossHallArt.compose(img,16),"png",logical.toFile())||
+                   !ImageIO.write(V4BossHallArt.compose(result,64),"png",hd.toFile()))throw new IOException("Yog hall encoding failed");
+                manifest.add(V4BossHallArt.PATH+"\tauthored_boss_hall_composition");count++;
+            }
             if(original) originals++;
             if(creature) creatureAtlases++;
             if(environment) environmentAtlases++;
@@ -5317,4 +5324,60 @@ final class V4BossArt {
   java.awt.image.BufferedImage a=new java.awt.image.BufferedImage(64,64,java.awt.image.BufferedImage.TYPE_INT_ARGB);java.awt.Graphics2D g=a.createGraphics();g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,java.awt.RenderingHints.VALUE_ANTIALIAS_ON);g.clipRect(2,2,60,60);
   if(fists)fist(g,f,v);else eye(g,f,name.equals("yog"));g.dispose();return a;
  }
+}
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+/** A single continuous frieze for the existing nine-cell Yog sanctuary. */
+final class V4BossHallArt {
+    static final String PATH="abyss/v4/yog-hall.png";
+    private static final int[] TILES={8,9,10,11,11,11,12,13,14,16,17,18,27,19,27,20,21,22,24,25,26,19,19,19,28,29,30,24,25,26,19,19,19,28,29,30,24,25,26,19,19,19,28,29,30,24,25,34,35,35,35,34,29,30,40,41,36,36,36,36,36,40,41,48,49,36,36,36,36,36,48,49,19,31,31};
+    private static java.awt.image.BufferedImage frieze(){
+        java.awt.image.BufferedImage art=new java.awt.image.BufferedImage(576,576,java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        java.awt.Graphics2D g=art.createGraphics();
+        g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+        for(int side=0;side<2;side++){
+            java.awt.Graphics2D p=(java.awt.Graphics2D)g.create();
+            if(side==1){p.translate(576,0);p.scale(-1,1);}
+            p.clipRect(0,64,192,384);
+            java.awt.geom.Path2D mass=new java.awt.geom.Path2D.Double();
+            mass.moveTo(12,65);mass.curveTo(173,83,187,172,111,250);mass.curveTo(62,305,177,351,153,448);mass.lineTo(0,448);mass.lineTo(0,64);mass.closePath();
+            p.setPaint(new java.awt.GradientPaint(0,0,new java.awt.Color(0x30202a),167,0,new java.awt.Color(0x694b45)));p.fill(mass);
+            p.clip(mass);
+            for(int rib=0;rib<6;rib++){
+                int y=85+rib*58;
+                java.awt.geom.Path2D curve=new java.awt.geom.Path2D.Double();
+                curve.moveTo(3,y+42);curve.curveTo(30,y-22,140,y-23,177,y+49);
+                p.setStroke(new java.awt.BasicStroke(24,java.awt.BasicStroke.CAP_ROUND,java.awt.BasicStroke.JOIN_ROUND));p.setColor(new java.awt.Color(0x2d1a26));p.draw(curve);
+                p.setStroke(new java.awt.BasicStroke(16,java.awt.BasicStroke.CAP_ROUND,java.awt.BasicStroke.JOIN_ROUND));p.setPaint(new java.awt.GradientPaint(15,y,new java.awt.Color(0xb28b72),162,y+40,new java.awt.Color(0x67423b)));p.draw(curve);
+                p.setStroke(new java.awt.BasicStroke(3));p.setColor(new java.awt.Color(0xe4b69a));p.translate(0,-5);p.draw(curve);p.translate(0,5);
+            }
+            java.util.Random rng=new java.util.Random(8207+side);
+            for(int i=0;i<1300;i++){int x=rng.nextInt(192),y=64+rng.nextInt(384);p.setColor(i%4==0?new java.awt.Color(234,177,139,65):new java.awt.Color(31,20,28,75));p.drawLine(x,y,x+2+rng.nextInt(5),y-2-rng.nextInt(5));}
+            p.dispose();
+        }
+        g.dispose();return art;
+    }
+    private static int blend(int base,int paint,double w){
+        int rgb=base&0xff000000;
+        for(int shift=0;shift<24;shift+=8)rgb|=(int)Math.round(((base>>>shift)&255)*(1-w)+((paint>>>shift)&255)*w)<<shift;
+        return rgb;
+    }
+    static java.awt.image.BufferedImage compose(java.awt.image.BufferedImage source,int size){
+        if((size!=16&&size!=64)||source.getWidth()!=8*size||source.getHeight()!=8*size)throw new IllegalArgumentException("boss hall atlas dimensions");
+        java.awt.image.BufferedImage out=new java.awt.image.BufferedImage(9*size,9*size,java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        java.awt.image.BufferedImage art=size==64?frieze():null;
+        for(int i=0;i<TILES.length;i++)for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+            int tile=TILES[i],c=source.getRGB(tile%8*size+x,tile/8*size+y),gx=i%9*size+x,gy=i/9*size+y;
+            if(art!=null&&i<72&&i/9>0&&i/9<7&&(i%9<3||i%9>5)&&(c>>>24)==255){
+                int p=art.getRGB(gx,gy),distance=Math.min(Math.min(gy-64,447-gy),gx<192?191-gx:gx-384);
+                int r=c>>>16&255,green=c>>>8&255,b=c&255,lum=(r*3+green*6+b)/10;
+                // The old voids, glowing signs and state indicators remain intact.
+                if(lum>20&&lum<185&&Math.max(r,Math.max(green,b))-Math.min(r,Math.min(green,b))<105){
+                    double weight=.72*(p>>>24)/255.0*Math.max(0,Math.min(1,distance/22.));c=blend(c,p,weight);
+                }
+            }
+            out.setRGB(gx,gy,c);
+        }
+        return out;
+    }
 }
