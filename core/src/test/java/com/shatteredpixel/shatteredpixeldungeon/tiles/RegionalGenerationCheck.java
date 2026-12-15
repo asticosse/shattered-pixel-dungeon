@@ -106,10 +106,11 @@ public final class RegionalGenerationCheck {
             frames[i]=c.ground(i);
             int lip=compact?19:140;
             boolean vault=!compact&&(top==16||top==32||top==79||top==111||top>=160&&top<=166);
-            boolean sideRun=!compact&&top>=168&&top<=182;
+            boolean sideRun=compact?top>=88&&top<=102:top>=168&&top<=182;
             require(top==-1 || vault || sideRun || (top>=(compact?12:129)&&top<lip+19),"invalid wall overlay");
             if(sideRun){
-                int expected=(top-168)/5==0?129:(top-168)/5==1?130:132;
+                int direction=(top-(compact?88:168))/5;
+                int expected=direction==0?129:direction==1?130:132;
                 require(PrisonLayout.sideWallFrame(l.map,l.width(),i)==expected&&frames[i]==-1,"side run outside wall");
                 sideRuns++;
             }

@@ -236,6 +236,7 @@ final class EngravedWarriorArt {
             for(int i=0;i<p.length;i++){p[i]=material(p[i],row);if(!draft)p[i]=FallenPalette.shade(p[i],hero); }
             if(draft)FallenArmorArt.apply(p,hero,poses[col],row);
             else EngravedArmorArt.apply(p,hero,poses[col],row);
+            p=V4MaterialFinish.volume(p,W,H,true);
             out.setRGB(col*W,row*H,W,H,p,0,W);
         }
         return out;
@@ -430,8 +431,10 @@ final class ForgedHeroArt {
     }
     static BufferedImage atlas(){
         BufferedImage out=new BufferedImage(1024,512,BufferedImage.TYPE_INT_ARGB);
-        for(int row=0;row<8;row++)for(int col=0;col<21;col++)
-            out.setRGB(col*48,row*60,48,60,frame(col,row).getRGB(0,0,48,60,null,0,48),0,48);
+        for(int row=0;row<8;row++)for(int col=0;col<21;col++){
+            int[] p=frame(col,row).getRGB(0,0,48,60,null,0,48);
+            out.setRGB(col*48,row*60,48,60,V4MaterialFinish.volume(p,48,60,true),0,48);
+        }
         return out;
     }
     static BufferedImage logical(BufferedImage hd){
@@ -687,6 +690,7 @@ final class CreatureArt {
             }
             // M6c2: each material has a different interior cluster pattern.
             int[] p=src.getRGB(0,0,64,64,null,0,64),q=CreatureMaterialFinish.finish(name,p,64,64);
+            q=V4MaterialFinish.volume(q,64,64,false);
             BufferedImage out=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);
             for(int y=1;y<h-1;y++)for(int x=1;x<w-1;x++){
                 int xx=x*64/w,yy=y*64/h,c=q[yy*64+xx];
@@ -3846,7 +3850,10 @@ final class InterfaceSurfaceArt {
  static boolean supports(String path){return PATHS.contains(path);}
  static boolean protectedColor(int c){int r=c>>16&255,g=c>>8&255,b=c&255;int max=Math.max(r,Math.max(g,b)),min=Math.min(r,Math.min(g,b));return (c>>>24)==0||max-min>29||max>181||max<20;}
  private static int clamp(int n){return Math.max(0,Math.min(255,n));}
- static BufferedImage render(String path,BufferedImage src){if(!supports(path))throw new IllegalArgumentException(path);return PanelMaterialArt.render(path,src,false);}
+ static BufferedImage render(String path,BufferedImage src){if(!supports(path))throw new IllegalArgumentException(path);
+  BufferedImage result=PanelMaterialArt.render(path,src,false);
+  return path.equals("interfaces/chrome.png")?V4MaterialFinish.chrome(result):result;
+ }
 }
 
 /** Authored combat marks and interface glyphs at four times native raster density. */
@@ -5143,4 +5150,44 @@ final class ForkActorFinish {
   }
   BufferedImage out=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);out.setRGB(0,0,w,h,q,0,w);return out;
  }
+}
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+/** Directional pigment modelling on authored animation frames; preserves silhouettes and cues. */
+final class V4MaterialFinish {
+    private static int channel(int c,int shift){return c>>>shift&255;}
+    private static int lum(int c){return (54*channel(c,16)+183*channel(c,8)+19*channel(c,0))/256;}
+    private static int clamp(int n){return Math.max(0,Math.min(255,n));}
+    private static int chroma(int c){int r=channel(c,16),g=channel(c,8),b=channel(c,0);return Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b));}
+    private static boolean protectedPixel(int c){return c>>>24!=255||lum(c)<36||lum(c)>191||chroma(c)>62;}
+    static int[] volume(int[] p,int w,int h,boolean hero){
+        if(w<=0||h<=0||p.length!=(long)w*h)throw new IllegalArgumentException("frame dimensions");
+        int[] out=p.clone();
+        for(int y=2;y<h-2;y++)for(int x=2;x<w-2;x++){
+            int i=y*w+x,c=p[i],l=lum(c);if(protectedPixel(c))continue;
+            if(p[i-1]>>>24!=255||p[i+1]>>>24!=255||p[i-w]>>>24!=255||p[i+w]>>>24!=255)continue;
+            // Shade the broad pigment mass, not the eye, outline or action colour.
+            int near=lum(p[i-w-1]),far=lum(p[i+w+1]);
+            if(Math.abs(near-l)>40||Math.abs(far-l)>40)continue;
+            double u=x/(double)(w-1),v=y/(double)(h-1);
+            double form=13*(.83-u-v)+2.5*Math.sin(Math.PI*2*u+Math.PI*v)+.12*(near-far);
+            int d=(int)Math.round(Math.max(-16,Math.min(14,form)));
+            int warm=hero&&d>0?2:0,cool=!hero&&d<0?2:0;
+            out[i]=0xff000000|clamp(channel(c,16)+d+warm-cool)<<16|clamp(channel(c,8)+d)<<8|clamp(channel(c,0)+d-warm+cool);
+        }
+        return out;
+    }
+    /** Native RED_BUTTON rectangle only, at four times the original raster density. */
+    static BufferedImage chrome(BufferedImage source){
+        int w=source.getWidth(),h=source.getHeight();if(w<176||h<24||w%4!=0||h%4!=0)throw new IllegalArgumentException("chrome dimensions");
+        BufferedImage out=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);out.setRGB(0,0,w,h,source.getRGB(0,0,w,h,null,0,w),0,w);
+        for(int y=0;y<24;y++)for(int x=152;x<176;x++){
+            int c=source.getRGB(x,y),alpha=c>>>24;if(alpha==0)continue;
+            int l=lum(c),edge=Math.min(Math.min(x-152,175-x),Math.min(y,23-y));
+            int tone=l*3/5+(edge<4?12:0)+(y<4?8:y>=20?-8:0);
+            out.setRGB(x,y,alpha<<24|clamp(23+tone)<<16|clamp(17+tone*88/100)<<8|clamp(12+tone*68/100));
+        }
+        return out;
+    }
 }

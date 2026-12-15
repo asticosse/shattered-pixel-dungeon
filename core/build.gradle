@@ -27,7 +27,19 @@ tasks.register('generateRegionalFloorArt', Exec) {
         commandLine javaExe.absolutePath, '-Djava.awt.headless=true', regionalFloorGenerator.absolutePath, abyssArtSource.absolutePath, regionalFloorOutput.get().asFile.absolutePath, rootProject.file('docs/abyss/art/arcades.jpg').absolutePath
     }
 }
+def v4FinishGenerator = rootProject.file('docs/abyss/art/V4FinishArt.java')
+def v4FinishOutput = layout.buildDirectory.dir('generated/abyssV4Finish')
+tasks.register('generateV4FinishArt', Exec) {
+    inputs.file(v4FinishGenerator)
+    outputs.dir(v4FinishOutput)
+    doFirst {
+        project.delete(v4FinishOutput.get().asFile)
+        def javaExe = new File(System.getProperty('java.home'), 'bin/java' + (System.getProperty('os.name').startsWith('Windows') ? '.exe' : ''))
+        commandLine javaExe.absolutePath, '-Djava.awt.headless=true', v4FinishGenerator.absolutePath, v4FinishOutput.get().asFile.absolutePath
+    }
+}
 tasks.register('generateAbyssArt', Exec) {
+    dependsOn tasks.named('generateV4FinishArt')
     dependsOn tasks.named('generateRegionalFloorArt')
     inputs.file(abyssArtGenerator)
     inputs.dir(abyssArtSource)

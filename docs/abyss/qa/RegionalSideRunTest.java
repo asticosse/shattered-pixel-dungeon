@@ -13,10 +13,10 @@ public final class RegionalSideRunTest {
                 for(int j=0;j<n;j++)m[start+j*step+off]=EMPTY;
                 int[] original=m.clone();RegionalRenderCache c=new RegionalRenderCache(r);c.refresh(m,w);
                 boolean large=r==Region.SEWERS||r==Region.CAVES;
-                int legacy=dir==0?129:dir==1?130:132,first=168+5*dir;
+                int legacy=dir==0?129:dir==1?130:132,first=(large?168:88)+5*dir;
                 for(int j=0;j<n;){
                     int f=c.overlay(start+j*step);
-                    if(!large||n==1){require(f==(large?legacy:legacy-117),"single or compact side changed");j++;continue;}
+                    if(n==1){require(f==(large?legacy:legacy-117),"single side changed");j++;continue;}
                     int len=f==first?2:f==first+2?3:0;
                     require(len>0&&j+len<=n,"missing full side module n="+n+" frame="+f);
                     for(int k=0;k<len;k++){

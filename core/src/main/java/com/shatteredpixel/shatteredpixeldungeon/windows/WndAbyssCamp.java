@@ -1,55 +1,76 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 package com.shatteredpixel.shatteredpixeldungeon.windows;
+import com.shatteredpixel.shatteredpixeldungeon.Chrome;
+import com.shatteredpixel.shatteredpixeldungeon.abyss.V4VisualState;
 import com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampState;
 import com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampProfile;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
-import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.watabou.noosa.Image;
+import com.watabou.noosa.Game;
+import com.watabou.utils.PlatformSupport;
+import com.watabou.utils.RectF;
 import java.io.IOException;
 
 public class WndAbyssCamp extends Window {
     private static final String[] NAMES={"Atelier","Sanctuaire","Intendance"};
     public WndAbyssCamp(){
-        int width=PixelScene.landscape()?144:126;
+        RectF insets=Game.platform.getSafeInsets(PlatformSupport.INSET_BLK);
+        int safeWidth=(int)((Game.width-insets.left-insets.right)/PixelScene.defaultZoom)-chrome.marginHor()-4;
+        int safeHeight=(int)((Game.height-insets.top-insets.bottom)/PixelScene.defaultZoom)-chrome.marginVer()-4;
+        int width=Math.min(PixelScene.landscape()?144:126,Math.max(1,safeWidth));
         CampState camp;
         try{camp=CampProfile.load();}
         catch(IOException e){
             RenderedTextBlock error=PixelScene.renderTextBlock("Profil du camp inaccessible. Aucune donnée écrasée.",6);
             error.maxWidth(width);error.setPos(0,0);add(error);resize(width,(int)error.bottom()+2);return;
         }
-        RenderedTextBlock heading=PixelScene.renderTextBlock("Camp des Abysses",9);
-        heading.hardlight(TITLE_COLOR);heading.setPos(0,0);add(heading);
-        RenderedTextBlock summary=PixelScene.renderTextBlock("Fragments disponibles : "+camp.balance()+"\nExplorez les étages ordinaires dès le 2e : ramassez les fragments trouvés au sol (1 max par étage et partie). Ils rejoignent le camp immédiatement, même si vous mourez. Bonus aux nouvelles parties.",6);
-        summary.maxWidth(width);summary.setPos(0,heading.bottom()+3);add(summary);
-        float y=summary.bottom()+5;
-        for(CampState.Building building:CampState.Building.values()){
-            final int level=camp.level(building),cost=camp.nextCost(building),i=building.ordinal();
-            RenderedTextBlock text=PixelScene.renderTextBlock(NAMES[i]+" — "+level+"/2\n"+effect(building,level)+(cost>0?"\nSuivant : "+effect(building,level+1):""),6);
-            text.maxWidth(width);text.setPos(0,y);add(text);
-            RedButton btn=new RedButton(cost==0?"Niveau maximum":"Améliorer — "+cost+" fragments"){
-                @Override protected void onClick(){
-                    final WndAbyssCamp campWindow=WndAbyssCamp.this;
-                    campWindow.parent.add(new WndOptions(NAMES[i],"Dépenser "+cost+" fragments ? "+effect(building,level+1),"Confirmer","Annuler"){
-                        @Override protected void onSelect(int selected){
-                            if(selected!=0)return;
-                            try{
-                                CampProfile.buy(building);
-                                com.watabou.noosa.Group scene=campWindow.parent;
-                                campWindow.hide();
-                                if(scene!=null)scene.add(new WndAbyssCamp());
-                            }catch(IOException e){
-                                if(campWindow.parent!=null)campWindow.parent.add(new WndOptions("Camp","Échec de sauvegarde. Fermez puis rouvrez le camp pour vérifier.", "Fermer"));
-                            }
-                        }
-                    });
-                }
-            };
-            btn.setRect(0,text.bottom()+2,width,17);btn.enable(cost>0&&camp.balance()>=cost);add(btn);
-            y=btn.bottom()+5;
+        RenderedTextBlock heading=PixelScene.renderTextBlock("Le refuge",9);
+        heading.hardlight(0xdac59c);heading.setPos((width-heading.width())/2,0);add(heading);
+        RenderedTextBlock summary=PixelScene.renderTextBlock("Fragments : "+camp.balance()+"\nAu sol dès l’étage 2, acquis définitivement.",6);
+        summary.maxWidth(width);
+        // Reserve room for all three building actions and close, including small landscape viewports.
+        float artWidth=Math.min(width,2*Math.max(0,safeHeight-heading.bottom()-summary.height()-86));
+        float y=heading.bottom()+3;
+        if(artWidth>=32){
+            int frame=V4VisualState.refugeFrame(camp.levels());
+            Image scene=new Image("abyss/v4/refuge.png",(frame%2)*384,(frame/2)*192,384,192);
+            scene.scale.set(artWidth/384f);scene.x=(width-artWidth)/2;scene.y=y;add(scene);
+            y+=artWidth/2+3;
         }
-        RedButton close=new RedButton("Fermer"){@Override protected void onClick(){hide();}};
+        summary.setPos(0,y);add(summary);y=summary.bottom()+4;
+        for(CampState.Building building:CampState.Building.values()){
+            int level=camp.level(building),cost=camp.nextCost(building),i=building.ordinal();
+            StyledButton btn=new StyledButton(Chrome.Type.GREY_BUTTON,NAMES[i]+"  "+level+"/2  ·  "+(cost==0?"MAX":cost+" frag."),7){
+                @Override protected void onClick(){showBuilding(building,level,cost,camp.balance());}
+            };
+            btn.textColor(level>0?0xe4c99c:WHITE);btn.setRect(0,y,width,17);add(btn);y=btn.bottom()+3;
+        }
+        StyledButton close=new StyledButton(Chrome.Type.GREY_BUTTON,"Fermer",7){@Override protected void onClick(){hide();}};
         close.setRect(0,y,width,17);add(close);resize(width,(int)close.bottom());
+    }
+    private void showBuilding(CampState.Building building,int level,int cost,int balance){
+        if(parent==null)return;
+        String description="Actuel : "+effect(building,level)+(cost>0?"\nSuivant : "+effect(building,level+1)+"\nCoût : "+cost+" fragments.": "\nNiveau maximum.");
+        if(cost==0){parent.add(new WndOptions(NAMES[building.ordinal()],description,"Fermer"));return;}
+        parent.add(new WndOptions(NAMES[building.ordinal()],description,"Améliorer","Annuler"){
+            @Override protected boolean enabled(int selected){return selected!=0||balance>=cost;}
+            @Override protected void onSelect(int selected){
+                if(selected!=0||WndAbyssCamp.this.parent==null)return;
+                try{
+                    if(!CampProfile.buy(building)){
+                        WndAbyssCamp.this.parent.add(new WndOptions("Refuge","Fragments insuffisants ou niveau maximum.","Fermer"));return;
+                    }
+                    com.watabou.noosa.Group scene=WndAbyssCamp.this.parent;
+                    WndAbyssCamp.this.hide();
+                    if(scene!=null)scene.add(new WndAbyssCamp());
+                }catch(IOException e){
+                    if(WndAbyssCamp.this.parent!=null)WndAbyssCamp.this.parent.add(new WndOptions("Refuge","Échec de sauvegarde. Fermez puis rouvrez le camp pour vérifier.","Fermer"));
+                }
+            }
+        });
     }
     private static String effect(CampState.Building b,int level){
         switch(b){

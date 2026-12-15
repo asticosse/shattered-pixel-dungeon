@@ -259,9 +259,9 @@ final class PrisonLayout {
 
     // Continuous side profiles along straight wall faces. The old corners and
     // intersections delimit each run; no art is painted onto walkable cells.
-    static void composeSideRuns(int[] top,int w){
+    static void composeSideRuns(int[] top,int w,boolean compact){
         for(int dir=0;dir<3;dir++){
-            int legacy=dir==0?129:dir==1?130:132, step=dir==0?1:w;
+            int legacy=(dir==0?129:dir==1?130:132)-(compact?117:0), step=dir==0?1:w;
             for(int i=0;i<top.length;i++){
                 if(top[i]!=legacy)continue;
                 int end=i+step;
@@ -271,7 +271,7 @@ final class PrisonLayout {
                 for(int at=i;at<end;){
                     int remaining=(end-at)/step;
                     int len=remaining==3||remaining>=5&&(mix(at+w*479+dir*73)&1)==0?3:2;
-                    int first=168+5*dir+(len==3?2:0);
+                    int first=(compact?88:168)+5*dir+(len==3?2:0);
                     for(int k=0;k<len;k++,at+=step)top[at]=first+k;
                 }
             }

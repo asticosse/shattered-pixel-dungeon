@@ -485,7 +485,14 @@ final class RegionalReliefArt {
         for(int mask=1;mask<8;mask++)put(g,(compact?11:128)+mask,stone(source,region,mask,0));
         for(int mask=0;mask<4;mask++)put(g,(compact?19:140)+mask,crown(source,region,mask));
         for(int mask=1;mask<16;mask++)put(g,(compact?22:143)+mask,stone(source,region,0,mask));
-        if(compact){g.dispose();return CompactRimArt.extend(a,region);}
+        if(compact){
+            g.dispose();
+            BufferedImage rims=CompactRimArt.extend(a,region);
+            BufferedImage extended=new BufferedImage(768,1248,BufferedImage.TYPE_INT_ARGB);
+            extended.setRGB(0,0,768,1056,rims.getRGB(0,0,768,1056,null,0,768),0,768);
+            SideRunArt.install(extended,region);
+            return extended;
+        }
         if(cave)for(int id=12;id<=15;id++)
             g.drawImage(bridge(source,id%2,id>=14),id%COLS*S,id/COLS*S,null);
         g.dispose();
@@ -680,10 +687,11 @@ final class SideRunArt {
         return mix(mix(px(a,id,x,y,dir),px(a,id,x1,y,dir),t-x),mix(px(a,id,x,y1,dir),px(a,id,x1,y1,dir),t-x),d-y);
     }
     static void install(java.awt.image.BufferedImage a,int region){
-        if(a.getWidth()!=768||a.getHeight()!=2208||region<0||region>1)throw new IllegalArgumentException("side run atlas");
-        int shade=region==0?0x101b17:0x151924,light=region==0?0xc6bd93:0xbdb29e;
+        boolean compact=region>=2;
+        if(a.getWidth()!=768||a.getHeight()!=(compact?1248:2208)||region<0||region>3)throw new IllegalArgumentException("side run atlas");
+        int shade=new int[]{0x101b17,0x151924,0x271f1d,0x280f19}[region],light=new int[]{0xc6bd93,0xbdb29e,0xe5cc9d,0xd18c6f}[region];
         for(int dir=0;dir<3;dir++)for(int n=2;n<=3;n++){
-            int legacy=dir==0?129:dir==1?130:132,first=168+5*dir+(n==3?2:0);
+            int legacy=(dir==0?129:dir==1?130:132)-(compact?117:0),first=(compact?88:168)+5*dir+(n==3?2:0);
             for(int j=0;j<n;j++)for(int t=0;t<S;t++){
                 double u=(j*95+t)/(double)(n*95),env=Math.pow(Math.sin(Math.PI*u),2);
                 // A shared, slow curve across the entire module, not a scallop per tile.

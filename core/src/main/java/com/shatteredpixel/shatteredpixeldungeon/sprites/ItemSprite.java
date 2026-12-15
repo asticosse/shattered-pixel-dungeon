@@ -33,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash;
+import com.shatteredpixel.shatteredpixeldungeon.abyss.V4VisualState;
 import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.glwrap.Matrix;
@@ -262,7 +263,9 @@ public class ItemSprite extends MovieClip {
 			return 12 + image - ItemSpriteSheet.SCROLL_KAUNAN;
 		if (image >= ItemSpriteSheet.IRON_KEY && image <= ItemSpriteSheet.WORN_KEY)
 			return 24 + image - ItemSpriteSheet.IRON_KEY;
-		return -1;
+		int equipment=V4VisualState.equipmentCell(image,ItemSpriteSheet.RING_GARNET,
+				ItemSpriteSheet.ARMOR_CLOTH,ItemSpriteSheet.ARTIFACT_SANDALS);
+		return equipment<0?-1:28+equipment;
 	}
 
 	public void frame( int image ){
@@ -271,7 +274,9 @@ public class ItemSprite extends MovieClip {
 			texture = TextureCache.get(Assets.Sprites.ITEMS);
 			frame(ItemSpriteSheet.film.get(image));
 		} else {
-			texture = TextureCache.get("abyss/v4/relics.png");
+			boolean equipment=cell>=28;
+			texture = TextureCache.get(equipment?"abyss/v4/relics-equipment.png":"abyss/v4/relics.png");
+			if(equipment)cell-=28;
 			frame((cell % 8) * 64, (cell / 8) * 64, 64, 64);
 			// Preserve the native bounds for anchoring, shadows and drop motion.
 			width = ItemSpriteSheet.film.width(image);

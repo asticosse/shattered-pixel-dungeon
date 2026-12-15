@@ -11,6 +11,7 @@ processResources {
     dependsOn ':core:generateAbyssArt'
     from project(':core').layout.buildDirectory.dir('generated/abyssArt')
     from project(':core').layout.buildDirectory.dir('generated/abyssRegional')
+    from project(':core').layout.buildDirectory.dir('generated/abyssV4Finish')
     from new File(project(':core').projectDir, "/src/main/assets")
     from new File(project(':desktop').projectDir,"/src/main/assets")
 }
