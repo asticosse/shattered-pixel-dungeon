@@ -80,7 +80,7 @@ public final class RegionalGenerationCheck {
         }
         require(structural[l.exit()],"no structural route even allowing searchable and burnable obstacles");
     }
-    private static int crowns,diagonals,vaults,sideRuns,nativeDecks,chasmRoomDecks,blockedTimber,eternalFire;
+    private static int crowns,diagonals,vaults,sideRuns,compactCliffs,nativeDecks,chasmRoomDecks,blockedTimber,eternalFire;
     private static void classifyBlocker(Level l,int cell){
         blockedTimber++;
         com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob fire=l.blobs.get(
@@ -133,7 +133,11 @@ public final class RegionalGenerationCheck {
         require(Arrays.equals(before,l.map)&&Arrays.equals(passable,l.passable)&&Arrays.equals(pit,l.pit),"decoration changes gameplay");
         int bridge=0;
         for(int i=0;i<frames.length;i++){
-            int t=frames[i];require(t>=-1&&(compact?(t<12||t>=40&&t<=85):t<140),"invalid atlas frame");
+            int t=frames[i];require(t>=-1&&(compact?(t<12||t>=40&&t<=85||t>=104&&t<=118):t<140),"invalid atlas frame");
+            if(compact&&t>=104&&t<=118){
+                require(l.map[i]==Terrain.CHASM&&l.pit[i],"compact cliff outside actual chasm");
+                compactCliffs++;
+            }
             if(t>=136 && r==Region.CAVES){
                 int across=t<138?l.width():1;
                 require(l.map[i]==Terrain.EMPTY_SP && !l.pit[i] && l.insideMap(i)
@@ -231,7 +235,8 @@ public final class RegionalGenerationCheck {
         require(organic>0,"organic pass did not reach any actual sewer room");
         require(crowns>0 && diagonals>0 && vaults>0 && sideRuns>0,"generated maps lack regional volumes");
         require(chasmRoomDecks>0,"no native ChasmBridgeRoom deck in sample");
-        String coverage="crowns="+crowns+" diagonalJoints="+diagonals+" vaults="+vaults+" sideRuns="+sideRuns+" specialCaveDecks="+nativeDecks
+        require(compactCliffs>0,"no city or halls cliff in sample");
+        String coverage="crowns="+crowns+" diagonalJoints="+diagonals+" vaults="+vaults+" sideRuns="+sideRuns+" compactCliffs="+compactCliffs+" specialCaveDecks="+nativeDecks
             +" inChasmBridgeRoom="+chasmRoomDecks+" blockedTimber="+blockedTimber
             +" eternalFire="+eternalFire;
         System.out.println(coverage);

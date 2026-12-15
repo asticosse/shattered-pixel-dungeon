@@ -63,6 +63,7 @@ final class RegionalRenderCache {
                     int f=frames[i];
                     if(f>=33 && f<=47)frames[i]=f+7;
                     else if(f>=80 && f<=110)frames[i]=f-25;
+                    else if(f>=113 && f<=127)frames[i]=f-9;
                     else if(f>=12)frames[i]=-1;
                     if(top>=140)top-=121;
                     else if(top>=129)top-=117;

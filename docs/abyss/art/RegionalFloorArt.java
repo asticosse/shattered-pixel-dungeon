@@ -491,7 +491,7 @@ final class RegionalReliefArt {
             BufferedImage extended=new BufferedImage(768,1248,BufferedImage.TYPE_INT_ARGB);
             extended.setRGB(0,0,768,1056,rims.getRGB(0,0,768,1056,null,0,768),0,768);
             SideRunArt.install(extended,region);
-            return extended;
+            return CompactCliffArt.extend(extended,region);
         }
         if(cave)for(int id=12;id<=15;id++)
             g.drawImage(bridge(source,id%2,id>=14),id%COLS*S,id/COLS*S,null);
@@ -716,5 +716,79 @@ final class SideRunArt {
                 }
             }
         }
+    }
+}
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+final class CompactCliffArt {
+    private static final int S=96;
+    private static int mix(int a,int b,double t){
+        t=Math.max(0,Math.min(1,t));int rgb=0;
+        for(int shift=0;shift<24;shift+=8)rgb|=(int)Math.round(((a>>>shift)&255)*(1-t)+((b>>>shift)&255)*t)<<shift;
+        return rgb;
+    }
+    private static int rgba(int color,int alpha){return (Math.max(0,Math.min(255,alpha))<<24)|(color&0xffffff);}
+    private static int over(int under,int top){
+        int a=top>>>24,b=under>>>24;
+        if(a==0)return under;if(a==255||b==0)return top;
+        double residual=b*(1-a/255.0),sum=a+residual;
+        return rgba(mix(under,top,a/sum),(int)Math.round(sum));
+    }
+    private static int face(int x,int y,int region){
+        boolean halls=region==3;
+        int stone=halls?0x9b655c:0xb5a180,light=halls?0xe0b29b:0xe5d2ab,shadow=halls?0x210f19:0x171b26;
+        // Both profiles are periodic across the horizontal joint.
+        double u=2*Math.PI*x/95,env=Math.sin(u),v=y/95.;
+        double height=65+5*Math.cos(u)+3*Math.cos(3*u);
+        if(y>=height)return 0;
+        double depth=y/height;
+        int c=mix(stone,shadow,.20+.67*depth);
+        // Pointed lancets in the city; a continuous curved rib cage in the halls.
+        double t=(x%48)/47.;
+        double d=halls?Math.abs(Math.cos(u*2+Math.sin(v*4)*1.3)):
+                Math.min(Math.abs(t-.12),Math.abs(t-.88));
+        double arch=12+24*Math.pow(Math.abs(2*t-1),1.25);
+        boolean recess=halls?d<.62:y>arch&&t>.16&&t<.84;
+        if(recess)c=mix(c,shadow,.58);
+        if(halls){
+            if(d>.87)c=mix(c,light,.47*(1-depth));
+            else if(d>.73)c=mix(c,shadow,.44);
+            if(Math.sin(u*7+v*13)>.97&&y>9)c=mix(c,shadow,.32);
+        }else{
+            if(Math.abs(y-arch)<2||y>arch&&d<.045)c=mix(c,light,.65*(1-depth));
+            if(recess&&Math.abs(t-.50)<.028)c=mix(c,light,.25*(1-depth));
+            if(recess&&y>32&&y<48&&Math.abs(t-.5)>.06)c=mix(c,0x6d424b,.30);
+            if(!recess&&Math.cos(y*.60+env)>.94)c=mix(c,shadow,.36);
+        }
+        if(y<3)c=mix(stone,light,.78);
+        else if(y<8)c=mix(stone,shadow,.22);
+        else if(y<11)c=mix(c,shadow,.50);
+        if(y>11&&Math.sin(u*19+v*43)>.94)c=mix(c,shadow,.16);
+        return rgba(c,(int)Math.min(255,(height-y)*255/16));
+    }
+    private static int edge(int t,int d,int region,boolean south){
+        boolean halls=region==3;
+        int stone=halls?0x9b655c:0xb5a180,light=halls?0xe0b29b:0xe5d2ab,shadow=halls?0x210f19:0x171b26;
+        double u=t*2*Math.PI/95.;
+        double width=south?9+2*Math.cos(u*2):17+3*Math.cos(u)+2*Math.cos(u*3);
+        if(d>=width)return 0;
+        int c=mix(stone,shadow,.18+.66*d/width);
+        if(d<3)c=mix(stone,light,.68);else if(d<6)c=mix(c,shadow,.39);
+        if(d>=6&&Math.cos(u*6+d*.20)>.85)c=mix(c,light,.22);
+        return rgba(c,d<4?255:(int)Math.min(255,210*(width-d)/(width-4)));
+    }
+    static java.awt.image.BufferedImage extend(java.awt.image.BufferedImage src,int region){
+        if(src.getWidth()!=768||src.getHeight()!=1248||region<2||region>3)throw new IllegalArgumentException("compact cliff input");
+        java.awt.image.BufferedImage out=new java.awt.image.BufferedImage(768,1440,java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        out.setRGB(0,0,768,1248,src.getRGB(0,0,768,1248,null,0,768),0,768);
+        for(int mask=1;mask<16;mask++)for(int y=0;y<S;y++)for(int x=0;x<S;x++){
+            int c=0,xx=x==95?0:x,yy=y==95?0:y;
+            if((mask&1)!=0)c=face(xx,y,region);
+            if((mask&2)!=0)c=over(c,edge(yy,95-x,region,false));
+            if((mask&8)!=0)c=over(c,edge(yy,x,region,false));
+            if((mask&4)!=0)c=over(c,edge(xx,95-y,region,true));
+            int id=103+mask;out.setRGB(id%8*S+x,id/8*S+y,c);
+        }
+        return out;
     }
 }

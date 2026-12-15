@@ -39,6 +39,9 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.InventorySlot;
 import com.shatteredpixel.shatteredpixeldungeon.ui.PrisonFrame;
+import com.shatteredpixel.shatteredpixeldungeon.ui.V4BagLayout;
+import com.watabou.utils.RectF;
+import com.watabou.utils.PlatformSupport;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
@@ -78,6 +81,8 @@ public class WndBag extends WndTabbed {
 
 	private int slotWidth;
 	private int slotHeight;
+	private V4BagLayout v4Layout;
+	private int displayIndex;
 
 	protected int count;
 	protected int col;
@@ -124,7 +129,19 @@ public class WndBag extends WndTabbed {
 		}
 
 		if (PrisonWash.active()) {
-			// Keep the native window and tab hit areas. Only the artwork changes.
+			RectF insets=Game.platform.getSafeInsets(PlatformSupport.INSET_BLK);
+			int safeW=(int)((Game.width-insets.left-insets.right)/PixelScene.defaultZoom)-chrome.marginHor()-4;
+			int safeH=(int)((Game.height-insets.top-insets.bottom)/PixelScene.defaultZoom)-chrome.marginTop()-tabHeight()-4;
+			int containers=0,items=0;
+			for(Item item:bag.items){if(item instanceof Bag)containers++;else items++;}
+			int extra=bag!=Dungeon.hero.belongings.backpack||Dungeon.hero.belongings.secondWep!=null?1:0;
+			int slots=5+extra+Math.max(items,bag.capacity()-containers);
+			v4Layout=V4BagLayout.fit(safeW,safeH,PixelScene.landscape(),slots);
+			if(v4Layout!=null){
+				slotWidth=v4Layout.slotWidth;slotHeight=v4Layout.slotHeight;
+				windowWidth=v4Layout.width;windowHeight=v4Layout.height;
+			}
+			// Preserve native item handling and the painted window.
 			PrisonFrame paper = new PrisonFrame(PrisonFrame.PAPER,
 					windowWidth + chrome.marginHor(), windowHeight + chrome.marginVer());
 			paper.x = -chrome.marginLeft();
@@ -133,6 +150,10 @@ public class WndBag extends WndTabbed {
 			PrisonFrame title = new PrisonFrame(PrisonFrame.HEADER, windowWidth+2, TITLE_HEIGHT+1);
 			title.x = title.y = -1;
 			add(title);
+			if(v4Layout!=null){
+				section("Équipement",V4BagLayout.EQUIPMENT_HEADER_Y,windowWidth);
+				section("Contenu du sac",v4Layout.cargoHeaderY,windowWidth);
+			}
 		}
 
 		placeTitle( bag, windowWidth );
@@ -154,6 +175,24 @@ public class WndBag extends WndTabbed {
 		}
 
 		layoutTabs();
+	}
+
+	private void section(String text,int y,int width){
+		PrisonFrame strip=new PrisonFrame(PrisonFrame.HEADER,width,V4BagLayout.HEADER-1);
+		strip.x=0;strip.y=y;add(strip);
+		RenderedTextBlock heading=PixelScene.renderTextBlock(text,6);
+		heading.hardlight(0xe7d2aa);heading.setPos(2,y+1);add(heading);
+	}
+
+	@Override
+	public void resize(int w,int h){
+		super.resize(w,h);
+		if(v4Layout!=null){
+			RectF insets=Game.platform.getSafeInsets(PlatformSupport.INSET_BLK);
+			camera.x=(int)(insets.left+(Game.width-insets.left-insets.right-camera.screenWidth())/2+xOffset*camera.zoom);
+			camera.y=(int)(insets.top+(Game.height-insets.top-insets.bottom-camera.screenHeight())/2+yOffset*camera.zoom);
+			shadow.boxRect(camera.x/camera.zoom,camera.y/camera.zoom,chrome.width(),chrome.height());
+		}
 	}
 
 	public ItemSelector getSelector() {
@@ -297,6 +336,7 @@ public class WndBag extends WndTabbed {
 		
 		int x = col * (slotWidth + SLOT_MARGIN);
 		int y = TITLE_HEIGHT + row * (slotHeight + SLOT_MARGIN);
+		if(v4Layout!=null){x=v4Layout.x(displayIndex);y=v4Layout.y(displayIndex++);}
 
 		InventorySlot slot = new InventorySlot( item ){
 			@Override

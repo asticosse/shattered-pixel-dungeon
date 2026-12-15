@@ -14,7 +14,7 @@ public final class SideRunArtTest {
         for(String name:new String[]{"sewers","caves","city","halls"}){
             boolean compact=name.equals("city")||name.equals("halls");
             BufferedImage a=ImageIO.read(new File(args[0],name+"-relief.png"));
-            require(a.getWidth()==768&&a.getHeight()==(compact?1248:2208),"missing side profiles");
+            require(a.getWidth()==768&&a.getHeight()==(compact?1440:2208),"missing side profiles");
             for(int dir=0;dir<3;dir++)for(int n=2;n<=3;n++){
                 int legacy=(dir==0?129:dir==1?130:132)-(compact?117:0),first=(compact?88:168)+5*dir+(n==3?2:0),changed=0;
                 for(int d=0;d<96;d++){
