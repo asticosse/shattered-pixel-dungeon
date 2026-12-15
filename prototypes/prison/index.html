@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Les Abysses · La Prison</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;background:#030304;display:grid;place-items:center;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+canvas{height:auto;width:min(100vw,46.153846vh);width:min(100vw,46.153846dvh);aspect-ratio:852 / 1846;max-width:100vw;touch-action:none;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+</style>
+<canvas width="852" height="1846" aria-label="Prison. Touchez le sol pour marcher, le geôlier pour combattre, le portrait pour les commandes."></canvas>
+<script>
+'use strict';
+const canvas=document.querySelector('canvas'),g=canvas.getContext('2d'),hall=new Image(),atlas=new Image();
+hall.src='prison.webp';atlas.src='figures.webp';
+const buttons=[110,268,426,584,742],gold='#eac78d',ink='#110e0d',chest={x:266,y:820},gate={x:426,y:1380};
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const nodes=[];
+for(let j=2;j<=14;j++){
+ const widths=[0,1,1,1,2,2,2,2,1,1,1,0,0,0,0],n=widths[j];
+ for(let k=-n;k<=(j===6?4:n);k++)nodes.push({x:426+k*80,y:260+j*80});
+}
+const nearest=(p,arr=nodes)=>arr.reduce((a,b)=>distance(a,p)<distance(b,p)?a:b);
+function route(a,b,avoid){
+ const origin=nearest(a),goal=nearest(b),q=[[origin]],seen=new Set([origin]);
+ for(const path of q){
+  const u=path.at(-1);
+  if(u===goal)return path.slice(1);
+  for(const v of nodes){
+   if(!opened&&distance(v,chest)<5&&v!==goal)continue;
+   if(distance(u,v)>81||seen.has(v)||avoid&&distance(v,avoid)<5&&v!==goal)continue;
+   seen.add(v);q.push([...path,v]);
+  }
+ }
+ return [];
+}
+let hero,foe,potions,traps,trap,opened,key,modal,busy,notice,until,hit,stun,lastTime=0;
+function reset(){
+ hero={x:426,y:980,hp:34,pose:0};foe={x:426,y:660,hp:24,pose:4};
+ potions=traps=1;stun=0;opened=key=busy=false;hit=trap=modal=null;notice='';until=0;
+}
+function say(s){notice=s;until=performance.now()+2200}
+function sprite(i,x,y,size,mirror=false){
+ const u=Math.round(i%4*313.5),v=Math.round(Math.floor(i/4)*313.5);
+ g.save();g.translate(x,y);if(mirror)g.scale(-1,1);
+ g.drawImage(atlas,u+1,v+1,311,311,-size/2,-size/2,size,size);g.restore()
+}
+function glow(x,y,r,p){
+ const grad=g.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,'rgba(255,154,43,'+p+')');grad.addColorStop(1,'rgba(255,110,15,0)');
+ g.fillStyle=grad;g.fillRect(x-r,y-r,2*r,2*r)
+}
+function label(t,x,y,size,color=gold){
+ g.save();g.textAlign='center';g.fillStyle=color;g.font=size+'px Georgia, serif';g.shadowColor='#080504';g.shadowBlur=color==='#2d1b14'?0:5;g.fillText(t,x,y,760);g.restore()
+}
+function box(x,y,w,h,fill,stroke='#936c40',r=8){
+ g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill();g.strokeStyle=stroke;g.lineWidth=2;g.stroke()
+}
+function diamond(x,y,r){
+ g.save();g.translate(x,y);g.rotate(Math.PI/4);box(-r,-r,r*2,r*2,'#432a18',gold,1);g.restore()
+}
+function actor(a,s){
+ g.save();g.fillStyle='#08060488';g.beginPath();g.ellipse(a.x,a.y-4,s*.3,s*.073,0,0,Math.PI*2);g.fill();
+ if(a===hero)glow(a.x+14,a.y-48,100,.32);
+ g.shadowColor='#080609';g.shadowBlur=10;g.shadowOffsetY=6;
+ sprite(a.pose,a.x,a.y-s*.47,s,a.mirror);g.restore()
+}
+function hud(){
+ const brass=g.createLinearGradient(0,75,0,125);
+ brass.addColorStop(0,'#81502e');brass.addColorStop(.4,'#eed4a1');brass.addColorStop(1,'#674127');
+ label('La Prison',426,51,43,'#f1d6a8');
+ for(let s of [-1,1]){
+  g.fillStyle='#9f7e52';g.fillRect(426+s*120,36,s*209,2);diamond(426+s*122,37,4);
+ }
+ box(91,76,481,52,ink,brass,24);
+ const red=g.createLinearGradient(0,83,0,120);red.addColorStop(0,'#621611');red.addColorStop(.45,'#ad3428');red.addColorStop(1,'#400c0d');
+ if(hero.hp>0)box(117,84,443*hero.hp/42,36,red,'#481c12',15);
+ diamond(574,102,10);sprite(13,93,105,167);label(hero.hp+' / 42',345,115,36,'#ffecd2');
+ box(695,72,126,64,ink,brass,32);diamond(695,104,7);diamond(821,104,7);label('06',758,117,39);
+ if(key)sprite(14,762,200,77);
+ box(28,1663,796,147,'#0b0908f2','#896740',70);
+ box(36,1670,780,132,'#15100e','#503b24',66);
+ buttons.forEach((x,i)=>{
+  g.globalAlpha=(i===1&&!potions||i===2&&!traps)?.48:1;
+  sprite(i+8,x,1737,169);g.globalAlpha=1;
+  if(i<4)diamond(x+79,1737,6)
+ });
+ if(notice&&performance.now()<until){box(78,1545,696,80,'#0d0a08ec','#885e35',36);label(notice,426,1596,31)}
+}
+function panel(){
+ g.fillStyle='#050302b0';g.fillRect(0,0,852,1846);
+ const paper=g.createLinearGradient(110,492,740,1330);paper.addColorStop(0,'#ad8052');paper.addColorStop(.45,'#ecd3a0');paper.addColorStop(1,'#ad8251');
+ box(68,490,716,824,ink,gold,46);box(83,506,686,793,paper,'#724827',34);
+ for(let x of [105,747])for(let y of [535,1270])diamond(x,y,12);
+ const type=(t,y,s=37)=>label(t,426,y,s,'#2d1b14');
+ if(modal==='bag'){
+  type('Besace',620,62);
+  for(let i=0;i<3;i++){
+   const x=238+188*i;
+   box(x-80,673,160,169,'#4e3324','#825426',16);
+   box(x-74,679,148,157,'#271b15','#c49054',12);
+   g.globalAlpha=[potions,traps,key][i]?1:.42;
+   sprite([9,10,14][i],x,757,i===2?120:151);g.globalAlpha=1
+  }
+  type('Fiole de soin   ·   '+potions,920);type('Piège de fer   ·   '+traps,985);
+  type(key?'Clef de la herse':'Clef manquante',1050);
+  type(opened?'Le coffre est vide.':'Un coffre reste à ouvrir.',1140,31);
+ }else if(modal==='help'){
+  type('Les oubliettes',625,54);type('Touchez le sol pour marcher.',728,34);
+  type('Touchez le geôlier pour attaquer.',797,34);type('Prenez sa clef et gagnez la herse.',866,34);
+  type('Sac  ·  Soin  ·  Piège  ·  Attente  ·  Action',982,31);
+  type('Chaque pas coûte un tour.',1082,32);
+ }else{
+  type(modal==='won'?'La herse se lève':'Vous avez succombé',650,51);
+  sprite(modal==='won'?14:13,426,823,230);type(modal==='won'?'Fin de la salle pilote':'Le geôlier veille encore.',1010,38);
+  box(215,1060,422,100,ink,gold,44);label('Recommencer',426,1123,39);return
+ }
+ type('Toucher pour fermer',1242,29)
+}
+function render(t){
+ g.drawImage(hall,0,0,852,1846);
+ for(let [x,y] of [[232,290],[618,290],[223,653],[630,653],[318,1129],[529,1129]]){
+  glow(x,y,102,.18+.06*Math.sin(t*.006+x)+.04*Math.sin(t*.015+y));
+  for(let i=0;i<3;i++){let f=((t+x*19+i*470)%1510)/1510;g.fillStyle='rgba(255,200,96,'+(1-f)+')';g.fillRect(x+Math.sin(f*7+i)*9,y-20-f*72,2,4)}
+ }
+ if(!opened)sprite(15,chest.x,chest.y-28,113);
+ if(trap)sprite(10,trap.x,trap.y,67);
+ if(foe.hp<=0&&!key){glow(foe.x,foe.y-34,80,.52);sprite(14,foe.x,foe.y-38,83)}
+ for(const a of [hero,foe].sort((a,b)=>a.y-b.y))if(a===hero||a.hp>0||a.pose===7)actor(a,a===hero?151:222);
+ if(foe.hp>0){box(foe.x-60,foe.y-244,120,14,'#140c08','#3a241c',3);box(foe.x-57,foe.y-241,114*foe.hp/24,8,'#bc3928','#812214',1)}
+ if(hit&&t-hit.t<550)label('−'+hit.n,hit.x,hit.y-(t-hit.t)*.1,43,'#ffe7bb');
+ hud();if(modal)panel()
+}
+function loop(t){if(t-lastTime>=32){lastTime=t;render(t)}requestAnimationFrame(loop)}
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function move(a,b,attack=false){
+ const x=a.x,y=a.y,dx=b.x-x,dy=b.y-y,player=a===hero;
+ a.mirror=player?dx<0:dx>0;
+ a.pose=attack?(player?3:6):player?(dx?1:dy<0?0:2):5;
+ const start=performance.now(),duration=attack?270:195;
+ await new Promise(done=>{
+  function step(now){
+   let u=Math.min(1,(now-start)/duration),phase=attack?.19*Math.sin(Math.PI*u):u;
+   if(!attack&&u>.78)a.pose=player?(dy>0?2:0):4;
+   a.x=x+dx*phase;a.y=y+dy*phase;
+   if(u<1)requestAnimationFrame(step);else done()
+  }
+  requestAnimationFrame(step)
+ });
+ a.x=attack?x:b.x;a.y=attack?y:b.y;a.pose=player?(dy>0&&!attack?2:0):4;a.mirror=false;
+}
+async function damage(a,n){
+ a.hp=Math.max(0,a.hp-n);hit={n,t:performance.now(),x:a.x,y:a.y-(a===hero?150:230)};
+ if(!a.hp){
+  if(a===hero){modal='lost';return}
+  a.pose=7;await sleep(385);a.pose=4;say('Le geôlier a laissé tomber la clef.')
+ }
+}
+async function reply(){
+ if(!foe.hp||!hero.hp)return;
+ if(stun){stun--;return}
+ if(distance(hero,foe)<100){await move(foe,hero,true);await damage(hero,8);return}
+ const path=route(foe,hero);
+ if(path.length)await move(foe,path[0]);
+ if(trap&&distance(trap,foe)<5){trap=null;stun=1;await damage(foe,10);if(foe.hp)say('Le geôlier est immobilisé.')}
+}
+async function strike(){
+ await move(hero,foe,true);await damage(foe,8);await reply()
+}
+async function walk(target,close){
+ const path=route(hero,target,foe.hp?foe:null);
+ for(const step of path){
+  if(close&&distance(target,hero)<100)break;
+  if(foe.hp&&distance(step,foe)<5){say('Le geôlier bloque le chemin.');return}
+  await move(hero,step);await reply();
+  if(!hero.hp||foe.hp&&distance(hero,foe)<100)break
+ }
+}
+async function action(p){
+ if(modal){
+  if(modal==='bag'||modal==='help')modal=null;
+  else if(p.y>1040&&p.y<1190)reset();
+  return
+ }
+ notice='';
+ if(p.y<182){modal='help';return}
+ if(p.y>1640){
+  const i=buttons.findIndex(x=>Math.abs(p.x-x)<=79);
+  if(i===0){modal='bag';return}
+  if(i===1){
+   if(!potions||hero.hp===42){say(!potions?'La fiole est vide.':'Santé maximale.');return}
+   potions--;hero.hp=Math.min(42,hero.hp+16);say('La fiole apaise vos blessures.');await reply();return
+  }
+  if(i===2){
+   if(!traps||!foe.hp){say('Aucun piège disponible.');return}
+   const path=route(hero,foe);
+   if(path.length<2){say('Reculez pour poser le piège.');return}
+   traps--;trap=path[0];say('Piège posé.');await reply();return
+  }
+  if(i===3){await reply();return}
+  if(i!==4)return;
+  p=foe.hp||!key?foe:distance(hero,chest)<120&&!opened?chest:gate
+ }
+ if(foe.hp&&Math.abs(p.x-foe.x)<91&&p.y>=foe.y-210&&p.y<=foe.y+32){
+  if(distance(hero,foe)>99)await walk(foe,true);
+  if(hero.hp&&foe.hp&&distance(hero,foe)<100)await strike();
+  return
+ }
+ if(!foe.hp&&!key&&distance(p,{x:foe.x,y:foe.y-24})<80){
+  await walk(foe,false);
+  if(distance(hero,foe)<90){key=true;say('Clef obtenue. Rejoignez la herse au sud.')}
+  return
+ }
+ if(!opened&&distance(p,{x:chest.x,y:chest.y-20})<82){
+  await walk(chest,true);
+  if(hero.hp&&distance(hero,chest)<100){opened=true;potions++;say('Une fiole de soin dans le coffre.');await reply()}
+  return
+ }
+ if(p===gate||p.y>=1390&&Math.abs(p.x-426)<155){
+  if(!key){say('La clef pend à la ceinture du geôlier.');return}
+  await walk(gate,false);if(distance(hero,gate)<5)modal='won';return
+ }
+ const cell=nearest(p);
+ if(!opened&&distance(cell,chest)<5){say('Touchez le coffre pour l’ouvrir.');return}
+ if(distance(cell,p)>80){say('Ce passage est muré.');return}
+ await walk(cell,false)
+}
+canvas.addEventListener('pointerdown',async e=>{
+ if(!window.ready||busy)return;
+ const r=canvas.getBoundingClientRect();busy=true;
+ try{await action({x:(e.clientX-r.left)*852/r.width,y:(e.clientY-r.top)*1846/r.height})}
+ finally{busy=false;render(performance.now())}
+});
+Promise.all([hall.decode(),atlas.decode()]).then(()=>{
+ reset();render(0);window.ready=true;requestAnimationFrame(loop)
+})
+</script></html>

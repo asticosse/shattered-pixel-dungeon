@@ -1,0 +1,30 @@
+name: Prison · contrôle tactile
+on:
+  push:
+    branches: ['abyss/m7-prison-v4']
+    paths: ['prototypes/prison/**', '.github/workflows/prison-web.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv /tmp/controle
+          source /tmp/controle/bin/activate
+          pip install playwright==1.51.0
+          python prototypes/prison/pack.py Les_Abysses_M8.html
+          python prototypes/prison/test.py Les_Abysses_M8.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Prison-M8
+          path: |
+            Les_Abysses_M8.html
+            Prison_M8.png
+            Sac_M8.png
+          retention-days: 14
