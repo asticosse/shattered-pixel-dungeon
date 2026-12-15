@@ -32,7 +32,7 @@ jobs:
           mkdir -p diagnostics
           git rev-parse HEAD | tee diagnostics/commit.txt
           java -version 2>&1 | tee diagnostics/java.txt
-          javac -d /tmp/c core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/Terrain.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/abyss/defense/TowerArt.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/tiles/PrisonLayout.java docs/abyss/qa/PrisonLayoutTest.java
+          javac -d /tmp/c core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/Terrain.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/abyss/defense/TowerArt.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/tiles/PrisonLayout.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/tiles/Region.java docs/abyss/qa/PrisonLayoutTest.java
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonLayoutTest
           javac -cp /tmp/c -d /tmp/c docs/abyss/qa/RegionalReliefTest.java docs/abyss/qa/RegionalBridgeTest.java
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalReliefTest
