@@ -5,7 +5,7 @@ android {
     compileSdk appAndroidCompileSDK
     compileOptions.sourceCompatibility = compileOptions.targetCompatibility = appJavaCompatibility
 
-    sourceSets.main.assets.srcDirs = [new File(project(':core').projectDir, "/src/main/assets"), project(':core').layout.buildDirectory.dir('generated/abyssArt').get().asFile]
+    sourceSets.main.assets.srcDirs = [new File(project(':core').projectDir, "/src/main/assets"), project(':core').layout.buildDirectory.dir('generated/abyssArt').get().asFile, project(':core').layout.buildDirectory.dir('generated/abyssRegional').get().asFile]
 
     androidResources {
         localeFilters += ['en', 'zh-rCN', 'ko', 'ru', 'es', 'pt', 'fr', 'de', 'zh-rTW', 'ja', 'pl',

@@ -10,6 +10,7 @@ application.mainClass = appMainClass
 processResources {
     dependsOn ':core:generateAbyssArt'
     from project(':core').layout.buildDirectory.dir('generated/abyssArt')
+    from project(':core').layout.buildDirectory.dir('generated/abyssRegional')
     from new File(project(':core').projectDir, "/src/main/assets")
     from new File(project(':desktop').projectDir,"/src/main/assets")
 }

@@ -2,7 +2,7 @@
 
 ## Complément actif — raccords et mémoire
 
-La CI du correctif des transitions a réussi (4b46d372). Le lot suivant prépare les raccords tous les huit carreaux et la mémoire désaturée. Vérifier la CI du SHA réel, puis ne pas refaire ce lot si qualifié. Les murs, rives, arches, ponts et volumes dédiés des Égouts et Grottes demeurent ouverts. Les deux nouveaux atlas sont générés au build ; ne pas chercher des PNG commitées dans les sources. Contrôler leur présence dans le prochain APK signé et le coût mémoire sur Redmi. La référence reste les planches V4, pas une simple correction chromatique.
+La CI du correctif des transitions a réussi (4b46d372). Le lot suivant prépare les raccords tous les huit carreaux et la mémoire désaturée. Vérifier la CI du SHA réel, puis ne pas refaire ce lot si qualifié. Les murs, rives, arches, ponts et volumes dédiés des Égouts et Grottes demeurent ouverts. Les deux nouveaux atlas sont générés par generateRegionalFloorArt dans generated/abyssRegional, distinct de generated/abyssArt (compatibilité Gradle 9) ; ne pas chercher des PNG commitées dans les sources. Contrôler leur présence dans le prochain APK signé et le coût mémoire sur Redmi. La référence reste les planches V4, pas une simple correction chromatique.
 
 ## Complément actif — transitions du 15 décembre
 
