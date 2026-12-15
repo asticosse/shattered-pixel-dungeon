@@ -1,5 +1,11 @@
 # DECISIONS · Les Abysses V4
 
+## Lot voûtes longues et couverture 25 étages — 15 décembre 2026
+
+Voûtes longues : conserver les caps et les séquences de 1–3 cellules, répartir l'intérieur des longues suites en groupes complets de 2 ou 3, indices 160..166 ; 167 réservé. Aucun changement de terrain ou de sol. Une rangée atlas supplémentaire 96 px : +0,28125 Mio RGBA8 théorique par biome (sans mipmaps). Matrice étendue aux 25 étages de la progression principale, sans imposer une route de sortie directe aux boss verrouillés. Ne pas extrapoler aux sous-branches ni aux combats.
+
+---
+
 ## Lot reproductibilité — 15 décembre 2026
 
 Le guide garde son générateur indépendant (ne décale pas la RNG principale), initialisé avec `Dungeon.seedCurDepth() ^ 0x4755494445424F4FL`. L'herbe consomme un tirage par candidat, même en présence d'un objet ou personnage ; dans ce cas elle reste basse. Cela change potentiellement les résultats des anciennes graines mais pas les règles de hauteur ni d'occupation. Comparaison stricte uniquement pour profils neufs identiques ; pas de garantie de carte identique entre progressions de tutoriel différentes. Le type exact de l'occupant historique reste non confirmé.

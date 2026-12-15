@@ -1,5 +1,11 @@
 # TESTS · Les Abysses V4
 
+## Lot voûtes longues et couverture 25 étages — 15 décembre 2026
+
+CI 49520165817 complète réussie, replays strictement identiques vérifiés sur ZIP. Nouveau RED RegionalLongVaultTest : n=4 frame=111 ; GREEN 46 704 assertions. RED LongVaultArtTest : missing long vault row ; GREEN 22 294 assertions sur extension locale des atlas d8ed9ad8. Régressions isolées 128+2 564 301+621 952+8 706 assertions. 90 cartes natives comparées : 853 nouveaux indices 160..166 remplacent exclusivement 111. Matrice complète 150 niveaux et générateur complet à qualifier par CI ; pas d'Android. Tests boss vérifient classe et transitions initiales, pas la victoire.
+
+---
+
 ## Lot reproductibilité — 15 décembre 2026
 
 RED vérifié localement : exécution `python3 docs/abyss/qa/check-generation-replay.py <exports dc668575>` retourne 1 sur phases.txt et map-1-1.txt. Comparaison exacte, présence des cinq phases et validation taille/seed de chaque carte. La CI précédente était seulement diagnostique ; la nouvelle échoue si les replays divergent et archive les traces même en échec. GREEN intégration non confirmé avant nouvelle CI. Nouveau log de position du guide et type d'occupation de l'herbe. Aucun test Android.

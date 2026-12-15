@@ -105,7 +105,7 @@ public final class RegionalGenerationCheck {
             int top=c.overlay(i);
             frames[i]=c.ground(i);
             int lip=compact?19:140;
-            boolean vault=!compact&&(top==16||top==32||top==79||top==111);
+            boolean vault=!compact&&(top==16||top==32||top==79||top==111||top>=160&&top<=166);
             require(top==-1 || vault || (top>=(compact?12:129)&&top<lip+19),"invalid wall overlay");
             if(vault){
                 int t=l.map[i];
@@ -117,7 +117,7 @@ public final class RegionalGenerationCheck {
                 require(PrisonLayout.crown(l.map,l.width(),i)>=0,"native overhang incorrectly suppressed");
                 crowns++;
             }
-            if(top>=lip+4)diagonals++;
+            if(!vault&&top>=lip+4)diagonals++;
             int cell=l.map[i];
             if(cell==Terrain.ENTRANCE||cell==Terrain.EXIT||cell==Terrain.DOOR||cell==Terrain.LOCKED_DOOR
                     ||cell==Terrain.CRYSTAL_DOOR||cell==Terrain.PEDESTAL||cell==Terrain.BOOKSHELF)
@@ -172,7 +172,7 @@ public final class RegionalGenerationCheck {
             GamesInProgress.selectedClass=HeroClass.WARRIOR;
             Dungeon.init();
             int wandmakers=0,smiths=0;
-            for(int d:replay?new int[]{1}:new int[]{1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,21}){
+            for(int d:replay?new int[]{1}:new int[]{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25}){
                 Dungeon.depth=d;Dungeon.branch=0;
                 Level l=Dungeon.newLevel();
                 Dungeon.level=l;Dungeon.hero.pos=l.entrance();
@@ -180,8 +180,18 @@ public final class RegionalGenerationCheck {
                 require(d!=6||l instanceof PrisonLevel,"floor 6 not prison");
                 require(d<7||d>9||l instanceof CavesLevel,"upper caves routing failed");
                 require(d!=10||l instanceof PrisonBossLevel,"floor 10 boss missing");
-                require(d!=16||l instanceof CityLevel,"floor 16 not city");
-                require(d!=21||l instanceof HallsLevel,"floor 21 not halls");
+                Class<?> expected=d<=4?SewerLevel.class:d==5?SewerBossLevel.class:d==6?PrisonLevel.class
+                    :d==10?PrisonBossLevel.class:d<15?CavesLevel.class:d==15?CavesBossLevel.class
+                    :d<20?CityLevel.class:d==20?CityBossLevel.class:d<25?HallsLevel.class:HallsBossLevel.class;
+                require(l.getClass()==expected,"incorrect level class "+l.getClass().getSimpleName());
+                if(d==15||d==20||d==25){
+                    require(l.entrance()>=0&&l.entrance()<l.length(),"boss entrance outside map");
+                    int exits=0;
+                    for(LevelTransition t:l.transitions)if(t.type==LevelTransition.Type.REGULAR_EXIT){
+                        require(t.destDepth==d+1&&t.destBranch==0,"incorrect boss descent");exits++;
+                    }
+                    require(exits==1,"missing boss descent");
+                }
                 if(l instanceof RegularLevel)regular(l,d);
                 else if(d==10)require(((PrisonBossLevel)l).state()==PrisonBossLevel.State.START,"incorrect initial boss state");
                 int wand=(int)l.mobs.stream().filter(m->m instanceof Wandmaker).count();
@@ -190,7 +200,7 @@ public final class RegionalGenerationCheck {
                 require(smith==0||d>=12&&d<=14,"blacksmith outside intended floors");
                 wandmakers+=wand;smiths+=smith;
                 int b=relief(l,Region.at(d,0));bridges+=b;maps++;
-                if(d!=6)export(output,l,seed,d);
+                export(output,l,seed,d);
                 int corners=l instanceof SewerLevel?((SewerLevel)l).organicCorners:0;
                 organic+=corners;
                 report.append(seed).append(' ').append(d).append(' ').append(l.width()).append(' ').append(l.height()).append(' ')
@@ -203,6 +213,7 @@ public final class RegionalGenerationCheck {
             require(wandmakers==1,"expected one wandmaker, got "+wandmakers);
             require(smiths==1,"expected one blacksmith, got "+smiths);
         }
+        require(maps==150,"incomplete 25-floor matrix");
         require(organic>0,"organic pass did not reach any actual sewer room");
         require(crowns>0 && diagonals>0 && vaults>0,"generated maps lack regional volumes");
         require(chasmRoomDecks>0,"no native ChasmBridgeRoom deck in sample");

@@ -1,5 +1,11 @@
 # Prompt autonome · Les Abysses V4
 
+## Lot voûtes longues et couverture 25 étages — 15 décembre 2026
+
+Base qualifiée `d8ed9ad8` (CI 49520165817) : replays indépendants graine 1 strictement identiques, guide en 536 et pièges 727,670,668. Lot suivant : longues voûtes par motifs de 2/3 cellules (160..166), extension matrice à 25 étages × 6 graines, contrôles boss spécifiques. Vérifier la CI du HEAD avant de qualifier les 150 niveaux. P0 : silhouettes et passages encore trop orthogonaux, mémoire et visibilité à mesurer sur Redmi. P1 : interfaces et sols spéciaux. Dernier APK testé alpha.35/972 inchangé.
+
+---
+
 ## Lot reproductibilité — 15 décembre 2026
 
 Base voûtes `dc668575` : CI 49518886238 complète réussie. Replay A/B à même SHA : graine de peinture, masque/candidats herbe identiques ; première divergence à la case 622 occupée seulement en B, un tirage absent décale les pièges. Le guide de départ utilisait une RNG non initialisée : correctif par stream séparé dérivé de seedCurDepth et un tirage d'herbe par candidat même si occupé. Vérifier la CI du HEAD : comparaison des traces et carte 1-1 désormais bloquante, artefacts même en échec. Cause exacte de l'occupant historique non confirmée. Suite : étendre tests 25 étages, continuité graphique des voûtes/angles, cycle de vie textures, puis interfaces. Alpha.35/972 inchangée.

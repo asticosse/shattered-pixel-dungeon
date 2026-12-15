@@ -111,7 +111,7 @@ public final class RegionalFloorArt {
 
 /** New architectural modules, independent of the historical 16px wall art. */
 final class RegionalReliefArt {
-    static final int S=96, COLS=8, ROWS=20;
+    static final int S=96, COLS=8, ROWS=21;
     private static int clamp(int x) {return Math.max(0,Math.min(255,x));}
     private static int mix(int a,int b,double t) {
         int c=0;
@@ -516,6 +516,7 @@ final class RegionalReliefArt {
         }
         g.dispose();
         VaultArt.install(a,region);
+        LongVaultArt.install(a,region);
         return a;
     }
 }
@@ -577,7 +578,7 @@ final class VaultArt {
         return out;
     }
     static void install(java.awt.image.BufferedImage a,int region){
-        if(a.getWidth()!=768||a.getHeight()!=1920||region<0||region>1)throw new IllegalArgumentException("upper vault atlas");
+        if(a.getWidth()!=768||a.getHeight()!=2016||region<0||region>1)throw new IllegalArgumentException("upper vault atlas");
         boolean cave=region==1;
         int shadow=cave?0x141923:0x101b17,stone=cave?0x746e70:0x777960,light=cave?0xc6b399:0xc9c39c;
         int[] ids={16,32,79,111};
@@ -610,6 +611,50 @@ final class VaultArt {
                     // A soft contact shadow meets the top edge of the painted facade below.
                     if(y>=80)c=mix(c,shadow,(y-80)/15.0*.84);
                     a.setRGB(ox+x,oy+y,(alpha<<24)|c);
+                }
+            }
+        }
+    }
+}
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+final class LongVaultArt {
+    private static final int S=96;
+    private static int mix(int a,int b,double t){
+        t=Math.max(0,Math.min(1,t));int out=0;
+        for(int shift=0;shift<24;shift+=8)out|=(int)Math.round(((a>>>shift)&255)*(1-t)+((b>>>shift)&255)*t)<<shift;
+        return out;
+    }
+    static void install(java.awt.image.BufferedImage a,int region){
+        if(a.getWidth()!=768||a.getHeight()!=2016||region<0||region>1)throw new IllegalArgumentException("long vault atlas");
+        boolean cave=region==1;
+        int shadow=cave?0x141923:0x101b17,stone=cave?0x746e70:0x777960,light=cave?0xc6b399:0xc9c39c;
+        for(int family=0;family<3;family++){
+            int first=160+2*family,n=family==2?3:2,w=n*S;
+            for(int x=0;x<w;x++){
+                double t=x/(double)(w-1),env=Math.pow(Math.sin(Math.PI*t),2);
+                double crest=37-env*(19+4*Math.sin(2*Math.PI*t+family*1.6)+2*Math.cos(5*Math.PI*t+region));
+                int id=first+x/S,ox=id%8*S+x%S,oy=id/8*S;
+                for(int y=0;y<S;y++){
+                    if(x==0||x==w-1){a.setRGB(ox,oy+y,a.getRGB(111%8*S+(x==0?95:0),111/8*S+y));continue;}
+                    double d=y-crest;
+                    if(d<-1.5)continue;
+                    int alpha=(int)Math.min(255,Math.max(0,(d+1.5)*170));
+                    if(alpha==0)continue;
+                    int grain=a.getRGB((x+region*53+29+family*37)%288,(y*2+37)%96);
+                    int c=mix(stone,grain,.58*env);
+                    c=mix(c,shadow,.19+.62*Math.min(1,Math.max(0,d)/57));
+                    if(d<1)c=mix(c,shadow,.60);
+                    else if(d<3.2)c=mix(c,light,.76);
+                    else if(d<6.4)c=mix(c,shadow,.50);
+                    else if(d<10)c=mix(c,light,.31);
+                    double rib=cave?Math.sin(.13*x+.047*y+2*Math.sin(.071*y+family))
+                            :Math.cos(.12*x+2.2*Math.sin(d*.067+family));
+                    if(d>9&&d<58&&rib>.78)c=mix(c,light,env*.55*(1-(d-9)/49));
+                    if(d>9&&d<58&&rib<-.87)c=mix(c,shadow,env*.64);
+                    if(d>12&&d<45&&Math.sin(.39*x+.31*y+rib)>.94)c=mix(c,shadow,.32*env);
+                    if(y>=80)c=mix(c,shadow,(y-80)/15.0*.84);
+                    a.setRGB(ox,oy+y,(alpha<<24)|c);
                 }
             }
         }

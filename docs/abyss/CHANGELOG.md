@@ -1,5 +1,14 @@
 # CHANGELOG · Les Abysses V4
 
+## Lot voûtes longues et couverture 25 étages — 15 décembre 2026
+
+- CI du correctif de génération d8ed9ad8 validée, replays identiques.
+- Voûtes supérieures longues : 3 motifs, 7 indices nouveaux par atlas Égouts/Grottes ; 853 overlays améliorés sur 90 cartes.
+- Matrice de génération étendue à tous les 25 étages pour six graines, exports complets, contrôles de classe et transitions de boss.
+- Tests locaux de géométrie, alpha et régressions ; CI du nouveau lot à qualifier. Aucun APK.
+
+---
+
 ## Lot reproductibilité — 15 décembre 2026
 
 - CI des voûtes dc668575 validée.

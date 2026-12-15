@@ -67,9 +67,9 @@ final class RegionalRenderCache {
                     if(top>=140)top-=121;
                     else if(top>=129)top-=117;
                 }
-                if(!compact && top<0)top=PrisonLayout.vaultTop(snapshot,w,frames,i);
                 overlays[i]=top;
             }
+            if(!compact)PrisonLayout.composeVaults(snapshot,w,frames,overlays);
         }
         revision++;
         return true;

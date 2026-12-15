@@ -1,5 +1,11 @@
 # ETAT PROJET · Les Abysses V4
 
+## Lot voûtes longues et couverture 25 étages — 15 décembre 2026
+
+CI `d8ed9ad8` réussie, archive 16868552217 SHA-256 046d9be6dce034e273a442d913791ca82c36f2f2125f6982f52084178a6585d5 vérifiée localement. Replays phases.txt (4468 octets) et map-1-1.txt (2979 octets) identiques. Lot suivant : 853 overlays remplacés sur 90 cartes (363 Égouts,490 Grottes), sol et terrain strictement inchangés. Tests isolés RED/GREEN 46 704 géométrie + 22 294 art ; régressions 128 voûtes, 2 564 301 rythme, 621 952 cache, 8 706 compacts. Atlas 768×2016 au lieu de 768×1920, coût théorique +294912 octets par région RGBA8 sans mipmaps. Matrice 150 niveaux codée, pas encore exécutée intégralement.
+
+---
+
 ## Lot reproductibilité — 15 décembre 2026
 
 CI `dc668575` réussie (49518886238), archive 16867722744 SHA-256 62e7fa00d05431f650feeea5397bdc6fb75d44d93a6b64bc72ac488eb1cba197 vérifiée localement. RED reproduit sur les exports : mêmes tirages jusqu'à l'herbe 592, case 622 occupée dans B uniquement, A pièges 727,670,668 et B 885,731,582. Occupant exact non tracé. Correctif ciblé du flux RNG herbe et du guide indépendant, test strict de replay ajouté. CI complète du correctif à qualifier ; aucun changement graphique ni APK dans ce lot.

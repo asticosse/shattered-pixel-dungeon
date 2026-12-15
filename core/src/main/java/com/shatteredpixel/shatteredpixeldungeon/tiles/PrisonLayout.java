@@ -236,6 +236,27 @@ final class PrisonLayout {
         }
     }
 
+    // Compose full two/three-cell upper arches instead of repeating a crest every cell.
+    static void composeVaults(int[] map,int w,int[] base,int[] top){
+        for(int i=0;i<map.length;){
+            if(!vaultCandidate(map,w,base,i)){i++;continue;}
+            int end=i+1,rowEnd=i-i%w+w;
+            while(end<rowEnd&&vaultCandidate(map,w,base,end))end++;
+            int n=end-i;
+            if(n<=3){while(i<end){top[i]=vaultTop(map,w,base,i);i++;}continue;}
+            top[i++]=79;
+            int last=end-1;
+            while(i<last){
+                int remain=last-i,h=mix(i+w*397+1091);
+                boolean triple=remain==3||remain>=5&&(h&1)==0;
+                int first=triple?164:160+2*((h>>>1)&1);
+                int len=triple?3:2;
+                for(int j=0;j<len;j++)top[i++]=first+j;
+            }
+            top[i++]=32;
+        }
+    }
+
     private static void compose(int[] map, int w, int[] out, boolean decorated, boolean regional) {
         for (int i = 0; i < map.length;) {
             int x = i % w;

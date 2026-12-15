@@ -21,7 +21,7 @@ public final class RegionalArchitectureTest {
         for(String name:new String[]{"sewers","caves","city","halls"}){
             BufferedImage a=ImageIO.read(new File(args[0],"abyss/v4/"+name+"-relief.png"));
             boolean compact=region++>=2;
-            check(a.getWidth()==768&&a.getHeight()==(compact?1056:1920),"missing architectural atlas "+name);
+            check(a.getWidth()==768&&a.getHeight()==(compact?1056:2016),"missing architectural atlas "+name);
             if(!compact){
                 for(int[] edge:new int[][]{{19,78,17},{22,78,78},{28,17,78},{25,17,17}})
                     check((pixel(a,edge[0],edge[1],edge[2])>>>24)>0,"square canal bend "+edge[0]);

@@ -1,5 +1,11 @@
 # Les Abysses · Cible illustrée du 15 décembre 2026
 
+## Lot voûtes longues et couverture 25 étages — 15 décembre 2026
+
+Voûtes longues Égouts/Grottes : continuité sur 2–3 cases, crêtes irrégulières et nervures régionales sans rupture à l'intérieur du motif. 7 indices ajoutés par atlas, joint avec les anciens caps pixel-exact aux extrémités. Montage hors moteur sur cartes d8ed9ad8, fonds neutres. La géométrie des salles reste trop rectiligne par rapport aux planches V/XIII ; ne pas présenter cette étape comme une refonte finale.
+
+---
+
 ## Lot voûtes et diagnostic herbe — 15 décembre 2026
 
 Élévation des Égouts/Grottes : extension de la silhouette vers les murs épais, crête irrégulière, pierre et matière minérale distinctes, ombre de contact sur la façade. 4 indices existants non utilisés par atlas, aucune augmentation des dimensions. Comparatif hors moteur sur cartes d847ce9c, fonds neutres. La répétition à l'échelle d'une case reste visible : chantier de variation à grande échelle ouvert. Fidélité aux planches V/XIII et rendu appareil non validés.

@@ -1,5 +1,11 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Lot voûtes longues et couverture 25 étages — 15 décembre 2026
+
+P0 reproductibilité : scénario graine 1 validé en deux JVM. P0 couverture : matrice 25 étages × six graines intégrée au banc ; vérifier 150 niveaux et export de la Prison, ne pas confondre génération et combat de boss. P0 visuel : modules longs voûtes intégrés, prochaines priorités angles et silhouettes organiques, puis mémoire/mesures téléphone. P1 UI et sols spéciaux, P2 acteurs/refuge. Pas d'APK intermédiaire.
+
+---
+
 ## Lot reproductibilité — 15 décembre 2026
 
 P0 reproductibilité : divergence localisée et correctif candidat appliqué ; qualification stricte en deux JVM sur graine 1. Les seeds historiques peuvent donner des positions différentes, mais les règles de jeu restent inchangées. Étendre ensuite la matrice aux 25 étages et aux états de progression du guide. P0 visuel : voûtes qualifiées techniquement par dc668575 ; variation à grande échelle et formes organiques restent ouvertes. P0 mémoire/mesures téléphone, P1 UI/sols spéciaux et P2 acteurs/refuge inchangés. Pas d'APK intermédiaire.
