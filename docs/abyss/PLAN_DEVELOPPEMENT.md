@@ -1,5 +1,11 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Retour Alpha.36 — priorité à la fidélité visuelle (15 décembre 2026)
+
+[Recette utilisateur et audit vidéo](RECETTE_ALPHA36.md) : installation et menu/sélection 5/5, environnements et profondeur 3/5, continuité/acteurs/interfaces 2/5, fluidité 4/5, fidélité 1/5. La validation technique ne vaut pas validation artistique. Cette décision de reprise remplace les anciennes priorités de simple multiplication des textures. P0 : retrouver les planches V4 originales, produire une scène témoin Égouts cohérente au niveau salle/couloir, traiter raccords portes/parois/eau et profondeur, harmoniser échelle des acteurs/objets et interfaces/refuge. Garder la grille logique, les règles de jeu, le menu et le canal signé. Étendre aux cinq régions seulement après preuve visuelle ; Prison un seul étage. Pas de nouvelle palette arbitraire, pas de refonte de gameplay, pas d'APK intermédiaire. Les références illustrées n'ont pas été retrouvées lors de cette recette : comparaison directe à effectuer avant de présenter un rendu comme fidèle. Aucun test appareil des régions tardives dans la vidéo échantillonnée. Objectifs de sortie proposés détaillés dans la recette.
+
+---
+
 ## Jalon demandé alpha.36 / 973 — 15 décembre 2026
 
 Candidat privé Encre, départ standard. Le code cumulatif a2b5857 est qualifié par [CI 49553166272](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49553166272) : compilation core, génération, tests d'intégration, 531463 assertions synthétiques du sanctuaire, 531460 sur ressources générées, 73729 rectangles, 98344 voûtes compactes, 606478 assertions des 100 poses et sept médaillons, relectures indépendantes identiques. La livraison demandée incrémente le code à 973 et la version à alpha.36 ; préflight APK renforcé sur 16 PNG emballés, dimensions des atlas critiques, intégrité ZIP, certificat et paquet inchangés. Validation de la compilation signée et du binaire en attente ; aucun APK ne doit être annoncé disponible avant vérification. Pas de release publique ni OTA sans autorisation. Recette : mise à jour alpha.35 sans désinstallation, menu/refuge, nouvelle partie, Égouts/Grottes, Cité/Salles, boss, lisibilité, fluidité et fidélité aux planches. La qualité picturale définitive n'est pas acquise.

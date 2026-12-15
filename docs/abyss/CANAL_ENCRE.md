@@ -1,5 +1,11 @@
 # Mises à jour en jeu · canal de test Encre
 
+## Retour Alpha.36 — priorité à la fidélité visuelle (15 décembre 2026)
+
+[Recette utilisateur et audit vidéo](RECETTE_ALPHA36.md) : installation et menu/sélection 5/5, environnements et profondeur 3/5, continuité/acteurs/interfaces 2/5, fluidité 4/5, fidélité 1/5. La validation technique ne vaut pas validation artistique. Cette décision de reprise remplace les anciennes priorités de simple multiplication des textures. P0 : retrouver les planches V4 originales, produire une scène témoin Égouts cohérente au niveau salle/couloir, traiter raccords portes/parois/eau et profondeur, harmoniser échelle des acteurs/objets et interfaces/refuge. Garder la grille logique, les règles de jeu, le menu et le canal signé. Étendre aux cinq régions seulement après preuve visuelle ; Prison un seul étage. Pas de nouvelle palette arbitraire, pas de refonte de gameplay, pas d'APK intermédiaire. Les références illustrées n'ont pas été retrouvées lors de cette recette : comparaison directe à effectuer avant de présenter un rendu comme fidèle. Aucun test appareil des régions tardives dans la vidéo échantillonnée. Objectifs de sortie proposés détaillés dans la recette.
+
+---
+
 ## Correction du préflight Alpha.36
 
 [Premier lancement 49554673751](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49554673751) : échec avant compilation, ForgedHeroArtTest ligne 17 comparait la pose brute avec l'atlas passé par V4MaterialFinish.volume. Le test doit vérifier la pose finie à son emplacement exact, ainsi que l'alpha, les contours et les limites de variation RGB. Même mise en cohérence préventive du contrat de couleur du bouton bronze (rectangle natif RED_BUTTON uniquement), couvert par V4MaterialFinishTest. Aucun changement de production, de version, de signature ou suppression de suite. Nouvelle compilation signée à qualifier.
