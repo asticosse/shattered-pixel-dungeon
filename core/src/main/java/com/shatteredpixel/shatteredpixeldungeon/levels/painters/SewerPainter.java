@@ -76,7 +76,7 @@ public class SewerPainter extends RegularPainter {
 				}
 			}
 		}
-        if(level.getClass()==SewerLevel.class&&Dungeon.branch==0&&Dungeon.depth<=4)
+        if(level.getClass()==SewerLevel.class&&Dungeon.branch==0&&Dungeon.depth<=4&&!Dungeon.daily&&!Dungeon.dailyReplay)
             ((SewerLevel)level).organicCorners=softenCorners(level,rooms);
 	}
 

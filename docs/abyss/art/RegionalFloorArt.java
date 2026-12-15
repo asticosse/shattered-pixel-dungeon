@@ -497,7 +497,7 @@ final class RegionalReliefArt {
             double seam=Math.min(Math.abs(q-board*24),Math.abs((board+1)*24-q));
             int[] colors={0x8c795b,0x776b50,0x8c7758,0x6f674f};
             int base=colors[board];
-            double grain=Math.sin(y*.95+2.3*Math.sin(x*.087+family))*.09;
+            double grain=Math.sin(y*.95+env*2.3*Math.sin(x*.087+family))*.09;
             int painted=material(source,false,x+169+family*73,y+127,base,.30);
             int c=mix(base,painted,env);
             c=mix(c,0x322e28,Math.max(0,.15+grain+Math.max(0,3-seam)*.17));
