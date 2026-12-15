@@ -40,16 +40,19 @@ final class PrisonLayout {
         }
     }
 
-    private static int coast(int[] m, int i, int w, int x, int mask) {
+    private static int contour(int[] m, int i, int w, int x, int mask, boolean water) {
         if (i>=w) {
-            if (x+1<w && floor(m[i-w+1])) mask |= 16;
-            if (x>0 && floor(m[i-w-1])) mask |= 128;
+            if (x+1<w && edge(m[i-w+1], water)) mask |= 16;
+            if (x>0 && edge(m[i-w-1], water)) mask |= 128;
         }
         if (i+w<m.length) {
-            if (x+1<w && floor(m[i+w+1])) mask |= 32;
-            if (x>0 && floor(m[i+w-1])) mask |= 64;
+            if (x+1<w && edge(m[i+w+1], water)) mask |= 32;
+            if (x>0 && edge(m[i+w-1], water)) mask |= 64;
         }
-        return COAST[mask];
+        int tile = COAST[mask];
+        // Same adjacency rules, independent atlas ranges for dry recesses.
+        if (water || tile < 0) return tile;
+        return tile < 32 ? tile + 16 : tile + 32;
     }
 
     private static int threshold(int t) {
@@ -92,7 +95,7 @@ final class PrisonLayout {
                 if (i + w < map.length && edge(map[i+w], water)) mask |= 4;
                 if (x > 0 && edge(map[i-1], water)) mask |= 8;
             }
-            out[i] = water ? coast(map,i,w,x,mask) : mask==0 ? threshold(map[i]) : 32+mask;
+            out[i] = water || floor(map[i]) ? contour(map,i,w,x,mask,water) : threshold(map[i]);
             i++;
         }
     }

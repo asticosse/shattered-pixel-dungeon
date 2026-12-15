@@ -80,6 +80,26 @@ public final class PrisonLayoutTest {
             PrisonLayout.relief(m,3,out);
             assert out[4]==6+k;
         }
-        System.out.println("OK "+count+" visibility/terrain cases, widths 1..47, secret doors, 32 edge masks, 256 shore neighborhoods, 5 thresholds");
+        // Recesses must respect diagonal walls without revealing hidden doors.
+        frames.clear();
+        int[] around={1,5,7,3,2,8,6,0};
+        for(int bits=0;bits<256;bits++){
+            Arrays.fill(m,Terrain.EMPTY);
+            for(int d=0;d<8;d++) if((bits&(1<<d))!=0) m[around[d]]=Terrain.WALL;
+            PrisonLayout.relief(m,3,out);
+            int f=out[4];
+            frames.add(f);
+            assert f==-1 || f>=33 && f<=47 || f>=80 && f<=110;
+            for(int k:around) if(m[k]==Terrain.WALL)m[k]=Terrain.SECRET_DOOR;
+            m[4]=Terrain.SECRET_TRAP;
+            PrisonLayout.relief(m,3,out);
+            assert out[4]==f;
+        }
+        assert frames.size()==47 : "wall contours "+frames.size();
+        Arrays.fill(m,Terrain.EMPTY);
+        m[3]=Terrain.WALL;
+        PrisonLayout.relief(m,3,out);
+        assert out[2]==-1 : "edge wraps to next row";
+        System.out.println("OK "+count+" visibility/terrain cases, widths 1..47, secret doors, 32 edge masks, 256 shore neighborhoods, 5 thresholds, 256 wall neighborhoods");
     }
 }

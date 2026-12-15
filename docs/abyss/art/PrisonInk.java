@@ -30,16 +30,16 @@ public class PrisonInk {
             else continue;
             double ripple=Math.sin(a*.12)*Math.sin(b*.12)*2+Math.sin(a*.33)*Math.sin(b*.33);
             d+=ripple;
-            int c=d<8?0xffb7a99a:d<10?0xff6d5f56:d<12?0xff392f2a:
+            int c=d<8?0xff77716b:d<10?0xff6d5f56:d<12?0xff392f2a:
                   d<14?0xd4e7dfc8:d<16?0x94161d1b:d<22?0x45111816:
                   d<23 && ripple>0?0x869ec8b9:0;
-            if(d<8 && ((x*37+y*53)%17)<3)c=0xffac9989;
+            if(d<8 && ((x*37+y*53)%17)<3)c=0xff817b78;
             atlas.setRGB(id%8*S+x,id/8*S+y,c);
         }
     }
     static void thresholds(Graphics2D g,int id) {
         if(id<=7){
-            g.setColor(new Color(0xb9ac9f));g.fillRect(0,0,S,S);
+            g.setColor(new Color(0x797371));g.fillRect(0,0,S,S);
             g.setPaint(new GradientPaint(0,0,new Color(0x211c1a),0,S,new Color(0x998473)));
             g.fillRoundRect(4,4,120,120,32,32);
             g.setColor(new Color(0xdac193));g.setStroke(new BasicStroke(3));
@@ -69,32 +69,74 @@ public class PrisonInk {
             g.translate(128,0);g.scale(-1,1);
         }
     }
-    static void edge(Graphics2D g, boolean north) {
-        g.setPaint(new GradientPaint(0,0,new Color(0x96281d1a,true),0,30,new Color(0x00281d1a,true)));
-        g.fillRect(0,0,S,30);
-        if(north) return;
-        g.setColor(new Color(0x49382e));g.fillRect(0,0,S,8);
-        g.setColor(new Color(0xdcc4a1));g.fillRect(0,0,S,5);
-        for(int dir=0;dir<2;dir++){
-            Graphics2D h=(Graphics2D)g.create();
-            if(dir==1){h.translate(S,0);h.scale(-1,1);}
-            Shape rib=new CubicCurve2D.Double(0,12,25,14,31,-1,64,5);
-            h.setStroke(new BasicStroke(6));h.setColor(new Color(0x453731));h.draw(rib);
-            h.setStroke(new BasicStroke(3));h.setColor(new Color(0xe4cfad));h.draw(rib);
-            h.dispose();
+    // Carved moulding follows the contour of accessible floor, including diagonal contacts.
+    static void ledge(BufferedImage atlas, int id, int mask) {
+        for(int y=0;y<S;y++) for(int x=0;x<S;x++){
+            boolean east=x>=64, south=y>=64;
+            int a=east?127-x:x, b=south?127-y:y;
+            boolean v=(mask & (east?2:8))!=0, h=(mask & (south?4:1))!=0;
+            boolean corner=(mask & (south?(east?32:64):(east?16:128)))!=0;
+            double d;
+            if(v && h && a<52 && b<52) d=52-Math.hypot(52-a,52-b);
+            else if(v && h) d=Math.min(a,b);
+            else if(v || h) d=v?a:b;
+            else if(corner) d=Math.hypot(a,b);
+            else continue;
+            int c;
+            if(d<1)c=0xff171419;
+            else if(d<4)c=0xff484147;
+            else if(d<5)c=0xffc7aa7b;
+            else if(d<10)c=0xff302c2e;
+            else if(d<12)c=0xff896745;
+            else if(d<14)c=0xffd5ac71;
+            else if(d<17)c=0xff392f2a;
+            else if(d<20)c=0x9c140e0c;
+            else if(d<54)c=((int)((54-d)*3)<<24)|0x17121b;
+            else continue;
+            atlas.setRGB(id%8*S+x,id/8*S+y,c);
         }
+        if((mask&1)!=0){
+            Graphics2D g=pen(atlas);
+            int x=id%8*S,y=id/8*S;
+            g.setPaint(new RadialGradientPaint(x+64,y+12,62,
+                new float[]{0f,0.42f,1f},new Color[]{new Color(0x74ffa335,true),
+                new Color(0x40ff8525,true),new Color(0x00ff8422,true)}));
+            g.fillRect(x,y,S,S);
+            g.dispose();
+        }
+    }
+
+    static void memory(File in, File out) throws Exception {
+        BufferedImage floor=ImageIO.read(new File(in,"floor.jpg"));
+        BufferedImage dim=new BufferedImage(704,704,BufferedImage.TYPE_INT_RGB);
+        if(floor.getWidth()!=704 || floor.getHeight()!=704)throw new IllegalStateException();
+        for(int y=0;y<704;y++) for(int x=0;x<704;x++){
+            int rgb=floor.getRGB(x,y);
+            int l=(54*((rgb>>16)&255)+183*((rgb>>8)&255)+19*(rgb&255))>>8;
+            dim.setRGB(x,y,((l*62/100)<<16)|((l*67/100)<<8)|(l*73/100));
+        }
+        ImageIO.write(dim,"jpg",new File(out,"memory.jpg"));
     }
     public static void main(String[] args) throws Exception {
         File in=new File(args[0],"abyss/v4"),out=new File(args[1],"abyss/v4");
         out.mkdirs();
-        BufferedImage bars=ImageIO.read(new File(in,"bars.png"));
-        BufferedImage atlas=new BufferedImage(8*S,10*S,BufferedImage.TYPE_INT_ARGB);
+        memory(in,out);
+        BufferedImage bars=ImageIO.read(new File("docs/abyss/art/arcades.jpg"));
+        BufferedImage atlas=new BufferedImage(8*S,14*S,BufferedImage.TYPE_INT_ARGB);
         Graphics2D g=pen(atlas);
         // Long, double and narrow bays use complete arches, never a sliced face.
         for(int n=1;n<=3;n++){
             int x=n==3?0:n==2?3*S:5*S;
             g.setColor(new Color(0x363436));g.fillRect(x,0,n*S,S);
-            g.drawImage(bars,x,0,x+n*S,S,6,6,n==1?192:378,125,null);
+            if(n==3) g.drawImage(bars,x,0,x+3*S,S,0,0,768,256,null);
+            else if(n==2) {
+                // Both halves of a single sconce meet at the central joint.
+                g.drawImage(bars,x,0,x+S,S,0,0,256,256,null);
+                g.drawImage(bars,x+S,0,x+2*S,S,512,0,768,256,null);
+            } else {
+                g.drawImage(bars,x,0,x+S,S,0,0,256,256,null);
+                g.drawImage(bars,x+S-17,0,x+S,S,734,0,768,256,null);
+            }
         }
         for(int i=6;i<=10;i++){
             Graphics2D h=(Graphics2D)g.create(i%8*S,i/8*S,S,S);
@@ -104,18 +146,11 @@ public class PrisonInk {
         for(int bits=1;bits<256;bits++){
             int sides=bits&15, corners=bits>>4;
             if((corners & (sides | (sides>>1) | ((sides&1)<<3)))!=0) continue;
-            coast(atlas,bits<16?16+bits:next++,bits);
+            int id=bits<16?16+bits:next++;
+            coast(atlas,id,bits);
+            ledge(atlas,id<32?id+16:id+32,bits);
         }
         if(next!=79) throw new IllegalStateException();
-        for(int mask=1;mask<=15;mask++){
-            int id=32+mask;
-            Graphics2D h=(Graphics2D)g.create(id%8*S,id/8*S,S,S);
-            for(int d=0;d<4;d++){
-                if((mask&(1<<d))!=0) edge(h,d==0);
-                h.rotate(Math.PI/2,64,64);
-            }
-            h.dispose();
-        }
         g.dispose();
         ImageIO.write(atlas,"png",new File(out,"relief.png"));
         BufferedImage actor=ImageIO.read(new File(in,"actors.png"));

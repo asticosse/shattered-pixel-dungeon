@@ -39,6 +39,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTerrainTilemap;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndKeyBindings;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndMessage;
@@ -361,7 +362,7 @@ public class Toolbar extends Component {
 				arrow = Icons.get(Icons.COMPASS);
 				arrow.originToCenter();
 				arrow.visible = SPDSettings.interfaceSize() == 2;
-				arrow.tint(0x3D2E18, 1f);
+				arrow.tint(PrisonWash.active() ? 0xFFEAC1 : 0x3D2E18, 1f);
 				add(arrow);
 
 				ind = new CurrencyIndicator();
@@ -751,7 +752,12 @@ public class Toolbar extends Component {
 		}
 
 		public void frame( int x, int y, int width, int height) {
-			base.frame( x, y, width, height );
+			if (base instanceof PrisonFrame) {
+				// Quick slots change width when the toolbar is flipped or regrouped.
+				((PrisonFrame) base).resize(width, height);
+			} else {
+				base.frame( x, y, width, height );
+			}
 
 			this.width = width;
 			this.height = height;
@@ -768,7 +774,13 @@ public class Toolbar extends Component {
 		protected void createChildren() {
 			super.createChildren();
 			
-			base = new Image( Assets.Interfaces.TOOLBAR );
+			if (PrisonWash.active()) {
+				int material = this instanceof QuickslotTool ? PrisonFrame.NORMAL
+						: this instanceof SlotSwapTool ? PrisonFrame.HEADER : PrisonFrame.EQUIPPED;
+				base = new PrisonFrame(material, 1, 1);
+			} else {
+				base = new Image( Assets.Interfaces.TOOLBAR );
+			}
 			add( base );
 		}
 		
@@ -800,7 +812,7 @@ public class Toolbar extends Component {
 			if (active) {
 				base.resetColor();
 			} else {
-				base.tint( BGCOLOR, 0.7f );
+				base.tint( base instanceof PrisonFrame ? 0x574636 : BGCOLOR, 0.7f );
 			}
 		}
 		

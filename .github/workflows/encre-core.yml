@@ -38,3 +38,9 @@ jobs:
           set -euo pipefail
           sdkmanager --install 'platforms;android-36'
           bash gradlew :core:compileJava :core:generateAbyssArt :core:abyssIntegrationCheck -PabyssAndroidSdk=36 --console=plain
+      - name: Vérification des sources suivies
+        run: |
+          set -euo pipefail
+          python3 -B docs/abyss/distribution/test_verifier.py -v
+          python3 -B docs/abyss/distribution/verifier.py "$GITHUB_SHA" > "$RUNNER_TEMP/sources.json"
+          python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["count"], "fichiers suivis")' "$RUNNER_TEMP/sources.json"
