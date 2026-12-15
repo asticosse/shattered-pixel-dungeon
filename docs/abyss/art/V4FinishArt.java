@@ -108,8 +108,41 @@ public final class V4FinishArt {
         BufferedImage a=new BufferedImage(768,768,BufferedImage.TYPE_INT_ARGB);
         for(int i=0;i<8;i++){Graphics2D g=pen(a);g.translate(i%2*384,i/2*192);g.clipRect(0,0,384,192);refugeScene(g,i);g.dispose();}return a;
     }
+    /** Transparent level-two additions, composited over the eight base scenes. */
+    public static BufferedImage refugeUpgrades(){
+        BufferedImage a=new BufferedImage(384,576,BufferedImage.TYPE_INT_ARGB);
+        for(int i=0;i<3;i++){
+            Graphics2D g=pen(a);g.translate(0,i*192);g.clipRect(0,0,384,192);
+            switch(i){
+                case 0: // Forge chimney and articulated copper hood.
+                    Shape chimney=poly(287,51,288,23,302,17,309,21,306,56,299,63);
+                    paint(g,chimney,c(0xc5a477),c(0x58463a),1.2f);grain(g,chimney,443,80);
+                    line(g,LIGHT,1.4f,290,25,301,20,305,23);line(g,INK,1.5f,288,36,307,32);
+                    paint(g,poly(264,69,279,55,296,66,300,77,260,77),c(0xcba16c),c(0x5b4535),1.2f);
+                    line(g,LIGHT,1.1f,266,68,279,59,291,67);fire(g,278,86);break;
+                case 1: // Second-tier sanctuary: carved halo and twin crystal spires.
+                    g.setColor(new Color(233,189,102,110));g.setStroke(new BasicStroke(1.7f));g.drawOval(286,88,40,40);
+                    for(int side:new int[]{-1,1}){
+                        int x=306+side*22;Shape spire=poly(x-6,139,x-8,115,x,99,x+6,115,x+5,139);
+                        paint(g,spire,c(0xe8c98c),c(0x795b43),1.1f);line(g,LIGHT,1.2f,x,102,x-3,115,x,133);
+                        grain(g,spire,611+side,40);
+                    }
+                    break;
+                default: // Stockroom upgrade: covered racks and provisions.
+                    Shape canopy=poly(111,91,117,77,147,70,169,79,179,93,167,90,151,84,132,89,120,95);
+                    paint(g,canopy,c(0xb78f59),c(0x5e4439),1.2f);grain(g,canopy,883,90);
+                    line(g,LIGHT,1.1f,117,78,147,73,170,82);line(g,c(0xc4a06a),3,120,94,120,116);line(g,c(0xc4a06a),3,171,94,171,115);
+                    for(int k=0;k<2;k++){
+                        Shape sack=new Ellipse2D.Double(139+k*14,94-k*5,12,16);
+                        paint(g,sack,c(0xd0b482),c(0x716044),1);line(g,INK,.8f,142+k*14,97-k*5,147+k*14,98-k*5);
+                    }
+            }
+            g.dispose();
+        }
+        return a;
+    }
     public static void main(String[] args)throws IOException{
         File output=new File(args[0],"abyss/v4");if(!output.isDirectory()&&!output.mkdirs())throw new IOException("Cannot create "+output);
-        if(!ImageIO.write(equipment(),"png",new File(output,"relics-equipment.png"))||!ImageIO.write(refuge(),"png",new File(output,"refuge.png")))throw new IOException("PNG encoder unavailable");
+        if(!ImageIO.write(equipment(),"png",new File(output,"relics-equipment.png"))||!ImageIO.write(refuge(),"png",new File(output,"refuge.png"))||!ImageIO.write(refugeUpgrades(),"png",new File(output,"refuge-upgrades.png")))throw new IOException("PNG encoder unavailable");
     }
 }

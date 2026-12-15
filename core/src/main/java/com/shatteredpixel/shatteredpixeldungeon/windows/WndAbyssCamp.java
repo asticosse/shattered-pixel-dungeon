@@ -38,6 +38,11 @@ public class WndAbyssCamp extends Window {
             int frame=V4VisualState.refugeFrame(camp.levels());
             Image scene=new Image("abyss/v4/refuge.png",(frame%2)*384,(frame/2)*192,384,192);
             scene.scale.set(artWidth/384f);scene.x=(width-artWidth)/2;scene.y=y;add(scene);
+            int upgrades=V4VisualState.refugeUpgradeMask(camp.levels());
+            for(int i=0;i<3;i++)if((upgrades&(1<<i))!=0){
+                Image detail=new Image("abyss/v4/refuge-upgrades.png",0,i*192,384,192);
+                detail.scale.set(artWidth/384f);detail.x=scene.x;detail.y=scene.y;add(detail);
+            }
             y+=artWidth/2+3;
         }
         summary.setPos(0,y);add(summary);y=summary.bottom()+4;

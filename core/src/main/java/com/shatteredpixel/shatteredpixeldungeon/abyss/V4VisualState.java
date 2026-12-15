@@ -11,6 +11,11 @@ public final class V4VisualState {
             if(levels[i]>0)frame|=1<<i;
         }return frame;
     }
+    public static int refugeUpgradeMask(int[] levels){
+        refugeFrame(levels); // Same validation contract as the base scene.
+        int mask=0;for(int i=0;i<levels.length;i++)if(levels[i]==2)mask|=1<<i;
+        return mask;
+    }
     public static int equipmentCell(int image,int rings,int armor,int boots){
         if(image>=rings&&image<rings+12)return image-rings;
         if(image>=armor&&image<armor+11)return image-armor+12;

@@ -48,8 +48,9 @@ jobs:
           fi
           javac -cp /tmp/c -d /tmp/c core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/abyss/V4VisualState.java docs/abyss/qa/V4VisualStateTest.java
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.abyss.V4VisualStateTest
-          javac -d /tmp/v4-finish docs/abyss/art/V4FinishArt.java docs/abyss/qa/V4FinishArtTest.java
+          javac -d /tmp/v4-finish docs/abyss/art/V4FinishArt.java docs/abyss/qa/V4FinishArtTest.java docs/abyss/qa/V4RefugeUpgradeTest.java
           java -Djava.awt.headless=true -ea -cp /tmp/v4-finish V4FinishArtTest
+          java -Djava.awt.headless=true -ea -cp /tmp/v4-finish:/tmp/c V4RefugeUpgradeTest
           java -Djava.awt.headless=true -cp /tmp/v4-finish V4FinishArt /tmp/v4-output
           javac -d /tmp/v4-material docs/abyss/art/AbyssArt.java docs/abyss/qa/V4MaterialFinishTest.java
           java -ea -cp /tmp/v4-material V4MaterialFinishTest
@@ -96,6 +97,7 @@ jobs:
           cmp /tmp/regional-output/abyss/v4/halls-relief.png core/build/generated/abyssRegional/abyss/v4/halls-relief.png
           cmp /tmp/v4-output/abyss/v4/relics-equipment.png core/build/generated/abyssV4Finish/abyss/v4/relics-equipment.png
           cmp /tmp/v4-output/abyss/v4/refuge.png core/build/generated/abyssV4Finish/abyss/v4/refuge.png
+          cmp /tmp/v4-output/abyss/v4/refuge-upgrades.png core/build/generated/abyssV4Finish/abyss/v4/refuge-upgrades.png
       - name: Comparaison des relectures indépendantes
         run: |
           set -euo pipefail
@@ -119,6 +121,7 @@ jobs:
             /tmp/relief-regions.png
             /tmp/v4-output/abyss/v4/relics-equipment.png
             /tmp/v4-output/abyss/v4/refuge.png
+            /tmp/v4-output/abyss/v4/refuge-upgrades.png
             /tmp/regional-output/abyss/v4/sewers-relief.png
             /tmp/regional-output/abyss/v4/caves-relief.png
             /tmp/regional-output/abyss/v4/sewers-water.png
