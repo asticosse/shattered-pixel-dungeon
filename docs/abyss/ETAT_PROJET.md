@@ -1,5 +1,11 @@
 # ETAT PROJET · Les Abysses V4
 
+## Lot virages organiques — 15 décembre 2026
+
+CI `55c043a5` complète réussie, archive 16869479885 SHA-256 0964be8b3b993534f3ff9e243a53cfc94cbb035ca2e28e920db8251982b1259a vérifiée. 150 niveaux, 11 coins dont 3 larges (graine 1 étages 2 et 3, graine 17 étage 4), 11524 couronnes, 7099 diagonales, 2654 voûtes, 22 pontons caves dont 12 ChasmBridgeRoom, 7 feux préservés. Replays phases.txt 4468 octets et map-1-1.txt 2979 octets identiques. Lot suivant : ouverture locale d'un virage de tunnel au plus par salle, tests isolés 11065 + 366956 régression coins. CI intégration à qualifier.
+
+---
+
 ## Lot angles organiques et résidence des reliefs — 15 décembre 2026
 
 CI `33a394cf` complète réussie, archive 16870921491 SHA-256 69177e6d97226d949d5a089202d2f1093e5107ced0078b2806d0197705a6bdc3 vérifiée. 150 niveaux, 11 524 couronnes, 7 096 raccords diagonaux, 2 654 voûtes, 22 pontons caves dont 12 ChasmBridgeRoom, 7 obstacles de feu préservés ; replays identiques. Lot suivant : coins de 3 cellules sur salles ordinaires autorisées, tests isolés 366 956 ; politique de résidence 11 016 assertions. Nouvelle CI intégration à qualifier, aucune mesure Android ni preuve de gain mémoire réel.

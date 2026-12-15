@@ -1,5 +1,11 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Lot virages organiques — 15 décembre 2026
+
+P0 couverture et reproductibilité validées sur 150 niveaux et replay graine 1. P0 contours : 3 angles larges seulement sur le dernier échantillon, effet global limité. Nouveau lot ouvertures de virages isolés, qualifier fréquence et intégration ; pour un gain significatif, prochaine étape silhouettes continues à plus grande échelle et variation des passages. P0 mémoire : politique compilée, mesure Android et transitions encore à tester. P1 UI/sols spéciaux, P2 acteurs/refuge. Pas d'APK intermédiaire.
+
+---
+
 ## Lot angles organiques et résidence des reliefs — 15 décembre 2026
 
 P0 matrice 25 étages × six graines validée (génération, pas combat). P0 contours : coins larges en L dans les seules salles ordinaires autorisées des Égouts, sans RNG ni suppression d'objet ; mesurer organicWideCorners sur nouvelle CI. P0 mémoire : ne conserver qu'un atlas de relief régional à l'entrée d'une nouvelle scène de jeu ; garder les assets partagés et Prison ; vérifier en contexte Android. P0 visuel : continuer les formes organiques et passerelles, puis P1 UI et P2 acteurs/refuge. Pas d'APK intermédiaire.

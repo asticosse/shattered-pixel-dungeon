@@ -1,5 +1,11 @@
 # Prompt autonome · Les Abysses V4
 
+## Lot virages organiques — 15 décembre 2026
+
+Base qualifiée `55c043a5` (CI 49525752511) : 150 niveaux, 11 coins organiques dont 3 larges, replays identiques. Lot suivant : ouverture prudente des virages de tunnels ordinaires Égouts/Grottes, compteur organicPassageTurns. Vérifier la CI du HEAD puis lire le compteur et comparer les cartes ; ne pas revendiquer d'amélioration visuelle sans mesure. Les contours de salles restent trop orthogonaux ; privilégier un chantier de silhouette visuelle plus ample, puis P1 UI/sols spéciaux. Résidence des atlas compilée, mémoire réelle et rendu Android non mesurés. APK alpha.35/972 inchangé.
+
+---
+
 ## Lot angles organiques et résidence des reliefs — 15 décembre 2026
 
 Base qualifiée `33a394cf` (CI 49524292742) : 150 niveaux sur les 25 étages, replays strictement identiques. Lot suivant : coins larges 3 cellules des seuls Égouts ordinaires et cache de résidence des quatre atlas de relief. Vérifier la CI du HEAD et le nombre réel organicWideCorners ; si zéro, ne pas annoncer un gain en jeu. Vérifier la mémoire GPU/CPU et les transitions sur Redmi au prochain jalon. Priorité P0 contours et passages organiques ; P1 UI/sols spéciaux. Dernier APK testé alpha.35/972 inchangé.

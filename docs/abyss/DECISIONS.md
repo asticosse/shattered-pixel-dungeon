@@ -1,5 +1,11 @@
 # DECISIONS · Les Abysses V4
 
+## Lot virages organiques — 15 décembre 2026
+
+Virages : ne modifier que TunnelRoom exact, niveau exact SewerLevel/CavesLevel, branche principale hors daily/replay, voisinage 3×3 entièrement intérieur, centre WALL strict, trois cellules EMPTY/EMPTY_DECO en L connectées, cinq voisins restants WALL stricts, centre non occupé. Une seule ouverture EMPTY_DECO par salle, déterministe et sans tirage. Ne pas modifier passerelles, portes ni salles de quête. Les anciennes graines peuvent varier ; contrôler routes et replay. Fréquence réelle non encore confirmée.
+
+---
+
 ## Lot angles organiques et résidence des reliefs — 15 décembre 2026
 
 Coins larges uniquement dans le whitelist existant, profondeur 1–4, branche principale, hors daily/replay. Min. 7×7 ; bloc intérieur 3×3 entièrement EMPTY/EMPTY_DECO, bordures WALL strictes, trois cases libres de heap/trap/plant/mob. Sinon repli au coin simple existant. Aucun tirage supplémentaire ; géométrie des anciennes graines potentiellement modifiée. Résidence : seulement les quatre reliefs régionaux exclusifs, après destruction de l'ancienne scène par Game.switchScene et avant construction des washes ; pas de suppression de l'atlas actif ni des ressources partagées/Prison/eau. Estimation RGBA8 maximale si les quatre précédemment chargés : 18 Mio -> 5,90625 Mio (Égouts/Grottes) ou 3,09375 Mio (Cité/Salles) ; économies théoriques 12,09375–14,90625 Mio, pas mesure appareil.

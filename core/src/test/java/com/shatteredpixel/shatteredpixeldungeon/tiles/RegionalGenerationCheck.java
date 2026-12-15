@@ -165,8 +165,8 @@ public final class RegionalGenerationCheck {
         Game.versionCode=972;
         SPDSettings.challenges(0);
         Journal.loadGlobal();
-        StringBuilder report=new StringBuilder("seed floor width height class wandmakers blacksmiths bridges organicCorners organicWideCorners\n");
-        int maps=0,bridges=0,organic=0,wide=0;
+        StringBuilder report=new StringBuilder("seed floor width height class wandmakers blacksmiths bridges organicCorners organicWideCorners organicPassageTurns\n");
+        int maps=0,bridges=0,organic=0,wide=0,passages=0;
         for(long seed:replay?new long[]{1}:new long[]{1,17,42,1001,17923,77777}){
             Dungeon.level=null;Dungeon.seed=seed;Dungeon.daily=false;Dungeon.dailyReplay=false;
             GamesInProgress.selectedClass=HeroClass.WARRIOR;
@@ -207,8 +207,11 @@ public final class RegionalGenerationCheck {
                 require(wideCorners>=0&&wideCorners<=corners,"invalid wide corner count");
                 require(wideCorners==0||d>=1&&d<=4,"wide corner on protected floor");
                 wide+=wideCorners;
+                int turns=l instanceof RegularLevel?((RegularLevel)l).organicPassageTurns:0;
+                require(turns>=0&&(turns==0||l.getClass()==SewerLevel.class||l.getClass()==CavesLevel.class),"passage outside ordinary sewer/cave floor");
+                passages+=turns;
                 report.append(seed).append(' ').append(d).append(' ').append(l.width()).append(' ').append(l.height()).append(' ')
-                    .append(l.getClass().getSimpleName()).append(' ').append(wand).append(' ').append(smith).append(' ').append(b).append(' ').append(corners).append(' ').append(wideCorners).append('\n');
+                    .append(l.getClass().getSimpleName()).append(' ').append(wand).append(' ').append(smith).append(' ').append(b).append(' ').append(corners).append(' ').append(wideCorners).append(' ').append(turns).append('\n');
             }
             if(replay){
                 Files.writeString(output.resolve("generated-levels.txt"),report);
@@ -227,7 +230,7 @@ public final class RegionalGenerationCheck {
         System.out.println(coverage);
         Files.writeString(output.resolve("volumes.txt"),coverage+"\n");
         Files.writeString(output.resolve("generated-levels.txt"),report);
-        System.out.println("RegionalGenerationCheck: "+maps+" real levels, "+assertions+" assertions, "+bridges+" bridge cells, "+organic+" organic corners, "+wide+" wide corners");
+        System.out.println("RegionalGenerationCheck: "+maps+" real levels, "+assertions+" assertions, "+bridges+" bridge cells, "+organic+" organic corners, "+wide+" wide corners, "+passages+" widened turns");
         Dungeon.level=null;Dungeon.hero=null;Actor.clear();
     }
     public static void main(String[] args)throws Exception{

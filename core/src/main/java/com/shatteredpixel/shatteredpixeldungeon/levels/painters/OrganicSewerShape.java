@@ -30,4 +30,19 @@ public final class OrganicSewerShape {
         }
         return true;
     }
+    /** A concave turn may gain one floor cell only inside a plain isolated L.
+     * All three existing floor cells are already connected, so the opening
+     * cannot join separate corridors or expose a special terrain neighbour. */
+    public static boolean canOpenTurn(int[] map,int w,int i){
+        if(w<3||map.length%w!=0||i<w||i>=map.length-w||i%w==0||i%w==w-1||map[i]!=Terrain.WALL)return false;
+        int mask=0,bit=1;
+        for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+            if(x==0&&y==0)continue;
+            int t=map[i+y*w+x];
+            if(plain(t))mask|=bit;
+            else if(t!=Terrain.WALL)return false;
+            bit<<=1;
+        }
+        return mask==11||mask==22||mask==104||mask==208;
+    }
 }

@@ -94,6 +94,8 @@ import java.util.HashSet;
 import java.util.Iterator;
 
 public abstract class RegularLevel extends Level {
+    /** Generation diagnostic, not persistent. */
+    public transient int organicPassageTurns;
 	
 	protected ArrayList<Room> rooms;
 	

@@ -1,5 +1,13 @@
 # CHANGELOG · Les Abysses V4
 
+## Lot virages organiques — 15 décembre 2026
+
+- CI angles larges/résidence 55c043a5 validée, 3 angles larges sur 150 niveaux.
+- Ajout de l'ouverture d'un virage isolé par tunnel ordinaire compatible des Égouts/Grottes, sans RNG ni remplacement de terrain spécial.
+- Tests de voisinage exhaustifs et compteur organicPassageTurns, qualification CI à venir. Aucun APK.
+
+---
+
 ## Lot angles organiques et résidence des reliefs — 15 décembre 2026
 
 - CI des voûtes longues et 150 niveaux validée.

@@ -27,10 +27,14 @@ import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrapMechanism;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.SewerLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.CavesLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Patch;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.connection.ConnectionRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.connection.TunnelRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.StandardRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
@@ -156,6 +160,12 @@ public abstract class RegularPainter extends Painter {
 		
             if(trace)traceGeneration(level,rooms,"traps");
 			decorate( level, rooms );
+            if(level.getClass()==SewerLevel.class||level.getClass()==CavesLevel.class){
+                RegularLevel regular=(RegularLevel)level;
+                regular.organicPassageTurns=0;
+                if(Dungeon.branch==0&&!Dungeon.daily&&!Dungeon.dailyReplay)
+                    regular.organicPassageTurns=widenPassages(level,rooms);
+            }
             if(trace)traceGeneration(level,rooms,"decorate");
 
 		Random.popGenerator();
@@ -163,6 +173,27 @@ public abstract class RegularPainter extends Painter {
 		return true;
 	}
 	
+    // Only the interior of ordinary tunnels, never bridge/puzzle subclasses.
+    // The full neighbourhood lies inside the room. One opening per room,
+    // with an existing connected L of plain floor. No gameplay RNG is used.
+    private int widenPassages(Level level,ArrayList<Room> rooms){
+        int count=0,w=level.width();
+        for(Room room:rooms){
+            if(room.getClass()!=TunnelRoom.class)continue;
+            boolean opened=false;
+            for(int y=room.top+2;y<=room.bottom-2&&!opened;y++)
+                for(int x=room.left+2;x<=room.right-2;x++){
+                    int i=y*w+x;
+                    if(!OrganicSewerShape.canOpenTurn(level.map,w,i))continue;
+                    if(level.heaps.get(i)!=null||level.traps.get(i)!=null
+                            ||level.plants.get(i)!=null||level.findMob(i)!=null)continue;
+                    level.map[i]=Terrain.EMPTY_DECO;
+                    count++;opened=true;break;
+                }
+        }
+        return count;
+    }
+
     // Diagnostic opt-in for independent headless runs. Never consumes game RNG.
     private static boolean traceGenerationEnabled(){
         return Boolean.getBoolean("abyss.trace.generation")&&Dungeon.seed==1L&&Dungeon.depth==1&&Dungeon.branch==0;

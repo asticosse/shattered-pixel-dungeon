@@ -1,5 +1,11 @@
 # TESTS · Les Abysses V4
 
+## Lot virages organiques — 15 décembre 2026
+
+CI 49525752511 réussie, ZIP vérifié et matrice 150 lignes. RED OrganicPassageTest : missing passage turn predicate (réflexion) ; GREEN 11065 assertions sur 256 configurations × 8 variantes de sol, terrains spéciaux et bornes. Régression OrganicWideCornerTest : 366956 assertions. Test isolé Java 21, intégration complète par CI suivante. Nouveau compteur organicPassageTurns, pas encore de mesure native. Aucun test appareil.
+
+---
+
 ## Lot angles organiques et résidence des reliefs — 15 décembre 2026
 
 CI 49524292742 entièrement réussie. ZIP vérifié : 150 lignes de génération, replays phases/map identiques. Nouveau RED OrganicWideCornerTest : missing wide corner predicate ; GREEN 366 956 assertions sur 4 orientations et 512 combinaisons de sol, terrains interdits, bornes et connectivité. RED RegionalReliefResidencyTest : missing relief residency policy ; GREEN 11 016 assertions sur 216 suites de trois régions, conservation atlas actif/partagés. Tests isolés Java 21. Les nouveaux compteurs de génération et l'intégration GL restent à qualifier. Aucun test appareil.

@@ -1,5 +1,11 @@
 # Les Abysses · Cible illustrée du 15 décembre 2026
 
+## Lot virages organiques — 15 décembre 2026
+
+Le lot précédent n'a donné que 3 angles larges sur 150 niveaux : effet visuel global insuffisant. Les virages isolés sont maintenant élargis dans les tunnels compatibles, sans changer les textures. Ne pas présenter ces variations géométriques comme la refonte finale ; reprendre ensuite la silhouette organique continue à plus grande échelle, comparer aux planches V/XIII.
+
+---
+
 ## Lot angles organiques et résidence des reliefs — 15 décembre 2026
 
 Contours : nouvelle variante de coin en L sur trois cases des Égouts, uniquement dans les salles ordinaires compatibles. La taille et la fréquence réelles restent à mesurer sur la matrice native ; ne pas assimiler cette modification à une refonte complète des silhouettes. Aucun nouvel atlas ni modification des planches. Prochain chantier : formes variées et raccords de passages, puis UI.
