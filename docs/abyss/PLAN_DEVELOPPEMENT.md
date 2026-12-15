@@ -1,5 +1,13 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Prison et code ouvert · 15 décembre 2026
+
+1. Poursuivre la Prison générée. Vérifier la jonction des moulures avec le haut des murs et le masquage pendant la marche, varier les travées et mesurer l’impact de l’atlas sur la mémoire graphique. Le raccord des sols sur onze cases reste à examiner sur appareil.
+2. Redessiner les pictogrammes de la barre selon XIII, tester la disposition des boutons et la lisibilité des états inactifs. Revoir la présence du Chevalier, les cycles de marche et les variations d’équipement selon VI et X.
+3. Avant généralisation, vérifier sur téléphone les salles à plusieurs sorties, le toucher, les secrets et les transitions de brouillard. Prochain APK seulement au jalon de test ou sur demande. Préparer l’inventaire du commit exact de compilation et examiner les droits de chaque famille graphique avant toute diffusion.
+
+---
+
 ## Reprise Android · 15 décembre 2026
 
 1. Retrouver la composition de la planche XIII dans les salles générées. Isoler l’affichage du terrain, traiter murs latéraux, occultation, raccords et lumière. Garder la grille logique, les passages et les secrets. Mesurer le toucher et la caméra sur un trajet réel.

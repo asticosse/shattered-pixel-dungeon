@@ -2,7 +2,7 @@
 
 Décisions du joueur du 14 décembre 2026. Travailler en français sur le projet V4, branche abyss/m7-prison-v4 du dépôt personnel asticosse/shattered-pixel-dungeon. Cette branche est la référence de développement. Le chantier antérieur est clos. Ne pas reprendre abyss/develop, synchroniser vers l’amont ou déclencher la publication de l’ancien jeu. Réutiliser, remplacer ou réécrire les éléments locaux pertinents. Respecter les crédits et licences et conserver l’historique Git.
 
-Mise au point du 15 décembre 2026. La référence de développement reste le jeu Android alpha.34 code 971 et ses évolutions natives. M8 HTML est archivé. Reprendre le cahier V4 et les illustrations. Toute réécriture intégrale reste une option à arbitrer.
+Mise au point du 15 décembre 2026. La référence de développement reste le jeu Android alpha.34 code 971 et ses évolutions natives. M8 HTML est archivé. Reprendre le cahier V4 et les illustrations. Le joueur a choisi B le 15 décembre 2026. Développer Les Abysses comme jeu commercial à code ouvert dans la continuité d’Android alpha.34, code 971. Conserver le socle et ses mentions, tracer les modifications et les ressources. Garder les sources correspondant à chaque binaire. Aucune mise en vente, publication, création de version publique ou diffusion automatique n’est autorisée par ce choix.
 
 Lire docs/abyss/PROMPT_REPRISE.md, ETAT_PROJET.md, PLAN_DEVELOPPEMENT.md et INSTRUCTIONS_PROJET.md. Les anciennes notes sont historiques. Vérifier la révision réelle avant tout travail. Suivre la demande la plus récente.
 

@@ -1,5 +1,11 @@
 # Instructions permanentes · Les Abysses V4
 
+## Prison et code ouvert · 15 décembre 2026
+
+Le joueur a choisi B le 15 décembre 2026. Développer Les Abysses comme jeu commercial à code ouvert dans la continuité d’Android alpha.34, code 971. Conserver le socle et ses mentions, tracer les modifications et les ressources. Garder les sources correspondant à chaque binaire. Aucune mise en vente, publication, création de version publique ou diffusion automatique n’est autorisée par ce choix.
+
+---
+
 [Consignes de travail prioritaires](../../AGENTS.md) · [Reprise](PROMPT_REPRISE.md) · [Canal de test](CANAL_ENCRE.md)
 
 ## Développement

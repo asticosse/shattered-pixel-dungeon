@@ -1,5 +1,19 @@
 # TESTS · Les Abysses V4
 
+## Prison et code ouvert · 15 décembre 2026
+
+[Contrôle du code edcbdb95](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49476891259) réussi. Compilation Java core, génération et intégration, 4 773 696 cas terrain et visibilité, 256 voisinages de rives, 256 voisinages des murs, portes et pièges secrets. Les 16 contours initiaux ont été portés à 47, vide inclus. Vérification des objets, des acteurs et des jauges. Les six tests de distribution sont passés et le manifeste de cette révision contient 2 276 fichiers suivis. Il ne valide pas les droits de diffusion.
+
+Vérifications locales complémentaires sous Java 21
+
+- `python3 docs/abyss/qa/check-toolbar.py` depuis la racine · 16 cas de dimensions et comportement avec moteur simulé.
+- `java -Djava.awt.headless=true docs/abyss/art/PrisonInk.java core/src/main/assets /tmp/ink` · régénération locale identique octet par octet pour relief.png et memory.jpg.
+- [Composition technique](qa/Prison-contours.jpg) obtenue avec PrisonProof.java et les ressources du lot. Eau unie et ombres simulées, sans les couches d’occultation du moteur. Ce rendu permet de vérifier les raccords et ne remplace pas un essai du jeu Android.
+
+Prochain contrôle sur téléphone · angles de salle irrégulière, seuils et mémoire après retour dans la pièce, lisibilité des éléments de la barre en état bloqué, fluidité et concordance du toucher. Aucun nouvel APK produit.
+
+---
+
 ## Reprise Android · 15 décembre 2026
 
 [Contrôle Java et intégration](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49475713738) réussi sur [b2dba40c](https://github.com/asticosse/shattered-pixel-dungeon/tree/b2dba40c919f0313c5bc6b4a4bef9be39e79f4fd). Avant correction, l’icône 55 restait native dans un emplacement actif. Après correction, test isolé de la méthode de sélection sur 512 indices et 8 combinaisons de scène, emplacement et tas. 4 096 résultats conformes. Les contrôles existants de terrain, acteurs, jauges et objets ont également réussi. À vérifier sur téléphone au prochain jalon, stockage des objets, raccourcis, curseurs de sélection, lisibilité des états inconnus et maudits, titres longs et onglets. Aucune validation visuelle sur appareil de ces modifications.

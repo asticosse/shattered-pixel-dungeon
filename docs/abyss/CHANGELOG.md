@@ -1,5 +1,11 @@
 # CHANGELOG · Les Abysses V4
 
+## Prison et code ouvert · 15 décembre 2026
+
+[edcbdb95](https://github.com/asticosse/shattered-pixel-dungeon/tree/edcbdb9510dbe1b72cdf3052cb2bedcfcf7f8c1d) · Les angles de pierre prennent désormais en compte les voisins diagonaux. 47 formes de contour, trois tailles de travées, éclairage ambré fixe et surfaces de sol communes à la vue courante et à la mémoire. L’atlas relief passe de 1024 × 1280 à 1024 × 1792. Les commandes de la Prison reprennent les matériaux du sac. Introduction du manifeste de sources et des contrôles de crédits. Aucun changement de combat, de progression ou de génération des salles.
+
+---
+
 ## Reprise Android · 15 décembre 2026
 
 [b2dba40c](https://github.com/asticosse/shattered-pixel-dungeon/tree/b2dba40c919f0313c5bc6b4a4bef9be39e79f4fd) · Les apparences de 12 potions, 12 parchemins et 4 clés suivent désormais les mêmes indices dans les emplacements et au sol dans la Prison pilote. Introduction d’un atlas de parchemin, cuir et dorure pour le sac et les cases de l’inventaire natif. Ni conversion des sauvegardes ni modification des règles.

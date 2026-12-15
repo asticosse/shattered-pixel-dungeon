@@ -1,5 +1,13 @@
 # DECISIONS · Les Abysses V4
 
+## Prison et code ouvert · 15 décembre 2026
+
+Le joueur a choisi B le 15 décembre 2026. Développer Les Abysses comme jeu commercial à code ouvert dans la continuité d’Android alpha.34, code 971. Conserver le socle et ses mentions, tracer les modifications et les ressources. Garder les sources correspondant à chaque binaire. Aucune mise en vente, publication, création de version publique ou diffusion automatique n’est autorisée par ce choix.
+
+Les images de ferronnerie et de calcaire ont été générées pour ce lot à partir de la colonne Prison de la planche XIII du dossier V4. [arcades.jpg](art/arcades.jpg) est l’entrée du générateur [PrisonInk](art/PrisonInk.java). [floor.jpg](../../core/src/main/assets/abyss/v4/floor.jpg) est à la fois le sol visible et la source de sa variante assombrie. Les fonds de barre utilisent bag.jpg de la reprise précédente. Les droits de diffusion de l’ensemble des ressources restent à examiner.
+
+---
+
 ## Reprise Android · 15 décembre 2026
 
 La demande de reprise de l’alpha.34 prime sur les anciennes consignes M8. Les notes sur les insuffisances graphiques restent valables. La référence fonctionnelle est le jeu Android complet. La référence visuelle reste le cahier V4 illustré. La question sur une réécriture appelle une [évaluation](REPRISE_971.md). Aucun changement de moteur décidé.

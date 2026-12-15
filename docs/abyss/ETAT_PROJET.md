@@ -1,5 +1,11 @@
 # ETAT PROJET · Les Abysses V4
 
+## Prison et code ouvert · 15 décembre 2026
+
+Branche abyss/m7-prison-v4. Code natif [edcbdb95](https://github.com/asticosse/shattered-pixel-dungeon/tree/edcbdb9510dbe1b72cdf3052cb2bedcfcf7f8c1d). Le dernier binaire reste Encre alpha.34 (971, fa7bbd13). Aucun paquet produit pour ce lot. Choix B confirmé. Le dallage, les façades, les contours et les fonds des commandes de la Prison changent sur la carte générée du jeu actuel. La qualification Android est en attente. Voir [préparation des sources](distribution/README.md).
+
+---
+
 ## Reprise Android · 15 décembre 2026
 
 Branche abyss/m7-prison-v4. Retour au développement Android après M8, désormais archivé. Révision native [b2dba40c](https://github.com/asticosse/shattered-pixel-dungeon/tree/b2dba40c919f0313c5bc6b4a4bef9be39e79f4fd). Dernier APK signé Encre fa7bbd13 · 0.1.0-alpha.34, code 971. Aucun nouvel APK. Voir [choix technique et limites](REPRISE_971.md).
