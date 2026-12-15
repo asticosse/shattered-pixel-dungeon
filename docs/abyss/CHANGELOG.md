@@ -1,5 +1,11 @@
 # CHANGELOG · Les Abysses V4
 
+## 15 décembre — candidat 0.1.0-alpha.35 / 972
+
+- 84 niveaux natifs qualifiés, 133 672 assertions, 11 cellules de pont.
+- Les parois latérales passent sur une couche dédiée ; portes et bibliothèques préservées.
+- Jalon Encre signé normal, version 972. Résultat de compilation à vérifier.
+
 ## 15 décembre — parois latérales
 
 - Sept profils latéraux et arrière par biome, atlas agrandi à 768 × 1632.

@@ -1,5 +1,9 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Jalon alpha.35 demandé
+
+[CI 49496979621](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49496979621) réussie sur ae8a9396 : 84 cartes réelles, 133 672 assertions, 11 cellules de pont, 1 682 cas topologiques et 18 759 assertions ponts, 203 contrôles moteur, 256 modules. Huit trajets requièrent les obstacles ouvrables/recherchables/destructibles supplémentaires ; accès structurel validé sans preuve des clés/consommables. Produire l'APK privé à départ normal ; qualification sur Redmi : Égouts, Prison unique à 6, Grottes dès 7, lecture des murs et des ponts, brouillard, pièges, portes et fluidité. Poursuivre Cité/Salles démoniaques et volumes plus organiques après ce contrôle. Aucune diffusion publique.
+
 ## Jalon demandé · 15 décembre
 
 Qualifier la recette native, les parois latérales et les nouveaux atlas. Après succès, produire une version privée Encre à départ normal, code supérieur à 971, sans publication GitHub. Les autres régions et la fidélité aux planches restent des chantiers ; ce jalon est destiné à mesurer le rendu réel, la caméra, la lecture des interactions et la performance avant généralisation.

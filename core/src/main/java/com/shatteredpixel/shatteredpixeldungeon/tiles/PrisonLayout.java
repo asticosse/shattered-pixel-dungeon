@@ -4,7 +4,7 @@ package com.shatteredpixel.shatteredpixeldungeon.tiles;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 
 final class PrisonLayout {
-    static final int LIGHT = 0, MEMORY = 1, GRILLE = 2;
+    static final int LIGHT = 0, MEMORY = 1, GRILLE = 2, SIDE = 3;
 
     static boolean floor(int t) {
         return t == Terrain.EMPTY || t == Terrain.EMPTY_DECO
@@ -122,6 +122,23 @@ final class PrisonLayout {
         }
     }
 
+    // Side profiles belong to the wall overlay, after the historical overhang layer.
+    // Keep native sideways door artwork and bookshelf caps visible.
+    static int sideWallFrame(int[] map,int w,int i) {
+        if(!wall(map[i])||front(map,i,w))return -1;
+        if(i+w<map.length){
+            int below=map[i+w];
+            if(below==Terrain.DOOR||below==Terrain.OPEN_DOOR||below==Terrain.LOCKED_DOOR
+                    ||below==Terrain.HERO_LKD_DR||below==Terrain.CRYSTAL_DOOR||below==Terrain.BOOKSHELF)
+                return -1;
+        }
+        int x=i%w,sides=0;
+        if(i>=w&&roomEdge(map[i-w]))sides|=1;
+        if(x+1<w&&roomEdge(map[i+1]))sides|=2;
+        if(x>0&&roomEdge(map[i-1]))sides|=4;
+        return sides==0?-1:128+sides;
+    }
+
     private static void compose(int[] map, int w, int[] out, boolean decorated, boolean regional) {
         for (int i = 0; i < map.length;) {
             int x = i % w;
@@ -144,11 +161,8 @@ final class PrisonLayout {
                 continue;
             }
             if (regional && wall(map[i])) {
-                int sides=0;
-                if(i>=w && roomEdge(map[i-w])) sides|=1;
-                if(x+1<w && roomEdge(map[i+1])) sides|=2;
-                if(x>0 && roomEdge(map[i-1])) sides|=4;
-                out[i++]=sides==0?-1:128+sides;
+                out[i]=sideWallFrame(map,w,i);
+                i++;
                 continue;
             }
             if (regional && map[i] == Terrain.CHASM) {
@@ -179,7 +193,7 @@ final class PrisonLayout {
 
     static int frame(int layer, int[] map, int w, int i, boolean visible, boolean visited) {
         int x = i % w, y = i / w;
-        if (layer == GRILLE) throw new IllegalArgumentException("Use relief for the complete map");
+        if (layer == GRILLE || layer == SIDE) throw new IllegalArgumentException("Use relief for the complete map");
         if (!floor(map[i])) return -1;
         if ((layer == MEMORY) != (visited && !visible)) return -1;
         return x % 11 + 11 * (y % 11);

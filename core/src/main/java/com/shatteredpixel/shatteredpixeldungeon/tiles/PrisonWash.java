@@ -30,7 +30,8 @@ public final class PrisonWash extends Tilemap {
             if (region == Region.SEWERS || region == Region.CAVES) {
                 String art = region == Region.SEWERS ? "sewers-relief" : "caves-relief";
                 return new PrisonWash[]{light, memory,
-                    new PrisonWash("abyss/v4/" + art + ".png", 96, PrisonLayout.GRILLE)};
+                    new PrisonWash("abyss/v4/" + art + ".png", 96, PrisonLayout.GRILLE),
+                    new PrisonWash("abyss/v4/" + art + ".png", 96, PrisonLayout.SIDE)};
             }
             return new PrisonWash[]{light, memory};
         }
@@ -55,6 +56,8 @@ public final class PrisonWash extends Tilemap {
         pending = true;
     }
 
+    public boolean isSideWallLayer() { return layer == PrisonLayout.SIDE; }
+
     public void invalidateVisibility() { pending = true; }
 
     @Override public void draw() {
@@ -67,8 +70,16 @@ public final class PrisonWash extends Tilemap {
                 else PrisonLayout.regionalRelief(terrain, mapWidth, relief, region == Region.CAVES);
             }
             for (int i = 0; i < size; i++) {
-                int next = relief != null ? relief[i] : PrisonLayout.frame(layer, terrain, mapWidth, i, lit[i], seen[i]);
-                if (relief == null && next >= 0 && region != Region.PRISON) next = region.patch(i, mapWidth, terrain[i]);
+                int next;
+                if (isSideWallLayer()) {
+                    next=PrisonLayout.sideWallFrame(terrain,mapWidth,i);
+                } else if (relief != null) {
+                    next=relief[i];
+                    if(region!=Region.PRISON && next>=129)next=-1;
+                } else {
+                    next=PrisonLayout.frame(layer,terrain,mapWidth,i,lit[i],seen[i]);
+                    if(next>=0 && region!=Region.PRISON)next=region.patch(i,mapWidth,terrain[i]);
+                }
                 if (data[i] != next) {
                     data[i] = next;
                     super.updateMapCell(i);

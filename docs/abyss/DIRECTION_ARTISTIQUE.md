@@ -1,5 +1,9 @@
 # Les Abysses · Cible illustrée du 15 décembre 2026
 
+## Jalon Encre alpha.35 · 15 décembre
+
+Les murs latéraux sont composés sur une couche distincte après les murs natifs, avant les décors spécifiques, pour éviter de les recouvrir par l'ancien atlas. Les sommets de portes latérales et les bibliothèques restent natifs. Le brouillard et l'occultation du moteur demeurent actifs. [CI 49496979621](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49496979621) réussie sur ae8a9396 : 84 cartes réelles, 133 672 assertions, 11 cellules de pont, 1 682 cas topologiques et 18 759 assertions ponts, 203 contrôles moteur, 256 modules. Huit trajets requièrent les obstacles ouvrables/recherchables/destructibles supplémentaires ; accès structurel validé sans preuve des clés/consommables. La version vise à évaluer les Égouts et Grottes en mouvement ; les autres biomes ne sont pas finalisés. Rendu et performance sur appareil non confirmés.
+
 ## Murs latéraux et arrière · 15 décembre
 
 Sept profils de parois supplémentaires par biome : rives arrière et latérales, jonctions sur deux ou trois côtés, relief de roche texturé, nervures minérales ou maçonnerie et racines. Seules les cellules solides bordant une salle sont habillées ; les façades existantes restent prioritaires, les portes secrètes sont strictement équivalentes aux murs. Atlas 768 × 1632, 126 modules Égouts et 130 Grottes. La taille théorique RGBA8 augmente de 0,28 Mio par atlas (hors cache). Aucun changement de terrain. Le jalon demandé vise une partie normale sur Android, non une conformité artistique définitive.

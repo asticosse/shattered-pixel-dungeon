@@ -108,8 +108,16 @@ public final class RegionalReliefTest {
             for(int k=0;k<3;k++)if((mask&(1<<k))!=0)walls[sides[k]]=Terrain.EMPTY;
             int expected=mask==0?-1:128+mask;
             require(relief(walls,3)[4]==expected,"missing side/rear wall for "+mask);
+            require(PrisonLayout.sideWallFrame(walls,3,4)==expected,"wall overlay partition "+mask);
             walls[4]=Terrain.SECRET_DOOR;
             require(relief(walls,3)[4]==expected,"side wall reveals secret");
+            checks++;
+        }
+        for(int t:new int[]{Terrain.DOOR,Terrain.OPEN_DOOR,Terrain.LOCKED_DOOR,Terrain.HERO_LKD_DR,Terrain.CRYSTAL_DOOR,Terrain.BOOKSHELF}){
+            int[] walls=new int[9];Arrays.fill(walls,Terrain.WALL);
+            walls[3]=Terrain.EMPTY;walls[7]=t;
+            require(PrisonLayout.sideWallFrame(walls,3,4)==-1,"native sideways doorway or bookshelf covered");
+            require(relief(walls,3)[4]==-1,"native landmark partition mismatch");
             checks++;
         }
         System.out.println("OK "+(checks+1)+" regional relief topology, variation, cliff and side wall cases");

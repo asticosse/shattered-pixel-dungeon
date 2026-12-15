@@ -273,7 +273,7 @@ public class GameScene extends PixelScene {
 			washes = com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash.layers();
 			for (com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash w : washes) {
 				w.bind(Dungeon.level.map, Dungeon.level.width());
-				terrain.add(w);
+				if(!w.isSideWallLayer())terrain.add(w);
 			}
 		}
 
@@ -329,6 +329,8 @@ public class GameScene extends PixelScene {
 
 		walls = new DungeonWallsTilemap();
 		add(walls);
+		if(washes!=null)for(com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash w:washes)
+			if(w.isSideWallLayer())add(w);
 
 		customWalls = new Group();
 		add(customWalls);

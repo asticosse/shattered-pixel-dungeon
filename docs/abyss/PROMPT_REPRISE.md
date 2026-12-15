@@ -1,5 +1,9 @@
 # Prompt autonome · Les Abysses V4
 
+## Complément actif — candidat alpha.35 / 972
+
+[CI 49496979621](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49496979621) réussie sur ae8a9396 : 84 cartes réelles, 133 672 assertions, 11 cellules de pont, 1 682 cas topologiques et 18 759 assertions ponts, 203 contrôles moteur, 256 modules. Huit trajets requièrent les obstacles ouvrables/recherchables/destructibles supplémentaires ; accès structurel validé sans preuve des clés/consommables. Le nouveau candidat sépare les parois latérales des reliefs au sol et incrémente la version de test. Vérifier le workflow signé du commit source, le paquet, la signature et l'empreinte avant toute livraison. Ne pas publier de préversion. Continuer les biomes suivants et les volumes après le jalon.
+
 ## Complément actif — jalon Android demandé
 
 Le joueur demande une version testable à l'issue de ce lot. Vérifier la CI du SHA courant, corriger la recette multi-graines sans modifier le terrain pour faire passer un test, puis lancer un jalon Encre normal signé. Conserver la distinction entre APK privé et mise à jour publiée. Le premier banc a échoué sur un trajet structurel : le nouveau test documente les obstacles recherchables/destructibles. Les parois sont ajoutées, RED constaté ; GREEN à vérifier.

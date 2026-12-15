@@ -1,5 +1,9 @@
 # TESTS · Les Abysses V4
 
+## Qualification avant candidat alpha.35
+
+[CI 49496979621](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49496979621) réussie sur ae8a9396 : 84 cartes réelles, 133 672 assertions, 11 cellules de pont, 1 682 cas topologiques et 18 759 assertions ponts, 203 contrôles moteur, 256 modules. Huit trajets requièrent les obstacles ouvrables/recherchables/destructibles supplémentaires ; accès structurel validé sans preuve des clés/consommables. Contrôle supplémentaire prévu dans le workflow signé : sélection de la couche des parois, conservation des repères, tests de génération native, 4 ressources régionales dans le ZIP Android, identité du certificat et code de version 972. Résultats du nouveau SHA à vérifier ; essais sur appareil et combats de boss restent à réaliser.
+
 ## Parois et génération · 15 décembre
 
 [CI 49493378931](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49493378931) échec génération seed 1 floor 1, no structural route. Nouvelle recette compare trajet initial et trajet avec obstacles recherchables/destructibles ; journalise les différences, ne prouve pas disponibilité des consommables. RED [49496782758](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49496782758) : missing side/rear wall for 1. Ajout de huit masques (sept visibles) et contrôle des portes secrètes, 256 modules au total, contrôle PNG. CI suivante à vérifier.

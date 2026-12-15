@@ -1,5 +1,9 @@
 # ETAT PROJET · Les Abysses V4
 
+## Candidat de test alpha.35 / 972 · 15 décembre
+
+[CI 49496979621](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49496979621) réussie sur ae8a9396 : 84 cartes réelles, 133 672 assertions, 11 cellules de pont, 1 682 cas topologiques et 18 759 assertions ponts, 203 contrôles moteur, 256 modules. Huit trajets requièrent les obstacles ouvrables/recherchables/destructibles supplémentaires ; accès structurel validé sans preuve des clés/consommables. Le présent commit finalise l'ordre des couches et prépare le jalon Encre normal signé. Le workflow vérifie les tests natifs, la signature permanente, le paquet et la présence des atlas dans l'APK. Ne pas considérer le candidat comme livré avant succès et récupération du binaire. Dernière version installable antérieure : 971.
+
 ## Parois et préparation du jalon · 15 décembre
 
 Le premier banc de génération [49493378931](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49493378931) a échoué dès la graine 1 étage 1 sur le trajet structurel. Le test distinguait mal les obstacles ouvrables : nouvelle mesure comparant le trajet initial au trajet autorisant également recherche des portes secrètes et destruction des barricades/bibliothèques, avec diagnostic ASCII. Aucun changement de génération. RED des parois [49496782758](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49496782758) constaté, profil 1 absent. Ajout des sept profils par biome ; qualification suivante requise avant empaquetage. Les ponts restent qualifiés sur 221c503f.

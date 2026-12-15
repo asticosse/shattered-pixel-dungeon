@@ -1,5 +1,9 @@
 # Mises à jour en jeu · canal de test Encre
 
+## Candidat alpha.35 / 972
+
+Le prochain APK est demandé par le joueur et utilise le départ standard. Le code est incrémenté à 972. La version n'est livrée qu'après vérification du workflow signé et du certificat permanent. Distribution privée par téléchargement direct ; aucune publication ni disponibilité OTA nouvelle sans autorisation.
+
 ## Point de départ
 
 Les anciens APK alpha.33 et Prison V4 ne sont pas des clients du nouveau canal. La démo Prison V4 utilisait un certificat temporaire. Une première installation distincte du futur paquet signé Encre est nécessaire. Le paquet initial signé est [M7.3](ETAT_PROJET.md), code 971. Son installation sur téléphone reste à vérifier. « Encre » désigne le canal de développement, pas une décision sur le titre commercial.
