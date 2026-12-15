@@ -515,6 +515,7 @@ final class RegionalReliefArt {
             put(g,id,deck);
         }
         g.dispose();
+        VaultArt.install(a,region);
         return a;
     }
 }
@@ -564,5 +565,53 @@ final class CompactRimArt {
         }
         if(next!=86)throw new IllegalStateException("compact dry rim atlas index");
         return out;
+    }
+}
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+final class VaultArt {
+    private static final int S=96;
+    private static int mix(int a,int b,double t){
+        t=Math.max(0,Math.min(1,t));int out=0;
+        for(int shift=0;shift<24;shift+=8)out|=(int)Math.round(((a>>>shift)&255)*(1-t)+((b>>>shift)&255)*t)<<shift;
+        return out;
+    }
+    static void install(java.awt.image.BufferedImage a,int region){
+        if(a.getWidth()!=768||a.getHeight()!=1920||region<0||region>1)throw new IllegalArgumentException("upper vault atlas");
+        boolean cave=region==1;
+        int shadow=cave?0x141923:0x101b17,stone=cave?0x746e70:0x777960,light=cave?0xc6b399:0xc9c39c;
+        int[] ids={16,32,79,111};
+        for(int mask=0;mask<4;mask++){
+            int id=ids[mask],ox=id%8*S,oy=id/8*S;
+            for(int x=0;x<S;x++){
+                double t=x/95.,env=Math.pow(Math.sin(Math.PI*t),2);
+                // Ends return to the same section wherever another upper wall joins.
+                double crest=37-env*(17+5*Math.sin(10*t+region)+3*Math.cos(23*t));
+                if((mask&1)==0)crest+=32*Math.pow(Math.max(0,1-x/33.),2);
+                if((mask&2)==0)crest+=32*Math.pow(Math.max(0,1-(95-x)/33.),2);
+                for(int y=0;y<S;y++){
+                    double d=y-crest;
+                    if(d<-1.5)continue;
+                    int alpha=(int)Math.min(255,Math.max(0,(d+1.5)*170));
+                    if(alpha==0)continue;
+                    int grain=a.getRGB((x+region*53+29)%288,(y*2+37)%96);
+                    int c=mix(stone,grain,.58*env);
+                    c=mix(c,shadow,.19+.62*Math.min(1,Math.max(0,d)/57));
+                    if(d<1)c=mix(c,shadow,.60);
+                    else if(d<3.2)c=mix(c,light,.76);
+                    else if(d<6.4)c=mix(c,shadow,.50);
+                    else if(d<10)c=mix(c,light,.31);
+                    // Interlaced ribs in the sewers, descending mineral folds in caves.
+                    double rib=cave?Math.sin(.19*x+.046*y+1.6*Math.sin(.071*y))
+                            :Math.cos(.17*x+1.7*Math.sin(d*.063));
+                    if(d>9&&d<54&&rib>.84)c=mix(c,light,env*.45*(1-(d-9)/45));
+                    if(d>9&&d<54&&rib<-.89)c=mix(c,shadow,env*.62);
+                    if(d>12&&d<45&&Math.sin(.39*x+.31*y+rib)>.94)c=mix(c,shadow,.32*env);
+                    // A soft contact shadow meets the top edge of the painted facade below.
+                    if(y>=80)c=mix(c,shadow,(y-80)/15.0*.84);
+                    a.setRGB(ox+x,oy+y,(alpha<<24)|c);
+                }
+            }
+        }
     }
 }

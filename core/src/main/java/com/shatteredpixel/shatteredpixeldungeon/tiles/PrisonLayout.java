@@ -217,6 +217,25 @@ final class PrisonLayout {
         return sides==0?-1:128+sides;
     }
 
+    // Upper wall cells only: never extend onto a walkable cell, opening or existing side relief.
+    private static boolean vaultCandidate(int[] map,int w,int[] base,int i){
+        return i>=0 && i+w<map.length && wall(map[i]) && base[i]<0
+                && base[i+w]>=0 && base[i+w]<12 && overlay(map,w,i,base[i])<0;
+    }
+
+    static int vaultTop(int[] map,int w,int[] base,int i){
+        if(!vaultCandidate(map,w,base,i))return -1;
+        int x=i%w;
+        int mask=(x>0 && vaultCandidate(map,w,base,i-1)?1:0)
+                +(x+1<w && vaultCandidate(map,w,base,i+1)?2:0);
+        switch(mask){
+            case 1:return 32;
+            case 2:return 79;
+            case 3:return 111;
+            default:return 16;
+        }
+    }
+
     private static void compose(int[] map, int w, int[] out, boolean decorated, boolean regional) {
         for (int i = 0; i < map.length;) {
             int x = i % w;

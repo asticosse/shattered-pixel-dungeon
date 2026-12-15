@@ -11,7 +11,8 @@ import java.util.Arrays;
 /** Checks actual generated atlases and composes a static comparison, not a game screenshot. */
 public final class RegionalReliefProof {
     static void require(boolean value,String msg){if(!value)throw new AssertionError(msg);}
-    static boolean occupied(int i,boolean cave){return i<12||cave&&i>=12&&i<=15||i>=17&&i<=31||i>=33&&i<=47||i>=48&&i<=78||i>=80&&i<=110||i>=113&&i<=127||i>=129&&i<=135||i>=136&&i<=158;}
+    static boolean vault(int i){return i==16||i==32||i==79||i==111;}
+    static boolean occupied(int i,boolean cave){return vault(i)||i<12||cave&&i>=12&&i<=15||i>=17&&i<=31||i>=33&&i<=47||i>=48&&i<=78||i>=80&&i<=110||i>=113&&i<=127||i>=129&&i<=135||i>=136&&i<=158;}
     static void check(BufferedImage a,boolean cave) {
         require(a.getWidth()==768&&a.getHeight()==1920,"wrong atlas size");
         int count=0,maxRim=0;
@@ -20,7 +21,7 @@ public final class RegionalReliefProof {
             for(int y=0;y<96;y++)for(int x=0;x<96;x++)if((a.getRGB(ox+x,oy+y)>>>24)>0)pixels++;
             require((pixels>0)==occupied(i,cave),"invalid occupancy "+i);
             if(i<12||i>=129&&i<=135||i>=136&&i<=139||i>=144&&i<=158)require(pixels==9216,"wall not opaque "+i);
-            else if(pixels>0&&i<112&&!(i>=12&&i<=15)){
+            else if(pixels>0&&i<112&&!vault(i)&&!(i>=12&&i<=15)){
                 require((a.getRGB(ox+48,oy+48)>>>24)==0,"walkable centre obscured "+i);
                 require(pixels<9216/2,"oversized rim "+i+" pixels="+pixels);
                 maxRim=Math.max(maxRim,pixels);
@@ -56,7 +57,7 @@ public final class RegionalReliefProof {
                 require(start==end&&start==adjacent,"wood joint mismatch "+id+"/"+k);
             }
         }
-        require(count==(cave?153:149),"wrong occupied frames "+count);
+        require(count==(cave?157:153),"wrong occupied frames "+count);
         for(int i=0;i<6;i++){
             int changed=0;
             for(int y=0;y<96;y++)for(int x=0;x<96;x++){

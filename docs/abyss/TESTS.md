@@ -1,5 +1,11 @@
 # TESTS · Les Abysses V4
 
+## Lot voûtes et diagnostic herbe — 15 décembre 2026
+
+CI 49517248301 entièrement réussie. Archive téléchargée, SHA-256 vérifié ; replay-A/B diverge après grass, pas après doors/water, mêmes listes de candidats pièges. Nouveau lot RED RegionalVaultTest (manque upper vault SEWERS mask=0), GREEN 128 ; RED VaultArtTest (missing or rectangular upper wall 16), GREEN 8 462 sur extension locale des atlas d847ce9c. Régressions isolées : rythme 2 564 301, cache 621 952, raccords compacts 8 706. Comparaison 90 cartes natives : 2 563 overlays ajoutés exclusivement sur murs, aucun autre changement. CI du nouveau lot reconstruit les atlas et vérifie intégration. Traces opt-in supplémentaires ne changent ni nombre ni ordre des tirages ; pas de correction de génération revendiquée.
+
+---
+
 ## Lot raccords et reproductibilité — 15 décembre 2026
 
 6bd57419 : CI 49515517238 entièrement réussie. Comparaison ZIP 16867405007 et 16863908349 : 90 cartes natives identiques octet pour octet ; aucune preuve de reproductibilité à SHA identique. Lot suivant : RED RegionalCompactRimTest (CITY/1 manque) puis GREEN 8 706 assertions ; RED CompactRimArtTest (dimensions anciennes) puis GREEN 168 460 assertions sur extension locale des deux atlas qualifiés, ancien atlas conservé ; régressions rythme 2 564 301 et cache 621 952 passantes. 12 cartes natives recomposées, 2 644 nouveaux indices, cartes et overlays identiques. Générateur complet et intégration Gradle du nouveau lot non exécutés localement. Encre core compile les atlas et le code, puis lance replay-A et replay-B dans des JVM distinctes et archive map-1-1, phases, trace. La différence de replay est diagnostique, pas masquée ni présentée comme une réussite de déterminisme. Aucune mesure appareil.

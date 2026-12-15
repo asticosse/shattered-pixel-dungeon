@@ -1,5 +1,11 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Lot voûtes et diagnostic herbe — 15 décembre 2026
+
+P0 voûtes hautes ajoutées sur épaisseur de mur existante, sans croissance atlas. Priorité suivante : alternance de crêtes à grande échelle, liaison des volumes et tracés moins orthogonaux. Diagnostic graine 1 reproduit ; traces renforcées du masque/ordre/occupation/tirages herbe, cause à établir. P0 mémoire : vérifier cycle de vie textures et coût réel sur appareil. P1 interfaces et sols spéciaux restent ouverts. Pas d'APK intermédiaire.
+
+---
+
 ## Lot raccords et reproductibilité — 15 décembre 2026
 
 P0 continuité visuelle : raccords secs Cité/Salles implémentés ; étendre ensuite les volumes organiques des Égouts/Grottes, angles, variation de hauteur réelle, puis sols spéciaux de quête et passerelles sans masquer les repères. P0 reproductibilité : 90 exports identiques sur les deux CI antérieures ; replay A/B et traces opt-in ajoutés, résultats à vérifier. P0 fluidité : nouveau coût atlas compact RGBA8 théorique +1 769 472 octets (1,6875 Mio) par atlas sans mipmaps ; mesurer sur Redmi. P1 interfaces puis P2 acteurs/refuge. Pas de paquet intermédiaire.

@@ -1,5 +1,11 @@
 # Prompt autonome · Les Abysses V4
 
+## Lot voûtes et diagnostic herbe — 15 décembre 2026
+
+Base qualifiée `d847ce9c` (CI 49517248301). Replay A/B : portes et eau identiques, herbe première phase divergente, listes de candidats pièges identiques mais tirages différents. Ne pas modifier le RNG sans preuve. Lot suivant : traces graine de peinture, masque/candidats/occupation/tirages de hauteur d'herbe ; voûtes hautes Égouts/Grottes sur murs épais (indices libres 16,32,79,111). Vérifier CI HEAD et comparer replay. Prochain P0 : rompre répétition des crêtes, intégrer les hauteurs plus continûment, tester mémoire et visibilité sur Redmi ; P1 interfaces. APK alpha.35/972 inchangé.
+
+---
+
 ## Lot raccords et reproductibilité — 15 décembre 2026
 
 Dernier lot sur base `6bd57419` (CI 49515517238 réussie). 46 raccords secs par région Cité/Salles intégrés au cache et au générateur ; deux relectures graine 1 en JVM indépendantes avec trace de peinture ajoutées à Encre core. Vérifier la CI du HEAD et les exports replay-A/B, ne pas annoncer la cause résolue sans comparaison. Continuer les volumes de grande hauteur et silhouettes organiques Égouts/Grottes, puis sols spéciaux et interfaces. Dernier APK testé alpha.35/972, aucune nouvelle distribution.

@@ -136,7 +136,9 @@ public abstract class RegularPainter extends Painter {
 
 		//use a separate RNG here so that extra painting variance doesn't affect the rest of levelgen
 		//e.g. this minimizes mossy clump's effect on levelgen
-		Random.pushGenerator(Random.Long());
+        long paintingSeed=Random.Long();
+        if(trace)System.out.println("ABYSS_GENERATION paintingSeed="+paintingSeed+" water="+waterFill+"/"+waterSmoothness+" grass="+grassFill+"/"+grassSmoothness);
+		Random.pushGenerator(paintingSeed);
 
 			if (waterFill > 0f) {
 				paintWater( level, rooms );
@@ -407,6 +409,8 @@ public abstract class RegularPainter extends Painter {
 	
 	protected void paintGrass( Level l, ArrayList<Room> rooms ) {
 		boolean[] grass = Patch.generate( l.width(), l.height(), grassFill, grassSmoothness, true );
+        boolean trace=traceGenerationEnabled();
+        if(trace)System.out.println("ABYSS_GENERATION grassPatch="+java.util.Arrays.hashCode(grass));
 		
 		ArrayList<Integer> grassCells = new ArrayList<>();
 		
@@ -430,8 +434,10 @@ public abstract class RegularPainter extends Painter {
 		//Adds chaos to grass height distribution. Ratio of high grass depends on fill and smoothing
 		//Full range is 8.3% to 75%, but most commonly (20% fill with 3 smoothing) is around 60%
 		//low smoothing, or very low fill, will begin to push the ratio down, normally to 50-30%
+        if(trace)System.out.println("ABYSS_GENERATION grassCandidates="+grassCells.size()+":"+grassCells.hashCode());
 		for (int i : grassCells) {
 			if (l.heaps.get(i) != null || l.findMob(i) != null) {
+                if(trace)System.out.println("ABYSS_GENERATION grassOccupied="+i);
 				l.map[i] = Terrain.GRASS;
 				continue;
 			}
@@ -442,7 +448,9 @@ public abstract class RegularPainter extends Painter {
 					count++;
 				}
 			}
-			l.map[i] = (Random.Float() < count / 12f) ? Terrain.HIGH_GRASS : Terrain.GRASS;
+            float roll=Random.Float();
+            if(trace)System.out.println("ABYSS_GENERATION grassHeight="+i+":"+count+":"+Float.floatToIntBits(roll));
+			l.map[i] = (roll < count / 12f) ? Terrain.HIGH_GRASS : Terrain.GRASS;
 		}
 	}
 	

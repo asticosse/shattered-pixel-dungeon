@@ -1,5 +1,11 @@
 # DECISIONS · Les Abysses V4
 
+## Lot voûtes et diagnostic herbe — 15 décembre 2026
+
+Voûtes : atlas 768 × 1920 inchangé, réutilisation des indices 16,32,79,111 uniquement en overlay des Égouts/Grottes. Candidats : mur existant au-dessus d'une façade, aucun relief existant, raccord gauche/droite déterministe ; portes secrètes traitées comme murs. Le filtre natif skipCells de PrisonWash reste appliqué. Ne pas étendre sur sol ou landmark. Traces de peinture en diagnostic opt-in, sans tirage additionnel. La cause exacte de la divergence herbe reste inconnue.
+
+---
+
 ## Lot raccords et reproductibilité — 15 décembre 2026
 
 Choix technique : étendre les atlas compacts à 768 × 1056, conserver les 38 indices d'architecture existants ; réserver 38,39,86,87 ; 46 raccords secs 40..85. Les seuils, statues, étendues d'eau et EMPTY_SP gardent leur apparence native. Pas de modification de collision ni de zoom. Diagnostic de génération activé seulement par propriété JVM `abyss.trace.generation` pour graine 1 étage 1 branche 0 ; deux JVM et profils séparés, sans toucher aux tirages.

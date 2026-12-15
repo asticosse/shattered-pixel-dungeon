@@ -80,7 +80,7 @@ public final class RegionalGenerationCheck {
         }
         require(structural[l.exit()],"no structural route even allowing searchable and burnable obstacles");
     }
-    private static int crowns,diagonals,nativeDecks,chasmRoomDecks,blockedTimber,eternalFire;
+    private static int crowns,diagonals,vaults,nativeDecks,chasmRoomDecks,blockedTimber,eternalFire;
     private static void classifyBlocker(Level l,int cell){
         blockedTimber++;
         com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob fire=l.blobs.get(
@@ -105,7 +105,14 @@ public final class RegionalGenerationCheck {
             int top=c.overlay(i);
             frames[i]=c.ground(i);
             int lip=compact?19:140;
-            require(top==-1 || (top>=(compact?12:129)&&top<lip+19),"invalid wall overlay");
+            boolean vault=!compact&&(top==16||top==32||top==79||top==111);
+            require(top==-1 || vault || (top>=(compact?12:129)&&top<lip+19),"invalid wall overlay");
+            if(vault){
+                int t=l.map[i];
+                require(t==Terrain.WALL||t==Terrain.WALL_DECO||t==Terrain.SECRET_DOOR,"vault outside wall");
+                require(i+l.width()<l.length()&&c.ground(i)<0&&c.ground(i+l.width())>=0&&c.ground(i+l.width())<12,"vault lacks lower facade");
+                vaults++;
+            }
             if(top>=lip&&top<lip+4){
                 require(PrisonLayout.crown(l.map,l.width(),i)>=0,"native overhang incorrectly suppressed");
                 crowns++;
@@ -197,9 +204,9 @@ public final class RegionalGenerationCheck {
             require(smiths==1,"expected one blacksmith, got "+smiths);
         }
         require(organic>0,"organic pass did not reach any actual sewer room");
-        require(crowns>0 && diagonals>0,"generated maps lack regional volumes");
+        require(crowns>0 && diagonals>0 && vaults>0,"generated maps lack regional volumes");
         require(chasmRoomDecks>0,"no native ChasmBridgeRoom deck in sample");
-        String coverage="crowns="+crowns+" diagonalJoints="+diagonals+" specialCaveDecks="+nativeDecks
+        String coverage="crowns="+crowns+" diagonalJoints="+diagonals+" vaults="+vaults+" specialCaveDecks="+nativeDecks
             +" inChasmBridgeRoom="+chasmRoomDecks+" blockedTimber="+blockedTimber
             +" eternalFire="+eternalFire;
         System.out.println(coverage);

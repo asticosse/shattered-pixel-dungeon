@@ -1,5 +1,11 @@
 # ETAT PROJET · Les Abysses V4
 
+## Lot voûtes et diagnostic herbe — 15 décembre 2026
+
+CI `d847ce9c` complète réussie, archive 16867671261 SHA-256 ce07f97f85245d320ed6a04f8be1426be5e5d0ea9dd95c636b717798347a637e vérifiée. Replays indépendants graine 1 : portes/eau identiques, divergence dès herbe, pièges A 885,731,582 vs B 727,670,668 ; candidats identiques. Lot suivant : 4 voûtes par atlas Égouts/Grottes, 2 563 ajouts sur 90 cartes (984 Égouts,1 579 Grottes,0 autres) sans modifier terrain, sol ni autres overlays. 128 assertions topologie, 8 462 art, 2 564 301 rythme, 621 952 cache, 8 706 raccords locaux passants. CI nouveau lot à qualifier. Rendu Android et cause exacte de divergence encore non confirmés.
+
+---
+
 ## Lot raccords et reproductibilité — 15 décembre 2026
 
 CI précédente 49515517238 réussie au SHA 6bd57419, archive 16867405007 SHA-256 6030b369d7f01601dee120b86f3f3487fb975164a6752dc0b5f67edf07a32247. 90/90 terrains identiques aux exports de 71272d10, deux SHA différents. Lot suivant : 46 raccords de sol par biome Cité et Salles démoniaques, anciens indices 0..37 préservés, nouveaux 40..85. 2 644 cases affectées sur 12 cartes natives, 878 Cité/1 766 Salles. Tests isolés RED/GREEN 8 706 topologie et 168 460 pixels/masques sur atlas précédents étendus localement. CI complète du nouveau lot à qualifier. Deux tâches JVM de diagnostic sans APK ajoutées. Pas de modification des règles de placement ni de résultats téléphone.

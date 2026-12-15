@@ -1,5 +1,11 @@
 # Les Abysses · Cible illustrée du 15 décembre 2026
 
+## Lot voûtes et diagnostic herbe — 15 décembre 2026
+
+Élévation des Égouts/Grottes : extension de la silhouette vers les murs épais, crête irrégulière, pierre et matière minérale distinctes, ombre de contact sur la façade. 4 indices existants non utilisés par atlas, aucune augmentation des dimensions. Comparatif hors moteur sur cartes d847ce9c, fonds neutres. La répétition à l'échelle d'une case reste visible : chantier de variation à grande échelle ouvert. Fidélité aux planches V/XIII et rendu appareil non validés.
+
+---
+
 ## Lot raccords et reproductibilité — 15 décembre 2026
 
 Raccords secs de la Cité et des Salles démoniaques : 46 modules par région avec marbre chaud ou matière rouge brune, angles arrondis, liseré et ombre de contact, transparence centrale. Atlas étendus à 768 × 1056, soit +1 769 472 octets RGBA8 théoriques par atlas sans mipmaps ; 38 modules existants inchangés. Montage local sur vraies cartes de 6bd57419 à fond neutre, hors moteur. Les contours restent trop proches de la grille : prochaine priorité, volumes de grande hauteur et silhouettes plus continues, en particulier les Égouts et Grottes.

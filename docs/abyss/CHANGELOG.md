@@ -1,5 +1,14 @@
 # CHANGELOG · Les Abysses V4
 
+## Lot voûtes et diagnostic herbe — 15 décembre 2026
+
+- CI du lot raccords d847ce9c validée.
+- Reproduction de la divergence graine 1 dès le traitement herbe ; instrumentation ciblée, aucun changement RNG.
+- Voûtes supérieures Égouts/Grottes sur murs épais, quatre indices libres réutilisés par atlas ; 90 cartes comparées localement.
+- Tests de géométrie, alpha et régressions ; CI complète du nouveau lot à qualifier. Aucun APK.
+
+---
+
 ## Lot raccords et reproductibilité — 15 décembre 2026
 
 - CI du lot travées/cache 6bd57419 validée.
