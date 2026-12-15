@@ -1,5 +1,17 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Cinq régions · 15 décembre 2026
+
+Suivre la [direction artistique](DIRECTION_ARTISTIQUE.md) en priorité sur les lots historiques.
+
+1. Poursuivre les Égouts dès le départ normal et les premières Grottes. Produire murs, rives, arches, ponts et raccords latéraux dédiés. Traiter les textes de région et les reliquats du boss du 10. Vérifier la génération sur plusieurs graines, les quêtes et la descente.
+2. Comparer les cinq régions à XIII et V dans le moteur. Compléter le bandeau, les cinq commandes et les silhouettes de VI à VIII. Tester une salle avec les reliques XI et les pièges XII en mouvement. Développer les deux états du refuge IX.
+3. Regrouper les essais sur Redmi dans un vrai jalon Encre, départ standard. Conserver le canal de mise à jour et les sources correspondantes. Ne pas déclencher le démarrage rapide Prison pour une évaluation globale.
+
+---
+
+## Historique des lots antérieurs
+
 ## Profondeur et commandes · 15 décembre 2026
 
 1. Poursuivre la géométrie des murs latéraux et l’occultation dans le moteur, contrôler le raccord des sols sur onze cases et ajuster l’éclairage au contact des cages. Ne modifier ni les secrets ni les accès.

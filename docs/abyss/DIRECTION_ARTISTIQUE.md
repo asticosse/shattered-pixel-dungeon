@@ -1,0 +1,40 @@
+# Les Abysses · Cible illustrée du 15 décembre 2026
+
+Décision du joueur du 15 décembre 2026. La Prison occupe un seul étage. Les huit planches ci-dessous définissent le rendu final. Le nom historique de la branche et du canal de démarrage rapide ne définit pas la direction du jeu.
+
+Ouvrir les originaux dans [Abysses_V4.zip](https://chatgpt.com/library?file_id=libfile_fde3_f-f5d1116bbc008191bf6720339b09604a_535ddfdb96d48191989a6e555858a0b3&account_id=personal), dossier Planches. Plusieurs numéros partagent un fichier. L'ancien code et l'ordre des tâches de cette archive sont dépassés.
+
+| Planche | Fichier | Comparaison à effectuer dans le jeu |
+|---|---|---|
+| XIII · Dédale | XIII_Dedale.png | Cadrage portrait, largeur des passages, chemins irréguliers et lisibles, portrait circulaire, santé, profondeur, cinq actions en médaillons. Mesurer les proportions sur écran entier. |
+| V · Les cinq profondeurs | V_Regions.png | Reconnaître la région sans son titre par les silhouettes, la matière, les bords et les vides. Garder les sols lisibles et la couleur en retrait. |
+| VI · Les Déchus | VI_X_Menu.png | Cathédrale suspendue au-dessus du vide, chevalier déchu ocre, superposition des plaques, visages par classe. La partie X du même fichier reste utile pour le sac à onglets sur parchemin. |
+| VII · Les assimilés | VII_VIII_Bestiaire.png | Comparer chaque créature saine et assimilée à la taille du jeu. Pattes, carapaces et éventails de chair restent lisibles en mouvement. |
+| VIII · Boss | VII_VIII_Bestiaire.png | Lire le corps du géant dans l’architecture, main au-dessus du seuil ou ailes en voûte. Vérifier la lisibilité des menaces et des cases accessibles. |
+| XI · Les reliques | IX_XI_XII_Refuge.png | Décliner anneau, bottes, heaume et fioles. Vérifier les changements de matière dans le sac et sur le héros. Aucune révélation d’une malédiction avant identification. |
+| XII · L’Artificière | IX_XI_XII_Refuge.png | Cape rouge identifiable, pièges dotés de leurs propres silhouettes. Vérifier pose, déclenchement, état et interaction tactile sur fond chargé. |
+| IX · Le refuge | IX_XI_XII_Refuge.png | Îlot suspendu, arbre mort, foyer. Montrer les dépenses de fragments par la restauration du pont puis des installations. Comparer avant et après retour de l’expédition. |
+
+## Géographie de travail
+
+Seule la durée de la Prison est imposée. L’emplacement 6 reprend le pilote. L’extension des Grottes conserve la longueur du parcours et les jalons des quêtes. Ne pas en déduire une durée définitive pour chaque autre région.
+
+| Étages | Région | Prochaine passe des murs et des volumes |
+|---|---|---|
+| 1–5 | Égouts | Canaux vert-de-gris, racines sur arcs de nacre, reflets discrets |
+| 6 | Prison | Calcaire gris, grilles cintrées, visages pris dans le fer et quelques foyers ambrés |
+| 7–15 | Grottes | Gouffres bleutés, ponts d’os, spores et concrétions rouille. Distinguer les premières galeries du cœur des Grottes. |
+| 16–20 | Cité | Grandes ogives ivoire, vitraux et bibliothèques inversées |
+| 21–25 | Salles démoniaques | Côtes en arcs, membranes et valves. Accentuer l’anatomie des parois en profondeur. |
+
+Conserver les annexes et l’épilogue à part. La corruption parcourt le monde. Dans la Prison, les quatre variantes d’arcades coexistent par travée. Sur le héros, seuls les pactes et les équipements transforment le corps.
+
+## État réel et recette
+
+[Contrôle statique des matières](art/regions.jpg) produit avec les indices Java. Les quatre sols régionaux et le sol de Prison sont câblés sur les variantes Encre. Le test ne contient ni caméra ni acteurs. Les murs des autres régions, le menu, les héros, le bestiaire, le refuge, les reliques et les cinq commandes doivent encore être comparés aux originaux et complétés. Certains textes, décors de quête, ennemis et le scénario du boss du 10 proviennent encore du chapitre historique.
+
+Prochain contrôle sur nouvelle partie Encre standard, départ dans les Égouts. Relever les passages 5→6→7, le fabricant de baguettes avant le 10, les deux phases du boss, la sortie vers le 11 et le forgeron. Vérifier les retours, la visibilité, les pièges, la lecture de la descente, les interactions et les raccords tous les huit carreaux. Pour chaque région, capturer repos, marche, combat et retour dans une salle explorée avec le même zoom. Ne déclarer aucune conformité à partir d'une planche statique.
+
+## Origine des matières
+
+Le 15 décembre 2026, génération originale pour le projet avec OpenAI ImageGen. Atlas 2 × 2 de sols vus du dessus, encre et aquarelle, calcaire humide et racines, roche bleutée à inclusions ocre, marbre à rosace et tissu veiné. Conversion JPEG 1 024 × 1 024, qualité 91, échantillonnage 4:4:4. Fichier core/src/main/assets/abyss/v4/regions.jpg, SHA-256 ad1fb03ab335f8eef15af0140384ee15c3b0b9796b325eb8c92eb12fdec8b2df. Conserver cette source avec chaque distribution correspondante. Examen des droits avant publication toujours à réaliser.

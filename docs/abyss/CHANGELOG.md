@@ -1,5 +1,13 @@
 # CHANGELOG · Les Abysses V4
 
+## Cinq régions · 15 décembre 2026
+
+[8c61c68c](https://github.com/asticosse/shattered-pixel-dungeon/commit/8c61c68cda758fc75b4136df98cab0344fcb277c) · Une seule Prison, premières Grottes au 7, traitement de l’arène du 10, maintien de la quête du fabricant de baguettes dans la génération des étages 7–9. Quatre nouveaux sols et extension des éléments communs Encre. [contrôle Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49484838706) réussi. Aucun APK produit. Voir la [direction artistique](DIRECTION_ARTISTIQUE.md).
+
+---
+
+## Historique des lots antérieurs
+
 ## Profondeur et commandes · 15 décembre 2026
 
 [ea4f7f03](https://github.com/asticosse/shattered-pixel-dungeon/tree/ea4f7f03df5aecedf553dae1dea18567e5ac245c) · Quatre états de corruption des façades et quatre motifs de veines au sol. Nouveaux médaillons du sac, de l’attente et de l’examen. Ancrage des barres de vie et dégâts suivant la hauteur des illustrations. Conservation des règles de visibilité et des commandes.

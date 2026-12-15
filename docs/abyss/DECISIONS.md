@@ -1,5 +1,13 @@
 # DECISIONS · Les Abysses V4
 
+## Cinq régions · 15 décembre 2026
+
+La Prison occupe un seul étage. Les planches XIII, V, VI, VII, VIII, XI, XII et IX constituent la cible finale. Voir la [direction artistique](DIRECTION_ARTISTIQUE.md). Choix de mise en œuvre réversible pour préserver les 25 étages principaux et les quêtes existantes, Prison au 6, premières Grottes aux étages 7 à 10. Les paliers d’économie et la logique du boss sont indépendants du décor. La répartition définitive des autres étages reste ouverte.
+
+---
+
+## Historique des lots antérieurs
+
 ## Profondeur et commandes · 15 décembre 2026
 
 La profondeur fait évoluer les matériaux de la Prison sur la carte existante. Les variations restent déterministes et indépendantes du personnage. Le sac, l’attente et l’examen reçoivent des médaillons. Les raccourcis restent configurables. [Ressources, calcul mémoire et limites](PRISON_PROFONDEUR.md).

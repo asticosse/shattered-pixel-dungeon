@@ -1,5 +1,13 @@
 # TESTS · Les Abysses V4
 
+## Cinq régions · 15 décembre 2026
+
+Code [8c61c68c](https://github.com/asticosse/shattered-pixel-dungeon/commit/8c61c68cda758fc75b4136df98cab0344fcb277c), [contrôle Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49484838706) réussi. Tests Java isolés, compilation du cœur, intégration et vérification des sources. En local, 4 773 696 cas de visibilité et de terrain, routage des 25 étages principaux, une affectation Prison, exclusion des annexes testées, 64 cases distinctes par quadrant, 125 cases de relief occupées. [Planche de contrôle](art/regions.jpg). Ces contrôles ne parcourent pas les niveaux générés. Recette Android à réaliser selon la [direction artistique](DIRECTION_ARTISTIQUE.md).
+
+---
+
+## Historique des lots antérieurs
+
 ## Profondeur et commandes · 15 décembre 2026
 
 [Contrôle de la révision ea4f7f03](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49478698402) réussi. Compilation core, génération et intégration validées. Les contrôles incluent les 4 773 696 cas terrain et visibilité, les profondeurs 6 à 9, l’équivalence des secrets, les 125 cellules utilisées du relief, les 16 cas de la barre, les 54 cas géométriques des indications et les six tests de distribution. Le manifeste a inventorié 2 284 fichiers à cette révision. La reproduction locale des deux atlas a donné les mêmes octets. L’essai des interactions et la mesure de performance sur téléphone restent à réaliser lors du prochain jalon. [Méthode](PRISON_PROFONDEUR.md).

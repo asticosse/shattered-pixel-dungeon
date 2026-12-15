@@ -1,5 +1,13 @@
 # Prison · progression graphique native
 
+## Cinq régions · 15 décembre 2026
+
+Document historique. La Prison occupe un seul étage. Les planches XIII, V, VI, VII, VIII, XI, XII et IX constituent la cible finale. La [direction artistique](DIRECTION_ARTISTIQUE.md) remplace le scénario ci-dessous. Les quatre familles de travées se combinent désormais sur un seul étage. Le contrôle Java produit une comparaison de régions.
+
+---
+
+## Historique des lots antérieurs
+
 Le jeu garde les mêmes étages et les mêmes règles. Les variantes sont sélectionnées dans PrisonWash et PrisonLayout sur la carte générée du donjon. Les index de cellule, la largeur et la profondeur suffisent. Aucun tirage aléatoire du jeu et aucune donnée de sauvegarde supplémentaire.
 
 | Étage | Motif dominant | Motif secondaire | Part cible de veines sur les sols intérieurs admissibles |

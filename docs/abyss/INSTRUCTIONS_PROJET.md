@@ -1,5 +1,13 @@
 # Instructions permanentes · Les Abysses V4
 
+## Cinq régions · 15 décembre 2026
+
+La Prison occupe un seul étage. Les planches XIII, V, VI, VII, VIII, XI, XII et IX constituent la cible finale. Lire la [direction artistique](DIRECTION_ARTISTIQUE.md) et rouvrir les originaux avant le travail graphique. La progression 6 à 9 en Prison est abandonnée. Privilégier la nouvelle partie Encre standard au prochain jalon.
+
+---
+
+## Historique des lots antérieurs
+
 ## Prison et code ouvert · 15 décembre 2026
 
 Le joueur a choisi B le 15 décembre 2026. Développer Les Abysses comme jeu commercial à code ouvert dans la continuité d’Android alpha.34, code 971. Conserver le socle et ses mentions, tracer les modifications et les ressources. Garder les sources correspondant à chaque binaire. Aucune mise en vente, publication, création de version publique ou diffusion automatique n’est autorisée par ce choix.

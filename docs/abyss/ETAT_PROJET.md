@@ -1,5 +1,13 @@
 # ETAT PROJET · Les Abysses V4
 
+## Cinq régions · 15 décembre 2026
+
+Branche abyss/m7-prison-v4, code [8c61c68c](https://github.com/asticosse/shattered-pixel-dungeon/commit/8c61c68cda758fc75b4136df98cab0344fcb277c). La Prison occupe un seul étage. Les planches XIII, V, VI, VII, VIII, XI, XII et IX constituent la cible finale. Voir la [direction artistique](DIRECTION_ARTISTIQUE.md). Encre applique le style commun aux cinq régions et réserve les arcades à l’étage 6. Les Grottes commencent provisoirement au 7. Le [contrôle Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49484838706) a réussi. Le dernier APK reste alpha.34 code 971 (fa7bbd13). Aucun essai de ce lot sur téléphone.
+
+---
+
+## Historique des lots antérieurs
+
 ## Profondeur et commandes · 15 décembre 2026
 
 Branche abyss/m7-prison-v4, code [ea4f7f03](https://github.com/asticosse/shattered-pixel-dungeon/tree/ea4f7f03df5aecedf553dae1dea18567e5ac245c). [Progression de la Prison](PRISON_PROFONDEUR.md), trois médaillons fonctionnels sur les commandes existantes et hauteur des indications ajustée. Le dernier binaire reste fa7bbd13, Encre alpha.34 code 971. Ce lot ne produit pas d’APK et n’a pas été essayé sur le Redmi. Maintenir le choix B.
