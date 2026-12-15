@@ -14,7 +14,13 @@ public final class ForgedHeroArtTest{
     BufferedImage frame=ForgedHeroArt.frame(slot,tier);
     check(Arrays.stream(pixels(frame)).filter(c->(c>>>24)>0).count()>150,"frame populated "+tier+":"+slot);
     for(int y=0;y<60;y++)check(frame.getRGB(0,y)==0&&frame.getRGB(47,y)==0,"transparent margin");
-    check(Arrays.equals(pixels(frame),atlas.getRGB(slot*48,tier*60,48,60,null,0,48)),"mapped slot");
+    int[] raw=pixels(frame), actual=atlas.getRGB(slot*48,tier*60,48,60,null,0,48);
+    check(Arrays.equals(V4MaterialFinish.volume(raw,48,60,true),actual),"mapped finished slot");
+    for(int i=0;i<raw.length;i++){
+     check(raw[i]>>>24==actual[i]>>>24,"mapped alpha");
+     if(raw[i]>>>24!=255)check(raw[i]==actual[i],"transparent or antialiased edge");
+     for(int shift=0;shift<24;shift+=8)check(Math.abs((raw[i]>>>shift&255)-(actual[i]>>>shift&255))<=20,"bounded material finish");
+    }
    }
    check(!Arrays.equals(pixels(ForgedHeroArt.frame(0,tier)),pixels(ForgedHeroArt.frame(2,tier))),"walk");
    check(!Arrays.equals(pixels(ForgedHeroArt.frame(13,tier)),pixels(ForgedHeroArt.frame(14,tier))),"attack");

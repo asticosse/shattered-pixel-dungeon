@@ -1,5 +1,11 @@
 # Mises à jour en jeu · canal de test Encre
 
+## Correction du préflight Alpha.36
+
+[Premier lancement 49554673751](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49554673751) : échec avant compilation, ForgedHeroArtTest ligne 17 comparait la pose brute avec l'atlas passé par V4MaterialFinish.volume. Le test doit vérifier la pose finie à son emplacement exact, ainsi que l'alpha, les contours et les limites de variation RGB. Même mise en cohérence préventive du contrat de couleur du bouton bronze (rectangle natif RED_BUTTON uniquement), couvert par V4MaterialFinishTest. Aucun changement de production, de version, de signature ou suppression de suite. Nouvelle compilation signée à qualifier.
+
+---
+
 ## Jalon demandé alpha.36 / 973 — 15 décembre 2026
 
 Candidat privé Encre, départ standard. Le code cumulatif a2b5857 est qualifié par [CI 49553166272](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49553166272) : compilation core, génération, tests d'intégration, 531463 assertions synthétiques du sanctuaire, 531460 sur ressources générées, 73729 rectangles, 98344 voûtes compactes, 606478 assertions des 100 poses et sept médaillons, relectures indépendantes identiques. La livraison demandée incrémente le code à 973 et la version à alpha.36 ; préflight APK renforcé sur 16 PNG emballés, dimensions des atlas critiques, intégrité ZIP, certificat et paquet inchangés. Validation de la compilation signée et du binaire en attente ; aucun APK ne doit être annoncé disponible avant vérification. Pas de release publique ni OTA sans autorisation. Recette : mise à jour alpha.35 sans désinstallation, menu/refuge, nouvelle partie, Égouts/Grottes, Cité/Salles, boss, lisibilité, fluidité et fidélité aux planches. La qualité picturale définitive n'est pas acquise.
