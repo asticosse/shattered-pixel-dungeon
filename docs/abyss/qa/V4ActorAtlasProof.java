@@ -15,7 +15,7 @@ public final class V4ActorAtlasProof {
     public static void main(String[] args)throws Exception{
         Path source=Path.of(args[0]),output=Path.of(args[1]);
         int slots=0;
-        for(String name:new String[]{"crab","spinner"}){
+        for(String name:new String[]{"crab","spinner","eye","yog","yog_fists"}){
             String path="sprites/"+name+".png";
             BufferedImage raw=load(source.resolve(path)),atlas=load(output.resolve("abyss_hd/"+path+".png"));
             int[] spec=CreatureArt.spec(path);
@@ -37,7 +37,7 @@ public final class V4ActorAtlasProof {
                 require(count>35,"empty pose "+name+" "+slot);slots++;
             }
         }
-        require(slots==38,"incomplete rewritten poses");
+        require(slots==100,"incomplete rewritten poses");
         BufferedImage[] portraits=new BufferedImage[7];
         for(int i=0;i<6;i++)portraits[i]=load(output.resolve("abyss_hd/splashes/"+HeroPortraitArt.NAMES[i]+".jpg.png"));
         portraits[6]=load(output.resolve("splashes/abyss_artificer.png"));

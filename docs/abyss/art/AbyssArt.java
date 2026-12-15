@@ -689,7 +689,9 @@ final class CreatureArt {
                 default:throw new IllegalArgumentException(name);
             }
             BufferedImage src=name.equals("crab")||name.equals("spinner")
-                    ?V4ChitinArt.render(name,death<0?f:0,variant):a.im;
+                    ?V4ChitinArt.render(name,death<0?f:0,variant)
+                    :name.equals("eye")||name.equals("yog")||name.equals("yog_fists")
+                    ?V4BossArt.render(name,f,variant):a.im;
             // Species-specific living poses; collapse/dissolution is limited to death slots.
             if(death>=0&&Set.of("rat","gnoll","crab","snake","thief","guard","brute","shaman").contains(name)){
                 BufferedImage fallen=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);
@@ -5264,4 +5266,55 @@ final class V4HeroMedallions {
         }
         return atlas;
     }
+}
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+final class V4BossArt {
+ private static final int INK=0x29232c;
+ private static java.awt.Color c(int rgb){return new java.awt.Color(rgb);}
+ private static java.awt.geom.Path2D p(double... xy){java.awt.geom.Path2D a=new java.awt.geom.Path2D.Double();a.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)a.lineTo(xy[i],xy[i+1]);return a;}
+ private static java.awt.geom.Path2D poly(double... xy){java.awt.geom.Path2D a=p(xy);a.closePath();return a;}
+ private static void line(java.awt.Graphics2D g,java.awt.Shape a,int col,float w){g.setColor(c(col));g.setStroke(new java.awt.BasicStroke(w,1,1));g.draw(a);}
+ private static void paint(java.awt.Graphics2D g,java.awt.Shape a,int light,int dark){java.awt.Rectangle b=a.getBounds();g.setPaint(new java.awt.GradientPaint(b.x,b.y,c(light),b.x+b.width*.5f,b.y+Math.max(1,b.height),c(dark)));g.fill(a);line(g,a,INK,1.1f);}
+ private static java.awt.geom.Ellipse2D oval(double x,double y,double w,double h){return new java.awt.geom.Ellipse2D.Double(x,y,w,h);}
+ private static void strand(java.awt.Graphics2D g,double x,double y,double tx,double ty,int light,int dark,float width){java.awt.geom.Path2D a=new java.awt.geom.Path2D.Double();a.moveTo(x,y);a.curveTo(x+7,y+8,tx-7,ty-5,tx,ty);line(g,a,INK,width+2);line(g,a,dark,width);line(g,a,light,.8f);}
+ private static void eye(java.awt.Graphics2D g,int f,boolean boss){
+  int light=boss?0xc6a28d:0xa98e86,dark=boss?0x593743:0x51404a;
+  if(f>=7){int stage=f-7;for(int k=0;k<5-stage;k++){int x=10+k*9,y=44+stage*4+k%2*4;paint(g,oval(x,y,13-stage*2,10-stage*2),light,dark);strand(g,x+3,y+4,x+11,y+10,light,dark,2);}return;}
+  int cy=26+(boss?0:f%3),rx=boss?28:21,ry=boss?22:17;
+  for(int k=0;k<(boss?9:5);k++){double x=32-rx*.82+k*(rx*1.64/(boss?8:4));strand(g,x,cy+ry*.55,x+(k%2==0?-4:4)+(f>=5&&!boss?(f==5?-3:3):0),56-k%3,light,dark,boss?4:3);}
+  java.awt.geom.Path2D body=new java.awt.geom.Path2D.Double();body.moveTo(32-rx,cy+4);body.curveTo(32-rx-2,cy-ry*.63,32-rx*.55,cy-ry,32,cy-ry);body.curveTo(32+rx*.70,cy-ry-2,32+rx+1,cy-ry*.34,32+rx,cy+4);body.curveTo(32+rx*.88,cy+ry,32-rx*.76,cy+ry+2,32-rx,cy+4);body.closePath();paint(g,body,light,dark);
+  for(int k=0;k<(boss?7:5);k++){double x=32-rx+5+k*(2*rx-10.0)/(boss?6:4),y=cy-ry+3+Math.abs(x-32)*.27;java.awt.geom.Path2D rib=new java.awt.geom.Path2D.Double();rib.moveTo(x,y);rib.quadTo(x-3,cy-7,x+2,cy+11);line(g,rib,dark,2.4f);line(g,rib,light,.8f);if(boss)paint(g,poly(x-2,y+2,x+1,y-5,x+4,y+2,x+2,y+8),0xd1b7a0,dark);}
+  int slit=boss?(f==0?20:f%2==1?13:6):f==1?12:19;
+  boolean charge=!boss&&(f==3||f==4);int px=boss?(f<=2?32:f<=4?25:39):32;
+  java.awt.geom.Path2D iris=new java.awt.geom.Path2D.Double();iris.moveTo(32-rx+5,cy);iris.quadTo(32,cy-slit,32+rx-5,cy);iris.quadTo(32,cy+slit,32-rx+5,cy);iris.closePath();paint(g,iris,charge?0xffdc92:0xe1cfb5,charge?0xdb813f:0x8c7471);
+  java.awt.Graphics2D q=(java.awt.Graphics2D)g.create();q.clip(iris);paint(q,oval(px-8,cy-8,16,16),charge?0xffca63:boss?0xc77674:0xb18466,charge?0xd37425:0x704050);paint(q,oval(px-3,cy-7,6,14),0x41303b,0x211c28);q.setColor(c(0xffe6bc));q.fill(oval(px-4,cy-5,3,3));q.dispose();
+  if(charge)for(int side:new int[]{-1,1})line(g,p(32+side*13,cy-10,32+side*18,cy-15-(f-3)*2,32+side*20,cy-12),0xf9bc69,1.8f);
+  if(boss)for(int side:new int[]{-1,1}){paint(g,oval(32+side*20-3,cy-10,6,5),0xd49d88,dark);line(g,p(32+side*20,cy-9,32+side*20,cy-7),INK,1.1f);}
+ }
+ private static final int[] LIGHT={0xf2ab67,0xb6b27a,0xc4aa89,0xb6b9b1,0xffe4b6,0xaf91be};
+ private static final int[] DARK={0x8c4538,0x536147,0x73534d,0x53606b,0x9e8d70,0x493850};
+ private static void ornament(java.awt.Graphics2D g,int v,int x,int y,int k){int l=LIGHT[v],d=DARK[v];switch(v){
+  case 0:paint(g,poly(x-4,y+7,x-5,y-1,x,y-9-k%2*3,x+1,y-1,x+5,y-5,x+4,y+7),l,d);break;
+  case 1:strand(g,x,y+10,x+(k%2==0?-6:5),y-6,l,d,3);paint(g,oval(x-5,y-5,9,5),l,d);break;
+  case 2:paint(g,oval(x-6,y-2,11,8),l,d);paint(g,oval(x-2,y,4,4),d,INK);break;
+  case 3:paint(g,poly(x-5,y+6,x-5,y-7,x+4,y-8,x+6,y+5),l,d);paint(g,oval(x-2,y-2,4,4),0xd9bd91,INK);break;
+  case 4:paint(g,poly(x-4,y+6,x-6,y-1,x,y-12-k%2*2,x+6,y-1,x+3,y+6),l,d);line(g,p(x,y-10,x,y+4),0xfff2d2,1.1f);break;
+  default:paint(g,poly(x-4,y+6,x-7,y-1,x+2,y-9,x+5,y-5,x+1,y+1,x+5,y+6),l,d);break;
+ }}
+ private static void fist(java.awt.Graphics2D g,int f,int v){int l=LIGHT[v],d=DARK[v];
+  if(f>=2&&f<=4){int stage=f-2;for(int k=0;k<5-stage;k++){int x=11+k*9,y=47+stage*3+k%2*3;paint(g,poly(x-4,y+3,x,y-4,x+8,y-1,x+5,y+6),l,d);}return;}
+  int lift=f==1?2:0,reach=f>=5?f-4:0;g.translate(0,-lift);
+  for(int k=0;k<4;k++)ornament(g,v,18+k*9,19+(k%2)*2,k);
+  java.awt.geom.Path2D palm=new java.awt.geom.Path2D.Double();palm.moveTo(11,38);palm.curveTo(10,25,20,20,31,20);palm.curveTo(45,18,57,25,55,40);palm.curveTo(52,54,24,60,14,49);palm.closePath();paint(g,palm,l,d);
+  for(int k=0;k<4;k++){int x=17+k*9,y=23+k%2*2;java.awt.geom.Path2D knuckle=new java.awt.geom.Path2D.Double();knuckle.moveTo(x-5,y+8);knuckle.curveTo(x-6,y-8,x+8,y-9,x+7,y+3);knuckle.curveTo(x+6,y+17,x-3,y+19,x-5,y+8);knuckle.closePath();paint(g,knuckle,l,d);line(g,p(x-2,y+9,x+4,y+8),INK,1.1f);}
+  paint(g,oval(7,32,16,17),l,d);line(g,p(17,45,28,49,38,47,48,42),INK,1.8f);
+  for(int k=0;k<3;k++)ornament(g,v,24+k*10,43,k);
+  if(reach>0){line(g,p(44,23,53,18-reach,59,24-reach),l,2);paint(g,oval(55,12-reach,4+reach,4+reach),l,d);}
+ }
+ static java.awt.image.BufferedImage render(String name,int f,int v){
+  boolean fists=name.equals("yog_fists");if(!fists&&!name.equals("eye")&&!name.equals("yog")||f<0||f>=(fists?7:10)||v<0||v>=(fists?6:1))throw new IllegalArgumentException("boss frame");
+  java.awt.image.BufferedImage a=new java.awt.image.BufferedImage(64,64,java.awt.image.BufferedImage.TYPE_INT_ARGB);java.awt.Graphics2D g=a.createGraphics();g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,java.awt.RenderingHints.VALUE_ANTIALIAS_ON);g.clipRect(2,2,60,60);
+  if(fists)fist(g,f,v);else eye(g,f,name.equals("yog"));g.dispose();return a;
+ }
 }
