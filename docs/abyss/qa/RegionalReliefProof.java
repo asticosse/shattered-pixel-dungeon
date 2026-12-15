@@ -14,7 +14,7 @@ public final class RegionalReliefProof {
     static boolean occupied(int i){return i<6||i>=17&&i<=31||i>=33&&i<=47||i>=48&&i<=78||i>=80&&i<=110;}
     static void check(BufferedImage a) {
         require(a.getWidth()==768&&a.getHeight()==1344,"wrong atlas size");
-        int count=0;
+        int count=0,maxRim=0;
         for(int i=0;i<112;i++){
             int ox=i%8*96,oy=i/8*96,pixels=0;
             for(int y=0;y<96;y++)for(int x=0;x<96;x++)if((a.getRGB(ox+x,oy+y)>>>24)>0)pixels++;
@@ -22,12 +22,13 @@ public final class RegionalReliefProof {
             if(i<6)require(pixels==9216,"wall not opaque "+i);
             else if(pixels>0){
                 require((a.getRGB(ox+48,oy+48)>>>24)==0,"walkable centre obscured "+i);
-                require(pixels<9216/2,"oversized rim "+i);
+                require(pixels<9216/2,"oversized rim "+i+" pixels="+pixels);
+                maxRim=Math.max(maxRim,pixels);
             }
             if(pixels>0)count++;
         }
         require(count==98,"wrong occupied frames "+count);
-        System.out.println("OK "+count+" occupied relief frames, opaque walls, transparent floor centres");
+        System.out.println("OK "+count+" occupied relief frames, opaque walls, transparent floor centres, maximum rim "+maxRim+"/9216 pixels");
     }
     public static void main(String[] args)throws Exception{
         File dir=new File(args[0],"abyss/v4");

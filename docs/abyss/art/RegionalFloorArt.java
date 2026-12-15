@@ -220,7 +220,7 @@ final class RegionalReliefArt {
         boolean v=(mask&(east?2:8))!=0,h=(mask&(south?4:1))!=0;
         boolean corner=(mask&(south?(east?32:64):(east?16:128)))!=0;
         if(v&&h){
-            double radius=31;
+            double radius=24;
             return a<radius&&b<radius?radius-Math.hypot(radius-a,radius-b):Math.min(a,b);
         }
         if(v||h)return v?a:b;
@@ -231,7 +231,7 @@ final class RegionalReliefArt {
         for(int y=0;y<S;y++)for(int x=0;x<S;x++){
             double d=distance(x,y,mask);
             // End before the center even on corners; keep objects and paths readable.
-            if(d>=19)continue;
+            if(d>=13)continue;
             double n=Math.sin(x*.31+y*.14)*.9+Math.sin(y*.39-x*.18)*.7;
             d+=n;
             int c,alpha=255;
@@ -240,7 +240,7 @@ final class RegionalReliefArt {
             else if(d<6.4)c=cave?0xc0ad8e:0xc2c5a1;
             else if(d<9)c=material(source,cave,x+181,y+97,cave?0x605a50:0x65705c,.45);
             else if(wet&&d<11)c=cave?0x639199:0x7dafa0;
-            else {c=cave?0x131e29:0x152a23;alpha=(int)Math.max(0,115*(19-d)/10);}
+            else {c=cave?0x131e29:0x152a23;alpha=(int)Math.max(0,Math.min(115,115*(13-d)/4));}
             atlas.setRGB(ox+x,oy+y,(alpha<<24)|c);
         }
     }
