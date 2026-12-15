@@ -16,6 +16,7 @@ public final class PrisonWash extends Tilemap {
     private int lastRevision=-1;
     private volatile boolean pending;
     private RegionalTiming timing;
+    private final DirtyTileBounds dirtyBounds=new DirtyTileBounds();
     public void measureWith(RegionalTiming timing){this.timing=timing;}
 
     public static boolean preview() {
@@ -103,6 +104,7 @@ public final class PrisonWash extends Tilemap {
         }
         boolean[] seen=Dungeon.level.visited,lit=Dungeon.level.heroFOV;
         boolean side=isSideWallLayer();
+        dirtyBounds.begin(mapWidth);
         for(int i=0;i<size;i++){
             int next;
             if(geometry!=null){
@@ -115,9 +117,16 @@ public final class PrisonWash extends Tilemap {
             }
             if(data[i]!=next){
                 data[i]=next;
-                super.updateMapCell(i);
+                dirtyBounds.add(i);
                 changed++;
             }
+        }
+        // Tilemap already coalesces every changed cell into a rectangle. Submit
+        // only its opposite corners, preserving the exact same dirty area.
+        if(changed>0){
+            int first=dirtyBounds.first(),last=dirtyBounds.last();
+            super.updateMapCell(first);
+            if(first!=last)super.updateMapCell(last);
         }
         if(timing!=null)timing.composition(System.nanoTime()-start,changed,status);
     }

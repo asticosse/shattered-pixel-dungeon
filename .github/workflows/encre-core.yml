@@ -66,9 +66,10 @@ jobs:
           java -Djava.awt.headless=true -ea -cp /tmp/v4-material V4HeroMedallionTest
           javac -d /tmp/v4-hero core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/V4HeroLayout.java docs/abyss/qa/V4HeroLayoutTest.java
           java -ea -cp /tmp/v4-hero com.shatteredpixel.shatteredpixeldungeon.ui.V4HeroLayoutTest
-          javac -cp /tmp/c -d /tmp/c core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/tiles/RegionalTiming.java docs/abyss/qa/RegionalVolumeTest.java docs/abyss/qa/RegionalTimingTest.java
+          javac -cp /tmp/c -d /tmp/c core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/tiles/RegionalTiming.java docs/abyss/qa/RegionalVolumeTest.java docs/abyss/qa/RegionalTimingTest.java core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/tiles/DirtyTileBounds.java docs/abyss/qa/DirtyTileBoundsTest.java
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalVolumeTest
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalTimingTest
+          java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.DirtyTileBoundsTest
           java -Djava.awt.headless=true docs/abyss/art/PrisonInk.java core/src/main/assets /tmp/ink
           java -ea docs/abyss/qa/PrisonRelicsTest.java core/src/main/assets/abyss/v4/relics.png
           python3 docs/abyss/qa/check-ink-actors.py .

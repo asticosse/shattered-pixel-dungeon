@@ -1,5 +1,13 @@
 # ETAT PROJET · Les Abysses V4
 
+## Lot fluidité — agrégation des mises à jour de tuiles — 15 décembre 2026
+
+- PrisonWash accumule les limites des cellules modifiées sur le thread de rendu, puis appelle Tilemap.updateMapCell au plus deux fois par composition, au lieu d'un appel synchronisé par cellule. Les deux coins produisent exactement le même rectangle de mise à jour et les mêmes sommets GPU que l'union cellule par cellule. Aucun changement de FOV, carte, cache de topologie ni cadence d'invalidation. Pas de nouvelle allocation par composition.
+- RED/GREEN local : 73 729 assertions sur 24 576 configurations pseudo-aléatoires (largeurs 1..64, hauteurs 1..32), rectangle vide, cellule unique et passage de ligne. Le gain de FPS n'est pas mesuré ; l'optimisation ne supprime pas le parcours des cellules ni les mises à jour GPU.
+- CI cumulative requise ; aucun APK. La prochaine passe doit traiter les décors iconiques des autres régions et les portraits/reliques, puis qualifier visuellement le candidat en jeu.
+
+---
+
 ## Lot architecture de Yog-Dzewa et résidence des textures — 15 décembre 2026
 
 Base 420dd75 qualifiée : [CI 49551958577](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49551958577) réussie. Logs : 128 assertions de voûtes, 71 736 de composition longue et 98 344 d'art des voûtes compactes ; compilation réussie. APK ignoré.
