@@ -25,6 +25,8 @@ jobs:
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonLayoutTest
           javac -cp /tmp/c -d /tmp/c docs/abyss/qa/RegionEntryTest.java
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.RegionEntryTest
+          javac -cp /tmp/c -d /tmp/c docs/abyss/qa/RegionalReliefTest.java
+          java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalReliefTest
           java -Djava.awt.headless=true docs/abyss/art/PrisonInk.java core/src/main/assets /tmp/ink
           java -ea docs/abyss/qa/PrisonRelicsTest.java core/src/main/assets/abyss/v4/relics.png
           python3 docs/abyss/qa/check-ink-actors.py .

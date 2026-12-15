@@ -1,0 +1,72 @@
+// Les Abysses 2026-12-15. SPDX-License-Identifier: GPL-3.0-or-later
+package com.shatteredpixel.shatteredpixeldungeon.tiles;
+
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import java.util.Arrays;
+import java.lang.reflect.Method;
+
+public final class RegionalReliefTest {
+    private static void require(boolean ok,String message) {
+        if(!ok) throw new AssertionError(message);
+    }
+
+    private static int[] relief(int[] map,int w) throws Exception {
+        int[] out=new int[map.length];
+        int[] before=map.clone();
+        Method method;
+        try {
+            method=PrisonLayout.class.getDeclaredMethod("regionalRelief",int[].class,int.class,int[].class);
+        } catch(NoSuchMethodException absent) {
+            throw new AssertionError("Regional relief is not implemented",absent);
+        }
+        method.invoke(null,map,w,out);
+        require(Arrays.equals(before,map),"changed gameplay map");
+        return out;
+    }
+
+    public static void main(String[] args) throws Exception {
+        int checks=0;
+        for(int w=1;w<=47;w++) {
+            for(int len=1;len<=w;len++) {
+                int[] map=new int[3*w];
+                Arrays.fill(map,Terrain.EMPTY);
+                Arrays.fill(map,0,len,Terrain.WALL);
+                int[] a=relief(map,w);
+                for(int x=0;x<len;) {
+                    int t=a[x++];
+                    if(t==0) {require(x+1<len&&a[x]==1&&a[x+1]==2,"broken triple");x+=2;}
+                    else if(t==3) {require(x<len&&a[x]==4,"broken double");x++;}
+                    else require(t==5&&len==1,"broken single");
+                }
+                for(int x=0;x<len;x++)map[x]=Terrain.SECRET_DOOR;
+                require(Arrays.equals(a,relief(map,w)),"secret door revealed");
+                checks++;
+            }
+        }
+        int[] ring={1,5,7,3,2,8,6,0};
+        for(int bits=0;bits<256;bits++) {
+            int[] map=new int[9];
+            Arrays.fill(map,Terrain.EMPTY);
+            for(int k=0;k<8;k++)if((bits&(1<<k))!=0)map[ring[k]]=Terrain.WALL;
+            int wall=relief(map,3)[4];
+            for(int k:ring)if(map[k]==Terrain.WALL)map[k]=Terrain.CHASM;
+            int pit=relief(map,3)[4];
+            require(wall==pit,"cliff rim missing for "+bits);
+            require(wall==-1||wall>=33&&wall<=47||wall>=80&&wall<=110,"wrong dry frame");
+            map[4]=Terrain.SECRET_TRAP;
+            require(relief(map,3)[4]==pit,"secret trap revealed");
+            checks++;
+        }
+        int[] doors={Terrain.ENTRANCE,Terrain.EXIT,Terrain.DOOR,Terrain.OPEN_DOOR,
+            Terrain.LOCKED_DOOR,Terrain.CRYSTAL_DOOR,Terrain.HERO_LKD_DR,Terrain.LOCKED_EXIT,Terrain.UNLOCKED_EXIT,
+            Terrain.PEDESTAL,Terrain.ALCHEMY,Terrain.BARRICADE,Terrain.REGION_DECO,Terrain.CUSTOM_DECO};
+        for(int t:doors){
+            int[] map=new int[9];Arrays.fill(map,Terrain.WALL);map[4]=t;
+            require(relief(map,3)[4]==-1,"native landmark hidden: "+t);checks++;
+        }
+        int[] wrap=new int[9];Arrays.fill(wrap,Terrain.EMPTY);wrap[3]=Terrain.CHASM;
+        require(relief(wrap,3)[2]==-1,"row wrap");
+        checks++;
+        System.out.println("OK "+checks+" regional relief topology cases");
+    }
+}
