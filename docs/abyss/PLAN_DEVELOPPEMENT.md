@@ -1,5 +1,9 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Priorités post alpha.35
+
+Retour du joueur Alpha.35 / 972, 15 décembre : installation 5, démarrage 5, graphismes Égouts 3, lisibilité des passages 5, profondeur 3, acteurs 4, interface 4, fluidité 3, fidélité 2. Total 34/45, moyenne 3,78/5. Vidéo 97,92 s, 1080 × 2400 ; observations : bois historique très géométrique (2/30/38/46 s), corridors droits, grandes zones noires selon le zoom, catalogue natif rouge (15 s), profondeur faible malgré murs lisibles. Ne pas déduire le FPS du débit vidéo. La mise à jour et le départ normal sont validés par le joueur. Priorités P0 : fidélité V/XIII et fluidité ; préserver les notes 5/5 et 4/5. Qualifier le nouveau cache, atlas combiné, bois/eau, coins sur les cartes réelles. Puis traiter les coupes architecturales, silhouettes à grande échelle et les cadres du catalogue ; conserver la lisibilité et éviter une nouvelle régression de fluidité. Poursuivre les autres biomes après consolidation. Jalon uniquement lorsque les changements sont suffisamment significatifs.
+
 ## Jalon alpha.35 qualifié · 15 décembre
 
 Jalon alpha.35 / 972 compilé et signé. Prochaine recette : départ normal, rendu et occultation Égouts/Grottes, passage 5→6→7, recherche des secrets, ponts et quêtes, fluidité et HUD sur Redmi. Poursuivre Cité et Salles démoniaques, composition organique et volumes illustrés, puis acteurs et refuge. Le rendu actuel reste très éloigné de V/XIII en perspective et irrégularité.

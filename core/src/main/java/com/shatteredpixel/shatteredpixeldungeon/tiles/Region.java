@@ -31,6 +31,11 @@ public enum Region {
         return depth > deepestFloor && isEntrance(depth, branch);
     }
 
+    int floorFrame(int i,int width,int terrain,boolean visible,boolean visited){
+        int frame=patch(i,width,terrain);
+        return frame<0?-1:frame+(!visible&&visited?256:0);
+    }
+
     int patch(int i, int width, int terrain) {
         if (quadrant < 0 || !PrisonLayout.floor(terrain)) return -1;
         return 8*(quadrant%2) + (i%width)%8 + 16*(8*(quadrant/2) + (i/width)%8);

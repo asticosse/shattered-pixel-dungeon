@@ -1,5 +1,9 @@
 # Prompt autonome · Les Abysses V4
 
+## Complément actif — retours alpha.35
+
+Retour du joueur Alpha.35 / 972, 15 décembre : installation 5, démarrage 5, graphismes Égouts 3, lisibilité des passages 5, profondeur 3, acteurs 4, interface 4, fluidité 3, fidélité 2. Total 34/45, moyenne 3,78/5. Vidéo 97,92 s, 1080 × 2400 ; observations : bois historique très géométrique (2/30/38/46 s), corridors droits, grandes zones noires selon le zoom, catalogue natif rouge (15 s), profondeur faible malgré murs lisibles. Ne pas déduire le FPS du débit vidéo. La mise à jour et le départ normal sont validés par le joueur. Priorités P0 : fidélité V/XIII et fluidité ; préserver les notes 5/5 et 4/5. Reprendre le SHA réel intégrant le lot cache et formes organiques. Vérifier la CI ; ne pas supposer que la diminution du travail CPU donne un gain de FPS sur téléphone. Comparer captures vidéo et XIII, notamment bois, canaux, angles et proportion de la salle. Dernier APK testé alpha.35 code 972, mise à jour validée.
+
 ## Jalon alpha.35 qualifié · 15 décembre
 
 Dernier APK privé 0.1.0-alpha.35 / 972 qualifié par [CI](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49497535069), source 8b2c0895b95fa520c6410c3c4e23e933f6a7a2ab. Ne pas réutiliser 972 pour un nouveau binaire distribué. Reprendre le SHA réel de la branche. Attendre les résultats du téléphone pour conclure sur l'esthétique et la fluidité ; le développement peut continuer sur les tâches indépendantes.

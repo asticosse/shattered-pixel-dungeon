@@ -56,13 +56,46 @@ public final class RegionalFloorArt {
         return result;
     }
 
+    static BufferedImage combined(BufferedImage lit,BufferedImage remembered){
+        validate(lit);validate(remembered);
+        BufferedImage result=new BufferedImage(SIZE,SIZE*2,BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics2D g=result.createGraphics();
+        g.drawImage(lit,0,0,null);g.drawImage(remembered,0,SIZE,null);g.dispose();
+        return result;
+    }
+
+    // Submerged stone, green-grey depths and sparse periodic reflection bands.
+    static BufferedImage sewerWater(BufferedImage lit){
+        validate(lit);
+        int n=256;
+        BufferedImage image=new BufferedImage(n,n,BufferedImage.TYPE_INT_RGB);
+        for(int y=0;y<n;y++)for(int x=0;x<n;x++){
+            double u=2*Math.PI*x/(n-1),v=2*Math.PI*y/(n-1);
+            int source=lit.getRGB(x*2+(x==n-1?1:0),y*2+(y==n-1?1:0));
+            double grain=(((source>>>16)&255)+2*((source>>>8)&255)+(source&255))/4.0-128;
+            double depth=Math.sin(u+Math.sin(v))*Math.cos(v*2)+.55*Math.cos(u*2-v*3);
+            double wave=Math.sin(v*9+1.4*Math.sin(u*2)+.7*Math.sin(u*5+v));
+            double glint=Math.pow(Math.max(0,wave),16)*Math.pow(Math.max(0,Math.sin(u*3+v*2)),4);
+            double value=depth*7+grain*.19+glint*39;
+            int r=(int)Math.round(20+value*.64),g=(int)Math.round(55+value),b=(int)Math.round(49+value*.88);
+            image.setRGB(x,y,0xff000000|(Math.max(0,Math.min(255,r))<<16)|(Math.max(0,Math.min(255,g))<<8)|Math.max(0,Math.min(255,b)));
+        }
+        // Copy joints exactly (the trigonometric surface is periodic).
+        for(int i=0;i<n;i++){image.setRGB(n-1,i,image.getRGB(0,i));image.setRGB(i,n-1,image.getRGB(i,0));}
+        image.setRGB(n-1,n-1,image.getRGB(0,0));
+        return image;
+    }
+
     public static void main(String[] args) throws IOException {
         if(args.length!=2)throw new IllegalArgumentException("source assets, generated assets");
         BufferedImage lit=seamless(ImageIO.read(new File(args[0],"abyss/v4/regions.jpg")));
         File output=new File(args[1],"abyss/v4");
         if(!output.isDirectory()&&!output.mkdirs())throw new IOException("Cannot create "+output);
+        BufferedImage remembered=memory(lit);
         if(!ImageIO.write(lit,"png",new File(output,"regions-seamless.png")) ||
-           !ImageIO.write(memory(lit),"png",new File(output,"regions-memory.png")))
+           !ImageIO.write(remembered,"png",new File(output,"regions-memory.png")) ||
+           !ImageIO.write(combined(lit,remembered),"png",new File(output,"regions-floor.png")) ||
+           !ImageIO.write(sewerWater(lit),"png",new File(output,"sewers-water.png")))
             throw new IOException("PNG encoder unavailable");
         for(boolean cave : new boolean[]{false,true}) {
             String name=cave?"caves-relief.png":"sewers-relief.png";
@@ -75,7 +108,7 @@ public final class RegionalFloorArt {
 
 /** New architectural modules, independent of the historical 16px wall art. */
 final class RegionalReliefArt {
-    static final int S=96, COLS=8, ROWS=17;
+    static final int S=96, COLS=8, ROWS=18;
     private static int clamp(int x) {return Math.max(0,Math.min(255,x));}
     private static int mix(int a,int b,double t) {
         int c=0;
@@ -453,6 +486,45 @@ final class RegionalReliefArt {
         return b;
     }
 
+    // Hand-worked boards with a low-contrast grain, dark iron joints and damp moss.
+    // The variants share identical edge sections along their longitudinal axis.
+    private static BufferedImage timber(BufferedImage source,int family,boolean vertical){
+        BufferedImage b=new BufferedImage(S,S,BufferedImage.TYPE_INT_ARGB);
+        for(int x=0;x<S;x++)for(int y=0;y<S;y++){
+            double t=x/(double)(S-1),env=Math.pow(Math.sin(Math.PI*t),2);
+            double q=y+env*1.8*Math.sin(x*.11+family);
+            int board=Math.min(3,Math.max(0,(int)(q/24)));
+            double seam=Math.min(Math.abs(q-board*24),Math.abs((board+1)*24-q));
+            int[] colors={0x8c795b,0x776b50,0x8c7758,0x6f674f};
+            int base=colors[board];
+            double grain=Math.sin(y*.95+2.3*Math.sin(x*.087+family))*.09;
+            int painted=material(source,false,x+169+family*73,y+127,base,.30);
+            int c=mix(base,painted,env);
+            c=mix(c,0x322e28,Math.max(0,.15+grain+Math.max(0,3-seam)*.17));
+            if(seam<.8)c=mix(c,0x332c23,.7);
+            else if(seam<2.1)c=mix(c,0xb8a17a,.36);
+            if(y<5||y>=S-5)c=mix(c,0x343d30,.34);
+            b.setRGB(x,y,0xff000000|c);
+        }
+        java.awt.Graphics2D g=pen(b);
+        java.util.Random rng=new java.util.Random(971+family);
+        for(int y=12;y<96;y+=24)for(int x:new int[]{7,88}){
+            g.setColor(new java.awt.Color(0xff3d3b31,true));g.fillOval(x-2,y-2,5,5);
+            g.setColor(new java.awt.Color(0xffab9b78,true));g.fillOval(x-1,y-2,2,2);
+        }
+        for(int i=0;i<24;i++){
+            int x=14+rng.nextInt(64),y=4+rng.nextInt(88),len=3+rng.nextInt(12);
+            stroke(g,new java.awt.geom.Line2D.Double(x,y,Math.min(82,x+len),y+.7),0x6e45392b,.9f);
+        }
+        g.dispose();
+        // Keep the cross-section identical at both longitudinal ends.
+        for(int y=0;y<S;y++)b.setRGB(S-1,y,b.getRGB(0,y));
+        if(!vertical)return b;
+        BufferedImage rotated=new BufferedImage(S,S,BufferedImage.TYPE_INT_ARGB);
+        for(int y=0;y<S;y++)for(int x=0;x<S;x++)rotated.setRGB(S-1-y,x,b.getRGB(x,y));
+        return rotated;
+    }
+
     static BufferedImage render(BufferedImage source,boolean cave) {
         BufferedImage a=new BufferedImage(COLS*S,ROWS*S,BufferedImage.TYPE_INT_ARGB);
         java.awt.Graphics2D g=pen(a);
@@ -485,6 +557,8 @@ final class RegionalReliefArt {
             int id=128+mask;
             g.drawImage(sideWall(source,cave,mask),id%COLS*S,id/COLS*S,null);
         }
+        if(!cave)for(int id=136;id<=139;id++)
+            g.drawImage(timber(source,id%2,id>=138),id%COLS*S,id/COLS*S,null);
         g.dispose();
         return a;
     }

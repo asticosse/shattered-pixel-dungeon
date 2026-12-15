@@ -21,7 +21,13 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.painters;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.SewerLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.SewerPipeRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.RingRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.WaterBridgeRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.RegionDecoPatchRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.watabou.utils.Random;
@@ -70,5 +76,30 @@ public class SewerPainter extends RegularPainter {
 				}
 			}
 		}
+        if(level.getClass()==SewerLevel.class&&Dungeon.branch==0&&Dungeon.depth<=4)
+            ((SewerLevel)level).organicCorners=softenCorners(level,rooms);
 	}
+
+    // Exact room classes: exclude entrances, exits, puzzles, arenas and quest rooms.
+    private int softenCorners(Level level,ArrayList<Room> rooms){
+        int changed=0,w=level.width();
+        for(Room room:rooms){
+            Class<?> type=room.getClass();
+            if(type!=SewerPipeRoom.class&&type!=RingRoom.class&&type!=WaterBridgeRoom.class&&type!=RegionDecoPatchRoom.class)continue;
+            if(room.width()<6||room.height()<6)continue;
+            int first=(int)((Dungeon.seed+31L*room.left+17L*room.top)&1);
+            int budget=Math.min(room.width(),room.height())>=9?4:2;
+            for(int n=0;n<budget;n++){
+                int corner=(first+(n%2)*2+n/2)%4;
+                int dx=(corner==0||corner==3)?-1:1,dy=corner<2?-1:1;
+                int x=dx<0?room.left+1:room.right-1,y=dy<0?room.top+1:room.bottom-1;
+                int i=y*w+x;
+                if(!OrganicSewerShape.canChamfer(level.map,w,i,dx,dy))continue;
+                if(level.heaps.get(i)!=null||level.traps.get(i)!=null||level.plants.get(i)!=null||level.findMob(i)!=null)continue;
+                level.map[i]=Terrain.WALL;
+                changed++;
+            }
+        }
+        return changed;
+    }
 }

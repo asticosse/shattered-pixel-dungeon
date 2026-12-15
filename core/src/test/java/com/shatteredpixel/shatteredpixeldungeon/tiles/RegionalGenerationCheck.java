@@ -88,7 +88,8 @@ public final class RegionalGenerationCheck {
         require(Arrays.equals(before,l.map)&&Arrays.equals(passable,l.passable)&&Arrays.equals(pit,l.pit),"decoration changes gameplay");
         int bridge=0;
         for(int i=0;i<frames.length;i++){
-            int t=frames[i];require(t>=-1&&t<136,"invalid atlas frame");
+            int t=frames[i];require(t>=-1&&t<144,"invalid atlas frame");
+            if(t>=136)require(r==Region.SEWERS&&l.map[i]==Terrain.EMPTY_SP&&l.passable[i],"painted wood on non-special floor");
             if(t>=12&&t<=15){
                 require(r==Region.CAVES&&!l.pit[i]&&(l.passable[i]||l.avoid[i]),"bridge outside walkable route");
                 bridge++;
@@ -105,8 +106,8 @@ public final class RegionalGenerationCheck {
         Game.versionCode=971;
         SPDSettings.challenges(0);
         Journal.loadGlobal();
-        StringBuilder report=new StringBuilder("seed floor width height class wandmakers blacksmiths bridges\n");
-        int maps=0,bridges=0;
+        StringBuilder report=new StringBuilder("seed floor width height class wandmakers blacksmiths bridges organicCorners\n");
+        int maps=0,bridges=0,organic=0;
         for(long seed:new long[]{1,17,42,1001,17923,77777}){
             Dungeon.level=null;Dungeon.seed=seed;Dungeon.daily=false;Dungeon.dailyReplay=false;
             GamesInProgress.selectedClass=HeroClass.WARRIOR;
@@ -128,14 +129,17 @@ public final class RegionalGenerationCheck {
                 require(smith==0||d>=12&&d<=14,"blacksmith outside intended floors");
                 wandmakers+=wand;smiths+=smith;
                 int b=relief(l,Region.at(d,0));bridges+=b;maps++;
+                int corners=l instanceof SewerLevel?((SewerLevel)l).organicCorners:0;
+                organic+=corners;
                 report.append(seed).append(' ').append(d).append(' ').append(l.width()).append(' ').append(l.height()).append(' ')
-                    .append(l.getClass().getSimpleName()).append(' ').append(wand).append(' ').append(smith).append(' ').append(b).append('\n');
+                    .append(l.getClass().getSimpleName()).append(' ').append(wand).append(' ').append(smith).append(' ').append(b).append(' ').append(corners).append('\n');
             }
             require(wandmakers==1,"expected one wandmaker, got "+wandmakers);
             require(smiths==1,"expected one blacksmith, got "+smiths);
         }
+        require(organic>0,"organic pass did not reach any actual sewer room");
         Files.writeString(output.resolve("generated-levels.txt"),report);
-        System.out.println("RegionalGenerationCheck: "+maps+" real levels, "+assertions+" assertions, "+bridges+" bridge cells");
+        System.out.println("RegionalGenerationCheck: "+maps+" real levels, "+assertions+" assertions, "+bridges+" bridge cells, "+organic+" organic corners");
         Dungeon.level=null;Dungeon.hero=null;Actor.clear();
     }
     public static void main(String[] args)throws Exception{

@@ -48,6 +48,13 @@ public final class RegionalFloorArtTest {
         int[] before=source.getRGB(0,0,1024,1024,null,0,1024);
         BufferedImage lit=RegionalFloorArt.seamless(source);
         BufferedImage memory=RegionalFloorArt.memory(lit);
+        BufferedImage combined=RegionalFloorArt.combined(lit,memory),water=RegionalFloorArt.sewerWater(lit);
+        require(combined.getWidth()==1024&&combined.getHeight()==2048,"combined atlas dimensions");
+        require(water.getWidth()==256&&water.getHeight()==256,"water dimensions");
+        for(int i=0;i<256;i++){
+            require(water.getRGB(0,i)==water.getRGB(255,i),"water horizontal seam");
+            require(water.getRGB(i,0)==water.getRGB(i,255),"water vertical seam");
+        }
         require(lit.getWidth()==1024&&lit.getHeight()==1024,"lit dimensions");
         require(memory.getWidth()==1024&&memory.getHeight()==1024,"memory dimensions");
         require(seam(lit)==0,"lit seam not periodic");
@@ -60,6 +67,7 @@ public final class RegionalFloorArtTest {
                 int p=(c>>>shift)&255;
                 require(p>=48*q&&p<=48*q+31,"material quadrant leaked");
             }
+            require(combined.getRGB(x,y)==c&&combined.getRGB(x,y+1024)==m,"combined atlas changes source");
             require(luminance(m)<=luminance(c),"memory brighter than lit");
             require(chroma(m)<=chroma(c),"memory more saturated than lit");
             require((c>>>24)==255&&(m>>>24)==255,"floor lost opacity");

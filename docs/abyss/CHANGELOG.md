@@ -1,5 +1,11 @@
 # CHANGELOG · Les Abysses V4
 
+## 15 décembre — corrections selon retour alpha.35
+
+- Retour utilisateur enregistré : 34/45, priorité fidélité 2/5, profondeur/graphismes/fluidité 3/5.
+- Cache de topologie partagé, atlas sol fusionné, eau peinte, bois à quatre variantes et premiers coins biseautés sûrs des Égouts.
+- Qualification CI du lot à vérifier ; pas d'APK.
+
 ## Jalon alpha.35 qualifié · 15 décembre
 
 [CI 49497535069](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49497535069) réussie. APK Encre privé **0.1.0-alpha.35 / 972**, départ normal, [sources exactes 8b2c0895](https://github.com/asticosse/shattered-pixel-dungeon/tree/8b2c0895b95fa520c6410c3c4e23e933f6a7a2ab), artefact [16858666128](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49497535069/artifacts/16858666128), 54 017 298 octets. SHA-256 APK `7ec7b5ffba14b68053899dc5730fb68cea6412e2e064c3f180159abbf1a2d02d`. Certificat permanent SHA-256 `d6209398ee26f1f7e230b7000fc09212fde75319dd5c980eac30f8ff72705f9b`, paquet fr.abyssguardians.game.indev.encre, Android API 36. ZIP récupéré et vérifié, APK et quatre ressources régionales présents, empreinte concordante. 1 688 cas topologiques, 18 759 assertions ponts, 203 contrôles moteur, 84 niveaux / 133 672 assertions / 11 cases de pont. Premier lancement signé échoué sur omission de Region.java, corrigé sans modifier la version. Aucun test sur téléphone ni publication OTA.

@@ -11,15 +11,15 @@ import java.util.Arrays;
 /** Checks actual generated atlases and composes a static comparison, not a game screenshot. */
 public final class RegionalReliefProof {
     static void require(boolean value,String msg){if(!value)throw new AssertionError(msg);}
-    static boolean occupied(int i,boolean cave){return i<12||cave&&i>=12&&i<=15||i>=17&&i<=31||i>=33&&i<=47||i>=48&&i<=78||i>=80&&i<=110||i>=113&&i<=127||i>=129&&i<=135;}
+    static boolean occupied(int i,boolean cave){return i<12||cave&&i>=12&&i<=15||i>=17&&i<=31||i>=33&&i<=47||i>=48&&i<=78||i>=80&&i<=110||i>=113&&i<=127||i>=129&&i<=135||!cave&&i>=136&&i<=139;}
     static void check(BufferedImage a,boolean cave) {
-        require(a.getWidth()==768&&a.getHeight()==1632,"wrong atlas size");
+        require(a.getWidth()==768&&a.getHeight()==1728,"wrong atlas size");
         int count=0,maxRim=0;
-        for(int i=0;i<136;i++){
+        for(int i=0;i<144;i++){
             int ox=i%8*96,oy=i/8*96,pixels=0;
             for(int y=0;y<96;y++)for(int x=0;x<96;x++)if((a.getRGB(ox+x,oy+y)>>>24)>0)pixels++;
             require((pixels>0)==occupied(i,cave),"invalid occupancy "+i);
-            if(i<12||i>=129)require(pixels==9216,"wall not opaque "+i);
+            if(i<12||i>=129&&i<=135||!cave&&i>=136&&i<=139)require(pixels==9216,"wall not opaque "+i);
             else if(pixels>0&&i<112&&!(i>=12&&i<=15)){
                 require((a.getRGB(ox+48,oy+48)>>>24)==0,"walkable centre obscured "+i);
                 require(pixels<9216/2,"oversized rim "+i+" pixels="+pixels);
@@ -47,7 +47,16 @@ public final class RegionalReliefProof {
             }
             if(pixels>0)count++;
         }
-        require(count==(cave?130:126),"wrong occupied frames "+count);
+        if(!cave)for(int id=136;id<=139;id++){
+            int ox=id%8*96,oy=id/8*96,pair=id%2==0?id+1:id-1,px=pair%8*96,py=pair/8*96;
+            for(int k=0;k<96;k++){
+                int start=id<138?a.getRGB(ox,oy+k):a.getRGB(ox+k,oy);
+                int end=id<138?a.getRGB(ox+95,oy+k):a.getRGB(ox+k,oy+95);
+                int adjacent=id<138?a.getRGB(px,py+k):a.getRGB(px+k,py);
+                require(start==end&&start==adjacent,"wood joint mismatch "+id+"/"+k);
+            }
+        }
+        require(count==130,"wrong occupied frames "+count);
         for(int i=0;i<6;i++){
             int changed=0;
             for(int y=0;y<96;y++)for(int x=0;x<96;x++){
@@ -61,6 +70,7 @@ public final class RegionalReliefProof {
     public static void main(String[] args)throws Exception{
         File dir=new File(args[0],"abyss/v4");
         BufferedImage floors=ImageIO.read(new File(dir,"regions-seamless.png"));
+        BufferedImage sewerWater=ImageIO.read(new File(dir,"sewers-water.png"));
         int w=11,h=9,s=72;
         BufferedImage proof=new BufferedImage(w*s,2*(h*s+42),BufferedImage.TYPE_INT_RGB);
         Graphics2D g=proof.createGraphics();g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BICUBIC);
@@ -86,6 +96,7 @@ public final class RegionalReliefProof {
             for(int x:new int[]{1,2,3,7,8,9})map[7*w+x]=Terrain.WATER;
             for(int y=4;y<=6;y++)for(int x=4;x<=6;x++)map[y*w+x]=Terrain.CHASM;
             if(cave)for(int x=4;x<=6;x++)map[5*w+x]=Terrain.EMPTY;
+            else for(int x=4;x<=6;x++)map[5*w+x]=Terrain.EMPTY_SP;
             // Keep a narrow existing walkable route along the left and right banks.
             for(int x=4;x<=6;x++)map[7*w+x]=Terrain.EMPTY;
             PrisonLayout.regionalRelief(map,w,out,cave);
@@ -94,7 +105,10 @@ public final class RegionalReliefProof {
             g.drawString((cave?"GROTTES":"ÉGOUTS")+" · relief natif / montage hors moteur",12,29+top);
             for(int i=0;i<map.length;i++){
                 int x=i%w*s,y=top+42+i/w*s;
-                if(map[i]==Terrain.WATER){g.setColor(new Color(cave?0x253d4a:0x254d45));g.fillRect(x,y,s,s);}
+                if(map[i]==Terrain.WATER){
+                    if(cave){g.setColor(new Color(0x253d4a));g.fillRect(x,y,s,s);}
+                    else PrisonProof.patch(g,sewerWater,x,y,(i%w)%4+4*((i/w)%4),4,64,s);
+                }
                 int id=region.patch(i,w,map[i]);
                 if(id>=0)PrisonProof.patch(g,floors,x,y,id,16,64,s);
                 if(out[i]>=0)PrisonProof.patch(g,atlas,x,y,out[i],8,96,s);

@@ -109,7 +109,18 @@ final class PrisonLayout {
     /** Visual-only overlay: a straight existing path between two open chasm banks. */
     static void regionalRelief(int[] map, int w, int[] out, boolean caves) {
         regionalRelief(map,w,out);
-        if (!caves) return;
+        if (!caves) {
+            for(int i=0;i<map.length;i++)if(map[i]==Terrain.EMPTY_SP){
+                int x=i%w;
+                int horizontal=0,vertical=0;
+                if(x>0&&map[i-1]==Terrain.EMPTY_SP)horizontal++;
+                if(x+1<w&&map[i+1]==Terrain.EMPTY_SP)horizontal++;
+                if(i>=w&&map[i-w]==Terrain.EMPTY_SP)vertical++;
+                if(i+w<map.length&&map[i+w]==Terrain.EMPTY_SP)vertical++;
+                out[i]=(vertical>horizontal?138:136)+(mix(i+931)&1);
+            }
+            return;
+        }
         for (int i=w; i<map.length-w; i++) {
             int x=i%w;
             if(x==0 || x==w-1 || !bridgeFloor(map[i])) continue;

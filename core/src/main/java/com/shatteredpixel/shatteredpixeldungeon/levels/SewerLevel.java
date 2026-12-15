@@ -61,6 +61,8 @@ import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
 public class SewerLevel extends RegularLevel {
+    /** Generation diagnostic only; not part of save data or game rules. */
+    public transient int organicCorners;
 
 	{
 		color1 = 0x48763c;
