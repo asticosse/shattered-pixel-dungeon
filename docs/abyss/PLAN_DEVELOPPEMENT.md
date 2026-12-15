@@ -1,5 +1,9 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Variation et profondeur · 15 décembre
+
+Premiers reliefs qualifiés, comparaison au montage statique : arcs répétitifs, chemins encore trop carrés. Le nouveau lot complète les variantes, les parois dans les gouffres et le dessin texturé des arcs. Vérifier les atlas et le montage avant généralisation. Restent prioritaires : génération réelle multi-graines, projection et occultation au contact des parois, composition irrégulière des chemins, ponts d'os exclusivement sur les chemins existants, différence premières/profondes Grottes. Puis Cité et Salles démoniaques, acteurs, HUD, reliques et refuge selon les planches. Aucun APK intermédiaire.
+
 ## Reliefs · 15 décembre
 
 1. Vérifier la CI du lot Égouts/Grottes et inspecter encre-reliefs (montage hors moteur).

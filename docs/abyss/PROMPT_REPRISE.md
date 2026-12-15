@@ -1,5 +1,9 @@
 # Prompt autonome · Les Abysses V4
 
+## Complément actif — variation et parois
+
+Le lot 43fa50b5 a été qualifié et inspecté. Poursuivre depuis le SHA réel intégrant la variation des façades et les quinze profils de parois CHASM après vérification CI. Les atlas générés 768 × 1536 remplacent les 768 × 1344 du premier lot. Les tests de murs, rives, secrets et repères sont conservés. Comparer les volumes à XIII/V sur vraie carte, puis poursuivre les priorités sans revenir sur les décisions. Ne pas traiter la composition statique comme un rendu final.
+
 ## Complément actif — volumes régionaux
 
 La CI du lot de raccords 53e43c8f a réussi. Le nouveau lot ajoute regionalRelief, deux atlas d'architecture générés dans generated/abyssRegional et une planche de contrôle. Vérifier la dernière CI et l'artefact encre-reliefs ; ne pas refaire les éléments qualifiés. Poursuivre les volumes au-delà du premier plan de tuiles, les parois latérales, les chemins en surplomb et la génération réelle avant le prochain jalon. Les tests de topologie ne valent pas une recette de navigation Android.

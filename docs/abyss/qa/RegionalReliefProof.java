@@ -11,23 +11,31 @@ import java.util.Arrays;
 /** Checks actual generated atlases and composes a static comparison, not a game screenshot. */
 public final class RegionalReliefProof {
     static void require(boolean value,String msg){if(!value)throw new AssertionError(msg);}
-    static boolean occupied(int i){return i<12||i>=17&&i<=31||i>=33&&i<=47||i>=48&&i<=78||i>=80&&i<=110;}
+    static boolean occupied(int i){return i<12||i>=17&&i<=31||i>=33&&i<=47||i>=48&&i<=78||i>=80&&i<=110||i>=113&&i<=127;}
     static void check(BufferedImage a) {
-        require(a.getWidth()==768&&a.getHeight()==1344,"wrong atlas size");
+        require(a.getWidth()==768&&a.getHeight()==1536,"wrong atlas size");
         int count=0,maxRim=0;
-        for(int i=0;i<112;i++){
+        for(int i=0;i<128;i++){
             int ox=i%8*96,oy=i/8*96,pixels=0;
             for(int y=0;y<96;y++)for(int x=0;x<96;x++)if((a.getRGB(ox+x,oy+y)>>>24)>0)pixels++;
             require((pixels>0)==occupied(i),"invalid occupancy "+i);
             if(i<12)require(pixels==9216,"wall not opaque "+i);
-            else if(pixels>0){
+            else if(pixels>0&&i<112){
                 require((a.getRGB(ox+48,oy+48)>>>24)==0,"walkable centre obscured "+i);
                 require(pixels<9216/2,"oversized rim "+i+" pixels="+pixels);
                 maxRim=Math.max(maxRim,pixels);
             }
+            if(i>=113){
+                require(pixels>0&&pixels<9216,"solid or empty cliff "+i);
+                int mask=i-112;
+                int centerBottom=a.getRGB(ox+48,oy+94)>>>24;
+                if((mask&4)==0)require(centerBottom==0,"cliff face closes abyss "+i);
+                if((mask&1)!=0)require((a.getRGB(ox+48,oy+2)>>>24)>0,"missing upper cliff ledge "+i);
+                if((mask&1)==0)require((a.getRGB(ox+48,oy+48)>>>24)==0,"side face fills abyss "+i);
+            }
             if(pixels>0)count++;
         }
-        require(count==104,"wrong occupied frames "+count);
+        require(count==119,"wrong occupied frames "+count);
         for(int i=0;i<6;i++){
             int changed=0;
             for(int y=0;y<96;y++)for(int x=0;x<96;x++){
@@ -36,7 +44,7 @@ public final class RegionalReliefProof {
             }
             require(changed>9216/3,"facade variants too similar "+i);
         }
-        System.out.println("OK "+count+" occupied relief frames, opaque walls, transparent floor centres, maximum rim "+maxRim+"/9216 pixels");
+        System.out.println("OK "+count+" occupied relief frames (including 15 cliff profiles), opaque walls, transparent floor centres, maximum rim "+maxRim+"/9216 pixels");
     }
     public static void main(String[] args)throws Exception{
         File dir=new File(args[0],"abyss/v4");
@@ -62,8 +70,10 @@ public final class RegionalReliefProof {
             for(int x=1;x<w-1;x++)map[x]=Terrain.WALL;
             for(int x:new int[]{1,2,6,7,8})map[3*w+x]=Terrain.WALL;
             for(int x:new int[]{1,2,3,7,8,9})map[7*w+x]=Terrain.WATER;
-            for(int y=5;y<=7;y++)map[y*w+5]=Terrain.CHASM;
-            map[6*w+5]=Terrain.EMPTY;
+            for(int y=4;y<=6;y++)for(int x=4;x<=6;x++)map[y*w+x]=Terrain.CHASM;
+            map[5*w+5]=Terrain.CHASM;
+            // Keep a narrow existing walkable route along the left and right banks.
+            for(int x=4;x<=6;x++)map[7*w+x]=Terrain.EMPTY;
             PrisonLayout.regionalRelief(map,w,out);
             int top=row++*(h*s+42);
             g.setFont(new Font("Serif",Font.PLAIN,22));g.setColor(new Color(0xe4d3ad));

@@ -118,6 +118,15 @@ final class PrisonLayout {
                 }
                 continue;
             }
+            if (regional && map[i] == Terrain.CHASM) {
+                int banks=0;
+                if(i>=w && floor(map[i-w])) banks|=1;
+                if(x+1<w && floor(map[i+1])) banks|=2;
+                if(i+w<map.length && floor(map[i+w])) banks|=4;
+                if(x>0 && floor(map[i-1])) banks|=8;
+                out[i++]=banks==0?-1:112+banks;
+                continue;
+            }
             boolean water = map[i] == Terrain.WATER;
             int mask = 0;
             if (water || floor(map[i])) {

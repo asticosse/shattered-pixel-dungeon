@@ -1,5 +1,9 @@
 # ETAT PROJET · Les Abysses V4
 
+## Variation et profondeur · 15 décembre
+
+Premier lot qualifié : [43fa50b5](https://github.com/asticosse/shattered-pixel-dungeon/commit/43fa50b543e6b442735328da17efa015b548958d), [CI 49490550506](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49490550506) réussie. 1 655 cas, 98 cellules par atlas, couverture maximale 4 409/9 216 pixels sur les rives, 203 contrôles d'intégration, 2 294 fichiers inventoriés. Montage récupéré et inspecté, répétition et absence de profondeur notées. Le nouveau lot ajoute variantes des voûtes et parois des gouffres (RED variation, puis RED paroi ; tests réels en CI). Vérifier le résultat final du SHA courant. Aucun APK produit, pas d'essai Android ni de génération multi-graines.
+
 ## Reliefs régionaux · 15 décembre
 
 Base [53e43c8f](https://github.com/asticosse/shattered-pixel-dungeon/commit/53e43c8fcde59dbe71e6f1b6bb5507ed89b5bf53), [CI 49489378990](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49489378990) réussie. Test RED volontaire [d2849598](https://github.com/asticosse/shattered-pixel-dungeon/commit/d2849598489ec4e0e4ced5e22fa4e7ab035653b1), [CI](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49490055826) échouée sur absence de regionalRelief. Nouveau lot : atlas de façades, rives et corniches distincts pour Égouts/Grottes, couche PrisonWash adaptée, contrôle topologique et export d'une composition statique. Les 1 655 contrôles topologiques ont réussi sur 6b00ed70 ; la [CI 49490372527](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49490372527) a détecté une rive dépassant la moitié de la case. Rayon et largeur des rives réduits sans modifier le seuil du test ; nouvelle CI à vérifier. Aucun APK. La prochaine priorité reste la profondeur de scène et la qualification des niveaux réellement générés.

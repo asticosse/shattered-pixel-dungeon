@@ -1,5 +1,12 @@
 # CHANGELOG · Les Abysses V4
 
+## 15 décembre 2026 — variation et profondeur
+
+- Deux familles de voûtes par biome, alternance stable sans RNG de gameplay, arches texturées.
+- Parois descendant dans les gouffres selon les voisins praticables, quinze profils, sans changer les collisions.
+- Premier lot qualifié, RED variation puis GREEN variation / RED paroi observés en CI ; test final et comparaison du montage à vérifier.
+- Dernier APK inchangé, code 971.
+
 ## 15 décembre 2026 — reliefs pilotes
 
 - Égouts et Grottes : façades texturées originales avec arches, racines, nervures et cristaux ; rives et corniches selon carte réelle.

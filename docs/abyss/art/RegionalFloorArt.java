@@ -75,7 +75,7 @@ public final class RegionalFloorArt {
 
 /** New architectural modules, independent of the historical 16px wall art. */
 final class RegionalReliefArt {
-    static final int S=96, COLS=8, ROWS=14;
+    static final int S=96, COLS=8, ROWS=16;
     private static int clamp(int x) {return Math.max(0,Math.min(255,x));}
     private static int mix(int a,int b,double t) {
         int c=0;
@@ -273,6 +273,84 @@ final class RegionalReliefArt {
             atlas.setRGB(ox+x,oy+y,(alpha<<24)|c);
         }
     }
+    // Front faces descend into non-walkable chasm cells, never onto the path.
+    private static BufferedImage cliff(BufferedImage source,boolean cave,int mask) {
+        BufferedImage b=new BufferedImage(S,S,BufferedImage.TYPE_INT_ARGB);
+        if((mask&1)!=0) {
+            for(int y=0;y<74;y++)for(int x=0;x<S;x++){
+                double height=65+4*Math.sin(x*2*Math.PI/(S-1))+3*Math.sin(x*6*Math.PI/(S-1));
+                if(y>=height)continue;
+                double shade=.20+.58*y/height;
+                int rgb=material(source,cave,x+177,y+287,cave?0x927c62:0x929783,.48);
+                rgb=mix(rgb,cave?0x171b23:0x101e1c,shade);
+                int alpha=(int)Math.min(255,Math.max(0,255*(height-y)/15));
+                b.setRGB(x,y,(alpha<<24)|rgb);
+            }
+        }
+        java.awt.Graphics2D g=pen(b);
+        if((mask&1)!=0){
+            // Two recessed arches sit below the top ledge. Dark openings remain abyss.
+            for(int i=0;i<2;i++){
+                double x=i*48+6;
+                java.awt.geom.Path2D p=new java.awt.geom.Path2D.Double();
+                p.moveTo(x,58);p.lineTo(x,29);
+                if(cave){
+                    p.curveTo(x+2,20,x+10,18,x+18,10);
+                    p.curveTo(x+25,20,x+34,21,x+36,30);
+                } else p.curveTo(x,10,x+36,10,x+36,29);
+                p.lineTo(x+36,58);
+                java.awt.geom.Path2D opening=(java.awt.geom.Path2D)p.clone();
+                opening.closePath();
+                g.setPaint(new java.awt.GradientPaint(0,12,new java.awt.Color(cave?0x29242a:0x1b342d),0,59,new java.awt.Color(cave?0x0d141c:0x101a18)));
+                g.fill(opening);
+                stroke(g,p,0xcb242a28,8);
+                stroke(g,p,cave?0xb5b49b77:0xb5b4b28e,5);
+                stroke(g,p,cave?0xa9d2b88f:0xa9d0ceab,1.4f);
+                for(int y=31;y<55;y+=8)stroke(g,new java.awt.geom.Line2D.Double(x-2,y,x+2,y),0x7d352f29,.8f);
+            }
+            java.util.Random random=new java.util.Random(cave?149:723);
+            for(int x:new int[]{7,32,55,80}){
+                if(cave) {
+                    int len=15+random.nextInt(18);
+                    java.awt.geom.Path2D t=new java.awt.geom.Path2D.Double();
+                    t.moveTo(x-3,6);t.quadTo(x+2,12,x+1,len);t.lineTo(x+6,5);t.closePath();
+                    g.setColor(new java.awt.Color(0xd2a58c6d,true));g.fill(t);
+                    stroke(g,t,0xb6dcc39b,.8f);
+                } else root(g,random,x,5,Math.PI*.50,16,4);
+            }
+            g.setPaint(new java.awt.GradientPaint(0,0,new java.awt.Color(cave?0xc2af8b:0xc2c3a0),0,9,new java.awt.Color(cave?0x55493f:0x4e5e4d)));
+            g.fillRect(0,0,S,9);
+            stroke(g,new java.awt.geom.Line2D.Double(0,1,S,1),cave?0xffd0b998:0xffd3d0ad,1.2f);
+        }
+        // Side faces remain narrow and the bottom bank is a backlit edge, not a platform.
+        for(int side:new int[]{2,8})if((mask&side)!=0){
+            boolean east=side==2;
+            for(int y=0;y<S;y++)for(int u=0;u<19;u++){
+                int x=east?S-1-u:u;
+                if((mask&1)!=0&&y<9)continue;
+                double t=u/19.0;
+                int c=material(source,cave,x+215,y+61,cave?0x82775f:0x79836a,.48);
+                c=mix(c,cave?0x101823:0x14251f,t*.7);
+                int alpha=u<5?255:(int)(170*(1-t));
+                g.setColor(new java.awt.Color((alpha<<24)|c,true));g.fillRect(x,y,1,1);
+            }
+            int x=east?S-4:3;
+            stroke(g,new java.awt.geom.Line2D.Double(x,0,x,S),cave?0xb4c7aa82:0xb4bdc39d,1.3f);
+        }
+        if((mask&4)!=0){
+            for(int y=0;y<12;y++){
+                int yy=S-1-y;
+                int alpha=y<4?255:Math.max(0,150-17*y);
+                for(int x=0;x<S;x++){
+                    int c=material(source,cave,x+43,yy+191,cave?0x7d6a53:0x718069,.45);
+                    g.setColor(new java.awt.Color((alpha<<24)|c,true));g.fillRect(x,yy,1,1);
+                }
+            }
+            stroke(g,new java.awt.geom.Line2D.Double(0,S-2,S,S-2),cave?0xbac7aa82:0xbabdc39d,1.3f);
+        }
+        g.dispose();
+        return b;
+    }
     static BufferedImage render(BufferedImage source,boolean cave) {
         BufferedImage a=new BufferedImage(COLS*S,ROWS*S,BufferedImage.TYPE_INT_ARGB);
         java.awt.Graphics2D g=pen(a);
@@ -294,6 +372,12 @@ final class RegionalReliefArt {
             rim(a,source,cave,id<32?id+16:id+32,bits,false);
         }
         if(next!=79)throw new IllegalStateException("coast index contract changed");
+        g=pen(a);
+        for(int mask=1;mask<16;mask++){
+            int id=112+mask;
+            g.drawImage(cliff(source,cave,mask),id%COLS*S,id/COLS*S,null);
+        }
+        g.dispose();
         return a;
     }
 }
