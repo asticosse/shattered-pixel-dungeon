@@ -30,6 +30,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.ColorBlock;
+import com.watabou.noosa.Image;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash;
 import com.watabou.noosa.audio.Sample;
 
 public class InventorySlot extends ItemSlot {
@@ -37,7 +39,16 @@ public class InventorySlot extends ItemSlot {
 	private static final int NORMAL		= 0x9953564D;
 	private static final int EQUIPPED	= 0x9991938C;
 
-	private ColorBlock bg;
+	private Image bg;
+
+	private void background(boolean equipped) {
+		if (bg instanceof PrisonFrame) {
+			((PrisonFrame)bg).material(equipped ? PrisonFrame.EQUIPPED : PrisonFrame.NORMAL, width, height);
+		} else {
+			bg.texture(TextureCache.createSolid(equipped ? EQUIPPED : NORMAL));
+		}
+		bg.resetColor();
+	}
 
 	public InventorySlot( Item item ) {
 
@@ -46,7 +57,7 @@ public class InventorySlot extends ItemSlot {
 
 	@Override
 	protected void createChildren() {
-		bg = new ColorBlock( 1, 1, NORMAL );
+		bg = PrisonWash.active() ? new PrisonFrame(PrisonFrame.NORMAL,1,1) : new ColorBlock( 1, 1, NORMAL );
 		add( bg );
 
 		super.createChildren();
@@ -54,7 +65,8 @@ public class InventorySlot extends ItemSlot {
 
 	@Override
 	protected void layout() {
-		bg.size(width, height);
+		if (bg instanceof PrisonFrame) ((PrisonFrame)bg).resize(width,height);
+		else ((ColorBlock)bg).size(width,height);
 		bg.x = x;
 		bg.y = y;
 
@@ -84,8 +96,7 @@ public class InventorySlot extends ItemSlot {
 					item == Dungeon.hero.belongings.ring ||
 					item == Dungeon.hero.belongings.secondWep;
 
-			bg.texture( TextureCache.createSolid( equipped ? EQUIPPED : NORMAL ) );
-			bg.resetColor();
+			background(equipped);
 			if (item.cursed && item.cursedKnown) {
 				bg.ra = +0.3f;
 				bg.ga = -0.15f;
@@ -107,8 +118,7 @@ public class InventorySlot extends ItemSlot {
 				enable(false);
 			}
 		} else {
-			bg.texture( TextureCache.createSolid( NORMAL ) );
-			bg.resetColor();
+			background(false);
 		}
 	}
 

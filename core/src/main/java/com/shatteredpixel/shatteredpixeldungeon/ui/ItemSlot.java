@@ -108,6 +108,7 @@ public class ItemSlot extends Button {
 		super.createChildren();
 		
 		sprite = new ItemSprite();
+		sprite.forItemSlot();
 		add(sprite);
 		
 		status = new BitmapText( PixelScene.pixelFont);

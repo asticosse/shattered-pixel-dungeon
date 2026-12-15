@@ -248,8 +248,14 @@ public class ItemSprite extends MovieClip {
 	}
 
 	// Follow only the displayed sprite. Unknown items retain the run's shuffled appearance.
+	private boolean inSlot;
+
+	public void forItemSlot() {
+		inSlot = true;
+	}
+
 	private int prisonRelic(int image) {
-		if (heap == null || !PrisonWash.active()) return -1;
+		if ((!inSlot && heap == null) || !PrisonWash.active()) return -1;
 		if (image >= ItemSpriteSheet.POTION_CRIMSON && image <= ItemSpriteSheet.POTION_IVORY)
 			return image - ItemSpriteSheet.POTION_CRIMSON;
 		if (image >= ItemSpriteSheet.SCROLL_KAUNAN && image <= ItemSpriteSheet.SCROLL_TIWAZ)

@@ -38,6 +38,8 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.InventorySlot;
+import com.shatteredpixel.shatteredpixeldungeon.ui.PrisonFrame;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RightClickMenu;
@@ -119,6 +121,18 @@ public class WndBag extends WndTabbed {
 				slotWidth--;
 				windowWidth -= nCols;
 			}
+		}
+
+		if (PrisonWash.active()) {
+			// Keep the native window and tab hit areas. Only the artwork changes.
+			PrisonFrame paper = new PrisonFrame(PrisonFrame.PAPER,
+					windowWidth + chrome.marginHor(), windowHeight + chrome.marginVer());
+			paper.x = -chrome.marginLeft();
+			paper.y = -chrome.marginTop();
+			add(paper);
+			PrisonFrame title = new PrisonFrame(PrisonFrame.HEADER, windowWidth+2, TITLE_HEIGHT+1);
+			title.x = title.y = -1;
+			add(title);
 		}
 
 		placeTitle( bag, windowWidth );
