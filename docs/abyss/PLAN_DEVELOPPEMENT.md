@@ -1,5 +1,9 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Jalon alpha.35 qualifié · 15 décembre
+
+Jalon alpha.35 / 972 compilé et signé. Prochaine recette : départ normal, rendu et occultation Égouts/Grottes, passage 5→6→7, recherche des secrets, ponts et quêtes, fluidité et HUD sur Redmi. Poursuivre Cité et Salles démoniaques, composition organique et volumes illustrés, puis acteurs et refuge. Le rendu actuel reste très éloigné de V/XIII en perspective et irrégularité.
+
 ## Jalon alpha.35 demandé
 
 [CI 49496979621](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49496979621) réussie sur ae8a9396 : 84 cartes réelles, 133 672 assertions, 11 cellules de pont, 1 682 cas topologiques et 18 759 assertions ponts, 203 contrôles moteur, 256 modules. Huit trajets requièrent les obstacles ouvrables/recherchables/destructibles supplémentaires ; accès structurel validé sans preuve des clés/consommables. Produire l'APK privé à départ normal ; qualification sur Redmi : Égouts, Prison unique à 6, Grottes dès 7, lecture des murs et des ponts, brouillard, pièges, portes et fluidité. Poursuivre Cité/Salles démoniaques et volumes plus organiques après ce contrôle. Aucune diffusion publique.

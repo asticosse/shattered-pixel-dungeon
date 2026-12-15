@@ -1,5 +1,9 @@
 # Prompt autonome · Les Abysses V4
 
+## Jalon alpha.35 qualifié · 15 décembre
+
+Dernier APK privé 0.1.0-alpha.35 / 972 qualifié par [CI](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49497535069), source 8b2c0895b95fa520c6410c3c4e23e933f6a7a2ab. Ne pas réutiliser 972 pour un nouveau binaire distribué. Reprendre le SHA réel de la branche. Attendre les résultats du téléphone pour conclure sur l'esthétique et la fluidité ; le développement peut continuer sur les tâches indépendantes.
+
 ## Complément actif — candidat alpha.35 / 972
 
 [CI 49496979621](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49496979621) réussie sur ae8a9396 : 84 cartes réelles, 133 672 assertions, 11 cellules de pont, 1 682 cas topologiques et 18 759 assertions ponts, 203 contrôles moteur, 256 modules. Huit trajets requièrent les obstacles ouvrables/recherchables/destructibles supplémentaires ; accès structurel validé sans preuve des clés/consommables. Le nouveau candidat sépare les parois latérales des reliefs au sol et incrémente la version de test. Vérifier le workflow signé du commit source, le paquet, la signature et l'empreinte avant toute livraison. Ne pas publier de préversion. Continuer les biomes suivants et les volumes après le jalon.
