@@ -45,6 +45,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.ui.V4TitleLayout;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndAbyssCamp;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndSettings;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndVictoryCongrats;
 import com.watabou.glwrap.Blending;
@@ -194,43 +195,11 @@ public class TitleScene extends PixelScene {
 		btnPlay.icon(Icons.get(Icons.ENTER));
 		add(btnPlay);
 
-		btnSupport = new StyledButton(v4==null?GREY_TR:Chrome.Type.GREY_BUTTON, v4==null?"Camp":"Refuge") {
-            @Override protected void onClick() {
-                TitleScene.this.add(new WndOptions("Camp des Abysses","Les fragments se trouvent au sol dès l’étage 2, dans les étages ordinaires des parties normales. Ramassez-les : ils restent acquis même après une mort. Bonus à la prochaine partie.",
-                    "Bâtiments","Talents — Bastion","Talents — Éclaireur","Talents — Gardien","Obtenir 20 fragments (test)","Réinitialiser (test)","Fermer"){
-                    @Override protected void onSelect(int i){
-                        if(i==0)TitleScene.this.add(new com.shatteredpixel.shatteredpixeldungeon.windows.WndAbyssCamp());
-                        if(i==1)com.shatteredpixel.shatteredpixeldungeon.windows.WndAbyssTalents.open(TitleScene.this);
-                        if(i==2)com.shatteredpixel.shatteredpixeldungeon.windows.WndScoutTalents.open(TitleScene.this);
-                        if(i==3)com.shatteredpixel.shatteredpixeldungeon.windows.WndGuardianTalents.open(TitleScene.this);
-                        if(i==4)TitleScene.this.add(new WndOptions("Test","Créditer 20 fragments permanents de test ?","Confirmer","Annuler"){
-                            @Override protected void onSelect(int n){if(n==0){
-                                String result;
-                                try{result=com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampProfile.grantTestFragments()?"20 fragments ajoutés au camp.":"Limite de test atteinte.";}
-                                catch(java.io.IOException e){result="Échec de sauvegarde du camp.";}
-                                TitleScene.this.add(new WndOptions("Test",result,"Fermer"));
-                            }}
-                        });
-                        if(i==5){
-                            try{
-                                com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampState camp=com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampProfile.load();
-                                if(camp.testGrants()==0){TitleScene.this.add(new WndOptions("Test","Aucun fragment de test à supprimer.","Fermer"));return;}
-                                String warning="Supprimer "+(20*camp.testGrants())+" fragments générés par le bouton de test ? Les fragments trouvés en jeu sont conservés."+
-                                    (camp.resetWouldRefund()?"\nLes achats dépassent vos fragments naturels : tous les bâtiments et talents permanents seront réinitialisés, et les fragments naturels rendus.":"\nLes achats sont conservés.");
-                                TitleScene.this.add(new WndOptions("Réinitialiser",warning,"Confirmer","Annuler"){
-                                    @Override protected void onSelect(int n){if(n==0){
-                                        String result;
-                                        try{result=com.shatteredpixel.shatteredpixeldungeon.abyss.progression.CampProfile.resetTestFragments()?"Fragments de test supprimés.":"Aucun fragment de test.";}
-                                        catch(java.io.IOException e){result="Échec de sauvegarde. Rouvrez le camp pour vérifier.";}
-                                        TitleScene.this.add(new WndOptions("Test",result,"Fermer"));
-                                    }}
-                                });
-                            }catch(java.io.IOException e){TitleScene.this.add(new WndOptions("Test","Profil inaccessible. Aucun changement.","Fermer"));}
-                        }
-                    }
-                });
-            }
-        };
+		btnSupport = new StyledButton(v4==null?GREY_TR:Chrome.Type.GREY_BUTTON, "Refuge") {
+			@Override protected void onClick() {
+				TitleScene.this.add(new WndAbyssCamp());
+			}
+		};
 		add(btnSupport);
 
 		btnRankings = new StyledButton(GREY_TR,Messages.get(this, "rankings"),v4==null?9:7){

@@ -58,12 +58,95 @@ public final class V4FinishArt {
             if(id<12)ring(g,id);else if(id<23)armor(g,id-12);else boots(g,id-23);g.dispose();}
         return a;
     }
+    // A ruined gallery in the distance belongs to all eight scenes. No upgrade
+    // changes this layer or the silhouette of the cavern roof.
+    private static void grotto(Graphics2D g){
+        Random r=new Random(946);
+        g.setPaint(new GradientPaint(0,0,c(0x080e11),0,192,c(0x1d2829)));
+        g.fillRect(0,0,384,192);
+        for(int band=0;band<2;band++){
+            int y=band==0?93:64,step=band==0?24:40;
+            for(int x=band==0?-16:6;x<384;x+=step){
+                int py=y+r.nextInt(16),height=34+r.nextInt(40);
+                Path2D arc=new Path2D.Double();
+                arc.moveTo(x,py+height);arc.lineTo(x,py);
+                arc.quadTo(x,py-15,x+step/2.,py-24);
+                arc.quadTo(x+step,py-15,x+step,py);
+                arc.lineTo(x+step,py+height);
+                g.setStroke(new BasicStroke(band==0?4:6));
+                g.setColor(c(band==0?0x253032:0x372f29));g.draw(arc);
+                g.translate(1,0);g.setStroke(new BasicStroke(1.2f));
+                g.setColor(c(band==0?0x3c3934:0x805f42));g.draw(arc);g.translate(-1,0);
+                if(band==1){
+                    line(g,c(0x8e704f),2,x-3,py,x+4,py);
+                    line(g,c(0x776044),1,x-3,py+3,x+4,py+3);
+                    int cx=x+step/2;
+                    line(g,c(0x956839),.7f,cx,py-23,cx,py-5);
+                    g.setPaint(new RadialGradientPaint(cx,py-3,15,new float[]{0,1},
+                            new Color[]{new Color(243,151,53,126),new Color(245,110,24,0)}));
+                    g.fillOval(cx-15,py-18,30,30);
+                    g.setColor(c(0xffcd79));g.fillOval(cx-1,py-6,3,6);
+                }
+            }
+        }
+        g.setPaint(new GradientPaint(0,78,new Color(8,16,19,0),0,170,c(0x0b1417)));
+        g.fillRect(0,78,384,114);
+        for(int i=0;i<34;i++){
+            int x=i*12-5,len=10+r.nextInt(21);
+            double radius=8+r.nextInt(9);
+            Shape stone=poly(x-radius,0,x+radius,0,x+4,len*.55,x+1,len,x-5,len*.51);
+            paint(g,stone,c(0xd0b48d),c(0x51402f),.8f);
+            line(g,LIGHT,.7f,x-radius+4,2,x-3,len*.48,x+1,len);
+            for(int j=0;j<3;j++){
+                int tip=len+4+r.nextInt(18);
+                line(g,c(0x987346),.75f,x+j*2,len*.46,x+j*2-2,tip*.72,x+j*2,tip);
+            }
+        }
+        for(int i=0;i<145;i++){
+            g.setColor(new Color(236,185,113,35+r.nextInt(135)));
+            g.fillOval(7+r.nextInt(370),28+r.nextInt(150),1,1);
+        }
+    }
+
+    private static void rootCurtain(Graphics2D g,int x,int y,int w,int h,Random r){
+        for(int i=1;i<30;i++){
+            double t=i/30.,px=x+t*w,py=y+h*.23*Math.sin(Math.PI*t);
+            double length=(h-5)*(r.nextDouble()*.54+.12)*Math.sin(Math.PI*t);
+            Path2D thread=new Path2D.Double();thread.moveTo(px,py);
+            thread.curveTo(px+5,py+length*.22,px-6,py+length*.54,px+r.nextInt(6)-3,py+length);
+            g.setStroke(new BasicStroke(1+r.nextFloat()*2));g.setColor(c(0x493728));g.draw(thread);
+            g.setStroke(new BasicStroke(.75f));g.setColor(c(0xd7b891));g.draw(thread);
+            if(i%3==0)line(g,c(0x9d784f),.8f,px,py,px+3,py+length*.51,px+1,py+length+4);
+        }
+    }
+
+    private static void ancientTree(Graphics2D g){
+        Random r=new Random(441);
+        for(int j=0;j<4;j++)branch(g,r,62+j*2,108,-1.89+.19*j,30+j%2*4,5);
+        for(int i=0;i<9;i++){
+            int end=40+i*6;
+            Path2D trunk=new Path2D.Double();trunk.moveTo(53+i*3,56+r.nextInt(16));
+            trunk.curveTo(58+i,85,80-i,97,end,111+r.nextInt(8));
+            g.setColor(INK);g.setStroke(new BasicStroke(3.2f));g.draw(trunk);
+            g.setColor(c(i%2==0?0xcfaa79:0x84613f));g.setStroke(new BasicStroke(1.7f));g.draw(trunk);
+        }
+        for(int i=0;i<36;i++){
+            int x=28+r.nextInt(66),y=40+r.nextInt(19);
+            if(i%4==0)line(g,c(0x90714a),.6f,x,y,x+1,y+12,x-1,y+20);
+            paint(g,poly(x,y,x-5,y-3,x-3,y,x,y+1),c(0xe4c486),c(0x926b3f),.45f);
+        }
+    }
     private static void island(Graphics2D g,int x,int y,int w,int h,long seed){
         Random r=new Random(seed);Path2D top=new Path2D.Double();top.moveTo(x,y);top.curveTo(x+w*.16,y-h*.4,x+w*.63,y-h*.38,x+w,y+2);top.curveTo(x+w*.92,y+h*.32,x+w*.34,y+h*.36,x,y);top.closePath();
         Shape side=poly(x,y,x+w*.17,y+h*.22,x+w*.42,y+h*.23,x+w*.69,y+h*.18,x+w,y+2,x+w*.91,y+h*.52,x+w*.79,y+h*.44,x+w*.70,y+h*.83,x+w*.57,y+h*.56,x+w*.45,y+h,x+w*.35,y+h*.49,x+w*.20,y+h*.66,x+w*.08,y+h*.30);
         paint(g,side,c(0xa58b6a),c(0x3a3431),1.2f);grain(g,side,seed,240);
         for(int i=0;i<14;i++){double px=x+6+r.nextDouble()*(w-12),py=y+h*.17,len=h*(.12+r.nextDouble()*.35);Path2D drip=poly(px-3,py,px+5,py,px+1,py+len);Graphics2D cut=(Graphics2D)g.create();cut.clip(side);paint(cut,drip,c(0xc9ae87),c(0x605144),0);cut.dispose();}
-        paint(g,top,c(0xe4cf9e),c(0x9b805b),1.4f);grain(g,top,seed+7,200);
+        rootCurtain(g,x,y,w,h,r);
+        paint(g,top,c(0xf6d9a1),c(0xac875b),1.4f);grain(g,top,seed+7,400);
+        for(int i=0;i<22;i++){
+            double t=i/22.,px=x+3+(w-8)*t,py=y+h*.23*Math.sin(Math.PI*t);
+            paint(g,new Ellipse2D.Double(px,py-2,3+r.nextInt(5),2+r.nextInt(3)),LIGHT,c(0x8b6842),.55f);
+        }
     }
     private static void branch(Graphics2D g,Random r,double x,double y,double angle,double len,int depth){
         if(depth<1||len<3)return;double nx=x+Math.cos(angle)*len,ny=y+Math.sin(angle)*len;
@@ -95,9 +178,10 @@ public final class V4FinishArt {
         for(int i=0;i<3;i++){int x=116+i*13,y=99+(i%2)*6;Shape chest=new RoundRectangle2D.Double(x,y,20,14,3,3);paint(g,chest,c(0xb29362),c(0x5d4535),1.1f);line(g,LIGHT,1,x+2,y+5,x+18,y+5);line(g,INK,1.4f,x+10,y+5,x+10,y+13);}
     }
     private static void refugeScene(Graphics2D g,int state){
-        g.setPaint(new GradientPaint(0,0,c(0x2d3030),0,192,c(0x0e171c)));g.fillRect(0,0,384,192);
-        Random rng=new Random(826);for(int i=0;i<46;i++){int x=rng.nextInt(384),l=7+rng.nextInt(42),w=3+rng.nextInt(12);paint(g,poly(x-w,0,x+w,0,x+rng.nextInt(5),l),c(0x756654),c(0x3a3834),0);}
-        island(g,19,112,166,61,841);branch(g,new Random(441),67,109,-1.67,36,5);for(int i=0;i<4;i++)line(g,c(0xbca479),1.6f,67,109,55+i*7,118+(i%2)*3);fire(g,103,116);
+        grotto(g);
+        island(g,19,112,166,61,841);
+        ancientTree(g);
+        fire(g,103,116);
         if(state!=0){bridge(g);island(g,240,97,104,48,842);}
         else {paint(g,poly(184,115,197,113,193,118,186,119),c(0xb9a17b),c(0x52463d),.8f);}
         if((state&1)!=0)workshop(g);if((state&2)!=0){island(g,264,145,83,37,843);shrine(g);}if((state&4)!=0)stores(g);

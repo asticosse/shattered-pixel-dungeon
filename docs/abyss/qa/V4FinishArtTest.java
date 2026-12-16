@@ -30,6 +30,16 @@ public final class V4FinishArtTest {
         BufferedImage r=art("refuge");
         require(r.getWidth()==768&&r.getHeight()==768,"refuge dimensions");
         require(Arrays.equals(pixels(r),pixels(art("refuge"))),"refuge nondeterministic");
+        // A suspended gallery must remain legible on the empty right side even
+        // before any building is bought. It must not move when an upgrade is drawn.
+        int gallery=0;
+        for(int y=52;y<109;y++)for(int x=210;x<364;x++){
+            int c=r.getRGB(x,y);
+            if((c>>16&255)>70 && (c>>16&255)>(c&255)+10)gallery++;
+        }
+        require(gallery>260,"empty backdrop behind the first island");
+        for(int state=1;state<8;state++)for(int x=10;x<370;x++)for(int y=6;y<19;y++)
+            require(r.getRGB(x,y)==r.getRGB(state%2*384+x,state/2*192+y),"roof shifts with purchases");
         for(int state=0;state<8;state++)for(int flag=1;flag<=4;flag*=2)if((state&flag)==0){
             int changed=0,other=state|flag;
             for(int y=0;y<192;y++)for(int x=0;x<384;x++){

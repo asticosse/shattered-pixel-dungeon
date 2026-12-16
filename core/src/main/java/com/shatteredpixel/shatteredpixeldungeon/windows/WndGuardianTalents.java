@@ -45,10 +45,18 @@ public final class WndGuardianTalents {
         boolean available=GuardianTalents.canBuy(mask,node,camp.balance());
         scene.add(new WndOptions(node.label,node.effect+".\nCoût : "+node.cost+" fragments.\nPrérequis : "+requirement+".\n"+status+(node.excludes!=0?"\nChoix final irréversible.":""),
             "Débloquer","Retour"){
+            private boolean handled;
             @Override protected boolean enabled(int i){return i!=0||available;}
             @Override protected void onSelect(int i){
+                if(handled)return;
+                handled=true;
                 if(i==0){
-                    try{CampProfile.buyGuardian(node);}
+                    try{
+                        if(!available||!CampProfile.buyIfCurrent(node,camp.revision())){
+                            scene.add(new WndOptions("Talents","Profil modifié ou talent indisponible. Rouvrez les talents pour vérifier.","Fermer"));
+                            return;
+                        }
+                    }
                     catch(IOException e){scene.add(new WndOptions("Talents","Échec de sauvegarde. Rouvrez le camp pour vérifier.","Fermer"));return;}
                 }
                 branch(scene,branch);

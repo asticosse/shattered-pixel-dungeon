@@ -36,6 +36,8 @@ jobs:
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.SewerJointsTest
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.abyss.LabReportTest
           python3 docs/abyss/qa/check-laboratory.py
+          python3 docs/abyss/qa/check-refuge.py
+          python3 docs/abyss/qa/check-sewer-taps.py
           javac -cp /tmp/c -d /tmp/c docs/abyss/qa/RegionalBayRhythmTest.java docs/abyss/qa/RegionalCacheEquivalenceTest.java docs/abyss/qa/RegionalCompactRimTest.java docs/abyss/qa/RegionalVaultTest.java docs/abyss/qa/RegionalLongVaultTest.java docs/abyss/qa/RegionalSideRunTest.java docs/abyss/qa/RegionalCompactCliffTest.java
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalBayRhythmTest
           java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.RegionalCacheEquivalenceTest
@@ -64,6 +66,8 @@ jobs:
           java -Djava.awt.headless=true -ea -cp /tmp/v4-finish:/tmp/c V4RefugeUpgradeTest
           java -Djava.awt.headless=true -cp /tmp/v4-finish V4FinishArt /tmp/v4-output
           javac -d /tmp/v4-material docs/abyss/art/AbyssArt.java docs/abyss/qa/V4MaterialFinishTest.java docs/abyss/qa/V4ChitinArtTest.java docs/abyss/qa/V4HeroMedallionTest.java docs/abyss/qa/V4ActorAtlasProof.java docs/abyss/qa/V4BossArtTest.java docs/abyss/qa/V4BossHallArtTest.java
+          javac -cp /tmp/v4-material -d /tmp/v4-material docs/abyss/qa/SewerCreaturesTest.java
+          java -Djava.awt.headless=true -ea -cp /tmp/v4-material SewerCreaturesTest
           java -ea -cp /tmp/v4-material V4MaterialFinishTest
           java -Djava.awt.headless=true -ea -cp /tmp/v4-material V4ChitinArtTest
           java -Djava.awt.headless=true -ea -cp /tmp/v4-material V4BossArtTest

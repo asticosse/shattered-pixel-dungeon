@@ -52,6 +52,33 @@ public final class CampProfile {
         if(!s.buy(building))return false;
         write(s);return true;
     }
+    /** Reject a second confirmation or a price computed from a stale profile. */
+    public static synchronized boolean buyIfCurrent(CampState.Building building,int revision) throws IOException {
+        CampState s=load();
+        if(s.revision()!=revision || !s.buy(building))return false;
+        write(s);return true;
+    }
+    public static synchronized boolean buyIfCurrent(BastionTalents.Node node,int revision) throws IOException {
+        CampState s=load();
+        if(s.revision()!=revision || !s.buyTalent(node))return false;
+        write(s);return true;
+    }
+    public static synchronized boolean buyIfCurrent(ScoutTalents.Node node,int revision) throws IOException {
+        CampState s=load();
+        if(s.revision()!=revision || !s.buyScout(node))return false;
+        write(s);return true;
+    }
+    public static synchronized boolean buyIfCurrent(GuardianTalents.Node node,int revision) throws IOException {
+        CampState s=load();
+        if(s.revision()!=revision || !s.buyGuardian(node))return false;
+        write(s);return true;
+    }
+    public static synchronized boolean changeTestFragments(int revision,boolean reset) throws IOException {
+        CampState s=load();
+        if(s.revision()!=revision)return false;
+        if(!(reset?s.resetTestFragments():s.grantTestFragments()))return false;
+        write(s);return true;
+    }
     public static synchronized boolean buyTalent(BastionTalents.Node node) throws IOException {
         CampState s=load();
         if(!s.buyTalent(node))return false;
