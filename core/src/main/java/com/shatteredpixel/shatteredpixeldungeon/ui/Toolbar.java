@@ -527,9 +527,12 @@ public class Toolbar extends Component {
 
 		float right = width;
 
+		// In the mobile scene width is the right limit, x is the safe left edge.
+		boolean fitted = PrisonWash.active() && SPDSettings.interfaceSize() == 0;
+		float usable = fitted ? width - x : PixelScene.uiCamera.width;
 		int quickslotsToShow = 4;
-		if (PixelScene.uiCamera.width > 152) quickslotsToShow ++;
-		if (PixelScene.uiCamera.width > 170) quickslotsToShow ++;
+		if (usable > 152) quickslotsToShow ++;
+		if (usable > 170) quickslotsToShow ++;
 
 		int startingSlot;
 		if (SPDSettings.quickSwapper() && quickslotsToShow < 6){
@@ -580,8 +583,20 @@ public class Toolbar extends Component {
 			return;
 		}
 
+		// The native two-pixel overlap is decorative, but both buttons receive taps.
+		// Reserve the full swap button and reduce only the borders of cramped slots.
+		float swapSpan = fitted ? btnSwap.width() : btnSwap.width()-2;
+		int budget = (int)Math.floor(usable - btnWait.width() - btnSearch.width()
+				- btnInventory.width() - (btnSwap.visible ? swapSpan : 0));
+		boolean compact = fitted && budget >= 16 * quickslotsToShow && budget < 18 * quickslotsToShow + 3;
 		for(int i = startingSlot; i <= endingSlot; i++) {
-			if (i == startingSlot && !SPDSettings.flipToolbar() ||
+			if (compact) {
+				int size = budget / quickslotsToShow;
+				if (i-startingSlot < budget % quickslotsToShow) size++;
+				int trim = Math.max(0, size-16);
+				btnQuick[i].border(trim/2, trim-trim/2);
+				btnQuick[i].frame(88, 0, size, 24);
+			} else if (i == startingSlot && !SPDSettings.flipToolbar() ||
 				i == endingSlot && SPDSettings.flipToolbar()){
 				btnQuick[i].border(0, 2);
 				btnQuick[i].frame(106, 0, 19, 24);
@@ -619,7 +634,7 @@ public class Toolbar extends Component {
 				}
 
 				if (btnSwap.visible){
-					btnSwap.setPos(btnQuick[endingSlot].left() - (btnSwap.width()-2), y+3);
+					btnSwap.setPos(btnQuick[endingSlot].left() - swapSpan, y+3);
 					shift = btnSearch.right() - btnSwap.left();
 				}
 
@@ -631,8 +646,8 @@ public class Toolbar extends Component {
 				for(Button slot : btnQuick){
 					if (slot.visible) toolbarWidth += slot.width();
 				}
-				if (btnSwap.visible) toolbarWidth += btnSwap.width()-2;
-				right = (width + toolbarWidth)/2;
+				if (btnSwap.visible) toolbarWidth += swapSpan;
+				right = (width + (fitted ? x : 0) + toolbarWidth)/2;
 
 			case GROUP:
 				btnWait.setPos(right - btnWait.width(), y);
@@ -646,7 +661,7 @@ public class Toolbar extends Component {
 				}
 
 				if (btnSwap.visible){
-					btnSwap.setPos(btnQuick[endingSlot].left() - (btnSwap.width()-2), y+3);
+					btnSwap.setPos(btnQuick[endingSlot].left() - swapSpan, y+3);
 					shift = -btnSwap.left();
 				}
 				
@@ -663,7 +678,7 @@ public class Toolbar extends Component {
 			}
 		}
 
-		right = width;
+		right = width + (fitted ? x : 0);
 
 		if (SPDSettings.flipToolbar()) {
 
