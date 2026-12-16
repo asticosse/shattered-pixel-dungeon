@@ -1,5 +1,16 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Encre · Laboratoire et Égouts · 16 décembre 2026
+
+Code [7d7dbdaa](https://github.com/asticosse/shattered-pixel-dungeon/commit/7d7dbdaab9419d7eecfa268bf781e666becfe7b3) · [contrôle Android et Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49732553531) · dernier APK testé Encre alpha.36, code 973, révision 80b4dc62. Aucun nouvel APK produit.
+
+1. Réalisé côté code. Bouton Laboratoire et bilan sur Android, correction des roues et contrôle de la graine 1. Voir [Laboratoire et rapport Android](LABORATOIRE_ANDROID.md).
+2. En cours. Varier les appuis des travées sèches sur plusieurs cases. Vérifier les corniches, les angles, la rive et le seuil en mouvement et dans les quatre états de visibilité. Maintenir la porte secrète indiscernable.
+3. Reprendre le cadrage du Guerrier, les petites cibles, les commandes puis le Refuge. Garder les cinq régions et la Prison limitée au sixième étage.
+4. Regrouper les essais sur un APK privé signé au prochain jalon pertinent. Refaire la recette du Laboratoire et la partie standard sur le téléphone. Demander les notes et les captures comme deux preuves distinctes.
+
+---
+
 ## Références originales récupérées — 15 décembre 2026
 
 Le ZIP exact Abysses_V4.zip (42 598 538 octets) a été récupéré et ouvert. Les neuf planches originales et trois documents sont identifiés par [le manifeste](references/manifest.json). [Procédure permanente](references/README.md) et `check-reference.py` : intégrité du ZIP et des douze membres, test positif et refus d'une archive absente/altérée observés localement. Les fichiers d'origine restent privés dans la bibliothèque, le dépôt étant public. Chaque session doit rouvrir les planches pertinentes avant production visuelle. Ne pas substituer des aperçus d'atlas. Comparaison réelle XIII / Alpha.36 à 01:05 : héros disproportionné, raccords de portes et parois discontinus, profondeur insuffisante. Premier ajustement du dessin spécial Guerrier (1,50 → 1,10, -26,7 %, ancrages inchangés), test de proportions ajouté au contrôle existant ; CI et rendu téléphone à qualifier. Aucun APK. La composition de salle demeure le P0.1 ; menu et sélection validés ne sont pas à refaire. Ne pas considérer les objectifs Alpha.37 comme acquis.

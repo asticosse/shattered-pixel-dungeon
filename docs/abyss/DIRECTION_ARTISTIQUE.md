@@ -1,5 +1,11 @@
 # Les Abysses · Cible illustrée du 15 décembre 2026
 
+## Encre · Laboratoire et Égouts · 16 décembre 2026
+
+Le [témoin des Égouts](LABORATOIRE_ANDROID.md) permet de retrouver la scène sur une même version. La règle des roues est intégrée en [7d7dbdaa](https://github.com/asticosse/shattered-pixel-dungeon/commit/7d7dbdaab9419d7eecfa268bf781e666becfe7b3). Vérifier la répartition des arches secondaires en mouvement, la variation des piliers et la continuité avec l’eau et le passage. Rouvrir les planches XIII et V avant de modifier les raccords. Le Guerrier et les éléments du décor doivent être évalués au même zoom. La note de fidélité de la dernière recette reste à 1/5 tant que le joueur n’a pas réévalué la scène.
+
+---
+
 ## Références originales récupérées — 15 décembre 2026
 
 Le ZIP exact Abysses_V4.zip (42 598 538 octets) a été récupéré et ouvert. Les neuf planches originales et trois documents sont identifiés par [le manifeste](references/manifest.json). [Procédure permanente](references/README.md) et `check-reference.py` : intégrité du ZIP et des douze membres, test positif et refus d'une archive absente/altérée observés localement. Les fichiers d'origine restent privés dans la bibliothèque, le dépôt étant public. Chaque session doit rouvrir les planches pertinentes avant production visuelle. Ne pas substituer des aperçus d'atlas. Comparaison réelle XIII / Alpha.36 à 01:05 : héros disproportionné, raccords de portes et parois discontinus, profondeur insuffisante. Premier ajustement du dessin spécial Guerrier (1,50 → 1,10, -26,7 %, ancrages inchangés), test de proportions ajouté au contrôle existant ; CI et rendu téléphone à qualifier. Aucun APK. La composition de salle demeure le P0.1 ; menu et sélection validés ne sont pas à refaire. Ne pas considérer les objectifs Alpha.37 comme acquis.

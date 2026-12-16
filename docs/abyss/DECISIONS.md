@@ -1,5 +1,13 @@
 # DECISIONS · Les Abysses V4
 
+## Encre · Laboratoire et Égouts · 16 décembre 2026
+
+Le joueur demande le Laboratoire et le rapport. Le téléphone constitue sa seule interface. Les essais Android sont séparés du jeu normal. La partie standard reste accessible directement et le canal Encre reste privé pour les binaires. Le diagnostic peut être copié ou partagé après consultation. Aucun envoi en arrière-plan.
+
+Choix techniques du lot [7d7dbdaa](https://github.com/asticosse/shattered-pixel-dungeon/commit/7d7dbdaab9419d7eecfa268bf781e666becfe7b3). Activité de débogage non exportée, processus distinct, cache et préférences dédiés. Durée de 90 secondes de dessin actif, capture facultative et neuf critères issus de la recette précédente. La graine 1 est un témoin technique indépendant de la vidéo de l’alpha.36. [Détails et limites](LABORATOIRE_ANDROID.md).
+
+---
+
 ## Lot silhouettes de Yog-Dzewa — 15 décembre 2026
 
 Base bc34811 : CI 49547851783 entièrement réussie, compilation et preuve des 38 poses et sept médaillons. Nouveau lot sans APK.

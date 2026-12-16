@@ -1,5 +1,16 @@
 # CHANGELOG · Les Abysses V4
 
+## Encre · Laboratoire et Égouts · 16 décembre 2026
+
+Code [7d7dbdaa](https://github.com/asticosse/shattered-pixel-dungeon/commit/7d7dbdaab9419d7eecfa268bf781e666becfe7b3) · [contrôle Android et Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49732553531) · dernier APK testé Encre alpha.36, code 973, révision 80b4dc62. Aucun nouvel APK produit.
+
+- Ajout du [Laboratoire et rapport Android](LABORATOIRE_ANDROID.md), accessible depuis le titre puis le menu de pause. Mesures et rapport facultatif également disponibles en partie ordinaire.
+- Rejeu du départ, zoom avec réalignement, vue sans commandes, protection contre un double lancement, retour dédié après une défaite ou une erreur de chargement.
+- [Façades des Égouts](https://github.com/asticosse/shattered-pixel-dungeon/commit/2057235ddbc7b05c599b6a466194b994f987ff3f). Réserver la roue à une travée entière au-dessus de l’eau. Préserver les cartes, la logique et les autres régions.
+- Compilation du code Android dans le contrôle Encre, sans assemblage d’APK.
+
+---
+
 ## Lot silhouettes de Yog-Dzewa — 15 décembre 2026
 
 Base bc34811 : CI 49547851783 entièrement réussie, compilation et preuve des 38 poses et sept médaillons. Nouveau lot sans APK.

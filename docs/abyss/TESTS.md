@@ -1,5 +1,16 @@
 # TESTS · Les Abysses V4
 
+## Encre · Laboratoire et Égouts · 16 décembre 2026
+
+Code [7d7dbdaa](https://github.com/asticosse/shattered-pixel-dungeon/commit/7d7dbdaab9419d7eecfa268bf781e666becfe7b3) · [contrôle Android et Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49732553531) · dernier APK testé Encre alpha.36, code 973, révision 80b4dc62. Aucun nouvel APK produit.
+
+- Avant correction, le cas synthétique 9 × 5 donnait [3, 4, 3, 4, -1]. Après correction, [3, 4, 9, 10, -1]. Le [test de façade](qa/SewerFacadeTest.java) couvre les longueurs 1 à 42, les limites de ligne, l’eau, les portes et le cache.
+- Les cartes exportées par les exécutions [49563468627](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49563468627) et [49732553531](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49732553531) ont été comparées octet par octet. Les 150 cartes correspondent. Témoin 1, étage 1, 30 × 46, SHA-256 du fichier de terrain `2168f848f6c574ccc14ba0f489f98a47cd49278dec5be90a8960129a4ab2dfcc`. Deux relectures concordent. Les trois façades sont vérifiées dans la dernière exécution.
+- [Mesure et notes](qa/LabReportTest.java). Pause, durée, seuil strict, percentiles, maximum, erreur sans message, omission des notes absentes. [Contrôle des sources](qa/check-laboratory.py). Manifeste de test, séparation, reprise après défaite et partage en lecture seule.
+- Contrôles locaux sur la sélection du projet, 19 programmes Java et 4 scripts Python. La compilation Android des classes de débogage a réussi, avec 203 contrôles d’intégration et 570 025 assertions sur les 150 niveaux générés. La recette tactile, la qualité des captures et la préservation des données réelles restent à observer selon le [protocole](LABORATOIRE_ANDROID.md).
+
+---
+
 ## Lot silhouettes de Yog-Dzewa — 15 décembre 2026
 
 Base bc34811 : CI 49547851783 entièrement réussie, compilation et preuve des 38 poses et sept médaillons. Nouveau lot sans APK.
