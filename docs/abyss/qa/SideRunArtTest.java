@@ -29,7 +29,8 @@ public final class SideRunArtTest {
                 }
                 require(changed>n*96*96/5,"too little variation");
             }
-            for(int y=0;y<96;y++)for(int x=0;x<96;x++)require(a.getRGB(7*96+x,(compact?12:22)*96+y)==0,"reserved slot");
+            if(!name.equals("sewers"))
+                for(int y=0;y<96;y++)for(int x=0;x<96;x++)require(a.getRGB(7*96+x,(compact?12:22)*96+y)==0,"reserved slot");
         }
         System.out.println("OK "+checks+" continuous side art assertions");
     }

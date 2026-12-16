@@ -7,6 +7,39 @@ public final class RegionalArchitectureTest {
     static int checks;
     static void check(boolean ok,String msg){if(!ok)throw new AssertionError(msg);checks++;}
     static int pixel(BufferedImage a,int id,int x,int y){return a.getRGB(id%8*96+x,id/8*96+y);}
+    static void sewerJoints(BufferedImage a){
+        for(int k=0;k<96;k++){
+            check(pixel(a,33,0,k)==pixel(a,33,95,k),"dry horizontal rim "+k);
+            check(pixel(a,34,k,0)==pixel(a,34,k,95),"dry vertical rim "+k);
+            for(int id:new int[]{16,32,79,111,160,161,162,163,164,165,166})
+                for(int face:new int[]{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,112})
+                    check(pixel(a,id,k,95)==pixel(a,face,k,0),"vault to facade "+id+"/"+face);
+            for(int id:new int[]{12,14})check(pixel(a,id,0,k)==pixel(a,2,95,k),"recess entry");
+            for(int id:new int[]{13,112})check(pixel(a,id,95,k)==pixel(a,0,0,k),"recess exit");
+        }
+        for(int[] pair:new int[][]{{12,9},{13,10},{14,6},{15,7},{112,8}}){
+            int changes=0;
+            for(int y=0;y<96;y++)for(int x=0;x<96;x++){
+                int c=pixel(a,pair[0],x,y);
+                check((c>>>24)==255,"missing recess");
+                if(c!=pixel(a,pair[1],x,y))changes++;
+            }
+            check(changes>3072,"repeated grille");
+        }
+        for(int[] pair:new int[][]{{128,159},{167,183}}){
+            boolean water=pair[0]==167;
+            int painted=0;
+            for(int y=0;y<96;y++)for(int x=0;x<96;x++){
+                int c=pixel(a,pair[0],x,y);
+                check(c==pixel(a,pair[1],95-x,y),"asymmetric support");
+                if((c>>>24)>0){
+                    check(water ? y<22 && x<46 : x<24 && y>0,"support extends into play area");
+                    painted++;
+                }
+            }
+            check(painted>(water?140:800),"missing support");
+        }
+    }
     public static void main(String[] args)throws Exception{
         BufferedImage stripe=new BufferedImage(1152,768,BufferedImage.TYPE_INT_RGB);
         java.awt.Graphics2D g=stripe.createGraphics();
@@ -20,6 +53,7 @@ public final class RegionalArchitectureTest {
         int region=0;
         for(String name:new String[]{"sewers","caves","city","halls"}){
             BufferedImage a=ImageIO.read(new File(args[0],"abyss/v4/"+name+"-relief.png"));
+            if(region==0)sewerJoints(a);
             boolean compact=region++>=2;
             check(a.getWidth()==768&&a.getHeight()==(compact?1632:2208),"missing architectural atlas "+name);
             if(!compact){

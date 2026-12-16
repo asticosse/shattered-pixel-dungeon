@@ -26,7 +26,8 @@ public final class LongVaultArtTest {
                 require(high-low>=14,"insufficient long arch depth");
                 require(top(a,first,95)<top(a,first,0)-5,"arch resets to grid at internal join");
             }
-            for(int y=0;y<96;y++)for(int x=0;x<96;x++)require(px(a,167,x,y)==0,"reserved slot");
+            if(!region.equals("sewers"))
+                for(int y=0;y<96;y++)for(int x=0;x<96;x++)require(px(a,167,x,y)==0,"reserved slot");
         }
         System.out.println("OK "+checks+" long vault art assertions");
     }

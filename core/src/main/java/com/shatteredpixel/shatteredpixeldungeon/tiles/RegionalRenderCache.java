@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.shatteredpixel.shatteredpixeldungeon.tiles;
 
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import java.util.Arrays;
 
 /** Per-scene immutable snapshot of art topology; neither FOV nor movement changes it. */
@@ -79,6 +80,7 @@ final class RegionalRenderCache {
                 overlays[i]=top;
             }
             PrisonLayout.composeSideRuns(overlays,w,compact);
+            if(region==Region.SEWERS)indexSewerArt();
         }
         revision++;
         return true;
@@ -87,6 +89,63 @@ final class RegionalRenderCache {
     int ground(int i){
         int id=frames[i];
         return region!=Region.PRISON && id>=129 && id<=135 ? -1 : id;
+    }
+    // Keep the topology IDs stable for vaults, bridges and map diagnostics.
+    // The alternate two/three-cell recess occupies unused sewer slots only.
+    int floorArt(int i){
+        int id=ground(i);
+        if(region!=Region.SEWERS || id<6 || id>10)return id;
+        // Never count preceding modules: a hidden door could change a visible motif.
+        // Equal-width neighbours alternate. Mixed widths already have different art.
+        int n=id<=8?3:2, part=id-(n==3?6:9);
+        int start=i%width-part;
+        if(((start/n+i/width)&1)==0)return id;
+        if(n==2)return 12+part;
+        return part==2?112:14+part;
+    }
+
+    // Only these cells can change with visibility. The list survives ordinary moves.
+    private int[] supports;
+    private int supportCount;
+    int supportCount(){return supportCount;}
+    int supportCell(int n){return supports[n];}
+    private void indexSewerArt(){
+        supportCount=0;
+        for(int i=0;i<frames.length;i++){
+            if(overlays[i]>=0 || support(i,null)<0)continue;
+            if(supports==null)supports=new int[16];
+            if(supportCount==supports.length)supports=Arrays.copyOf(supports,2*supportCount);
+            supports[supportCount++]=i;
+        }
+    }
+
+    // Null visibility is used only while indexing, independent of custom wall masks.
+    private boolean available(int i,boolean[] lit){
+        return lit==null || lit[i]&&!excluded(i);
+    }
+    private boolean doorway(int neighbor,boolean[] lit){
+        if(!available(neighbor,lit))return false;
+        int below=neighbor+width;
+        return PrisonLayout.door(snapshot[neighbor])
+                || PrisonLayout.wall(snapshot[neighbor]) && below<snapshot.length
+                && PrisonLayout.door(snapshot[below]) && available(below,lit);
+    }
+    private int support(int i,boolean[] lit){
+        if(frames[i]>=0 && frames[i]<12){
+            int x=i%width;
+            if(x>0 && doorway(i-1,lit))return 128;
+            if(x+1<width && doorway(i+1,lit))return 159;
+        }else if(snapshot[i]==Terrain.WATER && i>=width && available(i-width,lit)){
+            int above=frames[i-width];
+            if(above==0 || above==3)return 167;
+            if(above==2 || above==4)return 183;
+        }
+        return -1;
+    }
+    int wallArt(int i,boolean[] lit){
+        if(overlays[i]>=0)return excluded(i)?-1:overlays[i];
+        if(region!=Region.SEWERS || !lit[i] || excluded(i))return -1;
+        return support(i,lit);
     }
     int revision(){return revision;}
     int[] frames(){return frames;}

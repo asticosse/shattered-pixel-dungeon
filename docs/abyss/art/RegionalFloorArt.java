@@ -289,12 +289,13 @@ final class RegionalReliefArt {
             // End before the center even on corners; keep objects and paths readable.
             if(d>=13)continue;
             double n=Math.sin(x*.31+y*.14)*.9+Math.sin(y*.39-x*.18)*.7;
-            d+=n;
+            double taper=cave?1:Math.min(1,Math.min(Math.min(x,95-x),Math.min(y,95-y))/6.);
+            d+=n*taper;
             int c,alpha=255;
             if(d<2)c=cave?0x33343a:0x303d33;
-            else if(d<5)c=material(source,cave,x+181,y+97,cave?0x8f826c:0x879378,.45);
+            else if(d<5)c=material(source,cave,x+181,y+97,cave?0x8f826c:0x879378,.45*taper);
             else if(d<6.4)c=cave?0xc0ad8e:0xc2c5a1;
-            else if(d<9)c=material(source,cave,x+181,y+97,cave?0x605a50:0x65705c,.45);
+            else if(d<9)c=material(source,cave,x+181,y+97,cave?0x605a50:0x65705c,.45*taper);
             else {c=cave?0x131e29:0x152a23;alpha=(int)Math.max(0,Math.min(115,115*(13-d)/4));}
             atlas.setRGB(ox+x,oy+y,(alpha<<24)|c);
         }
@@ -470,6 +471,151 @@ final class RegionalReliefArt {
         g.drawImage(tile,id%COLS*S,id/COLS*S,null);
     }
 
+    // The recess is painted as a single elevation before slicing. Stone voussoirs
+    // converge toward the same spring line, even across a three-cell module.
+    private static BufferedImage recess(BufferedImage source,BufferedImage plate,int n){
+        BufferedImage b=bay(plate,0,n,1);
+        int width=b.getWidth(),cx=width/2;
+        java.util.Random rand=new java.util.Random(4719+n);
+        for(int x=0;x<width;x++)for(int y=0;y<S;y++){
+            double dx=(x+.5-cx)/(cx-13.),dy=Math.max(0,77-y)/65.;
+            double radius=Math.hypot(dx,dy),depth=(1-radius)*65;
+            double angle=Math.atan2(dy,dx);
+            double block=angle*(n==2?17:23)/Math.PI;
+            // Keep the side stones staggered below the spring line.
+            if(y>=77)block+=(dx<0?1:-1)*(.5+(y-77)/8.);
+            double seam=block-Math.floor(block);
+            int grain=patina(source,0,x+137,y+292);
+            double grainNoise=rand.nextGaussian();
+            int rgb;
+            if(depth< -5 || y>88+3*Math.sin(Math.PI*x/width)){
+                // Blend the buttresses back into the existing cut-stone surround.
+                rgb=mix(b.getRGB(x,y),SHADE[0],.17);
+            }else if(depth<10){
+                double light=.36+.14*Math.sin(16*Math.floor(block))+.13*grainNoise;
+                rgb=mix(0x282821,0xb7a783,light);
+                int stone=plate.getRGB(190+(x*2+71)%192,5+(y*3+13)%20);
+                rgb=mix(rgb,mix(stone,grain,.12),.51);
+                if(seam<.065 || depth< -3 || depth>8)rgb=mix(rgb,0x151710,.79);
+                else if(seam<.14 || depth< -2 || depth>6.8)rgb=mix(rgb,0xf2cc81,.41);
+                if(y>70)rgb=mix(rgb,0x141d13,(y-70)*.032);
+                if(depth<0 && Math.sin(x*.31+y*.12)>.65)rgb=mix(rgb,0x353c11,.55);
+            }else{
+                double band=Math.exp(-Math.pow((depth-14)/3,2))+.4*Math.exp(-Math.pow((depth-22)/2,2));
+                double glow=Math.exp(-5*dx*dx-Math.pow((y-81)/22.,2));
+                int inner=plate.getRGB(118+Math.floorMod(x*2,311),61+y);
+                rgb=mix(0x05100f,0x246057,glow*.76);
+                rgb=mix(rgb,0x876432,band*(.63+.08*grainNoise));
+                rgb=mix(rgb,inner,.15+.12*band);
+                if(depth<12)rgb=mix(rgb,0x071010,.84);
+                if(y>82 && Math.sin(.8*y+.13*x+grainNoise)>0)
+                    rgb=mix(rgb,0x83a789,glow*rand.nextDouble()*.74);
+                rgb=mix(rgb,grain,.05+.025*grainNoise);
+            }
+            double fade=Math.min(1,Math.min(x,width-1-x)/9.);
+            b.setRGB(x,y,mix(b.getRGB(x,y),rgb,fade));
+        }
+        java.awt.Graphics2D g=pen(b);
+        g.clipRect(2,2,width-4,S-5);
+        for(int side:new int[]{-1,1}){
+            for(int j=0;j<12;j++){
+                double x=cx+side*(.36+rand.nextDouble()*.57)*(cx-13);
+                root(g,rand,x,4+rand.nextInt(8),1.58+side*.55,4+rand.nextInt(6),2+j%2);
+            }
+            for(int j=0;j<20;j++){
+                double dx=side*(.20+rand.nextDouble()*.66);
+                double x=cx+dx*(cx-13),y=76-59*Math.sqrt(1-dx*dx);
+                double len=5+rand.nextDouble()*Math.min(32,78-y);
+                if(j%6==0)root(g,rand,x,y,1.56,len*.42,3);
+                else stroke(g,new java.awt.geom.QuadCurve2D.Double(x,y,x+2,y+len*.5,x-1,y+len),
+                        j%2==0?0xaf667044:0xb4243d30,.85f);
+            }
+        }
+        // A suspended bronze reliquary and a broken reflection in the channel.
+        int cy=n==2?51:45;
+        g.setPaint(new java.awt.RadialGradientPaint(cx,cy,32,new float[]{0,.32f,1},
+                new java.awt.Color[]{new java.awt.Color(0xe6ffac43,true),new java.awt.Color(0x599a5523,true),new java.awt.Color(0x00964b24,true)}));
+        g.fillOval(cx-32,cy-32,64,64);
+        for(int y=4;y<cy-9;y+=4)stroke(g,new java.awt.geom.Ellipse2D.Double(cx-1,y,2,5),0xffb79a5f,.8f);
+        java.awt.Polygon lamp=new java.awt.Polygon(new int[]{cx,cx+6,cx+4,cx,cx-4,cx-6},
+                new int[]{cy-10,cy-4,cy+6,cy+10,cy+6,cy-4},6);
+        g.setColor(new java.awt.Color(0xffc460));g.fill(lamp);
+        stroke(g,lamp,0xff3e2e1b,2.4f);
+        stroke(g,new java.awt.geom.Line2D.Double(cx,cy-4,cx,cy+4),0xfffff1ae,2.4f);
+        for(int j=0;j<15;j++){
+            int y=81+rand.nextInt(10),x=cx-10+rand.nextInt(17);
+            g.setColor(new java.awt.Color(255,195,95,60+rand.nextInt(130)));
+            g.drawLine(x,y,x+rand.nextInt(6),y);
+        }
+        g.dispose();
+        return b;
+    }
+
+    private static BufferedImage support(BufferedImage source,BufferedImage plate,boolean water){
+        BufferedImage b=new BufferedImage(S,S,BufferedImage.TYPE_INT_ARGB);
+        java.awt.Graphics2D g=pen(b);
+        java.util.Random rand=new java.util.Random(239);
+        if(water){
+            // Short submerged spur and thin ripples. Leave the water centre clear.
+            for(int y=0;y<13;y++)for(int x=1;x<22-y*.54;x++){
+                int c=material(source,false,x+161,y+195,0x35443b,.23);
+                c=mix(c,0x102d27,.2+.6*y/13.);
+                b.setRGB(x,y,((248-y*11)<<24)|c);
+            }
+            for(int j=0;j<24;j++){
+                int x=rand.nextInt(24)+1,y=1+rand.nextInt(15);
+                stroke(g,new java.awt.geom.Line2D.Float(x,y,x+2+rand.nextInt(14),y-.7f),
+                        j%4==0?0x97e6c782:0x7971bdaf,.75f);
+            }
+        }else{
+            // The return stands on the wall cell. Even the capital stops at its edge.
+            for(int y=4;y<S;y++){
+                boolean cap=y<22 || y>80;
+                int width=cap?20+(int)Math.round(1.7*Math.cos(y*1.6)):15;
+                for(int x=0;x<width;x++){
+                    double rib=(Math.sin(x*.91)+1)/2;
+                    double v=cap?.37+.34*Math.cos(y*1.6):.17+.59*rib;
+                    int c=mix(0x17231e,0xbda577,v+.08*rand.nextGaussian());
+                    c=material(source,false,x+124,y+298,c,.19);
+                    int stone=plate.getRGB(830+x*2,Math.min(190,y*2+1));
+                    c=mix(c,stone,.68);
+                    if(y==10||y==19||y==82||y==88)c=mix(c,0xc9ae71,.56);
+                    if(x<2||x==width-1)c=mix(c,0x0a100f,.70);
+                    b.setRGB(x,y,0xff000000|c);
+                }
+            }
+            g.clipRect(0,3,23,92);
+            root(g,rand,16,6,1.7,16,4);
+            root(g,rand,20,91,-1.92,12,3);
+        }
+        g.dispose();
+        return b;
+    }
+
+    private static void sewerArt(BufferedImage atlas,BufferedImage source,BufferedImage plate){
+        java.awt.Graphics2D g=pen(atlas);
+        for(int[] ids:new int[][]{{12,13},{14,15,112}}){
+            BufferedImage whole=recess(source,plate,ids.length);
+            for(int j=0;j<ids.length;j++)put(g,ids[j],whole.getSubimage(j*S,0,S,S));
+        }
+        for(int[] ids:new int[][]{{128,159},{167,183}}){
+            BufferedImage left=support(source,plate,ids[0]==167);
+            put(g,ids[0],left);
+            int x=ids[1]%COLS*S,y=ids[1]/COLS*S;
+            g.drawImage(left,x+S,y,x,y+S,0,0,S,S,null);
+        }
+        g.dispose();
+        // One ink shadow across the joint, including the ends of long vaults.
+        for(int id:new int[]{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,112,16,32,79,111,160,161,162,163,164,165,166}){
+            boolean lower=id<=15 || id==112;
+            for(int x=0;x<S;x++)for(int k=0;k<6;k++){
+                int u=id%COLS*S+x,v=id/COLS*S+(lower?k:S-1-k);
+                int rgb=mix(0x0d1916,atlas.getRGB(u,v),k/6.);
+                atlas.setRGB(u,v,0xff000000|rgb);
+            }
+        }
+    }
+
     static BufferedImage render(BufferedImage source,BufferedImage plate,int region) {
         boolean cave=region==1,compact=region>=2;
         BufferedImage a=new BufferedImage(COLS*S,(compact?5:ROWS)*S,BufferedImage.TYPE_INT_ARGB);
@@ -525,6 +671,7 @@ final class RegionalReliefArt {
         VaultArt.install(a,region);
         LongVaultArt.install(a,region);
         SideRunArt.install(a,region);
+        if(region==0)sewerArt(a,source,plate);
         return a;
     }
 }

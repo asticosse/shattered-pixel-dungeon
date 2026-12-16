@@ -12,7 +12,7 @@ final class PrisonLayout {
                 || t == Terrain.GRASS || t == Terrain.HIGH_GRASS || t == Terrain.FURROWED_GRASS;
     }
 
-    private static boolean wall(int t) {
+    static boolean wall(int t) {
         return t == Terrain.WALL || t == Terrain.WALL_DECO || t == Terrain.SECRET_DOOR;
     }
 
@@ -201,9 +201,13 @@ final class PrisonLayout {
 
     private static boolean opening(int t){return roomEdge(t)||t==Terrain.EMPTY_SP;}
 
-    private static boolean reserved(int t) {
+    static boolean door(int t) {
         return t==Terrain.DOOR || t==Terrain.OPEN_DOOR || t==Terrain.LOCKED_DOOR
-                || t==Terrain.HERO_LKD_DR || t==Terrain.CRYSTAL_DOOR || t==Terrain.BOOKSHELF
+                || t==Terrain.HERO_LKD_DR || t==Terrain.CRYSTAL_DOOR;
+    }
+
+    private static boolean reserved(int t) {
+        return door(t) || t==Terrain.BOOKSHELF
                 || t==Terrain.LOCKED_EXIT || t==Terrain.UNLOCKED_EXIT
                 || t==Terrain.STATUE || t==Terrain.STATUE_SP || t==Terrain.REGION_DECO
                 || t==Terrain.REGION_DECO_ALT || t==Terrain.MINE_CRYSTAL || t==Terrain.MINE_BOULDER

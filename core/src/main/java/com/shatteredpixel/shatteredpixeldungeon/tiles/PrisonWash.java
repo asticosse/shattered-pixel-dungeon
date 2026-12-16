@@ -93,23 +93,27 @@ public final class PrisonWash extends Tilemap {
         pending=false;
         long start=System.nanoTime();
         int status=-1,changed=0;
+        boolean side=isSideWallLayer(),supportsOnly=false;
         if(geometry!=null){
             status=geometry.ensureFresh(terrain,mapWidth);
-            boolean maskChanged=isSideWallLayer() && geometry.updateExclusions(DungeonWallsTilemap.skipCells);
+            boolean maskChanged=side && geometry.updateExclusions(DungeonWallsTilemap.skipCells);
             if(!maskChanged && lastRevision==geometry.revision()){
-                if(timing!=null)timing.composition(System.nanoTime()-start,0,status);
-                return;
+                supportsOnly=side && geometry.supportCount()>0;
+                if(!supportsOnly){
+                    if(timing!=null)timing.composition(System.nanoTime()-start,0,status);
+                    return;
+                }
             }
             lastRevision=geometry.revision();
         }
         boolean[] seen=Dungeon.level.visited,lit=Dungeon.level.heroFOV;
-        boolean side=isSideWallLayer();
         dirtyBounds.begin(mapWidth);
-        for(int i=0;i<size;i++){
+        int count=supportsOnly?geometry.supportCount():size;
+        for(int k=0;k<count;k++){
+            int i=supportsOnly?geometry.supportCell(k):k;
             int next;
             if(geometry!=null){
-                next=side?geometry.overlay(i):geometry.ground(i);
-                if(side && next>=0 && geometry.excluded(i))next=-1;
+                next=side?geometry.wallArt(i,lit):geometry.floorArt(i);
             }else if(layer==COMBINED_FLOOR){
                 next=region.floorFrame(i,mapWidth,terrain[i],lit[i],seen[i]);
             }else{
