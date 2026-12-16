@@ -1,6 +1,16 @@
 # CHANGELOG · Les Abysses V4
 
-## Encre · Laboratoire et Égouts · 16 décembre 2026
+## Encre · Raccords des Égouts et proportions · 16 décembre 2026
+
+Code [538c24a3](https://github.com/asticosse/shattered-pixel-dungeon/commit/538c24a382efbc15a31ef10b6d543c9d93ec01bf) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49744132796) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
+
+- Ajout des arches à lanterne, retours de porte et reflets à la base de la roue. Raccord de la voûte à la façade et des bords de sol sec.
+- Correction du motif visible influencé par la présence d’une porte hors champ. Le déplacement seul met à jour les appuis utiles sans recalculer la géométrie.
+- Ajout du [test des raccords](qa/SewerJointsTest.java) et du témoin reproductible de la graine 1 aux vérifications Encre. Le fichier technique conserve les portes en pointillés pour distinguer l’illustration produite par le banc de la scène en jeu.
+
+---
+
+## Historique · Laboratoire et Égouts · 16 décembre 2026
 
 Code [7d7dbdaa](https://github.com/asticosse/shattered-pixel-dungeon/commit/7d7dbdaab9419d7eecfa268bf781e666becfe7b3) · [contrôle Android et Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49732553531) · dernier APK testé Encre alpha.36, code 973, révision 80b4dc62. Aucun nouvel APK produit.
 

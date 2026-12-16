@@ -1,6 +1,17 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
-## Encre · Laboratoire et Égouts · 16 décembre 2026
+## Encre · Raccords des Égouts et proportions · 16 décembre 2026
+
+Code [538c24a3](https://github.com/asticosse/shattered-pixel-dungeon/commit/538c24a382efbc15a31ef10b6d543c9d93ec01bf) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49744132796) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
+
+1. **Égouts, code intégré.** Conserver la règle des roues du lot 1 et les raccords du lot 2. Contrôler les deux seuils de la graine 1 sur téléphone, dont le passage diagonal. Contrôler les zones visibles, visitées, cartographiées et inconnues dans le moteur.
+2. **Personnages, en cours.** La comparaison à taille de case fixe est faite hors moteur. La pose de marche tient dans une case à 1,10. Le bras s’étend légèrement côté cible lors de l’attaque. Examiner ce mouvement des deux côtés d’une porte. Ajouter rat, serpent, coffre et piège identifié. Maintenir les zones de toucher et les repères de santé. Aucun changement de zoom décidé.
+3. **Commandes et Refuge.** Vérifier les cinq commandes avec les textes français, la lisibilité de l’îlot à l’ouverture, les prix et les états d’achat. Tester la réouverture et le double appui sans modifier le profil principal.
+4. **Jalon privé.** Regrouper les essais du [parcours Android](LABORATOIRE_ANDROID.md) avec le parcours normal, la mise à jour sans désinstallation et la mesure de 90 secondes. Ne généraliser les changements visuels qu’après retour du joueur. Conserver la Prison au sixième étage.
+
+---
+
+## Historique · Laboratoire et Égouts · 16 décembre 2026
 
 Code [7d7dbdaa](https://github.com/asticosse/shattered-pixel-dungeon/commit/7d7dbdaab9419d7eecfa268bf781e666becfe7b3) · [contrôle Android et Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49732553531) · dernier APK testé Encre alpha.36, code 973, révision 80b4dc62. Aucun nouvel APK produit.
 

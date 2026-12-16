@@ -27,6 +27,9 @@ Les mesures représentent les intervalles entre deux dessins de la scène, avec 
 
 La graine 1 du banc de génération donne une carte 30 × 46, entrée en (23, 17), coordonnées à partir de zéro. Les travées sèches commençant en (7, 18) et (21, 23) présentaient deux motifs de roue. Le contrôle vérifie leur remplacement par des arches et la conservation d’une roue entière au-dessus de l’eau en (20, 8), près de la porte en (19, 9). Comparer au même zoom avec le Guerrier, équipement initial. Vérifier aussi la rive, les angles et le passage de porte en mouvement. La graine de la vidéo alpha.36 reste inconnue.
 
+Au prochain essai, observer la porte en (11, 18) entre les piliers puis celle en (19, 9) près de l’eau. Traverser dans les deux sens et revenir après être sorti du champ de vision. Contrôler les pieds du Guerrier pendant la marche, le bras en attaque si un ennemi se présente et le retour des reflets. Les deux portes en pointillés dans le comparatif technique indiquent la place des portes natives. Le jeu doit afficher les vraies portes. Garder le zoom initial pour la première comparaison.
+
+
 ## Recette sur téléphone à effectuer au jalon
 
 - [ ] Noter les parties et le solde de fragments dans le jeu normal. Quitter et rouvrir le Laboratoire, y compris après un double appui rapide. Tester une défaite, le retour, puis comparer les parties et le solde.

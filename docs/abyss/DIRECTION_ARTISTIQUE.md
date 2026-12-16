@@ -1,6 +1,14 @@
 # Les Abysses · Cible illustrée du 15 décembre 2026
 
-## Encre · Laboratoire et Égouts · 16 décembre 2026
+## Encre · Raccords des Égouts et proportions · 16 décembre 2026
+
+[538c24a3](https://github.com/asticosse/shattered-pixel-dungeon/commit/538c24a382efbc15a31ef10b6d543c9d93ec01bf) · Le pilote combine les pierres patinées, les arches enracinées et une lanterne chaude au-dessus d’un renfoncement vert sombre. Les arches ont une portée de deux ou trois cases. L’ombre prolonge le bas de la voûte jusqu’à la façade. À proximité d’une porte, le jambage se limite au mur latéral. Une rive existante prime sur le reflet supplémentaire.
+
+Les extraits du [comparatif technique](qa/SewerWitness.java) couvrent deux seuils à 96 px par case, sans personnage ni brouillard. Vérifier la lisibilité du passage et la profondeur en mouvement par rapport à XIII et V. Les proportions du Guerrier ont été comparées à zoom fixe dans [les tests](TESTS.md). La pose d’attaque reste à voir près du pilier. La fidélité demeure notée 1/5 sur le dernier APK évalué.
+
+---
+
+## Historique · Laboratoire et Égouts · 16 décembre 2026
 
 Le [témoin des Égouts](LABORATOIRE_ANDROID.md) permet de retrouver la scène sur une même version. La règle des roues est intégrée en [7d7dbdaa](https://github.com/asticosse/shattered-pixel-dungeon/commit/7d7dbdaab9419d7eecfa268bf781e666becfe7b3). Vérifier la répartition des arches secondaires en mouvement, la variation des piliers et la continuité avec l’eau et le passage. Rouvrir les planches XIII et V avant de modifier les raccords. Le Guerrier et les éléments du décor doivent être évalués au même zoom. La note de fidélité de la dernière recette reste à 1/5 tant que le joueur n’a pas réévalué la scène.
 

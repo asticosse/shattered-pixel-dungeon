@@ -1,6 +1,18 @@
 # ETAT PROJET · Les Abysses V4
 
-## Encre · Laboratoire et Égouts · 16 décembre 2026
+## Encre · Raccords des Égouts et proportions · 16 décembre 2026
+
+Code [538c24a3](https://github.com/asticosse/shattered-pixel-dungeon/commit/538c24a382efbc15a31ef10b6d543c9d93ec01bf) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49744132796) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
+
+Le lot 2 des Égouts est intégré. La vérification visuelle en mouvement reste ouverte. Guerrier initial, graine 1, étage 1, zoom de départ. Sur la carte témoin de 30 × 46, partir de (23, 17) et examiner les portes (11, 18) et (19, 9), en coordonnées depuis zéro. Vérifier le retour des piliers après masquage, les approches du passage et l’eau en contrebas. Le [comparatif technique](qa/SewerWitness.java) reproduit les textures sur le terrain exporté. Il exclut les acteurs, les portes natives et le brouillard.
+
+La nouvelle arche éclairée alterne avec les grilles de même largeur. Les retours de porte et les reflets sous la roue respectent les décors réservés. La validation à distance donne 203 contrôles d’intégration, 150 niveaux et deux relectures concordantes. Les 150 terrains restent identiques à ceux du lot 1. La taille des textures chargées reste inchangée. Aucun relevé de fluidité sur appareil pour ce lot.
+
+Poursuivre le lot 3 sur les personnages. Conserver le zoom de départ et mesurer les deux sens de déplacement, la main en attaque près du seuil, la barre de vie, les petites cibles et les objets au sol. Poursuivre ensuite les commandes et le Refuge. Garder un seul jalon de test privé sur Android avant toute extension graphique aux autres régions.
+
+---
+
+## Historique · Laboratoire et Égouts · 16 décembre 2026
 
 Code [7d7dbdaa](https://github.com/asticosse/shattered-pixel-dungeon/commit/7d7dbdaab9419d7eecfa268bf781e666becfe7b3) · [contrôle Android et Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49732553531) · dernier APK testé Encre alpha.36, code 973, révision 80b4dc62. Aucun nouvel APK produit.
 

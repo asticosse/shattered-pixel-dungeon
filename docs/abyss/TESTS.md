@@ -1,6 +1,33 @@
 # TESTS · Les Abysses V4
 
-## Encre · Laboratoire et Égouts · 16 décembre 2026
+## Encre · Raccords des Égouts et proportions · 16 décembre 2026
+
+Code [538c24a3](https://github.com/asticosse/shattered-pixel-dungeon/commit/538c24a382efbc15a31ef10b6d543c9d93ec01bf) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49744132796) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
+
+### Raccords, visibilité et génération
+
+- Avant correction, deux grilles identiques dès quatre cases. Les pixels de contact de la voûte 16 et de la façade 0 différaient. Une première alternance dépendait d’une porte non visible en (3, 2) pour les murs visibles en (4, 2) et (5, 2) sur une carte de largeur 10. Les trois cas ont été reproduits puis corrigés.
+- Le [test des raccords](qa/SewerJointsTest.java) exécute 14 073 assertions avec la graine 1. Longueurs de 1 à 42, seuils normaux, ouverts, verrouillés et secrets, retour diagonal, bords de ligne, masques, pont, piège caché, rive, variations de visibilité et comparaison du redessin partiel avec le redessin intégral. Le brouillard et les objets cachés restent à contrôler sur appareil.
+- [Contrôles des pixels](qa/RegionalArchitectureTest.java) réussis. 1 356 119 assertions sur les quatre textures. Texture des Égouts de 768 × 2 208, 184 cases occupées. SHA-256 local et distant `23132519d19a423132d6fa70d19274a9003b43656b5f70e56f038cc17d5f2a94`. Les sept autres sorties du générateur correspondent octet par octet au lot 1.
+- Le [comparatif technique](qa/SewerWitness.java) reconstruit les extraits (7, 17) de 6 × 3 cases et (18, 7) de 6 × 4 cases sur la carte générée, à 96 px par case, tout éclairé. Les 218 pixels qui diffèrent entre témoin local et distant sont tous dans les libellés de porte ajoutés par le banc. Aucun écart sur les textures du jeu. La case située sous la moitié gauche de la roue conserve sa rive 52 et son couronnement 141.
+- Contrôles locaux du relief, du rendu des personnages, des barres, des commandes et du Laboratoire réussis. Le contrôle distant compile Java et les classes Android de débogage. 203 contrôles d’intégration et 570 025 assertions sur 150 niveaux. Les 150 cartes exportées sont identiques octet par octet à celles de l’[exécution précédente](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49732553531). Les deux relectures de la graine 1 sont identiques au témoin.
+
+### Lot 3 · silhouette du Guerrier, mesure hors moteur
+
+Comparer [alpha.36](https://github.com/asticosse/shattered-pixel-dungeon/blob/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/sprites/CharSprite.java) et [0c282bb1](https://github.com/asticosse/shattered-pixel-dungeon/blob/0c282bb1edb01ddfe5c58651e1e1b9f2f2748bb8/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/sprites/CharSprite.java). La texture `actors.png` est identique dans les deux versions et dans le code actuel, objet Git `28aa77980b9ea6aadb5da8c13c73235eb72293db`. Mesurer le rectangle des pixels d’alpha au moins 8 sur 255 dans chaque pose selon [le contrôle des acteurs](qa/check-ink-actors.py). Pour une case de 16 unités et une image logique haute de 15, multiplier chaque dimension source par `15 × coefficient × largeur de case / (190 × 16)`. Le pivot est à 96 dans chaque bande de 192. Unité du tableau en pixels, largeur × hauteur, arrondi au dixième.
+
+| Pose | Source | Alpha.36 · 96 px | Actuel · 96 px | Actuel · 64 px |
+|---|---|---|---|---|
+| Repos | 99 × 176 | 70,3 × 125,1 | 51,6 × 91,7 | 34,4 × 61,1 |
+| Marche | 146 × 158 | 103,7 × 112,3 | 76,1 × 82,3 | 50,7 × 54,9 |
+| Attaque | 183 × 160 | 130,0 × 113,7 | 95,4 × 83,4 | 63,6 × 55,6 |
+| Action | 145 × 117 | 103,0 × 83,1 | 75,6 × 61,0 | 50,4 × 40,6 |
+
+Au repos sur 96 px, les marges actuelles sont de 21,9 et 22,5 px. En marche elles sont de 8,9 et 11,0 px. La pose d’attaque atteint 3,6 px au-delà de la case côté cible, contre 22,3 px sur l’alpha.36, à cause de son asymétrie sur le pivot. Le miroir échange les côtés. Le changement de zoom seul conserve ces proportions. Les chiffres décrivent la projection isolée à échelle du sprite égale à 1, sans caméra ni interpolation du moteur. Ils ne mesurent ni le passage utile en jeu ni la zone tactile. Le contrôle des barres et du texte flottant passe 54 cas. Vérifier le contact au sol, les occlusions et les petites cibles sur Android avant toute décision de cadrage.
+
+---
+
+## Historique · Laboratoire et Égouts · 16 décembre 2026
 
 Code [7d7dbdaa](https://github.com/asticosse/shattered-pixel-dungeon/commit/7d7dbdaab9419d7eecfa268bf781e666becfe7b3) · [contrôle Android et Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49732553531) · dernier APK testé Encre alpha.36, code 973, révision 80b4dc62. Aucun nouvel APK produit.
 

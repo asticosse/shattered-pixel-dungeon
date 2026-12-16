@@ -19,3 +19,7 @@ Nouveaux fichiers de code PlacementRules et contrôles Java sous GPL-3.0-or-late
 
 ## Alpha.3 — 2026-12-12
 WaveState, WaveStateTest et check-wave.sh : GPL-3.0-or-later ; nouvelles règles autonomes sans modifications de la logique amont. Crédit et licence préservés.
+
+## Égouts V4 · 16 décembre 2026
+
+Nouvelles variantes de façade, reflets et piliers composés par `docs/abyss/art/RegionalFloorArt.java` à partir des matières du projet, de la planche de façades existante et du dessin procédural. Contrôles et témoin technique dans `docs/abyss/qa`, sous GPL-3.0-or-later. Aucun nouvel apport graphique externe ni changement de crédits pour ce lot.

@@ -1,5 +1,13 @@
 # GRAPHIC COVERAGE · Les Abysses V4
 
+## Encre · Raccords des Égouts et proportions · 16 décembre 2026
+
+[538c24a3](https://github.com/asticosse/shattered-pixel-dungeon/commit/538c24a382efbc15a31ef10b6d543c9d93ec01bf) · [Générateur des reliefs](art/RegionalFloorArt.java). La texture des Égouts utilise 184 emplacements de 96 × 96 dans la même surface de 768 × 2 208. Les identifiants 12, 13 et 14, 15, 112 composent les arches longues. Les paires 128 et 159 ainsi que 167 et 183 servent aux jambages et aux reflets. Les Grottes conservent leurs ponts aux identifiants 12 à 15. Les autres régions, les sols, la mémoire et le fond de l’eau n’ont pas changé.
+
+Le [comparatif technique](qa/SewerWitness.java) atteste les raccords sur la carte exportée. La scène animée complète reste à vérifier sur Android.
+
+---
+
 ## Consignes et canal Encre · 14 décembre 2026
 
 V4 reste la cible. Aucun changement de dessin livré dans ce lot. La Prison est maintenant prévue dans le canal normal Encre ainsi que dans la variante à départ direct. Seules les réalisations de M7.1 sont compilées à ce jour. Le style antérieur n’est pas à poursuivre.

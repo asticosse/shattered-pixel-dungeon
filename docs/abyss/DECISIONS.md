@@ -1,6 +1,14 @@
 # DECISIONS · Les Abysses V4
 
-## Encre · Laboratoire et Égouts · 16 décembre 2026
+## Encre · Raccords des Égouts et proportions · 16 décembre 2026
+
+[538c24a3](https://github.com/asticosse/shattered-pixel-dungeon/commit/538c24a382efbc15a31ef10b6d543c9d93ec01bf) · Choix de réalisation pour le pilote V4. Conserver les identifiants de géométrie, les règles de jeu et les ressources des autres régions. Les neuf emplacements libres de la texture des Égouts reçoivent deux arches de deux et trois cases, deux retours de pilier et deux reflets. La variante dépend de la position de la travée et de sa largeur. Compter les travées précédentes faisait varier un mur visible selon la présence d’une porte derrière le brouillard.
+
+Le calque existant donne priorité à la rive, aux couronnements et aux décors personnalisés. Les appuis dépendent des cases visibles. Aucun ajout sur la porte interactive. Maintenir pour l’instant le Guerrier à 1,10 et le zoom de départ. La comparaison de silhouettes ne vaut pas validation du jeu sur appareil.
+
+---
+
+## Historique · Laboratoire et Égouts · 16 décembre 2026
 
 Le joueur demande le Laboratoire et le rapport. Le téléphone constitue sa seule interface. Les essais Android sont séparés du jeu normal. La partie standard reste accessible directement et le canal Encre reste privé pour les binaires. Le diagnostic peut être copié ou partagé après consultation. Aucun envoi en arrière-plan.
 
