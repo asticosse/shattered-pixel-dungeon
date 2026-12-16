@@ -52,6 +52,8 @@ public class MenuPane extends Component {
 	private Image bg;
 
 	private Image depthIcon;
+	private Image depthPlate;
+	private Button floorButton;
 	private BitmapText depthText;
 	private Button depthButton;
 
@@ -85,11 +87,18 @@ public class MenuPane extends Component {
 		version.hardlight( 0xCACFC2 );
 		add(version);
 
+		if (com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash.active() && !PixelScene.landscape()) {
+			version.visible = false;
+			depthPlate = new Image("abyss/v4/floor-plate.png");
+			depthPlate.scale.set(1f/6f);
+			add(depthPlate);
+		}
 		depthIcon = Icons.get(Dungeon.level.feeling);
 		add(depthIcon);
 
 		depthText = new BitmapText( Integer.toString( Dungeon.depth ), PixelScene.pixelFont);
-		depthText.hardlight( 0xCACFC2 );
+		if (depthPlate != null) depthText.text((Dungeon.depth < 10 ? "0" : "") + Dungeon.depth);
+		depthText.hardlight(depthPlate == null ? 0xCACFC2 : 0xFFEAC1);
 		depthText.measure();
 		add( depthText );
 
@@ -146,6 +155,13 @@ public class MenuPane extends Component {
 
 		btnMenu = new MenuButton();
 		add( btnMenu );
+		if (depthPlate != null) {
+			add(floorButton = new Button() {
+				@Override protected void onClick() {
+					depthButton.onClick();
+				}
+			});
+		}
 
 		danger = new DangerIndicator();
 		add( danger );
@@ -192,7 +208,23 @@ public class MenuPane extends Component {
 		depthText.y = depthIcon.y + depthIcon.height();
 		PixelScene.align(depthText);
 
-		depthButton.setRect(depthIcon.x, depthIcon.y, depthIcon.width(), depthIcon.height() + depthText.height());
+		if (depthPlate != null) {
+			versionOverflowBG.visible = false;
+			floorButton.setRect(x, y, WIDTH, 8);
+			// Remove the old version strip from both buttons without moving their icons.
+			btnMenu.hotArea.y = btnJournal.hotArea.y = y + 8;
+			btnMenu.hotArea.height = btnMenu.height() - 8;
+			btnJournal.hotArea.height = btnJournal.height() - 8;
+			depthPlate.x = x;
+			depthPlate.y = y;
+			depthText.scale.set(PixelScene.align(.75f));
+			depthText.x = x + (WIDTH-depthText.width())/2;
+			depthText.y = y + (8-depthText.height())/2;
+			PixelScene.align(depthText);
+			depthButton.setRect(depthIcon.x, depthIcon.y, depthIcon.width(), depthIcon.height()+4);
+		} else {
+			depthButton.setRect(depthIcon.x, depthIcon.y, depthIcon.width(), depthIcon.height() + depthText.height());
+		}
 
 		if (challengeIcon != null){
 			challengeIcon.x = btnJournal.left() - 14 + (7 - challengeIcon.width())/2f - 0.1f;

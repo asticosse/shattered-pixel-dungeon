@@ -55,13 +55,13 @@ source="""class Check {
  assert t.width==w&&t.height==h;
  assert t.hotArea.blockLevel==1;
  if (x<64){
-   assert t.icon.asset.equals(ink?"abyss/v4/actions.png":"t");
-   assert t.icon.u==(ink?(1+(glyph-160)/16)*128:glyph);
+   assert t.icon.asset.equals(ink?"abyss/v4/commands.png":"t");
+   assert t.icon.u==(ink?(glyph==160?1:glyph==176?4:5)*128:glyph);
    assert t.icon.v==0 && t.icon.width==16 && t.icon.height==16;
    assert t.icon.x==t.x+(w-16)/2f && t.icon.y==t.y+(h-16)/2f;
  }
  if(ink && x<64){
-   assert t.base.asset.equals("abyss/v4/actions.png") && t.base.u==0 && t.base.v==0;
+   assert t.base.asset.equals("abyss/v4/commands.png") && t.base.u==0 && t.base.v==0;
    assert t.base.width==20 && t.base.height==20 && t.base.x==t.x+(w-20)/2f && t.base.y==t.y+3;
  }else{
  assert (t.base instanceof PrisonFrame)==ink:"ink="+ink+" x="+x;

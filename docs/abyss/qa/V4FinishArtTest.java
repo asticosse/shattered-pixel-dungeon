@@ -9,6 +9,19 @@ public final class V4FinishArtTest {
     }
     static int[] pixels(BufferedImage a){return a.getRGB(0,0,a.getWidth(),a.getHeight(),null,0,a.getWidth());}
     public static void main(String[] args)throws Exception{
+        BufferedImage commands=art("commands");
+        require(commands.getWidth()==768&&commands.getHeight()==128,"command dimensions");
+        java.util.Set<Integer> hashes=new java.util.HashSet<>();
+        for(int cell=0;cell<6;cell++){
+            int detail=0;
+            int[] argb=pixels(commands.getSubimage(128*cell,0,128,128));
+            for(int i=0;i<argb.length;i++){
+                if(i%128==0||i%128==127||i/128==0||i/128==127)require((argb[i]>>>24)==0,"bleed");
+                if((argb[i]>>>24)>180&&((argb[i]>>16)&255)>155)detail++;
+            }
+            require(detail>450&&hashes.add(Arrays.hashCode(argb)),"command detail "+cell);
+        }
+
         BufferedImage e=art("equipment");
         require(e.getWidth()==512&&e.getHeight()==256,"equipment dimensions");
         require(Arrays.equals(pixels(e),pixels(art("equipment"))),"equipment nondeterministic");

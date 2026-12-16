@@ -225,9 +225,116 @@ public final class V4FinishArt {
         }
         return a;
     }
+    // Ring and five independent glyphs. Work at double resolution for the mobile UI.
+    public static BufferedImage commands(){
+        BufferedImage out=new BufferedImage(768,128,BufferedImage.TYPE_INT_ARGB);
+        Color gold=c(0xc29b62),rust=c(0x865439),pale=c(0xf8d9a0);
+        for(int cell=0;cell<6;cell++){
+            Graphics2D g=pen(out);
+            g.translate(cell*128,0);g.scale(2,2);
+            switch(cell){
+                case 0:
+                    Shape disk=new Ellipse2D.Double(2,2,60,60);
+                    paint(g,disk,c(0x513a2a),c(0x100f14),1);
+                    grain(g,disk,514,520);
+                    g.setPaint(new GradientPaint(6,0,pale,39,47,c(0x96673b),true));
+                    g.setStroke(new BasicStroke(1.6f));g.drawOval(3,3,58,58);
+                    g.setStroke(new BasicStroke(.65f));g.drawOval(5,5,54,54);
+                    for(int i=0;i<32;i++){
+                        if(i%8==0)metal(g,poly(29,4,32,2,35,4,32,8),gold,i);
+                        else line(g,gold,.75f,32,4,32,5);
+                        g.rotate(Math.PI/16,32,32);
+                    }
+                    break;
+                case 1:
+                    g.rotate(.09,32,32);
+                    paint(g,new RoundRectangle2D.Double(9,18,46,36,9,9),c(0xc58b50),c(0x4e2c22),2);
+                    line(g,gold,4,22,17,25,11,39,11,42,17);
+                    Shape flap=poly(7,16,56,16,54,31,34,38,10,31);
+                    paint(g,flap,c(0xe4b877),rust,1.8f);grain(g,flap,67,180);
+                    line(g,pale,1,11,19,53,19);
+                    for(int x:new int[]{18,41}){
+                        paint(g,poly(x,17,x+5,17,x+5,52,x,52),rust,INK,1);
+                        metal(g,new Rectangle2D.Double(x-2,30,9,9),gold,44);
+                        line(g,INK,1.5f,x+2,33,x+2,36);
+                    }
+                    break;
+                case 2:
+                    paint(g,new RoundRectangle2D.Double(26,4,12,19,4,4),gold,rust,2);
+                    Shape bulb=new Ellipse2D.Double(12,18,40,41);
+                    paint(g,bulb,c(0xa6c0b9),c(0x16202a),1);
+                    paint(g,new Ellipse2D.Double(15,21,34,35),c(0x1d1922),c(0x680e16),0);
+                    g.setClip(new Ellipse2D.Double(15,21,34,35));
+                    paint(g,poly(13,36,23,36,36,32,51,33,51,57,13,57),c(0xff4930),c(0x700422),0);
+                    line(g,c(0xffbf94),1,15,36,24,36,36,32,48,33);
+                    g.setClip(null);
+                    metal(g,new RoundRectangle2D.Double(22,12,20,7,3,3),gold,72);
+                    line(g,Color.WHITE,2.7f,20,33,22,29,26,26);
+                    line(g,pale,1,39,52,44,47);
+                    break;
+                case 3:
+                    metal(g,new Ellipse2D.Double(6,24,52,26),rust,10);
+                    paint(g,new Ellipse2D.Double(9,26,46,18),INK,Color.BLACK,1);
+                    for(int k=0;k<5;k++){
+                        int x=9+10*k,y=24+(int)(.014*(x-29)*(x-29));
+                        metal(g,poly(x,y+5,x+4,y-8,x+9,y+5),gold,k);
+                    }
+                    metal(g,new Ellipse2D.Double(23,31,18,8),gold,73);
+                    for(int k=0;k<5;k++){
+                        int x=8+10*k,y=48-(int)(.018*(x-28)*(x-28));
+                        metal(g,poly(x,y,x+4,y-14,x+10,y),pale,k);
+                    }
+                    line(g,gold,2,8,41,20,48,32,50,45,48,56,41);
+                    break;
+                case 4:
+                    for(int x:new int[]{15,49})line(g,gold,2.5f,x,12,x,52);
+                    paint(g,poly(19,12,45,12,42,24,34,32,42,41,45,52,19,52,22,41,30,32,22,24),c(0x849996),c(0x211c23),1);
+                    for(int y:new int[]{7,51})metal(g,new RoundRectangle2D.Double(10,y,44,6,4,4),gold,y);
+                    g.setColor(pale);g.fill(poly(22,19,42,19,32,31));g.fill(poly(21,50,32,42,43,50));
+                    line(g,pale,1,32,31,32,42);line(g,LIGHT,1.5f,22,15,25,23);
+                    break;
+                case 5:
+                    Shape palm=poly(22,56,20,44,7,28,8,24,12,24,21,32,15,12,18,9,21,11,27,27,26,6,30,4,32,7,33,26,37,8,41,7,43,10,40,29,48,16,52,16,53,20,46,37,39,46,39,56);
+                    paint(g,palm,pale,c(0x98603f),1.6f);grain(g,palm,97,135);
+                    line(g,rust,1.4f,22,32,29,37,30,44);
+                    line(g,rust,1.3f,26,30,36,32,41,30);
+                    line(g,LIGHT,1.3f,23,35,26,39,27,44);
+                    metal(g,poly(20,50,41,49,42,56,21,58),gold,74);
+                    break;
+            }
+            g.dispose();
+        }
+        return out;
+    }
+    // Scrolled metal edges share a palette but use separate proportions for the depth plate.
+    public static BufferedImage trim(int w,int h){
+        BufferedImage out=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g=pen(out);
+        double r=h*.47;
+        Shape field=new RoundRectangle2D.Double(4,4,w-8,h-8,2*r,2*r);
+        paint(g,field,c(0x302722),c(0x0b0d12),1.2f);
+        grain(g,field,91,w*3);
+        for(int side=0;side<2;side++){
+            g.setPaint(new GradientPaint(0,0,c(0x66371c),w*.22f,0,LIGHT,true));
+            g.setStroke(new BasicStroke(2.4f));
+            g.draw(new RoundRectangle2D.Double(4,4,w-8,h-8,2*r,2*r));
+            for(int i=0;i<2;i++){
+                Path2D curl=new Path2D.Double();
+                curl.moveTo(r*2.7,3);curl.curveTo(r,4,r*.3,r*1.6,4,h-4);
+                curl.curveTo(5,r*.7,r*.55,3,r*1.35,4);
+                g.draw(curl);
+                g.translate(w,0);g.scale(-1,1);
+            }
+            g.translate(0,h);g.scale(1,-1);
+        }
+        g.dispose();return out;
+    }
     public static void main(String[] args)throws IOException{
         File output=new File(args[0],"abyss/v4");if(!output.isDirectory()&&!output.mkdirs())throw new IOException("Cannot create "+output);
         if(!ImageIO.write(equipment(),"png",new File(output,"relics-equipment.png"))||!ImageIO.write(refuge(),"png",new File(output,"refuge.png"))||!ImageIO.write(refugeUpgrades(),"png",new File(output,"refuge-upgrades.png")))throw new IOException("PNG encoder unavailable");
+        if(!ImageIO.write(commands(),"png",new File(output,"commands.png")))throw new IOException("commands PNG");
+        if(!ImageIO.write(trim(592,104),"png",new File(output,"command-trim.png"))
+                ||!ImageIO.write(trim(186,48),"png",new File(output,"floor-plate.png")))throw new IOException("trim PNG");
         V4TitleArt.write(output);
     }
 }

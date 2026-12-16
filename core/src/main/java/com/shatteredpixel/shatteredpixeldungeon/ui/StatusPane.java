@@ -212,6 +212,7 @@ public class StatusPane extends Component {
 
 		hpText = new BitmapText(PixelScene.pixelFont);
 		hpText.alpha(textAlpha);
+		if (ink) hpText.hardlight(0xFFF0CB);
 		add(hpText);
 
 		heroInfoOnBar = new Button(){
@@ -431,6 +432,12 @@ public class StatusPane extends Component {
 			expText.x = hp.x + (128 - expText.width())/2f;
 
 		} else {
+			if (PrisonWash.active()) {
+				hpText.measure();
+				// Centre in the full track even when HP falls or a shield is added.
+				hpText.x = hp.x + Math.max(0, (hp.width - hpText.width())/2f);
+				PixelScene.align(hpText);
+			}
 			exp.scale.x = ((17 + heroPaneExtraWidth) / exp.width) * Dungeon.hero.exp / Dungeon.hero.maxExp();
 			expText.text(Dungeon.hero.exp + "/" + Dungeon.hero.maxExp());
 		}

@@ -19,10 +19,10 @@ class Toolbar {
       static String toolbarMode(){return mode;}
     }
     static class Button {
-      boolean visible=true,active=true;float w,x;int margins;
+      boolean visible=true,active=true;float w,x,top;int margins;
       Button(float value){w=value;}
-      void setPos(float val,float y){x=val;}
-      float top(){return 2;}float left(){return x;}float width(){return w;}float right(){return x+w;}
+      void setPos(float val,float y){x=val;top=y;}
+      float top(){return top;}float left(){return x;}float width(){return w;}float right(){return x+w;}
       void enable(boolean b){active=b;}
       void border(int l,int r){margins=l+r;}
       void frame(int u,int v,int ww,int hh){w=ww;}
@@ -30,6 +30,9 @@ class Toolbar {
     static class QuickSlotButton {static int lastVisible;}
     float x=0,y=0,width;boolean lastEnabled=true,swappedQuickslots;
     Button btnSwap=new Button(21),btnWait=new Button(20),btnSearch=new Button(20),btnInventory=new Button(24);
+    static class Strip {float x,y,w; Strip scale=this;void set(float sx,float sy){w=sx*592;}}
+    Strip trim=new Strip();
+    Button btnPotion,btnTrap;
     Button[] btnQuick=new Button[6];
     Toolbar(){for(int i=0;i<6;i++)btnQuick[i]=new Button(22);}
 """ + fn + """
@@ -37,8 +40,8 @@ class Toolbar {
   int failing=0,total=0;
   for(Mode mode:Mode.values())for(boolean flip:new boolean[]{false,true})for(boolean swap:new boolean[]{false,true}){
     SPDSettings.mode=mode.name();SPDSettings.flip=flip;SPDSettings.swap=swap;
-    for(int w=135;w<=260;w++)for(int pad:new int[]{0,3,13})for(boolean swapped:new boolean[]{false,true}){
-     Toolbar t=new Toolbar();
+    for(boolean portrait:new boolean[]{false,true})for(int w=135;w<=260;w++)for(int pad:new int[]{0,3,13})for(boolean swapped:new boolean[]{false,true}){
+     Toolbar t=new Toolbar(); if(portrait){t.btnWait.w=t.btnSearch.w=24;t.btnPotion=new Button(24);t.btnTrap=new Button(24);}
      // GameScene sets x to the left inset and width to the right limit.
      PixelScene.uiCamera.width=w+2*pad;t.x=pad;t.width=w+pad;
      t.swappedQuickslots=swapped;
@@ -56,6 +59,22 @@ class Toolbar {
        if(slot.width()-slot.margins<16)throw new AssertionError("cropped item");
        all.add(slot);
       }
+     }
+     for(int k=start+1;k<start+slots;k++)
+      if((t.btnQuick[k].left()>t.btnQuick[k-1].left())!=flip)throw new AssertionError("shortcut order");
+     if(t.btnSwap.visible && ((t.btnSwap.left()>t.btnQuick[start+slots-1].left())!=flip))
+      throw new AssertionError("swap side");
+     if(portrait){
+      List<Button> row=Arrays.asList(t.btnInventory,t.btnPotion,t.btnTrap,t.btnWait,t.btnSearch);
+      if(t.trim.x<pad || t.trim.x+t.trim.w>pad+w+.001f || t.trim.y!=24)throw new AssertionError("trim");
+      float edge=pad;
+      for(int k=0;k<5;k++){
+       Button b=row.get(flip?4-k:k);
+       if(b.top()!=24 || b.left()<edge || b.right()>pad+w || b.width()<20)throw new AssertionError("command "+k);
+       edge=b.right();
+       all.remove(b);
+      }
+      for(Button b:all)if(b.top()!=0)throw new AssertionError("shortcut");
      }
      all.sort(Comparator.comparingDouble(Button::left));
      float end=pad;

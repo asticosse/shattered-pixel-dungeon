@@ -86,6 +86,7 @@ jobs:
           python3 docs/abyss/qa/check-bag.py
           python3 docs/abyss/qa/check-toolbar.py
           python3 docs/abyss/qa/check-toolbar-layout.py
+          python3 docs/abyss/qa/check-command-picker.py
           python3 docs/abyss/qa/check-overhead.py
           javac -cp /tmp/c -d /tmp/c docs/abyss/qa/PrisonProof.java
           javac -cp /tmp/c -d /tmp/c docs/abyss/qa/PrisonDepthProof.java

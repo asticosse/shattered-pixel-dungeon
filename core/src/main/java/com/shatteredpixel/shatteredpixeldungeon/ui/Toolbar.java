@@ -32,6 +32,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.PotionBandolier;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
+import com.shatteredpixel.shatteredpixeldungeon.abyss.defense.TrapItem;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -62,6 +65,8 @@ import java.util.ArrayList;
 public class Toolbar extends Component {
 
 	private Tool btnWait;
+	private Tool btnPotion, btnTrap;
+	private Image trim;
 	private Tool btnSearch;
 	private Tool btnInventory;
 	private QuickslotTool[] btnQuick;
@@ -85,7 +90,7 @@ public class Toolbar extends Component {
 
 		instance = this;
 
-		height = btnInventory.height();
+		height = btnInventory.height() + (btnPotion == null ? 0 : 24);
 	}
 
 	@Override
@@ -94,9 +99,39 @@ public class Toolbar extends Component {
 		if (instance == this) instance = null;
 	}
 
+	// Picking an item opens its usual action sheet. Never consume or deploy on a shortcut tap.
+	private Tool category(final boolean potions) {
+		Tool tool = new Tool(0, 0, 24, 26) {
+			@Override protected void onClick() {
+				if (Dungeon.hero == null || !Dungeon.hero.ready || !Dungeon.hero.isAlive() || GameScene.cancel()) return;
+				GameScene.selectItem(new WndBag.ItemSelector() {
+					@Override public String textPrompt() {
+						return potions ? "Choisir une potion" : "Choisir un piège";
+					}
+					@Override public Class<? extends Bag> preferredBag() {
+						return potions ? PotionBandolier.class : Belongings.Backpack.class;
+					}
+					@Override public boolean itemSelectable(Item item) {
+						return (potions ? item instanceof Potion : item instanceof TrapItem)
+								&& (!Dungeon.hero.belongings.lostInventory() || item.keptThroughLostInventory());
+					}
+					@Override public void onSelect(Item item) {
+						if (item != null && itemSelectable(item)) GameScene.show(new WndUseItem(null, item));
+					}
+				});
+			}
+		};
+		tool.glyph(potions ? 2 : 3);
+		return tool;
+	}
+
 	@Override
 	protected void createChildren() {
 
+		if (PrisonWash.active() && SPDSettings.interfaceSize() == 0 && !PixelScene.landscape()
+				&& PixelScene.uiCamera.height >= 216 && PixelScene.uiCamera.width >= 135) {
+			add(trim = new Image("abyss/v4/command-trim.png"));
+		}
 		add(btnSwap = new SlotSwapTool(128, 0, 21, 23));
 
 		btnQuick = new QuickslotTool[QuickSlot.SIZE];
@@ -519,6 +554,12 @@ public class Toolbar extends Component {
 			}
 		}
 
+		if (trim != null) {
+			add(btnPotion = category(true));
+			add(btnTrap = category(false));
+			btnSearch.frame(44, 0, 24, 26);
+			btnWait.frame(24, 0, 24, 26);
+		}
 		add(pickedUp = new PickedUpItem());
 	}
 	
@@ -617,6 +658,29 @@ public class Toolbar extends Component {
 		} catch (Exception e){
 			Game.reportException(e);
 			mode = PixelScene.landscape() ? Mode.GROUP : Mode.SPLIT;
+		}
+		if (btnPotion != null) {
+			boolean mirror = SPDSettings.flipToolbar();
+			// Keep the tap areas separate from both the quick slots and the context indicators.
+			float gap = Math.min(7, (usable - 120) / 4f);
+			trim.scale.set((120+4*gap)/592f, .25f);
+			float start = x + (usable - 120 - 4 * gap) / 2f;
+			trim.x = start;
+			trim.y = y + 24;
+			Button[] commands = {btnInventory, btnPotion, btnTrap, btnWait, btnSearch};
+			for (int k = 0; k < commands.length; k++) {
+				commands[k].setPos(start + (mirror ? 4-k : k) * (24 + gap), y + 24);
+			}
+			float span = btnSwap.visible ? swapSpan : 0;
+			for (int k = startingSlot; k <= endingSlot; k++) span += btnQuick[k].width();
+			float pos = mode == Mode.CENTER ? x + (usable+span)/2 : mode == Mode.SPLIT ? width : x+span;
+			for (int k = startingSlot; k <= endingSlot; k++) {
+				float w = btnQuick[k].width();
+				pos -= w;
+				btnQuick[k].setPos(mirror ? x + width - pos - w : pos, y);
+			}
+			if (btnSwap.visible) btnSwap.setPos(mirror ? x + width - pos : pos - swapSpan, y);
+			return;
 		}
 		switch(mode){
 			case SPLIT:
@@ -722,6 +786,11 @@ public class Toolbar extends Component {
 	}
 
 	public void alpha( float value ){
+		if (btnPotion != null) {
+			trim.alpha(value);
+			btnPotion.alpha(value);
+			btnTrap.alpha(value);
+		}
 		btnWait.alpha( value );
 		btnSearch.alpha( value );
 		btnInventory.alpha( value );
@@ -756,7 +825,7 @@ public class Toolbar extends Component {
 		
 		private static final int BGCOLOR = 0x7B8073;
 		
-		private static final String ACTIONS = "abyss/v4/actions.png";
+		private static final String ACTIONS = "abyss/v4/commands.png";
 
 		private static class Medal extends Image {
 			Medal(int cell, int size) {
@@ -789,10 +858,16 @@ public class Toolbar extends Component {
 			this.height = height;
 		}
 
+		void glyph(int cell) {
+			icon = new Medal(cell, 16);
+			add(icon);
+		}
+
 		public void icon( int x, int y, int width, int height){
 			if (base instanceof Medal) {
 				// Original toolbar columns 160, 176, 192: bag, wait, examine.
-				icon = new Medal(1 + (x - 160) / 16, 16);
+				glyph(x == 160 ? 1 : x == 176 ? 4 : 5);
+				return;
 			} else {
 				icon = new Image( Assets.Interfaces.TOOLBAR );
 				icon.frame( x, y, width, height);
