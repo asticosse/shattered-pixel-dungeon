@@ -130,6 +130,7 @@ jobs:
             test -s "$root/replay-$label/map-1-1.txt"
           done
           python3 docs/abyss/qa/check-generation-replay.py "$root"
+          java -ea -cp /tmp/c com.shatteredpixel.shatteredpixeldungeon.tiles.SewerFacadeTest "$root/map-1-1.txt"
       - name: Vérification des sources suivies
         run: |
           set -euo pipefail

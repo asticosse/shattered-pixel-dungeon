@@ -577,7 +577,7 @@ public class InterlevelScene extends PixelScene {
 				add( new WndError( errorMsg ) {
 					public void onBackPressed() {
 						super.onBackPressed();
-						Game.switchScene( StartScene.class );
+						Game.switchScene(Laboratory.active() ? TitleScene.class : StartScene.class);
 					}
 				} );
 				thread = null;

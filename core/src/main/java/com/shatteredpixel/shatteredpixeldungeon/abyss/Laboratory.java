@@ -211,9 +211,10 @@ public final class Laboratory {
     }
 
     private static void view() {
-        GameScene.show(new WndOptions("Cadrage", "Zoom actuel " + Camera.main.zoom,
-                "Rapprocher", "Éloigner", "Zoom initial", "Capture sans interface") {
+        GameScene.show(new WndOptions("Cadrage", "Zoom " + Camera.main.zoom + ". Pour rétablir les commandes, touche le bord de l’écran ou utilise Retour.",
+                "Rapprocher", "Éloigner", "Zoom initial", "Capture sans interface", "Masquer les commandes") {
             @Override protected void onSelect(int i) {
+                if (i == 4) { GameScene.cleanView(); return; }
                 if (i == 3) { GameScene.requestReport(true, true); return; }
                 float z = i == 2 ? PixelScene.defaultZoom : Camera.main.zoom + (i == 0 ? 1 : -1);
                 GameScene.labZoom(z);

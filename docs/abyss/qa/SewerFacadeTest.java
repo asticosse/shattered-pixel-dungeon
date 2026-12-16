@@ -5,7 +5,25 @@ import java.util.Arrays;
 import static com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.*;
 
 public final class SewerFacadeTest {
-    public static void main(String[] args) {
+    private static void reference(String path) throws Exception {
+        try(java.util.Scanner s=new java.util.Scanner(java.nio.file.Path.of(path))) {
+            int seed=s.nextInt(),floor=s.nextInt(),w=s.nextInt(),h=s.nextInt();
+            assert seed==1 && floor==1 && w==30 && h==46 : "témoin à requalifier";
+            int[] map=new int[w*h];
+            for(int i=0;i<map.length;i++)map[i]=s.nextInt();
+            assert map[17*w+23]==ENTRANCE;
+            RegionalRenderCache c=new RegionalRenderCache(Region.SEWERS);
+            c.refresh(map,w);
+            for (int i:new int[]{18*w+7,23*w+21}) {
+                for (int k=0;k<4;k++)assert c.ground(i+k)==9+k%2 : "roue sèche à "+(i+k);
+            }
+            assert map[9*w+19]==DOOR && c.ground(8*w+20)==3 && c.ground(8*w+21)==4;
+            System.out.println("OK graine 1, entrée, deux façades sèches et passage humide");
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        if(args.length>0)reference(args[0]);
         int[] map = new int[45];
         Arrays.fill(map, EMPTY);
         Arrays.fill(map, 11, 15, WALL);

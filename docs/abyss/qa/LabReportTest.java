@@ -33,6 +33,17 @@ public final class LabReportTest {
         assert r.results().contains("max : 1010000 µs");
         r.stop();
         assert !r.running();
+        int[] scores = new int[9];
+        assert LabReport.withFeedback("base", scores, "  ").equals("base");
+        scores[0]=5; scores[3]=3; scores[8]=1;
+        String filled=LabReport.withFeedback("base", scores, "  seuil  ");
+        assert filled.equals("base\nInstallation sans désinstallation : 5/5\nPerspective et profondeur : 3/5"
+            +"\nFidélité aux planches : 1/5\nCommentaire : seuil");
+        for (int i=0;i<9;i++) {
+            scores[i]=4;
+            assert LabReport.criterion(i).length()>0;
+        }
+        assert LabReport.withFeedback("base",scores,"").split("\n").length==10;
         System.out.println("OK 90 s, pauses, seuil strict, percentiles et confidentialité");
     }
 }

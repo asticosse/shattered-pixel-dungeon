@@ -4,6 +4,6 @@
         <!-- Independent engine globals, never launchable by another application. -->
         <activity android:name=".LaboratoryLauncher"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize"
-            android:process=":laboratoire" android:exported="false" />
+            android:launchMode="singleTop" android:process=":laboratoire" android:exported="false" />
     </application>
 </manifest>

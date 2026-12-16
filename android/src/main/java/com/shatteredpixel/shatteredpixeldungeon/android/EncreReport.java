@@ -1,6 +1,7 @@
 // Les Abysses · 2026-12-16 · SPDX-License-Identifier: GPL-3.0-or-later
 package com.shatteredpixel.shatteredpixeldungeon.android;
 
+import com.shatteredpixel.shatteredpixeldungeon.abyss.LabReport;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ClipData;
@@ -28,12 +29,6 @@ import java.io.IOException;
 
 /** On-device form. No network, log reader, persistent draft or automatic send. */
 final class EncreReport {
-    private static final String[] LABELS = {
-        "Installation sans désinstallation", "Menu et sélection du héros", "Environnements",
-        "Perspective et profondeur", "Continuité des murs et volumes", "Héros et bestiaire",
-        "Interfaces et refuge", "Fluidité générale", "Fidélité aux planches"
-    };
-
     private EncreReport() {}
 
     static void preview(Activity owner, String details, byte[] rgba, int w, int h) {
@@ -94,19 +89,19 @@ final class EncreReport {
         TextView instructions = new TextView(ctx);
         instructions.setText("\nNotes facultatives de 1 à 5. À gauche, le critère reste sans note.");
         body.addView(instructions);
-        int[] marks = new int[LABELS.length];
+        int[] marks = new int[LabReport.criteria()];
         for (int n=0;n<marks.length;n++) {
             final int i = n;
             TextView label = new TextView(ctx);
-            label.setText(LABELS[i] + " · —");
+            label.setText(LabReport.criterion(i) + " · —");
             body.addView(label);
             SeekBar rating = new SeekBar(ctx);
             rating.setMax(5);
-            rating.setContentDescription(LABELS[i]);
+            rating.setContentDescription(LabReport.criterion(i));
             rating.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 public void onProgressChanged(SeekBar bar, int value, boolean user) {
                     marks[i] = value;
-                    label.setText(LABELS[i] + " · " + (value == 0 ? "—" : value+"/5"));
+                    label.setText(LabReport.criterion(i) + " · " + (value == 0 ? "—" : value+"/5"));
                 }
                 public void onStartTrackingTouch(SeekBar bar) {}
                 public void onStopTrackingTouch(SeekBar bar) {}
@@ -126,12 +121,12 @@ final class EncreReport {
         dialog.show();
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
             ClipboardManager clipboard = (ClipboardManager)a.getSystemService(Context.CLIPBOARD_SERVICE);
-            clipboard.setPrimaryClip(ClipData.newPlainText("Les Abysses", text(details, marks, comment)));
+            clipboard.setPrimaryClip(ClipData.newPlainText("Les Abysses", LabReport.withFeedback(details, marks, comment.getText().toString())));
             Toast.makeText(a, "Texte copié", Toast.LENGTH_SHORT).show();
         });
         Button send = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
         send.setOnClickListener(v -> {
-            String message = text(details, marks, comment);
+            String message = LabReport.withFeedback(details, marks, comment.getText().toString());
             if (!attach.isChecked()) { share(a, message, null); return; }
             send.setEnabled(false);
             new Thread(() -> {
@@ -146,15 +141,6 @@ final class EncreReport {
                 });
             }, "EncrePNG").start();
         });
-    }
-
-    private static String text(String details, int[] marks, EditText comment) {
-        StringBuilder out = new StringBuilder(details);
-        for (int i=0;i<marks.length;i++) if (marks[i]>0)
-            out.append('\n').append(LABELS[i]).append(" : ").append(marks[i]).append("/5");
-        String note = comment.getText().toString().trim();
-        if (!note.isEmpty()) out.append("\nCommentaire : ").append(note);
-        return out.toString();
     }
 
     private static Uri write(Activity a, Bitmap image) throws IOException {

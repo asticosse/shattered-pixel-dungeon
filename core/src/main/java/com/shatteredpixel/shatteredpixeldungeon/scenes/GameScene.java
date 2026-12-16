@@ -173,6 +173,20 @@ public class GameScene extends PixelScene {
 
     private boolean previewRequested, includeCapture, cleanCapture;
 
+    private boolean cleanView;
+    private final ArrayList<Gizmo> hiddenControls = new ArrayList<>();
+
+    public static void cleanView() {
+        if (scene == null || !Laboratory.active()) return;
+        final GameScene owner = scene;
+        // A transparent modal consumes taps while commands are hidden.
+        show(new Window() {
+            @Override public void draw() {}
+            @Override public void destroy() { owner.cleanView = false; super.destroy(); }
+        });
+        owner.cleanView = true;
+    }
+
     public static void labZoom(float value) {
         if (Laboratory.active() && scene != null) cellSelector.zoom(value);
     }
@@ -195,14 +209,21 @@ public class GameScene extends PixelScene {
                 if (!Laboratory.report.running()) GLog.i("Mesure terminée. Ouvre le rapport.");
             }
         }
-        if (!previewRequested || showingWindow()) { super.draw(); return; }
+        boolean preview = previewRequested && !showingWindow();
+        if (cleanView || (preview && cleanCapture)) {
+            for (Gizmo g : members) {
+                if (g != null && g.visible && g.camera == uiCamera) {
+                    hiddenControls.add(g);
+                    g.visible = false;
+                }
+            }
+            try { super.draw(); } finally {
+                for (Gizmo g : hiddenControls) g.visible = true;
+                hiddenControls.clear();
+            }
+        } else super.draw();
+        if (!preview) return;
         previewRequested = false;
-        // Suppress UI only for this one draw. Restore visibility even on a failed readback.
-        ArrayList<Gizmo> hidden = new ArrayList<>();
-        if (cleanCapture) for (Gizmo g : members) {
-            if (g != null && g.visible && g.camera == uiCamera) { hidden.add(g); g.visible = false; }
-        }
-        try { super.draw(); } finally { for (Gizmo g : hidden) g.visible = true; }
         int w = com.badlogic.gdx.Gdx.graphics.getBackBufferWidth();
         int h = com.badlogic.gdx.Gdx.graphics.getBackBufferHeight();
         byte[] image = null;

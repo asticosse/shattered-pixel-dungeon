@@ -5,6 +5,24 @@ import java.util.Arrays;
 
 /** Intervals between visible scene draws. Excludes dialogs, level changes and background time. */
 public final class LabReport {
+    private static final String[] LABELS = {
+        "Installation sans désinstallation", "Menu et sélection du héros", "Environnements",
+        "Perspective et profondeur", "Continuité des murs et volumes", "Héros et bestiaire",
+        "Interfaces et refuge", "Fluidité générale", "Fidélité aux planches"
+    };
+
+    public static int criteria() { return LABELS.length; }
+    public static String criterion(int i) { return LABELS[i]; }
+
+    public static String withFeedback(String details, int[] marks, String comment) {
+        StringBuilder out = new StringBuilder(details);
+        for (int i=0;i<marks.length;i++) if (marks[i]>0)
+            out.append('\n').append(LABELS[i]).append(" : ").append(marks[i]).append("/5");
+        String note = comment.trim();
+        if (!note.isEmpty()) out.append("\nCommentaire : ").append(note);
+        return out.toString();
+    }
+
     private static final long TARGET = 90_000_000_000L;
     private long[] samples = new long[8192];
     private int count, slow;

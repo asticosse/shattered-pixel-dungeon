@@ -28,7 +28,11 @@ game = read(core / "scenes/GameScene.java")
 restart = game.split('public static void gameOver()', 1)[1].split('GamesInProgress.selectedClass', 1)[0]
 assert 'Laboratory.active()' in restart and 'TitleScene.class' in restart, "lab death must not open normal hero selection"
 assert 'Laboratory.report =' not in game, "rotation or descent discards the report"
-assert 'Laboratory.report.suspend()' in game.split('public void destroy()', 1)[1].split('super.destroy()', 1)[0]
+assert 'Laboratory.report.suspend()' in game.rsplit('public void destroy()', 1)[1].split('super.destroy()', 1)[0]
 assert 'Laboratory.newRun()' in read(core / 'scenes/InterlevelScene.java')
 assert 'cellSelector.zoom(' in game and 'RuntimeException | OutOfMemoryError' in game
+assert activity.get(ns+'launchMode') == 'singleTop', "duplicate test activity"
+assert 'Laboratory.active() ? TitleScene.class : StartScene.class' in read(core/'scenes/InterlevelScene.java')
+assert 'Masquer les commandes' in read(core/'abyss/Laboratory.java')
+assert 'new Window()' in game and 'cleanView' in game, "test view needs an input blocker"
 print('OK Encre isolation, rapport volontaire et capture en lecture seule')
