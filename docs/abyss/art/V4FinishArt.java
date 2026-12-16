@@ -253,6 +253,12 @@ public final class V4FinishArt {
                     Shape flap=poly(7,16,56,16,54,31,34,38,10,31);
                     paint(g,flap,c(0xe4b877),rust,1.8f);grain(g,flap,67,180);
                     line(g,pale,1,11,19,53,19);
+                    for(int x=12;x<53;x+=3)line(g,c(0x754b35),.55f,x,21,x+1,22);
+                    for(int y=35;y<50;y+=3){
+                        line(g,c(0x754b35),.65f,12,y,13,y+1);
+                        line(g,c(0x754b35),.65f,51,y,52,y+1);
+                    }
+                    grain(g,new RoundRectangle2D.Double(10,38,44,14,5,5),821,120);
                     for(int x:new int[]{18,41}){
                         paint(g,poly(x,17,x+5,17,x+5,52,x,52),rust,INK,1);
                         metal(g,new Rectangle2D.Double(x-2,30,9,9),gold,44);
@@ -271,6 +277,10 @@ public final class V4FinishArt {
                     metal(g,new RoundRectangle2D.Double(22,12,20,7,3,3),gold,72);
                     line(g,Color.WHITE,2.7f,20,33,22,29,26,26);
                     line(g,pale,1,39,52,44,47);
+                    g.setColor(new Color(255,218,180,105));
+                    g.setStroke(new BasicStroke(.65f));g.drawArc(17,23,30,31,105,65);
+                    g.drawArc(17,23,30,31,275,45);
+                    for(int k=0;k<4;k++){g.setColor(new Color(255,194,155,100));g.drawOval(24+k*5,42+(k%2)*4,2,2);}
                     break;
                 case 3:
                     metal(g,new Ellipse2D.Double(6,24,52,26),rust,10);
@@ -292,6 +302,10 @@ public final class V4FinishArt {
                     for(int y:new int[]{7,51})metal(g,new RoundRectangle2D.Double(10,y,44,6,4,4),gold,y);
                     g.setColor(pale);g.fill(poly(22,19,42,19,32,31));g.fill(poly(21,50,32,42,43,50));
                     line(g,pale,1,32,31,32,42);line(g,LIGHT,1.5f,22,15,25,23);
+                    for(int x:new int[]{15,49})for(int y=16;y<50;y+=7){
+                        line(g,rust,.8f,x-1,y,x+1,y+2);
+                        line(g,pale,.55f,x-1,y-1,x+1,y+1);
+                    }
                     break;
                 case 5:
                     Shape palm=poly(22,56,20,44,7,28,8,24,12,24,21,32,15,12,18,9,21,11,27,27,26,6,30,4,32,7,33,26,37,8,41,7,43,10,40,29,48,16,52,16,53,20,46,37,39,46,39,56);
@@ -299,6 +313,11 @@ public final class V4FinishArt {
                     line(g,rust,1.4f,22,32,29,37,30,44);
                     line(g,rust,1.3f,26,30,36,32,41,30);
                     line(g,LIGHT,1.3f,23,35,26,39,27,44);
+                    line(g,rust,.7f,30,46,34,41,38,38);
+                    line(g,rust,.65f,18,18,21,17);
+                    line(g,rust,.65f,27,16,31,16);
+                    line(g,rust,.65f,37,18,41,19);
+                    line(g,pale,.9f,33,34,35,38,33,44);
                     metal(g,poly(20,50,41,49,42,56,21,58),gold,74);
                     break;
             }
