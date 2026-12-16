@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
+import com.shatteredpixel.shatteredpixeldungeon.abyss.Laboratory;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
@@ -71,6 +72,7 @@ public class TitleScene extends PixelScene {
 
 	private StyledButton btnPlay;
 	private StyledButton btnSupport;
+	private StyledButton btnLab;
 	private StyledButton btnRankings;
 	private StyledButton btnJournal;
 	private StyledButton btnNews;
@@ -110,6 +112,11 @@ public class TitleScene extends PixelScene {
 		}else{
 			add(new TitleBackground(fullWidth,fullHeight));
 		}
+
+        if (Laboratory.active()) {
+            Laboratory.enter();
+            return;
+        }
 
 		title = BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_LAND : BannerSprites.Type.TITLE_PORT);
 		add( title );
@@ -307,6 +314,20 @@ public class TitleScene extends PixelScene {
 			btnAbout.setRect(btnSettings.right()+2, btnSettings.top(), btnSettings.width(), BTN_HEIGHT);
 		}
 
+        if (Laboratory.enabled()) {
+            // Share the existing Refuge row. No movement of Play, footer or other actions.
+            float half = (float)Math.floor((btnSupport.width()-2)/2);
+            float other = btnSupport.width()-half-2;
+            btnSupport.icon(null);
+            btnSupport.setRect(btnSupport.left(), btnSupport.top(), half, btnSupport.height());
+            btnLab = new StyledButton(Chrome.Type.GREY_BUTTON, "Laboratoire", other < 60 ? 6 : 8) {
+                @Override protected void onClick() { Game.platform.openLaboratory(); }
+            };
+            btnLab.setRect(btnSupport.right()+2, btnSupport.top(), other, btnSupport.height());
+            btnLab.textColor(0xffe6b2);
+            add(btnLab);
+        }
+
 		version = new BitmapText( "v" + Game.version, pixelFont);
 		version.measure();
 		version.hardlight( 0x888888 );
@@ -390,6 +411,7 @@ public class TitleScene extends PixelScene {
 
 		btnPlay.alpha(alpha);
 		btnSupport.alpha(alpha);
+        if (btnLab != null) { btnLab.enable(alpha != 0); btnLab.alpha(alpha); }
 		btnRankings.alpha(alpha);
 		btnJournal.alpha(alpha);
 		btnNews.alpha(alpha);

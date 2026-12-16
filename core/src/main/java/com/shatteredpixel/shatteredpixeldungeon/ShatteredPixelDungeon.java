@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon;
 
+import com.shatteredpixel.shatteredpixeldungeon.abyss.Laboratory;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.TitleScene;
@@ -70,6 +71,11 @@ public class ShatteredPixelDungeon extends Game {
 		Sample.INSTANCE.load( Assets.Sounds.all );
 		
 	}
+
+    @Override protected void logException(Throwable error) {
+        if (Laboratory.enabled()) Laboratory.report.error(error);
+        super.logException(error);
+    }
 
 	@Override
 	public void finish() {

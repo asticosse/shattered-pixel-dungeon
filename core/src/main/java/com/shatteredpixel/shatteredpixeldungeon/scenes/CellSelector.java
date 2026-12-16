@@ -126,7 +126,7 @@ public class CellSelector extends ScrollArea {
 		}
 	}
 
-	private float zoom( float value ) {
+	float zoom( float value ) {
 
 		value = GameMath.gate( PixelScene.minZoom, value, PixelScene.maxZoom );
 		SPDSettings.zoom((int) (value - PixelScene.defaultZoom));

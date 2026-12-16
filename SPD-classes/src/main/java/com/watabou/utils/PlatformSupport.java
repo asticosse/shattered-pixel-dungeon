@@ -80,6 +80,12 @@ public abstract class PlatformSupport {
 		//does nothing by default
 	}
 
+    // Encre diagnostics are opt-in. Non-Android builds have no entry point.
+    public boolean supportsLaboratory() { return false; }
+    public boolean inLaboratory() { return false; }
+    public void openLaboratory() {}
+    public void previewReport(String details, byte[] rgba, int width, int height) {}
+
 	// Platform-specific update UI. Non-Android platforms open the release page.
 	public void openAbyssUpdates() {
 		openURI("https://github.com/asticosse/shattered-pixel-dungeon/releases");

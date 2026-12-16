@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
+import com.shatteredpixel.shatteredpixeldungeon.abyss.Laboratory;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
@@ -1699,6 +1700,7 @@ public class Hero extends Char {
 
 	@Override
 	public void damage( int dmg, Object src ) {
+        if (this == Dungeon.hero && Laboratory.protectedHero()) return;
 		if (buff(TimekeepersHourglass.timeStasis.class) != null
 				|| buff(TimeStasis.class) != null) {
 			return;
@@ -2243,6 +2245,7 @@ public class Hero extends Char {
 
 	@Override
 	public void die( Object cause ) {
+        if (this == Dungeon.hero && Laboratory.protectedHero()) { HP = HT; return; }
 		if(com.shatteredpixel.shatteredpixeldungeon.abyss.defense.RelayLever.rescueArena(this))return;
 		
 		curAction = null;

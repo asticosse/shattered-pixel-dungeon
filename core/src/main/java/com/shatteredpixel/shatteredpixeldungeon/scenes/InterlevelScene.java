@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
+import com.shatteredpixel.shatteredpixeldungeon.abyss.Laboratory;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.Region;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
@@ -122,7 +123,8 @@ public class InterlevelScene extends PixelScene {
 	public void create() {
 		super.create();
 		
-		String loadingAsset;
+		if (mode == Mode.CONTINUE || (mode == Mode.DESCEND && Dungeon.hero == null)) Laboratory.newRun();
+        String loadingAsset;
 		int loadingDepth;
 		int loadingBranch = Dungeon.branch;
 		fadeTime = NORM_FADE;
@@ -138,7 +140,7 @@ public class InterlevelScene extends PixelScene {
 				break;
 			case DESCEND:
 				if (Dungeon.hero == null){
-					loadingDepth = 1;
+					loadingDepth = Laboratory.startingDepth();
 					loadingBranch = 0;
 					fadeTime = SLOW_FADE;
 				} else {
@@ -630,7 +632,10 @@ public class InterlevelScene extends PixelScene {
 			Mob.clearHeldAllies();
 			Dungeon.init();
 			// Les Abysses 2026-12-14: use the existing debug pre-generation path.
-			if (com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash.preview()) {
+			if (Laboratory.active()) {
+                Dungeon.depth = Laboratory.startingDepth();
+                Laboratory.equip(Dungeon.hero);
+            } else if (com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash.preview()) {
 				Dungeon.depth = 6;
 			}
 			GameLog.wipe();

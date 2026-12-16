@@ -57,6 +57,24 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class AndroidPlatformSupport extends PlatformSupport {
+    @Override public boolean supportsLaboratory() {
+        return Game.version != null && Game.version.endsWith("-ENCRE-INDEV");
+    }
+
+    @Override public boolean inLaboratory() {
+        return AndroidLauncher.instance instanceof LaboratoryLauncher;
+    }
+
+    @Override public void openLaboratory() {
+        if (!supportsLaboratory() || inLaboratory()) return;
+        android.app.Activity owner = AndroidLauncher.instance;
+        owner.runOnUiThread(() -> owner.startActivity(new Intent(owner, LaboratoryLauncher.class)));
+    }
+
+    @Override public void previewReport(String details, byte[] rgba, int width, int height) {
+        if (supportsLaboratory()) EncreReport.preview(AndroidLauncher.instance, details, rgba, width, height);
+    }
+
     @Override public void openAbyssUpdates() {
         AbyssUpdater.open(AndroidLauncher.instance);
     }

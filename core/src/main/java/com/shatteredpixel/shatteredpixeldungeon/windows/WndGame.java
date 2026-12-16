@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.abyss.Laboratory;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
@@ -61,6 +62,22 @@ public class WndGame extends Window {
 		});
 		curBtn.icon(Icons.get(Icons.PREFS));
 
+        if (Laboratory.enabled() && Dungeon.hero != null && Dungeon.level != null
+                && !Dungeon.daily && !Dungeon.dailyReplay) {
+            // Reuse the settings row so the pause menu still fits small displays.
+            curBtn.icon(null);
+            curBtn.setRect(0, 0, (WIDTH-GAP)/2, BTN_HEIGHT);
+            RedButton lab = new RedButton(Laboratory.active() ? "Labo" : "Rapport") {
+                @Override protected void onClick() {
+                    hide();
+                    if (Laboratory.active()) Laboratory.controls();
+                    else Laboratory.diagnostics();
+                }
+            };
+            add(lab);
+            lab.setRect(curBtn.right()+GAP, 0, (WIDTH-GAP)/2, BTN_HEIGHT);
+        }
+
 		// Challenges window
 		if (Dungeon.challenges > 0) {
 			addButton( curBtn = new RedButton( Messages.get(this, "challenges") ) {
@@ -74,7 +91,7 @@ public class WndGame extends Window {
 		}
 
 		// Restart
-		if (Dungeon.hero == null || !Dungeon.hero.isAlive()) {
+		if (!Laboratory.active() && (Dungeon.hero == null || !Dungeon.hero.isAlive())) {
 
 			addButton( curBtn = new RedButton( Messages.get(this, "start") ) {
 				@Override
@@ -140,9 +157,10 @@ public class WndGame extends Window {
         }
 
 		// Main menu
-		addButton(curBtn = new RedButton(Messages.get(this, "menu")) {
+		addButton(curBtn = new RedButton(Laboratory.active() ? "Quitter le laboratoire" : Messages.get(this, "menu")) {
 			@Override
 			protected void onClick() {
+                if (Laboratory.active()) { Game.instance.finish(); return; }
 				try {
 					Dungeon.saveAll();
 				} catch (IOException e) {

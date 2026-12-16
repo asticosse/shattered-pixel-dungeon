@@ -120,13 +120,20 @@ public class AndroidLauncher extends AndroidApplication {
 				News.service = NewsImpl.getNewsService();
 			}
 
-			FileUtils.setDefaultFileProperties(Files.FileType.Local, "");
+			boolean laboratory = this instanceof LaboratoryLauncher;
+            if (laboratory) {
+                // Use a private cache root outside files/ and Android backup. No profile is copied.
+                FileUtils.setDefaultFileProperties(Files.FileType.Absolute,
+                        getCacheDir().getAbsolutePath() + "/encre-laboratoire/");
+            } else {
+                FileUtils.setDefaultFileProperties(Files.FileType.Local, "");
+            }
 
 			// grab preferences directly using our instance first
 			// so that we don't need to rely on Gdx.app, which isn't initialized yet.
 			// Note that we use a different prefs name on android for legacy purposes,
 			// this is the default prefs filename given to an android app (.xml is automatically added to it)
-			SPDSettings.set(instance.getPreferences("ShatteredPixelDungeon"));
+			SPDSettings.set(instance.getPreferences(laboratory ? "EncreLaboratoire" : "ShatteredPixelDungeon"));
 
 		} else {
 			instance = this;

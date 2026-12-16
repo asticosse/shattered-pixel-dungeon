@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
+import com.shatteredpixel.shatteredpixeldungeon.abyss.Laboratory;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -170,11 +171,49 @@ public class GameScene extends PixelScene {
 		}
 	}
 
-	@Override
-	public synchronized void draw() {
-		if (regionalTiming != null) reportTiming(regionalTiming.begin(System.nanoTime()));
-		super.draw();
-	}
+    private boolean previewRequested, includeCapture, cleanCapture;
+
+    public static void labZoom(float value) {
+        if (Laboratory.active() && scene != null) cellSelector.zoom(value);
+    }
+
+    public static void requestReport(boolean clean, boolean capture) {
+        if (scene == null || !Laboratory.enabled()) return;
+        Laboratory.report.stop();
+        scene.previewRequested = true;
+        scene.includeCapture = capture;
+        scene.cleanCapture = clean && Laboratory.active();
+    }
+
+    @Override
+    public synchronized void draw() {
+        if (regionalTiming != null) reportTiming(regionalTiming.begin(System.nanoTime()));
+        if (Laboratory.report.running()) {
+            if (showingWindow()) Laboratory.report.suspend();
+            else {
+                Laboratory.report.frame(System.nanoTime());
+                if (!Laboratory.report.running()) GLog.i("Mesure terminée. Ouvre le rapport.");
+            }
+        }
+        if (!previewRequested || showingWindow()) { super.draw(); return; }
+        previewRequested = false;
+        // Suppress UI only for this one draw. Restore visibility even on a failed readback.
+        ArrayList<Gizmo> hidden = new ArrayList<>();
+        if (cleanCapture) for (Gizmo g : members) {
+            if (g != null && g.visible && g.camera == uiCamera) { hidden.add(g); g.visible = false; }
+        }
+        try { super.draw(); } finally { for (Gizmo g : hidden) g.visible = true; }
+        int w = com.badlogic.gdx.Gdx.graphics.getBackBufferWidth();
+        int h = com.badlogic.gdx.Gdx.graphics.getBackBufferHeight();
+        byte[] image = null;
+        if (includeCapture && w > 0 && h > 0 && (long)w*h <= 5_000_000L) {
+            try { image = com.badlogic.gdx.utils.ScreenUtils.getFrameBufferPixels(0, 0, w, h, true); }
+            catch (RuntimeException | OutOfMemoryError e) { Laboratory.report.error(e); }
+        }
+        String report = Laboratory.details();
+        if (includeCapture && image == null) report += "\nCapture indisponible. Texte seul.";
+        Game.platform.previewReport(report, image, w, h);
+    }
 	// Les Abysses 2026-12-14: separate layers in the isolated Prison variant.
 	private com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash[] washes;
 	private void refreshPrison() {
@@ -820,6 +859,7 @@ public class GameScene extends PixelScene {
 	}
 	
 	public void destroy() {
+        Laboratory.report.suspend();
 		if (regionalTiming != null) reportTiming(regionalTiming.end());
 		
 		//tell the actor thread to finish, then wait for it to complete any actions it may be doing.
@@ -862,6 +902,7 @@ public class GameScene extends PixelScene {
 	
 	@Override
 	public synchronized void onPause() {
+        Laboratory.report.suspend();
 		if (regionalTiming != null) reportTiming(regionalTiming.end());
 		try {
 			if (!Dungeon.hero.ready) waitForActorThread(500, false);
@@ -1623,7 +1664,8 @@ public class GameScene extends PixelScene {
 		StyledButton restart = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(StartScene.class, "new"), 9){
 			@Override
 			protected void onClick() {
-				GamesInProgress.selectedClass = Dungeon.hero.heroClass;
+				if (Laboratory.active()) { Game.switchScene(TitleScene.class); return; }
+                GamesInProgress.selectedClass = Dungeon.hero.heroClass;
 				GamesInProgress.curSlot = GamesInProgress.firstEmpty();
 				ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
 			}
