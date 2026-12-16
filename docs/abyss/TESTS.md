@@ -1,5 +1,11 @@
 # TESTS · Les Abysses V4
 
+## Encre · Affinement des commandes XIII · 16 décembre 2026
+
+Code [7595c50](https://github.com/asticosse/shattered-pixel-dungeon/commit/7595c50e5874cf53bbe4599d934461b79b794ffa) : coutures et patine du sac, reflets de potion, gravures du sablier et détails de la main. Dimensions et interactions inchangées. Contrôle Java de cette révision non confirmé ; APK signé non produit (workflow ignoré). Dernier APK testé : alpha.36 code 973. Prochaine action : vérifier le générateur et les atlas, affiner piège et encadrements, puis qualifier le rendu XIII sur Android. Ne pas généraliser avant qualification du pilote.
+
+---
+
 ## Encre · Bestiaire des Égouts, Refuge et raccourcis · 16 décembre 2026
 
 Code [f73a4208](https://github.com/asticosse/shattered-pixel-dungeon/commit/f73a4208d2bf163cb91a6bdeef670da10f1d15b3) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49784987868) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
