@@ -32,6 +32,9 @@ Au prochain essai, observer la porte en (11, 18) entre les piliers puis celle en
 
 ## Recette sur téléphone à effectuer au jalon
 
+- [ ] Depuis l’accueil normal, ouvrir **Refuge**. Vérifier l’îlot, le solde, les trois niveaux, les prix et les trois voies de talents. Ouvrir puis annuler une confirmation disponible et vérifier le solde. **Tests** agit sur le profil permanent. Ne valider aucun retrait pour cet essai. Les achats et les réinitialisations sont testés séparément sur profil simulé.
+- [ ] Dans le Laboratoire, garder le zoom initial. Près d’une porte, observer les pieds, l’ombre et les barres de vie. Si présents, toucher le rat, le serpent, le coffre et le piège déjà découvert sur leurs cases. Contrôler que les éléments masqués ne se signalent pas au toucher.
+- [ ] Essayer les raccourcis aux deux bords, l’inversion et, si elle est visible, la permutation des pages. Vérifier que la commande voisine ne se déclenche pas.
 - [ ] Noter les parties et le solde de fragments dans le jeu normal. Quitter et rouvrir le Laboratoire, y compris après un double appui rapide. Tester une défaite, le retour, puis comparer les parties et le solde.
 - [ ] Rejouer le témoin après rotation et passage en arrière-plan. Vérifier le cadrage, le toucher, la graine et le rétablissement des commandes.
 - [ ] Vérifier une entrée par région et par boss. Examiner le temps de préparation des étages avancés, le héros, les renforts et la désactivation de la protection.

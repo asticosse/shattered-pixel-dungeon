@@ -1,6 +1,18 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
-## Encre · Raccords des Égouts et proportions · 16 décembre 2026
+## Encre · Bestiaire des Égouts, Refuge et raccourcis · 16 décembre 2026
+
+Code [f73a4208](https://github.com/asticosse/shattered-pixel-dungeon/commit/f73a4208d2bf163cb91a6bdeef670da10f1d15b3) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49784987868) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
+
+- [x] Lot 3. Distinguer les poses du rat et du serpent, préserver l’appui au sol, exclure les cibles masquées et vérifier les indicateurs et les petites cibles.
+- [x] Lot 4. Accès direct à l’îlot, progression des trois bâtiments, confirmations protégées et contrôle des largeurs des raccourcis.
+- [ ] Lot 4. Réunir le portrait, la santé et l’étage. Dessiner les cinq commandes de XIII en préservant les raccourcis et les actions contextuelles. Rejouer les tests des deux pages, de la barre inversée et des marges.
+- [ ] Au jalon, vérifier sur téléphone les deux passages des Égouts dans les deux sens, un combat, les cibles, les gestes du Refuge et la lisibilité des commandes. Suivre la [recette Android](LABORATOIRE_ANDROID.md) avec le rapport et les mesures séparées des captures.
+- [ ] Attendre le retour visuel du pilote avant de décliner le traitement dans les autres régions.
+
+---
+
+## Historique · Raccords des Égouts et proportions · 16 décembre 2026
 
 Code [538c24a3](https://github.com/asticosse/shattered-pixel-dungeon/commit/538c24a382efbc15a31ef10b6d543c9d93ec01bf) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49744132796) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
 

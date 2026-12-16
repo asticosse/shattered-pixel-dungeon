@@ -1,6 +1,18 @@
 # CHANGELOG · Les Abysses V4
 
-## Encre · Raccords des Égouts et proportions · 16 décembre 2026
+## Encre · Bestiaire des Égouts, Refuge et raccourcis · 16 décembre 2026
+
+Code [f73a4208](https://github.com/asticosse/shattered-pixel-dungeon/commit/f73a4208d2bf163cb91a6bdeef670da10f1d15b3) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49784987868) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
+
+- [fe5e7534](https://github.com/asticosse/shattered-pixel-dungeon/commit/fe5e753444c131970358d698103711c8d82839fe) · Deux pelages du rat et un serpent aux poses distinctes. Correction de la sélection tactile et de l’inspection des objets masqués.
+- [4d53b7e0](https://github.com/asticosse/shattered-pixel-dungeon/commit/4d53b7e07cb73b879fab9dded1f4944f007d7c48) · L’îlot apparaît dès l’ouverture du Refuge. Coûts, niveaux et solde visibles ensemble. Nouvelles illustrations et disposition adaptée à la hauteur. Contrôle du solde et de la validité des confirmations des bâtiments et des trois voies de talents.
+- [f73a4208](https://github.com/asticosse/shattered-pixel-dungeon/commit/f73a4208d2bf163cb91a6bdeef670da10f1d15b3) · Suppression des chevauchements reproduits entre les raccourcis et les boutons de la barre mobile d’Encre. Ajout du [contrôle des positions](qa/check-toolbar-layout.py) à la vérification continue.
+
+Voir les [résultats et limites](TESTS.md) et le [parcours Android](LABORATOIRE_ANDROID.md).
+
+---
+
+## Historique · Raccords des Égouts et proportions · 16 décembre 2026
 
 Code [538c24a3](https://github.com/asticosse/shattered-pixel-dungeon/commit/538c24a382efbc15a31ef10b6d543c9d93ec01bf) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49744132796) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
 

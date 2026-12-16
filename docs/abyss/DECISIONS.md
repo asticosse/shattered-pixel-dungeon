@@ -1,6 +1,19 @@
 # DECISIONS · Les Abysses V4
 
-## Encre · Raccords des Égouts et proportions · 16 décembre 2026
+## Encre · Bestiaire des Égouts, Refuge et raccourcis · 16 décembre 2026
+
+Code [f73a4208](https://github.com/asticosse/shattered-pixel-dungeon/commit/f73a4208d2bf163cb91a6bdeef670da10f1d15b3) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49784987868) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
+
+Choix de réalisation en attente d’évaluation par le joueur.
+
+- Distinguer les silhouettes du rat et du serpent dans le même espace et avec les mêmes durées d’animation. Maintenir le coefficient du Guerrier à 1,10 et le zoom de départ.
+- Dans Encre, privilégier la petite cible visible de la case touchée lorsque son dessin recouvre celui du héros. Exclure les objets masqués et les pièges secrets de cette priorité.
+- Montrer l’îlot, le solde et les trois bâtiments dès l’entrée dans le Refuge. Séparer les commandes de test et indiquer les conséquences d’un retrait de fragments de test. L’état ayant servi au calcul du prix et du solde doit rester valable jusqu’à la confirmation.
+- Calculer la barre mobile selon la largeur réellement disponible. Réduire les bordures si nécessaire et réserver toute la zone de permutation. Les cinq commandes de XIII restent à composer.
+
+---
+
+## Historique · Raccords des Égouts et proportions · 16 décembre 2026
 
 [538c24a3](https://github.com/asticosse/shattered-pixel-dungeon/commit/538c24a382efbc15a31ef10b6d543c9d93ec01bf) · Choix de réalisation pour le pilote V4. Conserver les identifiants de géométrie, les règles de jeu et les ressources des autres régions. Les neuf emplacements libres de la texture des Égouts reçoivent deux arches de deux et trois cases, deux retours de pilier et deux reflets. La variante dépend de la position de la travée et de sa largeur. Compter les travées précédentes faisait varier un mur visible selon la présence d’une porte derrière le brouillard.
 

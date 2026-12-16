@@ -1,6 +1,18 @@
 # Prompt autonome · Les Abysses V4
 
-## Encre · Raccords des Égouts et proportions · 16 décembre 2026
+## Encre · Bestiaire des Égouts, Refuge et raccourcis · 16 décembre 2026
+
+Code [f73a4208](https://github.com/asticosse/shattered-pixel-dungeon/commit/f73a4208d2bf163cb91a6bdeef670da10f1d15b3) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49784987868) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
+
+Partir de la tête réelle de `abyss/m7-prison-v4` et lire le [plan](PLAN_DEVELOPPEMENT.md), l’[état](ETAT_PROJET.md) et les [tests](TESTS.md). Les poses et la sélection du lot 3, l’îlot du Refuge, les confirmations et la largeur des raccourcis sont intégrés. Les contrôles de mouvement sur le téléphone restent à effectuer.
+
+**Prochaine action du lot 4.** Composer le portrait, la santé, l’étage et les cinq commandes illustrées de XIII. Préserver les pages de raccourcis, la barre inversée et les actions contextuelles. Vérifier la place disponible avant de modifier les cadres. Le contrôle final du toucher, du mouvement et du rendu est réservé au jalon Android.
+
+Conserver le Guerrier à 1,10 au zoom de départ. Sur le témoin de la graine 1, observer les portes (11, 18) et (19, 9) dans les deux sens. Préserver les profils isolés du Laboratoire et le rapport volontaire. Android uniquement pour le joueur. Regrouper les essais dans un seul APK privé au jalon, sans publication.
+
+---
+
+## Historique · Raccords des Égouts et proportions · 16 décembre 2026
 
 Code [538c24a3](https://github.com/asticosse/shattered-pixel-dungeon/commit/538c24a382efbc15a31ef10b6d543c9d93ec01bf) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49744132796) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
 

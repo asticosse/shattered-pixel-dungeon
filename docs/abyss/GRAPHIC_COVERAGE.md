@@ -1,6 +1,19 @@
 # GRAPHIC COVERAGE · Les Abysses V4
 
-## Encre · Raccords des Égouts et proportions · 16 décembre 2026
+## Encre · Bestiaire des Égouts, Refuge et raccourcis · 16 décembre 2026
+
+Code [f73a4208](https://github.com/asticosse/shattered-pixel-dungeon/commit/f73a4208d2bf163cb91a6bdeef670da10f1d15b3) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49784987868) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
+
+| Élément | Déjà intégré | À vérifier ou à dessiner |
+|---|---|---|
+| [Rat et serpent](art/AbyssArt.java) | Deux séries de 15 images et une série de 14, soit 44 images. Durées et tailles conservées. | Lecture au pied des portes, mouvement et superposition avec les indicateurs. |
+| Guerrier | Appui au sol, symétrie et ombre contrôlés par calcul. | Bras en attaque et passage du seuil dans les deux sens. |
+| [Refuge](art/V4FinishArt.java) | Huit vues de base retouchées par dessin procédural. Les ajouts de niveau 2 permettent 27 combinaisons. | Rendu avec les commandes en portrait et en paysage, états avant et après achat. |
+| Barre d’actions | Largeurs des raccourcis corrigées, permutation et inversion contrôlées. | Composition des cinq commandes de XIII, portrait, santé et étage. |
+
+---
+
+## Historique · Raccords des Égouts et proportions · 16 décembre 2026
 
 [538c24a3](https://github.com/asticosse/shattered-pixel-dungeon/commit/538c24a382efbc15a31ef10b6d543c9d93ec01bf) · [Générateur des reliefs](art/RegionalFloorArt.java). La texture des Égouts utilise 184 emplacements de 96 × 96 dans la même surface de 768 × 2 208. Les identifiants 12, 13 et 14, 15, 112 composent les arches longues. Les paires 128 et 159 ainsi que 167 et 183 servent aux jambages et aux reflets. Les Grottes conservent leurs ponts aux identifiants 12 à 15. Les autres régions, les sols, la mémoire et le fond de l’eau n’ont pas changé.
 

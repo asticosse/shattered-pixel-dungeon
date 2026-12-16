@@ -1,6 +1,24 @@
 # TESTS · Les Abysses V4
 
-## Encre · Raccords des Égouts et proportions · 16 décembre 2026
+## Encre · Bestiaire des Égouts, Refuge et raccourcis · 16 décembre 2026
+
+Code [f73a4208](https://github.com/asticosse/shattered-pixel-dungeon/commit/f73a4208d2bf163cb91a6bdeef670da10f1d15b3) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49784987868) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
+
+| Contrôle | Résultat et limites |
+|---|---|
+| [Intégration et génération](../../.github/workflows/encre-core.yml) | Compilation des classes Java et Android de débogage, 203 contrôles d’intégration et 570 025 assertions sur 150 niveaux. Les 150 cartes exportées sont identiques octet pour octet à celles de 538c24a3. Les relectures A et B concordent. |
+| [Créatures](qa/SewerCreaturesTest.java) | 44 388 assertions. Vérification des bords, de la présence et de la distinction des poses, de l’appui au sol et des deux pelages. Le banc initial a détecté des doublons, dont les trois poses d’attaque du serpent. |
+| [Appuis](qa/check-sewer-taps.py) et [ancrage](qa/check-ink-actors.py) | 68 cas de sélection simulés aux zooms 2, 4, 6 et 9. Un acteur invisible interceptait un appui voisin. Contrôles des cibles visibles, des coffres masqués et des pièges secrets. Pieds, ombre et retournement du Guerrier vérifiés par calcul. [54 cas](qa/check-overhead.py) pour les indicateurs. |
+| [Refuge](qa/check-refuge.py) | 6 019 assertions avec les fenêtres du jeu et les opérations sur profil en mémoire. Surfaces, texte et rendu simulés. Cinq tailles et trois échelles. Les tests couvrent les confirmations périmées, l’annulation, le double appui, le maximum, le solde insuffisant et les deux scénarios de retrait des fragments de test. |
+| [Bâtiments](qa/V4RefugeUpgradeTest.java) et [états](qa/V4VisualStateTest.java) | 248 153 et 568 assertions respectivement. Les 27 combinaisons de bâtiments restent disponibles. Les deux images du Refuge générées à distance correspondent aux fichiers locaux. |
+| [Barre mobile](qa/check-toolbar-layout.py) | Avant correction, 126 configurations sur 1 512 avec chevauchement ou débordement à marges nulles. Après correction, aucun échec sur 9 072 configurations incluant ce groupe. Largeurs de 135 à 260, trois dispositions, deux sens, permutation activée ou désactivée, deux pages et trois jeux de marges. |
+| [Inventaire](qa/check-bag.py) et [raccords](qa/SewerWitness.java) | 4 096 vérifications de l’inventaire et des objets. Les 14 073 assertions sur les raccords des Égouts passent avec la graine 1. |
+
+La simulation des fenêtres ne mesure ni les polices réelles, ni la précision du toucher sur téléphone. Comparer les contrôles du [parcours de test](LABORATOIRE_ANDROID.md) aux observations sur appareil au jalon.
+
+---
+
+## Historique · Raccords des Égouts et proportions · 16 décembre 2026
 
 Code [538c24a3](https://github.com/asticosse/shattered-pixel-dungeon/commit/538c24a382efbc15a31ef10b6d543c9d93ec01bf) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49744132796) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
 

@@ -1,6 +1,16 @@
 # Les Abysses · Cible illustrée du 15 décembre 2026
 
-## Encre · Raccords des Égouts et proportions · 16 décembre 2026
+## Encre · Bestiaire des Égouts, Refuge et raccourcis · 16 décembre 2026
+
+Code [f73a4208](https://github.com/asticosse/shattered-pixel-dungeon/commit/f73a4208d2bf163cb91a6bdeef670da10f1d15b3) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49784987868) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
+
+Le rat se distingue par la ligne de son dos, les pointes de sa fourrure, sa patte levée et deux pelages. Le serpent déplace sa courbe en S, relève la tête et projette la langue lors de l’attaque. Comparer les silhouettes en déplacement à la largeur d’une case, surtout contre un jambage sombre. Le Guerrier reste à 1,10.
+
+Au Refuge, la galerie éclairée, les stalactites et les racines situent l’îlot. Le dessin doit laisser les bâtiments identifiables aux niveaux 0, 1 et 2. Contrôler leur lecture en petit format. Pour XIII, traiter ensemble la hiérarchie du bandeau et la silhouette des cinq commandes sans masquer le terrain. L’évaluation en jeu reste ouverte.
+
+---
+
+## Historique · Raccords des Égouts et proportions · 16 décembre 2026
 
 [538c24a3](https://github.com/asticosse/shattered-pixel-dungeon/commit/538c24a382efbc15a31ef10b6d543c9d93ec01bf) · Le pilote combine les pierres patinées, les arches enracinées et une lanterne chaude au-dessus d’un renfoncement vert sombre. Les arches ont une portée de deux ou trois cases. L’ombre prolonge le bas de la voûte jusqu’à la façade. À proximité d’une porte, le jambage se limite au mur latéral. Une rive existante prime sur le reflet supplémentaire.
 

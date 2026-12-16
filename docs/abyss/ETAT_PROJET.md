@@ -1,6 +1,18 @@
 # ETAT PROJET · Les Abysses V4
 
-## Encre · Raccords des Égouts et proportions · 16 décembre 2026
+## Encre · Bestiaire des Égouts, Refuge et raccourcis · 16 décembre 2026
+
+Code [f73a4208](https://github.com/asticosse/shattered-pixel-dungeon/commit/f73a4208d2bf163cb91a6bdeef670da10f1d15b3) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49784987868) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
+
+Le lot 3 est intégré au code. Le rat et le serpent ont des poses distinctes. La sélection des petites cibles, le retournement du Guerrier et les indicateurs sont couverts par des contrôles isolés. Le zoom reste inchangé.
+
+Le lot 4 est en cours. **Refuge** ouvre l’îlot avec les prix et les niveaux. Une confirmation périmée ne débite plus le profil. Le calcul de la largeur de la barre mobile a été corrigé. Les [tests automatisés](TESTS.md) ne valident pas encore la fidélité aux illustrations ni le confort en jeu.
+
+**Prochaine action du lot 4.** Composer le portrait, la santé, l’étage et les cinq commandes illustrées de XIII. Préserver les pages de raccourcis, la barre inversée et les actions contextuelles. Vérifier la place disponible avant de modifier les cadres. Le contrôle final du toucher, du mouvement et du rendu est réservé au jalon Android.
+
+---
+
+## Historique · Raccords des Égouts et proportions · 16 décembre 2026
 
 Code [538c24a3](https://github.com/asticosse/shattered-pixel-dungeon/commit/538c24a382efbc15a31ef10b6d543c9d93ec01bf) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49744132796) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
 
