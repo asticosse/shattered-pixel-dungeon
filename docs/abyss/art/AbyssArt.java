@@ -704,7 +704,7 @@ final class CreatureArt {
                 BufferedImage fallen=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);
                 java.awt.Graphics2D g=fallen.createGraphics();
                 g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,java.awt.RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-                int height=death==0?43:death==1?28:16;
+                int height=death==0?43:death==1?28:name.equals("rat")&&death==3?11:16;
                 g.drawImage(src,1,60-height,62,height,null);g.dispose();
                 src=fallen;
             }
@@ -1215,25 +1215,59 @@ final class CreatureArt {
         else {for(int k=0;k<3;k++){a.dot(l,23+k*9,41,3);a.line(c,1,21+k*9,34,24+k*9,38);}}
         if(reach>0){a.line(c,2,48,24,54,17-reach,60,23);a.dot(c,58,14-reach,2);}
     }
+    // Small sewer actors use the existing UVs and clocks. Each stance has its own
+    // support points. Only the raised paw leaves the baseline during a stride.
+    private static void trace(Ink a,Shape path,int color,float width){
+        a.g.setStroke(new BasicStroke(width,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
+        a.color(color);a.g.draw(path);
+    }
     private static void rat(Ink a,int f,int v){
-        int fur=v==0?0x514849:0xa9a4a0,shade=v==0?0x302d36:0x77757b,light=v==0?0x897363:0xd9d3c4;
-        int bob=f==1||f==7||f==9?1:0,reach=f>=2&&f<=5?Math.min(5,f-1):0,step=f>=6?((f-6)%3-1)*3:0;
-        a.line(INK,5,21,45,11,48,5,43,4,36,9,32);
-        a.line(v==0?0x885f58:0xb68b87,2,21,45,11,48,5,43,4,36,9,32);
-        a.poly(shade,13,39+bob,23,29+bob,36,30,44,40,40,50,24,52,15,47);
-        a.poly(fur,13,37+bob,19,29+bob,27,25+bob,39,28,47,37,43,45,31,46,22,44);
-        a.patch(light,19,32+bob,25,28+bob,34,29,39,33,30,33,25,36);
-        for(int k=0;k<4;k++)a.line(shade,1,20+k*5,35+k%2,16+k*5,39+k%2);
-        a.poly(shade,20,45,29,44,27+step,54,33+step,56,22+step,57);
-        a.poly(fur,34,43,41,43,43-step,53,49-step,55,36-step,56);
-        a.poly(fur,36,30,42,25,48+reach,28,53+reach,37,58+reach/2,40,55+reach/2,44,44,43,38,38);
-        a.oval(shade,36,20,11,13);a.oval(v==0?0x9d706b:0xc49191,39,23,6,7);
-        a.line(light,1,43,29,48+reach,30,52+reach,35);
-        a.dot(RED,48+reach,33,3);a.dot(0xffe0b0,49+reach,33,1);
-        a.dot(INK,57+reach/2,39,3);
-        if(reach>1){a.patch(INK,47,40,58,40,56,47,49,45);a.line(BONE,2,54,42,56,46);}
-        else a.line(BONE,1,53,43,55,46);
-        a.line(0x9d8881,1,55,41,61,38);a.line(0x9d8881,1,55,43,61,44);
+        int fur=v==0?0x574236:0xb3a99a,shade=v==0?0x2d2627:0x66606a,light=v==0?0xbb9268:0xffe6c6;
+        int skin=v==0?0xb5725a:0xdfa797;
+        int step=new int[]{0,0,-1,1,3,1,-4,-1,3,4,0}[f];
+        int reach=new int[]{0,0,-3,1,5,3,0,1,2,1,-1}[f];
+        int lift=new int[]{0,-1,3,-2,-3,0,1,-2,0,2,1}[f];
+        int hx=40+reach,hy=33+lift;
+        a.g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+        Path2D tail=new Path2D.Double();
+        tail.moveTo(20,41+lift);
+        tail.curveTo(7,53,0,42-step,6,35-step);
+        tail.quadTo(10,30-step,5,26-step);
+        trace(a,tail,INK,4);trace(a,tail,skin,1.8f);
+        a.line(shade,3,25,43,23-step,51,26-step,56,30-step,57);
+        a.line(shade,3,39,42,37+step,53,43+step,57);
+        Path2D back=new Path2D.Double();
+        back.moveTo(13,42+lift);
+        back.curveTo(14,26+lift,26,19+lift,hx+3,hy-3);
+        back.lineTo(hx+5,hy+10);
+        back.quadTo(25,55+lift,13,42+lift);
+        a.g.setPaint(new GradientPaint(24,22+lift,new Color(light),31,48+lift,new Color(shade)));
+        a.g.fill(back);trace(a,back,INK,1.4f);
+        for(int i=0;i<8;i++){
+            int x=17+i*3,y=24+lift+(i-4)*(i-4)/3;
+            a.poly(i%3==0?light:fur,x,y+5,x-3,y-3-i%2,x+3,y+1);
+            a.line(light,1,x,y+6,x-3,y+9);
+            a.line(shade,1,x+1,y+7,x-2,y+12);
+        }
+        // Hindquarters, wrist and toes share the same floor in both palettes.
+        a.oval(fur,16,36+lift,13,13);
+        a.line(light,1,18,42+lift,21,38+lift,25,39+lift);
+        int paw=24+step,toe=45-step,dy=(f==7||f==8||f==4)?4:0;
+        a.line(INK,5,23,47+lift,19+step,52,paw,56);
+        a.line(fur,3,23,47+lift,19+step,52,paw,56);
+        a.line(INK,5,hx,40+lift,toe-5,51-dy,toe,56-dy);
+        a.line(fur,3,hx,40+lift,toe-5,51-dy,toe,56-dy);
+        a.line(skin,2,paw,57,paw+5,58);a.line(skin,2,toe,57-dy,toe+5,58-dy);
+        a.poly(fur,hx-6,hy-4,hx+3,hy-6,hx+13,hy+2,hx+16,hy+6,hx+9,hy+10,hx-1,hy+9,hx-6,hy+5);
+        a.oval(shade,hx-6,hy-12,9,12);a.oval(skin,hx-4,hy-10,6,8);
+        a.line(light,1,hx+3,hy-5,hx+8,hy-2,hx+13,hy+3);
+        a.oval(INK,hx+5,hy-2,5,5);a.dot(0xff9643,hx+6,hy-1,3);a.dot(0xffefb8,hx+7,hy-1,1);
+        a.dot(INK,hx+14,hy+4,3);
+        int jaw=f==3?3:f==4?5:f==5?2:0;
+        a.line(INK,2,hx+6,hy+7,hx+13,hy+7+jaw);
+        a.line(BONE,1,hx+12,hy+7,hx+12,hy+10);
+        a.line(light,1,hx+12,hy+5,hx+3,hy+4);
+        a.line(BONE,1,hx+11,hy+6,hx+4,hy+9);
     }
     private static void gnoll(Ink a,int f,int v){
         int fur=v==0?0x686052:0x7d7267,shadow=0x38343a,steel=0x52636c,cloth=v==0?0x463139:0x343b55,highlight=0xa79981;
@@ -1290,18 +1324,56 @@ final class CreatureArt {
         if(v==1){a.line(BONE,2,21,20,24,15,27,20);a.line(BONE,2,40,22,44,15,46,24);}
     }
     private static void snake(Ink a,int f){
-        int sway=f>=4&&f<=7?(f%3-1)*4:0,lunge=f>=8&&f<=10?8:0,raise=f>=1&&f<=3?-5:0;
-        a.line(INK,13,8,47,17,39,30+sway,44,42,50,49,44,40,35,31,26,34+lunge,19+raise);
-        a.line(0x3c5450,10,8,47,17,39,30+sway,44,42,50,49,44,40,35,31,26,34+lunge,19+raise);
-        a.line(0x82968a,3,10,45,17,37,30+sway,42,42,48,47,43,38,34,29,26);
-        for(int k=0;k<4;k++)a.line(0x263839,2,16+k*8,40+k%2*4,19+k*8,44+k%2*3);
-        int x=34+lunge,y=19+raise;
-        a.poly(0x526e63,x-9,y-9,x-1,y-13,x+9,y-11,x+16,y-3,x+14,y+5,x+4,y+9,x-8,y+3);
-        a.patch(0x9baa8f,x-6,y-9,x+1,y-11,x+8,y-8,x+11,y-4,x+3,y-5);
-        a.line(0x2b393a,1,x-5,y-3,x+1,y+1,x+8,y+1);
-        a.dot(0xf0be71,x+6,y-4,3);
-        a.line(INK,2,x+8,y+4,x+15,y+2);
-        if(f==2||f==3||lunge>0){a.line(0xa75970,1,x+14,y+3,Math.min(61,x+23),y+5);a.line(BONE,1,x+10,y+5,x+12,y+9);}
+        // A loop travels through the body during movement. The head winds up,
+        // advances and then strikes on the existing 8,9,10,9,0 attack timeline.
+        int sway=new int[]{0,0,0,0,-5,0,5,2,-3,1,4}[f];
+        int x=new int[]{34,33,32,31,31,34,37,35,27,36,45}[f];
+        int y=new int[]{21,17,15,14,20,18,20,22,18,20,27}[f];
+        a.g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+        Path2D coil=new Path2D.Double();
+        coil.moveTo(7,40-sway);
+        coil.curveTo(18,30-sway,28,44,41,43);
+        coil.curveTo(61,42,55,59,25+sway,54);
+        coil.curveTo(7+sway,52,10,40,28,38);
+        coil.curveTo(45,34,16+sway,26,x,y);
+        trace(a,coil,0x101d20,11);
+        trace(a,coil,0x33564e,8);
+        trace(a,coil,0x77977d,4);
+        trace(a,coil,0xb9b57a,1.3f);
+        // Place the scale edges in the local normal direction along the spine.
+        java.awt.geom.PathIterator it=coil.getPathIterator(null,.13);
+        double[] xy=new double[6];
+        double ax=0,ay=0,next=2;
+        for(;!it.isDone();it.next()){
+            int kind=it.currentSegment(xy);
+            if(kind==java.awt.geom.PathIterator.SEG_LINETO){
+                double length=Math.hypot(xy[0]-ax,xy[1]-ay);
+                if(length==0)continue;
+                double u=(xy[0]-ax)/length,v=(xy[1]-ay)/length;
+                for(;next<length;next+=4){
+                    double px=ax+u*next,py=ay+v*next;
+                    trace(a,new java.awt.geom.QuadCurve2D.Double(px-3*v,py+3*u,px-3*u,py-3*v,px+3*v,py-3*u),
+                            0x213835,1.1f);
+                }
+                next-=length;
+            }
+            ax=xy[0];ay=xy[1];
+        }
+        a.poly(0x476554,x-7,y+3,x-11,y-10,x-5,y-7,x+2,y-9,x+13,y-4,x+14,y+3,x+8,y+7,x,y+6);
+        for(int j=0;j<3;j++){
+            int dx=x-7+j*4;
+            a.line(0xcbb47d,1,dx,y-4,dx-2,y-9,dx+2,y-6);
+        }
+        a.line(0x9dae7e,2,x-4,y-5,x+4,y-6,x+11,y-3);
+        a.oval(INK,x+3,y-5,6,5);a.dot(0xffb94c,x+4,y-4,3);a.dot(0xffebaa,x+5,y-4,1);
+        a.line(INK,2,x+3,y+4,x+13,y+2);
+        if(f==2||f==3||f==9||f==10){
+            int tip=Math.min(61,x+(f==2?18:24)),dy=f==2?3:6;
+            // Keep the fork on the sheet at full extension.
+            a.line(0xd47762,1,x+12,y+3,tip-2,y+dy,tip,y+dy-2);
+            a.line(0xd47762,1,tip-2,y+dy,tip,y+dy+2);
+            a.line(BONE,1,x+9,y+3,x+10,y+8);
+        }
     }
     private static void slime(Ink a,int f,int v,boolean boss){
         int width=boss?49:42,height=boss?35:30;

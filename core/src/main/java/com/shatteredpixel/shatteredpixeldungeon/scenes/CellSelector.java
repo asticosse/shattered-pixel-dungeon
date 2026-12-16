@@ -29,6 +29,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.watabou.input.ControllerHandler;
 import com.watabou.input.GameAction;
 import com.watabou.input.KeyBindings;
@@ -88,8 +91,32 @@ public class CellSelector extends ScrollArea {
 			//Prioritizes a sprite if it and a tile overlap, so long as that sprite isn't more than 4 pixels into another tile.
 			//The extra check prevents large sprites from blocking the player from clicking adjacent tiles
 
+			// Encre: a raised neighbour must not steal a known target in the tapped cell.
+			// Geometry alone cannot decide visibility: Visual.overlapsPoint only tests bounds.
+			Mob[] mobs = Dungeon.level.mobs.toArray(new Mob[0]);
+			if (PrisonWash.active()) {
+				int cell = ((DungeonTilemap) target).screenToTile((int) event.current.x, (int) event.current.y, false);
+				if (cell >= 0 && cell < Dungeon.level.map.length) {
+					Heap heap = Dungeon.level.heaps.get(cell);
+					boolean chest = heap != null && heap.seen && !heap.hidden && heap.sprite != null && heap.sprite.visible;
+					Trap feature = Dungeon.level.traps.get(cell);
+					boolean trap = Dungeon.level.heroFOV[cell] && Dungeon.level.map[cell] == Terrain.TRAP
+							&& feature != null && feature.visible;
+					if (chest || trap) {
+						select(cell, event.button);
+						return;
+					}
+					for (Mob mob : mobs) {
+						if (mob.pos == cell && mob.sprite != null && mob.sprite.visible) {
+							select(cell, event.button);
+							return;
+						}
+					}
+				}
+			}
+
 			//hero first
-			if (Dungeon.hero.sprite != null && Dungeon.hero.sprite.overlapsPoint( p.x, p.y )){
+			if (Dungeon.hero.sprite != null && Dungeon.hero.sprite.visible && Dungeon.hero.sprite.overlapsPoint( p.x, p.y )){
 				PointF c = DungeonTilemap.tileCenterToWorld(Dungeon.hero.pos);
 				if (Math.abs(p.x - c.x) <= 12 && Math.abs(p.y - c.y) <= 12) {
 					select(Dungeon.hero.pos, event.button);
@@ -98,8 +125,8 @@ public class CellSelector extends ScrollArea {
 			}
 
 			//then mobs
-			for (Char mob : Dungeon.level.mobs.toArray(new Mob[0])){
-				if (mob.sprite != null && mob.sprite.overlapsPoint( p.x, p.y )){
+			for (Char mob : mobs){
+				if (mob.sprite != null && mob.sprite.visible && mob.sprite.overlapsPoint( p.x, p.y )){
 					PointF c = DungeonTilemap.tileCenterToWorld(mob.pos);
 					if (Math.abs(p.x - c.x) <= 12 && Math.abs(p.y - c.y) <= 12) {
 						select(mob.pos, event.button);
@@ -110,7 +137,7 @@ public class CellSelector extends ScrollArea {
 
 			//then heaps
 			for (Heap heap : Dungeon.level.heaps.valueList()){
-				if (heap.sprite != null && heap.sprite.overlapsPoint( p.x, p.y)){
+				if (heap.seen && !heap.hidden && heap.sprite != null && heap.sprite.visible && heap.sprite.overlapsPoint( p.x, p.y)){
 					PointF c = DungeonTilemap.tileCenterToWorld(heap.pos);
 					if (Math.abs(p.x - c.x) <= 12 && Math.abs(p.y - c.y) <= 12) {
 						select(heap.pos, event.button);
