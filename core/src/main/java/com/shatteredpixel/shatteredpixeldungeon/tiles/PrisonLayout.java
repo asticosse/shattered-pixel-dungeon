@@ -135,10 +135,32 @@ final class PrisonLayout {
         for(int i=start;i<end;i+=step)out[i]=(step==1?136:138)+(mix(i+1771)&1);
     }
 
+    // Sewer frames 0..5 and 6..11 have matching widths. Keep a single complete
+    // wheel above water and leave thresholds, secret doors and native terrain alone.
+    private static void composeSewerFacades(int[] map,int w,int[] out) {
+        boolean wheel=false;
+        for(int i=0;i<map.length;){
+            if(i%w==0)wheel=false;
+            if(!front(map,i,w,true)){
+                wheel=false;
+                i++;
+                continue;
+            }
+            int shape=out[i]%6;
+            int width=shape==0?3:shape==3?2:1;
+            boolean wet=!wheel && width>1;
+            for(int k=0;wet && k<width;k++)wet=map[i+w+k]==Terrain.WATER;
+            for(int k=0;k<width;k++)out[i+k]=shape+k+(wet?0:6);
+            wheel|=wet;
+            i+=width;
+        }
+    }
+
     /** Visual-only overlay: a straight existing path between two open chasm banks. */
     static void regionalRelief(int[] map, int w, int[] out, boolean caves) {
         regionalRelief(map,w,out);
         if (!caves) {
+            composeSewerFacades(map,w,out);
             for(int i=w;i<map.length-w;i++)if(map[i]==Terrain.EMPTY_SP){
                 int x=i%w;
                 if(x==0||x==w-1)continue;
