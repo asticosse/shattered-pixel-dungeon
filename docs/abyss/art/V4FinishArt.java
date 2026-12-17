@@ -336,6 +336,7 @@ public final class V4FinishArt {
     public static BufferedImage trim(int w,int h){
         BufferedImage out=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);
         Graphics2D g=pen(out);
+        g.clipRect(2,2,w-4,h-4);
         double r=h*.47;
         Shape field=new RoundRectangle2D.Double(4,4,w-8,h-8,2*r,2*r);
         paint(g,field,c(0x302722),c(0x0b0d12),1.2f);
@@ -357,7 +358,7 @@ public final class V4FinishArt {
         }
         for(int side=0;side<2;side++){
             g.setPaint(new GradientPaint(0,0,c(0x66371c),w*.22f,0,LIGHT,true));
-            g.setStroke(new BasicStroke(2.4f));
+            g.setStroke(new BasicStroke(2.4f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
             g.draw(new RoundRectangle2D.Double(4,4,w-8,h-8,2*r,2*r));
             for(int i=0;i<2;i++){
                 Path2D curl=new Path2D.Double();
