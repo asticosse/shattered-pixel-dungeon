@@ -177,7 +177,7 @@ public final class RegionalGenerationCheck {
         SPDSettings.challenges(0);
         Journal.loadGlobal();
         StringBuilder report=new StringBuilder("seed floor width height class wandmakers blacksmiths bridges organicCorners organicWideCorners organicPassageTurns\n");
-        int maps=0,bridges=0,organic=0,wide=0,passages=0;
+        int maps=0,bridges=0,organic=0,wide=0,passages=0,buttresses=0;
         for(long seed:replay?new long[]{1}:new long[]{1,17,42,1001,17923,77777}){
             Dungeon.level=null;Dungeon.seed=seed;Dungeon.daily=false;Dungeon.dailyReplay=false;
             GamesInProgress.selectedClass=HeroClass.WARRIOR;
@@ -213,6 +213,12 @@ public final class RegionalGenerationCheck {
                 int b=relief(l,Region.at(d,0));bridges+=b;maps++;
                 export(output,l,seed,d);
                 int corners=l instanceof SewerLevel?((SewerLevel)l).organicCorners:0;
+                int projections=l instanceof SewerLevel?((SewerLevel)l).organicButtresses:0;
+                require((corners==0 && projections==0) || (d>=1 && d<=4 && l.getClass()==SewerLevel.class),
+                        "changed room on protected floor");
+                if(corners+projections>0)System.out.println("Sewer contours seed="+seed+" depth="+d+
+                        " corners="+corners+" projections="+projections);
+                buttresses+=projections;
                 organic+=corners;
                 int wideCorners=l instanceof SewerLevel?((SewerLevel)l).organicWideCorners:0;
                 require(wideCorners>=0&&wideCorners<=corners,"invalid wide corner count");
@@ -242,7 +248,7 @@ public final class RegionalGenerationCheck {
         System.out.println(coverage);
         Files.writeString(output.resolve("volumes.txt"),coverage+"\n");
         Files.writeString(output.resolve("generated-levels.txt"),report);
-        System.out.println("RegionalGenerationCheck: "+maps+" real levels, "+assertions+" assertions, "+bridges+" bridge cells, "+organic+" organic corners, "+wide+" wide corners, "+passages+" widened turns");
+        System.out.println("RegionalGenerationCheck: "+maps+" real levels, "+assertions+" assertions, "+bridges+" bridge cells, "+organic+" organic corners, "+wide+" wide corners, "+passages+" widened turns, "+buttresses+" buttresses");
         Dungeon.level=null;Dungeon.hero=null;Actor.clear();
     }
     public static void main(String[] args)throws Exception{

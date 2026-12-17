@@ -7,6 +7,21 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 public final class OrganicSewerShape {
     private OrganicSewerShape(){}
     private static boolean plain(int t){return t==Terrain.EMPTY||t==Terrain.EMPTY_DECO;}
+    /** Three dry cells against a continuous wall. Retain both flanks and two
+     * full rows behind the projection so even diagonal approaches stay linked. */
+    public static boolean canProject(int[] map,int w,int i,int inward){
+        if(w<5||map.length%w!=0||i<0||i>=map.length)return false;
+        if(inward!=1&&inward!=-1&&inward!=w&&inward!=-w)return false;
+        int dx=Math.abs(inward)==1?inward:0,dy=inward/w;
+        for(int v=-1;v<=2;v++)for(int u=-2;u<=2;u++){
+            int x=i%w+v*dx+u*dy,y=i/w+v*dy+u*dx;
+            if(x<0||x>=w||y<0||y>=map.length/w)return false;
+            int t=map[y*w+x];
+            if(v<0?t!=Terrain.WALL:!plain(t))return false;
+        }
+        return true;
+    }
+
     public static boolean canChamfer(int[] map,int w,int i,int dx,int dy){
         if(w<3||i<0||i>=map.length||Math.abs(dx)!=1||Math.abs(dy)!=1)return false;
         int x=i%w,y=i/w;

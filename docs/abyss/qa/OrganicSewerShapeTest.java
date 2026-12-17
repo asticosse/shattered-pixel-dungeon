@@ -5,6 +5,27 @@ import java.util.Arrays;
 
 public final class OrganicSewerShapeTest {
     public static void main(String[] args){
+        // A projecting wall must leave an intact two-cell-deep bypass.
+        for(int step:new int[]{1,-1,11,-11}){
+            int along=Math.abs(step)==1?11:1;
+            int[] patch=new int[121];
+            Arrays.fill(patch,Terrain.WALL);
+            for(int y=0;y<3;y++)for(int x=-2;x<=2;x++)patch[60+x*along+y*step]=Terrain.EMPTY;
+            if(!OrganicSewerShape.canProject(patch,11,60,step))
+                throw new AssertionError("broad side rejected");
+            for(int y=-1;y<3;y++)for(int x=-2;x<=2;x++){
+                int cell=60+x*along+y*step, saved=patch[cell];
+                for(int t:new int[]{Terrain.DOOR,Terrain.SECRET_DOOR,Terrain.WATER,
+                        Terrain.ENTRANCE,Terrain.EXIT,Terrain.TRAP,Terrain.CHASM}){
+                    patch[cell]=t;
+                    if(OrganicSewerShape.canProject(patch,11,60,step))
+                        throw new AssertionError("protected terrain in projection");
+                }
+                patch[cell]=saved;
+            }
+            for(int i:new int[]{0,10,110,120})
+                if(OrganicSewerShape.canProject(patch,11,i,step))throw new AssertionError("boundary");
+        }
         int count=0;
         for(int dx:new int[]{-1,1})for(int dy:new int[]{-1,1}){
             int[] ring={dx,dy*5,dx+dy*5,-dx+dy*5,dx-dy*5,-dx,-dy*5,-dx-dy*5};

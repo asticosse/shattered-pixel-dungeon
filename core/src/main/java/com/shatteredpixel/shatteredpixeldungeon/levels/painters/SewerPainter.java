@@ -76,7 +76,14 @@ public class SewerPainter extends RegularPainter {
 				}
 			}
 		}
-        if(level.getClass()==SewerLevel.class&&Dungeon.branch==0&&Dungeon.depth<=4&&!Dungeon.daily&&!Dungeon.dailyReplay)
+    }
+
+    // Work on actual door positions before water, grass and traps fragment the floor.
+    @Override
+    protected void paintDoors(Level level,ArrayList<Room> rooms){
+        super.paintDoors(level,rooms);
+        if(level.getClass()==SewerLevel.class && Dungeon.branch==0 && Dungeon.depth>=1
+                && Dungeon.depth<=4 && !Dungeon.daily && !Dungeon.dailyReplay)
             ((SewerLevel)level).organicCorners=softenCorners(level,rooms);
 	}
 
@@ -84,13 +91,16 @@ public class SewerPainter extends RegularPainter {
     private int softenCorners(Level level,ArrayList<Room> rooms){
         int changed=0,w=level.width();
         ((SewerLevel)level).organicWideCorners=0;
+        ((SewerLevel)level).organicButtresses=0;
         for(Room room:rooms){
             Class<?> type=room.getClass();
             if(type!=SewerPipeRoom.class&&type!=RingRoom.class&&type!=WaterBridgeRoom.class&&type!=RegionDecoPatchRoom.class)continue;
             if(room.width()<6||room.height()<6)continue;
+            if(room.width()>=8 && room.height()>=8)projectWall(level,room);
             int first=(int)((Dungeon.seed+31L*room.left+17L*room.top)&1);
-            int budget=Math.min(room.width(),room.height())>=9?4:2;
-            for(int n=0;n<budget;n++){
+            int budget=Math.min(room.width(),room.height())>=8?3:2;
+            int accepted=0;
+            for(int n=0;n<4 && accepted<budget;n++){
                 int corner=(first+(n%2)*2+n/2)%4;
                 int dx=(corner==0||corner==3)?-1:1,dy=corner<2?-1:1;
                 int x=dx<0?room.left+1:room.right-1,y=dy<0?room.top+1:room.bottom-1;
@@ -107,9 +117,31 @@ public class SewerPainter extends RegularPainter {
                 }
                 level.map[i]=Terrain.WALL;
                 changed++;
+                accepted++;
             }
         }
         return changed;
+    }
+
+    // One off-centre buttress per broad room at most. No game RNG consumed.
+    private void projectWall(Level level,Room room){
+        int w=level.width();
+        long key=Dungeon.seed+13L*room.left+37L*room.top+17L*Dungeon.depth;
+        for(int k=0;k<4;k++){
+            int side=(int)(key+k)&3;
+            boolean horizontal=(side&1)==0;
+            int length=(horizontal?room.width():room.height())-2;
+            int offset=3+(int)Math.floorMod(key/4+side,(long)length-4);
+            int x=horizontal?room.left+offset:(side==1?room.right-1:room.left+1);
+            int y=horizontal?(side==0?room.top+1:room.bottom-1):room.top+offset;
+            int i=y*w+x,span=horizontal?1:w;
+            int inward=side==0?w:side==1?-1:side==2?-w:1;
+            if(!OrganicSewerShape.canProject(level.map,w,i,inward))continue;
+            if(occupied(level,i-span)||occupied(level,i)||occupied(level,i+span))continue;
+            ((SewerLevel)level).organicButtresses++;
+            level.map[i-span]=level.map[i]=level.map[i+span]=Terrain.WALL;
+            return;
+        }
     }
 
     private boolean occupied(Level level,int i){

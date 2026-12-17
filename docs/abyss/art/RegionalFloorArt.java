@@ -816,6 +816,11 @@ final class VaultArt {
                 double t=x/95.,env=Math.pow(Math.sin(Math.PI*t),2);
                 // Ends return to the same section wherever another upper wall joins.
                 double crest=37-env*(17+5*Math.sin(10*t+region)+3*Math.cos(23*t));
+                // End bays slope into one vault instead of repeating its apex.
+                if(!cave && (mask==1||mask==2)){
+                    double u=mask==2?t:1-t;
+                    crest=37+env*(4+2*Math.cos(8*u))-3*Math.sin(Math.PI*u);
+                }
                 if((mask&1)==0)crest+=32*Math.pow(Math.max(0,1-x/33.),2);
                 if((mask&2)==0)crest+=32*Math.pow(Math.max(0,1-(95-x)/33.),2);
                 for(int y=0;y<S;y++){
@@ -925,6 +930,16 @@ final class SideRunArt {
                     else{
                         double sourceD=d<=width?d*oldWidth/width:oldWidth+(d-width)*(95-oldWidth)/(95-width);
                         color=sample(a,legacy,sourceT,sourceD,dir);
+                        if(region==0){
+                            // The bank has a lit upper lip and a recessed lower face.
+                            // Use the same longitudinal coordinate on either side of a joint.
+                            double z=d/width;
+                            double rake=(dir==0?.58:dir==1?.38:.73);
+                            double reveal=Math.min(1,Math.max(0,(z-.14)*5));
+                            double lip=Math.max(0,1-Math.abs(z-.16)*19);
+                            color=mix(color,shade,env*reveal*rake);
+                            color=mix(color,light,env*lip*(1-rake*.6));
+                        }
                         double fold=Math.sin(.085*(j*95+t)+.14*d+2.3*Math.sin(.046*d+region));
                         double weight=env*Math.max(0,1-Math.abs(d-width*.56)/(width*.62));
                         // Fine ink folds are concentrated in the solid face, not the dark void.

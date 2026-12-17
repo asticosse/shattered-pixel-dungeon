@@ -64,6 +64,7 @@ public class SewerLevel extends RegularLevel {
     /** Generation diagnostic only; not part of save data or game rules. */
     public transient int organicCorners;
     public transient int organicWideCorners;
+    public transient int organicButtresses;
 
 	{
 		color1 = 0x48763c;

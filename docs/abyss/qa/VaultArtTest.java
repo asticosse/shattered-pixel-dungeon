@@ -30,6 +30,12 @@ public final class VaultArtTest {
             for(int y=0;y<96;y++)for(int l:new int[]{32,111})for(int r:new int[]{79,111})
                 require(px(a,l,0,y)==px(a,r,95,y),"upper wall horizontal seam");
             if(name.equals("sewers")){
+                // On a three-cell span only the central bay rises to the apex.
+                for(int id:new int[]{79,32})for(int x=0;x<96;x++){
+                    int y=0;
+                    while(y<96 && (px(a,id,x,y)>>>24)==0)y++;
+                    require(y>=33,"repeated apex on end bay "+id+" at "+x);
+                }
                 int reflection=0;
                 for(int y=0;y<96;y++)for(int x=0;x<96;x++){
                     int p=px(a,167,x,y);
