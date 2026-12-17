@@ -216,7 +216,7 @@ public final class Laboratory {
             @Override protected void onSelect(int i) {
                 if (i == 4) { GameScene.cleanView(); return; }
                 if (i == 3) { GameScene.requestReport(true, true); return; }
-                float z = i == 2 ? PixelScene.defaultZoom : Camera.main.zoom + (i == 0 ? 1 : -1);
+                float z = i == 2 ? GameScene.worldZoom() : Camera.main.zoom + (i == 0 ? 1 : -1);
                 GameScene.labZoom(z);
             }
         });

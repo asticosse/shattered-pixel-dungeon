@@ -57,6 +57,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.Builder;
+import com.shatteredpixel.shatteredpixeldungeon.levels.builders.RegularBuilder;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.FigureEightBuilder;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.LoopBuilder;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
@@ -110,15 +111,36 @@ public abstract class RegularLevel extends Level {
 		builder = builder();
 		
 		ArrayList<Room> initRooms = initRooms();
-		Random.shuffle(initRooms);
+        Random.shuffle(initRooms);
+        int alternatives=portraitFloor()?3:0;
+        int attempts=0;
 		
 		do {
 			for (Room r : initRooms){
 				r.neigbours.clear();
 				r.connected.clear();
 			}
-			rooms = builder.build((ArrayList<Room>)initRooms.clone());
-		} while (rooms == null);
+            // Avoid an unlucky constrained orientation starving normal generation.
+            if(++attempts==16 && portraitFloor()){
+                alternatives=0;
+                builder=new LoopBuilder().setLoopShape(2,.35f,0f);
+            }
+            rooms = builder.build((ArrayList<Room>)initRooms.clone());
+            if(rooms!=null && alternatives>0 && roomEntrance!=null && roomExit!=null){
+                // Only reconsider complete layouts. Always accept the fourth valid one.
+                int dx=Math.abs(roomEntrance.left+roomEntrance.right-roomExit.left-roomExit.right);
+                int rise=roomEntrance.top+roomEntrance.bottom-roomExit.top-roomExit.bottom;
+                int left=Integer.MAX_VALUE,top=Integer.MAX_VALUE,right=Integer.MIN_VALUE,bottom=Integer.MIN_VALUE;
+                for(Room r:rooms){
+                    left=Math.min(left,r.left);right=Math.max(right,r.right);
+                    top=Math.min(top,r.top);bottom=Math.max(bottom,r.bottom);
+                }
+                if(rise<=dx || bottom-top<right-left){
+                    alternatives--;
+                    rooms=null;
+                }
+            }
+        } while (rooms == null);
 		
 		return painter().paint(this, rooms);
 		
@@ -181,7 +203,27 @@ public abstract class RegularLevel extends Level {
 		return 0;
 	}
 	
-	protected Builder builder(){
+    private boolean portraitFloor(){
+        Class<?> type=getClass();
+        return Dungeon.branch==0 && !Dungeon.daily && !Dungeon.dailyReplay &&
+                (type==SewerLevel.class || type==PrisonLevel.class || type==CavesLevel.class
+                        || type==CityLevel.class || type==HallsLevel.class);
+    }
+
+    protected Builder builder(){
+        if(portraitFloor()){
+            // XIII: twin chambers in the prison, broad city loops and longer cave links.
+            boolean city=getClass()==CityLevel.class, prison=getClass()==PrisonLevel.class;
+            boolean cave=getClass()==CavesLevel.class, halls=getClass()==HallsLevel.class;
+            boolean paired=prison || (!city && Random.Int(4)<(cave?3:2));
+            float curve=city?.24f:prison?.55f:cave?.46f:halls?.36f:.40f;
+            RegularBuilder plan=paired ? new FigureEightBuilder().setLoopShape(2,curve,0f)
+                    : new LoopBuilder().setLoopShape(2,curve,0f);
+            return plan.portrait(prison?7:city?12:cave?24:17)
+                    .setPathLength(city?.42f:.36f,new float[]{0,0,1,3})
+                    .setTunnelLength(cave?new float[]{1,3,2}:new float[]{3,3,1},new float[]{2,1,0})
+                    .setExtraConnectionChance(city?.38f:prison?.17f:.24f);
+        }
 		if (Random.Int(2) == 0){
 			return new LoopBuilder()
 					.setLoopShape( 2 ,

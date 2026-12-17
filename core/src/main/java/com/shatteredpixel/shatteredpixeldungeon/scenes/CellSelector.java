@@ -156,7 +156,7 @@ public class CellSelector extends ScrollArea {
 	float zoom( float value ) {
 
 		value = GameMath.gate( PixelScene.minZoom, value, PixelScene.maxZoom );
-		SPDSettings.zoom((int) (value - PixelScene.defaultZoom));
+		SPDSettings.zoom((int) (value - GameScene.worldZoom()));
 		camera.zoom( value );
 
 		//Resets char and item sprite positions with the new camera zoom

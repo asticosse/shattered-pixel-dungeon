@@ -50,6 +50,15 @@ public final class RegionalArchitectureTest {
             for(int y=20;y<48;y++)red|=((pixel(probe,x/96,x%96,y)>>>16)&255)>140;
             check(red,"lost painted band near arch "+x);
         }
+        BufferedImage shade=ImageIO.read(new File(args[0],"abyss/v4/room-shade.png"));
+        check(shade.getWidth()==288 && shade.getHeight()==1440,"lighting atlas");
+        for(int region=0;region<5;region++)for(int f=0;f<81;f++){
+            int left=f/3%3+9*(f/27),top=f/9,oy=region*288;
+            for(int i=0;i<32;i++){
+                check(shade.getRGB(f%9*32+31,oy+f/9*32+i)==shade.getRGB(left%9*32,oy+left/9*32+i),"lateral light seam");
+                check(shade.getRGB(f%9*32+i,oy+f/9*32+31)==shade.getRGB(top*32+i,oy),"vertical light seam");
+            }
+        }
         BufferedImage floors=ImageIO.read(new File(args[0],"abyss/v4/regions-floor.png"));
         long light=0;
         for(int y=0;y<512;y++)for(int x=0;x<512;x++){

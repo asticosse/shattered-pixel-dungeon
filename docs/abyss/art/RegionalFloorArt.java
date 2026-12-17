@@ -130,6 +130,26 @@ public final class RegionalFloorArt {
         return image;
     }
 
+    // 3 exposure levels at each of four shared vertices, one row group per biome.
+    static BufferedImage roomShade(){
+        int[] dark={0x091b17,0x101324,0x061124,0x241709,0x23050c};
+        int[] light={0xffca79,0xc0cef1,0x77d6e0,0xffdd85,0xf46245};
+        BufferedImage atlas=new BufferedImage(9*32,45*32,BufferedImage.TYPE_INT_ARGB);
+        for(int region=0;region<5;region++)for(int frame=0;frame<81;frame++){
+            int a=frame%3,b=frame/3%3,c=frame/9%3,d=frame/27;
+            for(int y=0;y<32;y++)for(int x=0;x<32;x++){
+                double u=x/31.,v=y/31.;
+                u=u*u*(3-2*u);
+                v=v*v*(3-2*v);
+                double occlusion=((a*(1-u)+b*u)*(1-v)+(c*(1-u)+d*u)*v)*.5;
+                int tint=occlusion<.12?light[region]:dark[region];
+                int alpha=(int)Math.round(occlusion<.12?12*(1-occlusion/.12):112*(occlusion-.12)/.88);
+                atlas.setRGB(frame%9*32+x,(region*9+frame/9)*32+y,alpha<<24|tint);
+            }
+        }
+        return atlas;
+    }
+
     public static void main(String[] args) throws IOException {
         if(args.length<2||args.length>3)throw new IllegalArgumentException("source assets, generated assets, [plate]");
         BufferedImage plate=ImageIO.read(new File(args.length==3?args[2]:"docs/abyss/art/arcades.jpg"));
@@ -142,7 +162,8 @@ public final class RegionalFloorArt {
         lit.setData(source.getRaster());
         paveSewers(lit);
         BufferedImage remembered=memory(lit);
-        if(!ImageIO.write(lit,"png",new File(output,"regions-seamless.png")) ||
+        if(!ImageIO.write(roomShade(),"png",new File(output,"room-shade.png")) ||
+           !ImageIO.write(lit,"png",new File(output,"regions-seamless.png")) ||
            !ImageIO.write(remembered,"png",new File(output,"regions-memory.png")) ||
            !ImageIO.write(combined(lit,remembered),"png",new File(output,"regions-floor.png")) ||
            !ImageIO.write(sewerWater(source),"png",new File(output,"sewers-water.png")))

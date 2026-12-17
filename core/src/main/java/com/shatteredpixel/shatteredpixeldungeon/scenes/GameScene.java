@@ -187,6 +187,13 @@ public class GameScene extends PixelScene {
         owner.cleanView = true;
     }
 
+    // Keep portrait framing independent of UI scale. Never change landscape or desktop.
+    public static int worldZoom(){
+        if(Game.width>=Game.height || SPDSettings.interfaceSize()>0)return defaultZoom;
+        int target=Math.round(Game.width/(9.5f*DungeonTilemap.SIZE));
+        return Math.max((int)minZoom,Math.min((int)maxZoom,target));
+    }
+
     public static void labZoom(float value) {
         if (Laboratory.active() && scene != null) cellSelector.zoom(value);
     }
@@ -311,7 +318,7 @@ public class GameScene extends PixelScene {
 		SPDSettings.lastClass(Dungeon.hero.heroClass.ordinal());
 		
 		super.create();
-		Camera.main.zoom( GameMath.gate(minZoom, defaultZoom + SPDSettings.zoom(), maxZoom));
+		Camera.main.zoom( GameMath.gate(minZoom, worldZoom() + SPDSettings.zoom(), maxZoom));
 		Camera.main.edgeScroll.set(1);
 
 		switch (SPDSettings.cameraFollow()) {

@@ -23,7 +23,24 @@ public final class SewerFacadeTest {
     }
 
     public static void main(String[] args) throws Exception {
-        if(args.length>0)reference(args[0]);
+        if(args.length>0){
+            reference("docs/abyss/qa/sewer-ce46e32c.txt");
+            try(java.util.Scanner s=new java.util.Scanner(java.nio.file.Path.of(args[0]))){
+                assert s.nextInt()==1 && s.nextInt()==1;
+                int w=s.nextInt(),h=s.nextInt(),entrances=0,exits=0;
+                int[] map=new int[w*h];
+                for(int i=0;i<map.length;i++)map[i]=s.nextInt();
+                RegionalRenderCache c=new RegionalRenderCache(Region.SEWERS);
+                c.refresh(map,w);
+                for(int i=0;i<map.length;i++){
+                    if(map[i]==ENTRANCE)entrances++;
+                    if(map[i]==EXIT||map[i]==LOCKED_EXIT)exits++;
+                    int f=c.ground(i);
+                    if(f>=0 && f<=4)assert i+w<map.length && map[i+w]==WATER;
+                }
+                assert entrances==1 && exits==1;
+            }
+        }
         int[] map = new int[45];
         Arrays.fill(map, EMPTY);
         Arrays.fill(map, 11, 15, WALL);

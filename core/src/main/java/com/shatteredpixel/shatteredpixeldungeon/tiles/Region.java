@@ -31,6 +31,25 @@ public enum Region {
         return depth > deepestFloor && isEntrance(depth, branch);
     }
 
+    // Two cells sharing a vertex use the same four samples. Unknown terrain
+    // contributes nothing and a secret door has exactly the weight of a wall.
+    private static int vertex(int[] map,int w,int x,int y,boolean[] lit){
+        int count=0;
+        for(int v=y-1;v<=y;v++)for(int u=x-1;u<=x;u++){
+            int i=v*w+u;
+            if(u>=0 && u<w && i>=0 && i<map.length && lit[i] && PrisonLayout.wall(map[i]))count++;
+        }
+        return Math.min(2,count);
+    }
+
+    int shade(int[] map,int w,int i,boolean[] lit){
+        if(this==NONE || !lit[i] || !PrisonLayout.floor(map[i]))return -1;
+        int x=i%w,y=i/w;
+        int a=vertex(map,w,x,y,lit),b=vertex(map,w,x+1,y,lit);
+        int c=vertex(map,w,x,y+1,lit),d=vertex(map,w,x+1,y+1,lit);
+        return (splash-1)*81+a+3*b+9*c+27*d;
+    }
+
     int floorFrame(int i,int width,int terrain,boolean visible,boolean visited){
         int frame=patch(i,width,terrain);
         return frame<0?-1:frame+(!visible&&visited?256:0);

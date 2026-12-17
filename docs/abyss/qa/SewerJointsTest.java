@@ -200,7 +200,28 @@ public final class SewerJointsTest {
         dryRuns();
         doors();
         waterside();
-        if(args.length>0)witness(args[0]);
+        if(args.length>0){
+            witness("docs/abyss/qa/sewer-ce46e32c.txt");
+            try(Scanner s=new Scanner(new File(args[0]))){
+                check(s.nextInt()==1&&s.nextInt()==1,"current pilot");
+                int w=s.nextInt(),h=s.nextInt();
+                int[] map=new int[w*h];
+                for(int i=0;i<map.length;i++)map[i]=s.nextInt();
+                RegionalRenderCache c=make(map,w,Region.SEWERS);
+                boolean[] lit=light(map.length);
+                for(int i=0;i<map.length;i++){
+                    if(PrisonLayout.door(map[i]))check(c.wallArt(i,lit)<0,"door covered");
+                    if(!PrisonLayout.floor(map[i]))continue;
+                    for(Region region:Region.values())if(region!=Region.NONE){
+                        int frame=region.shade(map,w,i,lit);
+                        check(frame>=0&&frame<405,"shade atlas");
+                        lit[i]=false;
+                        check(region.shade(map,w,i,lit)==-1,"fog leak");
+                        lit[i]=true;
+                    }
+                }
+            }
+        }
         System.out.println("OK "+checks+" sewer joints"+(args.length>0?" with seed 1":""));
     }
 }
