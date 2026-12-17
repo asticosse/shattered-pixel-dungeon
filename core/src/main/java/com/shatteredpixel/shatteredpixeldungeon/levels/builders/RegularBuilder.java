@@ -75,21 +75,7 @@ public abstract class RegularBuilder extends Builder {
 		return this;
 	}
 	
-    private float axisSpread = -1;
-    public RegularBuilder portrait(float degrees){
-        axisSpread = degrees;
-        return this;
-    }
-
-    // Aim the vector sum of the steps, including tunnels, at the opposite room.
-    // Room placement still resolves actual collisions and door constraints.
-    protected float heading(float randomAngle, float target, double east, double north){
-        if(axisSpread<0 || east*east+north*north<.001)return randomAngle;
-        float jitter=(randomAngle/180f-1)*axisSpread;
-        return target+jitter-(float)Math.toDegrees(Math.atan2(east,north));
-    }
-
-    // *** Room Setup ***
+	// *** Room Setup ***
 	
 	protected Room entrance = null;
 	protected Room exit = null;

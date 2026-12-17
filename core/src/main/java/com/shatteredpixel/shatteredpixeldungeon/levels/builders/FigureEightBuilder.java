@@ -152,15 +152,7 @@ public class FigureEightBuilder extends RegularBuilder {
 		landmarkRoom.setPos(0, 0);
 		
 		Room prev = landmarkRoom;
-        int goal=firstLoop.indexOf(entrance);
-        double east=0,north=0;
-        for(int i=1;i<=goal;i++){
-            double a=Math.toRadians(targetAngle(i/(float)firstLoop.size()));
-            east+=Math.sin(a);
-            north+=Math.cos(a);
-        }
-        startAngle=heading(startAngle,180,east,north);
-        float targetAngle;
+		float targetAngle;
 		for (int i = 1; i < firstLoop.size(); i++){
 			Room r = firstLoop.get(i);
 			targetAngle = startAngle + targetAngle( i / (float)firstLoop.size());

@@ -104,15 +104,7 @@ public class LoopBuilder extends RegularBuilder {
 		}
 		
 		Room prev = entrance;
-        int goal=loop.indexOf(exit);
-        double east=0,north=0;
-        for(int i=1;i<=goal;i++){
-            double a=Math.toRadians(targetAngle(i/(float)loop.size()));
-            east+=Math.sin(a);
-            north+=Math.cos(a);
-        }
-        startAngle=heading(startAngle,0,east,north);
-        float targetAngle;
+		float targetAngle;
 		for (int i = 1; i < loop.size(); i++){
 			Room r = loop.get(i);
 			targetAngle = startAngle + targetAngle( i / (float)loop.size());

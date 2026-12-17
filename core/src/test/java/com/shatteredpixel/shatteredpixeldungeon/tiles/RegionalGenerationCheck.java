@@ -186,7 +186,8 @@ public final class RegionalGenerationCheck {
         SPDSettings.challenges(0);
         Journal.loadGlobal();
         StringBuilder report=new StringBuilder("seed floor width height class wandmakers blacksmiths bridges organicCorners organicWideCorners organicPassageTurns\n");
-        int portrait=0,upward=0,normal=0;
+        int[] directions=new int[4]; // north, east, south, west
+        int normal=0;
         int maps=0,bridges=0,organic=0,wide=0,passages=0,buttresses=0;
         for(long seed:replay?new long[]{1}:new long[]{1,17,42,1001,17923,77777}){
             Dungeon.level=null;Dungeon.seed=seed;Dungeon.daily=false;Dungeon.dailyReplay=false;
@@ -224,9 +225,10 @@ public final class RegionalGenerationCheck {
                 if(d%5!=0){
                     normal++;
                     int w=l.width(),start=l.entrance(),end=l.exit();
-                    int rise=start/w-end/w,drift=Math.abs(start%w-end%w);
-                    if(rise>drift)upward++;
-                    if(l.height()>w)portrait++;
+                    int dx=end%w-start%w,dy=end/w-start/w;
+                    // Assign exact diagonals clockwise, preserving rotational symmetry.
+                    double angle=Math.atan2(dx,-dy);
+                    directions[Math.floorMod((int)Math.round(angle/(Math.PI/2)),4)]++;
                 }
                 export(output,l,seed,d);
                 int corners=l instanceof SewerLevel?((SewerLevel)l).organicCorners:0;
@@ -254,8 +256,12 @@ public final class RegionalGenerationCheck {
             require(wandmakers==1,"expected one wandmaker, got "+wandmakers);
             require(smiths==1,"expected one blacksmith, got "+smiths);
         }
-        System.out.println("XIII normal="+normal+" upward="+upward+" portrait="+portrait);
-        require(normal==120 && upward>60,"main route not predominantly ascending");
+        System.out.println("Exit directions N E S W "+java.util.Arrays.toString(directions));
+        require(normal==120,"incomplete ordinary floor sample");
+        // Detect a forced heading without imposing quotas on any single run.
+        for(int count:directions){
+            require(count>0 && count<normal/2,"missing or dominant exit direction");
+        }
         require(maps==150,"incomplete 25-floor matrix");
         require(organic>0,"organic pass did not reach any actual sewer room");
         require(crowns>0 && diagonals>0 && vaults>0 && sideRuns>0,"generated maps lack regional volumes");
