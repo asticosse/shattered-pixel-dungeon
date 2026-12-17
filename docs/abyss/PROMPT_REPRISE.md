@@ -1,5 +1,10 @@
 # Prompt autonome · Les Abysses V4
 
+## Rives et galeries · 17 décembre 2026
+
+Code [b52bcf6e](https://github.com/asticosse/shattered-pixel-dungeon/commit/b52bcf6e477ad6c71a5d31fdc5677a5b69edbe75). Dernier essai Android alpha.36, code 973. Raccorder les extrémités des galeries aux retours verticaux et rompre les répétitions de pierre au bord des canaux. Comparer à XIII et V sur la graine 1, étage 2, secteur (23,22). Vérifier sur Android le mouvement, les seuils et le masquage avant extension. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49997022940) a réussi avec 570 100 assertions, 150 cartes identiques à c23ffbb2 et deux relectures concordantes. Textures d’eau et de relief identiques entre génération locale et distante. Aucun APK produit.
+
+
 ## Forme des salles et perspective · 17 décembre 2026
 
 Code [c23ffbb2](https://github.com/asticosse/shattered-pixel-dungeon/commit/c23ffbb2f6b6d47482b72accac85b036f502175a). Priorité donnée à la forme des salles et à la perspective des Égouts. Poursuivre la courbure des rives et les raccords entre les parois latérales et les façades sur la graine 1, étage 2, secteur (23,22). Contrôler la visibilité et les déplacements en jeu avant de généraliser aux autres régions. Dernier essai Android alpha.36, code 973. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49990030273) a réussi avec 570 100 assertions sur 150 niveaux et deux relectures concordantes du premier étage de la graine 1. Aucun APK assemblé.

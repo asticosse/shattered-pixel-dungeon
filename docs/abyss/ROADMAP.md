@@ -1,5 +1,10 @@
 # Feuille de route · Les Abysses V4
 
+## Rives et galeries · 17 décembre 2026
+
+Raccorder les extrémités des galeries aux retours verticaux et rompre les répétitions de pierre au bord des canaux. Comparer à XIII et V sur la graine 1, étage 2, secteur (23,22). Vérifier sur Android le mouvement, les seuils et le masquage avant extension.
+
+
 ## Forme des salles et perspective · 17 décembre 2026
 
 Poursuivre la courbure des rives et les raccords entre les parois latérales et les façades sur la graine 1, étage 2, secteur (23,22). Contrôler la visibilité et les déplacements en jeu avant de généraliser aux autres régions.

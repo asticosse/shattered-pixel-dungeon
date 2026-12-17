@@ -1,5 +1,10 @@
 # ETAT PROJET · Les Abysses V4
 
+## Rives et galeries · 17 décembre 2026
+
+[b52bcf6e](https://github.com/asticosse/shattered-pixel-dungeon/commit/b52bcf6e477ad6c71a5d31fdc5677a5b69edbe75) · Arcades en contrebas, rives incurvées et reflets du canal. Le relief reste une projection dessinée. Caméra, collisions et logique des salles inchangées. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49997022940) a réussi avec 570 100 assertions, 150 cartes identiques à c23ffbb2 et deux relectures concordantes. Textures d’eau et de relief identiques entre génération locale et distante. Aucun APK produit. Sur les 44 écarts antérieurs hors Égouts, les 19 cases passées en herbe basse portent un tas de butin. Parmi les 25 passées en herbe haute, deux portent du butin et bloquent la vue, graine 17 aux étages 8 (40,38) et 22 (18,26). Vérifier en jeu. Le lien causal avec le placement du butin reste à confirmer.
+
+
 ## Forme des salles et perspective · 17 décembre 2026
 
 [c23ffbb2](https://github.com/asticosse/shattered-pixel-dungeon/commit/c23ffbb2f6b6d47482b72accac85b036f502175a) · Sur 24 cartes des Égouts, 43 angles dont 6 larges et 3 contreforts, contre 11 angles dont 3 larges auparavant. Sur les 126 autres cartes, seuls 44 changements de hauteur d’herbe sur 16 cartes, susceptibles de modifier la vue. Cause non confirmée. Aucun déplacement de porte, entrée ou sortie sur les 150 exports. Vue hors moteur à 96 px par case. Caméra inchangée. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49990030273) a réussi avec 570 100 assertions sur 150 niveaux et deux relectures concordantes du premier étage de la graine 1. Aucun APK assemblé.

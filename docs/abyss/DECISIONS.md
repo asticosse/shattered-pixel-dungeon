@@ -1,5 +1,10 @@
 # DECISIONS · Les Abysses V4
 
+## Rives et galeries · 17 décembre 2026
+
+Les arcades restent dans les cases murales déjà réservées. Les reflets restent fixes dans la texture périodique du canal. Le relevé de végétation ne fait partie que du banc de tests.
+
+
 ## Forme des salles et perspective · 17 décembre 2026
 
 Façonner les contours des quatre types de salles ordinaires déjà autorisés après les portes et avant les décors. Maintenir les exclusions des parties quotidiennes, branches, salles spéciales et boss. Préserver deux rangées de passage derrière un contrefort. Agir sur la perspective dessinée sans déplacer la grille tactile.

@@ -1,5 +1,10 @@
 # CHANGELOG · Les Abysses V4
 
+## Rives et galeries · 17 décembre 2026
+
+[b52bcf6e](https://github.com/asticosse/shattered-pixel-dungeon/commit/b52bcf6e477ad6c71a5d31fdc5677a5b69edbe75) · Arcades sous les rives des Égouts, arrondis aux jonctions, matière des couronnements et reflets aquatiques. Ajout du contrôle des cases herbeuses dans les exports de test.
+
+
 ## Forme des salles et perspective · 17 décembre 2026
 
 [c23ffbb2](https://github.com/asticosse/shattered-pixel-dungeon/commit/c23ffbb2f6b6d47482b72accac85b036f502175a) · Étage 1 à 4, contours asymétriques et contreforts sur les grands pans libres. Extrémités de voûte abaissées autour d’un sommet central, lumière latérale différenciée.
