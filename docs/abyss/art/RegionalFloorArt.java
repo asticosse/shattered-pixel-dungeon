@@ -297,6 +297,13 @@ final class RegionalReliefArt {
             else if(d<6.4)c=cave?0xc0ad8e:0xc2c5a1;
             else if(d<9)c=material(source,cave,x+181,y+97,cave?0x605a50:0x65705c,.45*taper);
             else {c=cave?0x131e29:0x152a23;alpha=(int)Math.max(0,Math.min(115,115*(13-d)/4));}
+            if(!cave){
+                // Broken highlights, moss and a cast shadow at the foot of the wall.
+                double grain=Math.sin(x*63.1+y*39.4)*Math.sin(17.2*x-5.3*y);
+                int moss=material(source,false,x+215,y+107,0x312f1a,.27+.22*grain);
+                c=mix(c,moss,taper*(.48+.24*grain));
+                if(d<5)c=mix(c,0x151d17,taper*.39);
+            }
             atlas.setRGB(ox+x,oy+y,(alpha<<24)|c);
         }
     }
@@ -556,14 +563,29 @@ final class RegionalReliefArt {
         java.awt.Graphics2D g=pen(b);
         java.util.Random rand=new java.util.Random(239);
         if(water){
+            // A broken reflection under the two end piers. Fade out before
+            // the next cell, even when only one pier is visible through fog.
+            for(int y=0;y<58;y++){
+                double drift=3*Math.sin(.63*y)+rand.nextGaussian()*1.8;
+                double opacity=(.45+.32*rand.nextDouble())*Math.pow(1-y/58.,1.4);
+                for(int x=1;x<S-1;x++){
+                    double fade=Math.min(1,Math.min(x,95-x)/9.);
+                    double clear=Math.max(Math.abs(x-47.5),48-y);
+                    fade*=Math.max(0,Math.min(1,(clear-12)/9));
+                    int u=(int)(78+2.25*x+drift+2*Math.sin(.17*x+.52*y));
+                    int v=(int)(181-2.65*y+2*Math.cos(.22*x+y));
+                    int c=mix(plate.getRGB(u,v),0x10554e,.29+y*.006);
+                    b.setRGB(x,y,((int)(255*opacity*fade)<<24)|c);
+                }
+            }
             // Short submerged spur and thin ripples. Leave the water centre clear.
             for(int y=0;y<13;y++)for(int x=1;x<22-y*.54;x++){
                 int c=material(source,false,x+161,y+195,0x35443b,.23);
                 c=mix(c,0x102d27,.2+.6*y/13.);
                 b.setRGB(x,y,((248-y*11)<<24)|c);
             }
-            for(int j=0;j<24;j++){
-                int x=rand.nextInt(24)+1,y=1+rand.nextInt(15);
+            for(int j=0;j<31;j++){
+                int x=rand.nextInt(65)+1,y=1+rand.nextInt(22);
                 stroke(g,new java.awt.geom.Line2D.Float(x,y,x+2+rand.nextInt(14),y-.7f),
                         j%4==0?0x97e6c782:0x7971bdaf,.75f);
             }
@@ -592,6 +614,51 @@ final class RegionalReliefArt {
         return b;
     }
 
+    // Follow the existing roof contour across the complete span. Sample
+    // the arch masonry by angle so joints bend with the load-bearing ribs.
+    private static void sewerRoof(BufferedImage atlas,BufferedImage plate,int first,int count){
+        int width=S*count;
+        BufferedImage span=atlas.getSubimage(first%COLS*S,first/COLS*S,width,S);
+        int[] crest=new int[width];
+        for(int x=0;x<width;x++){
+            int top=0;
+            while(top<S && (span.getRGB(x,top)>>>24)==0)top++;
+            crest[x]=top;
+            double t=x/(double)(width-1);
+            double edge=Math.min(1,Math.min(x,width-1-x)/9.);
+            double angle=.31+2.51*t;
+            for(int y=top;y<90;y++){
+                int old=span.getRGB(x,y);
+                double d=y-top,depth=d/(90-top);
+                double rib=d-7*Math.sin(Math.PI*t)-2*Math.sin(13*t);
+                double r=148+24*Math.sin(1.7*depth)+3*Math.sin(.16*x)+5*Math.sin(.24*d+t);
+                double sweep=angle+.045*Math.sin(.15*d+first)+.13*depth;
+                int u=(int)(300-r*1.35*Math.cos(sweep)),v=(int)(173-r*Math.sin(sweep));
+                int stone=plate.getRGB(u,Math.max(0,v));
+                int facing=plate.getRGB(810+(int)(20*Math.cos(sweep*4)+.24*d),12+(int)(depth*150));
+                stone=mix(stone,facing,.43);
+                double wet=.3+.17*Math.sin(.15*x+.11*y+first);
+                int c=mix(stone,0x0b201a,wet+.35*depth);
+                if(rib>3 && rib<6)c=mix(c,0xd3be84,.54);
+                if(rib>6 && rib<10)c=mix(c,0x070f0e,.73);
+                double a=edge*Math.min(1,d/3)*Math.min(1,(90-y)/13.);
+                span.setRGB(x,y,(old&0xff000000)|mix(old,c,.86*a));
+            }
+        }
+        java.awt.Graphics2D g=pen(span);
+        java.util.Random rand=new java.util.Random(7129+first);
+        java.awt.Polygon clip=new java.awt.Polygon();
+        for(int x=4;x<width-4;x++)clip.addPoint(x,crest[x]+3);
+        clip.addPoint(width-5,86);clip.addPoint(4,86);
+        g.clip(clip);
+        g.setComposite(java.awt.AlphaComposite.SrcAtop.derive(.72f));
+        for(int j=0;j<count+1;j++){
+            int x=12+rand.nextInt(width-24);
+            root(g,rand,x,crest[x]+4,1.1+rand.nextDouble(),17+rand.nextInt(13),4);
+        }
+        g.dispose();
+    }
+
     private static void sewerArt(BufferedImage atlas,BufferedImage source,BufferedImage plate){
         java.awt.Graphics2D g=pen(atlas);
         for(int[] ids:new int[][]{{12,13},{14,15,112}}){
@@ -605,12 +672,19 @@ final class RegionalReliefArt {
             g.drawImage(left,x+S,y,x,y+S,0,0,S,S,null);
         }
         g.dispose();
+        for(int id:new int[]{16,32,79,111})sewerRoof(atlas,plate,id,1);
+        sewerRoof(atlas,plate,160,2);
+        sewerRoof(atlas,plate,162,2);
+        sewerRoof(atlas,plate,164,3);
         // One ink shadow across the joint, including the ends of long vaults.
         for(int id:new int[]{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,112,16,32,79,111,160,161,162,163,164,165,166}){
             boolean lower=id<=15 || id==112;
             for(int x=0;x<S;x++)for(int k=0;k<6;k++){
                 int u=id%COLS*S+x,v=id/COLS*S+(lower?k:S-1-k);
-                int rgb=mix(0x0d1916,atlas.getRGB(u,v),k/6.);
+                // Shared weathered joint, independent of the bay directly below.
+                int mortar=plate.getRGB(810+(int)(32*Math.sin(Math.PI*x/95)),16+2*k);
+                int joint=mix(0x0d1916,mortar,.19+.21*Math.sin(.13*x)*Math.sin(Math.PI*x/95));
+                int rgb=mix(joint,atlas.getRGB(u,v),k/6.);
                 atlas.setRGB(u,v,0xff000000|rgb);
             }
         }

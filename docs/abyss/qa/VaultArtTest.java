@@ -29,6 +29,23 @@ public final class VaultArtTest {
             }
             for(int y=0;y<96;y++)for(int l:new int[]{32,111})for(int r:new int[]{79,111})
                 require(px(a,l,0,y)==px(a,r,95,y),"upper wall horizontal seam");
+            if(name.equals("sewers")){
+                int reflection=0;
+                for(int y=0;y<96;y++)for(int x=0;x<96;x++){
+                    int p=px(a,167,x,y);
+                    require(p==px(a,183,95-x,y),"asymmetric wheel reflections");
+                    if(y>=24 && y<55 && x>30 && (p>>>24)>28)reflection++;
+                    if(y>=60 || (y>=36 && x>=36 && x<60))
+                        require((p>>>24)==0,"reflection covers navigation centre or lower edge");
+                }
+                require(reflection>120,"missing submerged wheel reflection: "+reflection);
+                for(int id:new int[]{16,32,79,111,160,161,162,163,164,165,166}){
+                    int detail=0;
+                    for(int y=48;y<78;y++)for(int x=8;x<88;x++)
+                        if(Math.abs((px(a,id,x,y)&255)-(px(a,id,x+1,y)&255))>18)detail++;
+                    require(detail>160,"insufficient engraved detail "+id+" / "+detail);
+                }
+            }
             prev=a;
         }
         System.out.println("OK "+checks+" upper vault art assertions");
