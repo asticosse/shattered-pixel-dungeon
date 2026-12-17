@@ -294,10 +294,10 @@ public final class RegionalFloorArt {
             }
         }
         // Preserve the original frame numbers in a wider, shorter texture.
-        BufferedImage packed=new BufferedImage(832,1920,BufferedImage.TYPE_INT_ARGB);
+        BufferedImage packed=new BufferedImage(960,1856,BufferedImage.TYPE_INT_ARGB);
         for(int f=0;f<190;f++){
             int[] tile=out.getRGB(f%6*64,f/6*64,64,64,null,0,64);
-            packed.setRGB(f%13*64,f/13*64,64,64,tile,0,64);
+            packed.setRGB(f%15*64,f/15*64,64,64,tile,0,64);
         }
         for(int r=0;r<5;r++)for(int k=0;k<10;k++){
             int id=190+r*10+k;
@@ -330,7 +330,7 @@ public final class RegionalFloorArt {
                 }
                 int x=dir==0?u:dir==1?63-v:dir==2?63-u:v;
                 int y=dir==0?v:dir==1?u:dir==2?63-v:63-u;
-                if(alpha>0)packed.setRGB(id%13*64+x,id/13*64+y,(alpha<<24)|(color&0xffffff));
+                if(alpha>0)packed.setRGB(id%15*64+x,id/15*64+y,(alpha<<24)|(color&0xffffff));
             }
         }
         // Draw the entire recess before dividing it into facade and floor tiles.
@@ -386,11 +386,102 @@ public final class RegionalFloorArt {
                         }
                     }
                     int id=start+x/64+(y>=64?n:0);
-                    packed.setRGB(id%13*64+x%64,id/13*64+y%64,(alpha<<24)|color);
+                    packed.setRGB(id%15*64+x%64,id/15*64+y%64,(alpha<<24)|color);
                 }
             }
         }
+        // Worn floor inlays are painted across nine tiles. No bright centre
+        // or hard outline that could be mistaken for an interactive marker.
+        for(int r=0;r<5;r++)for(int x=0;x<192;x++)for(int y=0;y<192;y++){
+            double dx=x-95.5,dy=(y-95.5)*1.22;
+            double a=Math.atan2(dy,dx),rad=Math.hypot(dx,dy);
+            double wear=.59+.22*Math.sin(.11*x+.19*y)+.15*Math.sin(.64*x-.33*y);
+            double d;
+            if(r==0){
+                double ring=rad+1.6*Math.cos(8*a);
+                d=Math.min(Math.abs(ring-68),Math.abs(ring-74));
+                if(rad>39 && rad<62)d=Math.min(d,Math.abs(5*Math.sin(10*a+.022*rad)));
+            }else if(r==1){
+                double diagonal=Math.abs(dx)+Math.abs(dy);
+                d=Math.min(Math.abs(diagonal-82),Math.abs(diagonal-74));
+                if(rad>31 && rad<56)d=Math.min(d,Math.abs(Math.abs(dx)-Math.abs(dy)));
+            }else if(r==2){
+                double spiral=rad*.26-a;
+                d=Math.abs(3.9*Math.sin(spiral));
+                if(rad<16 || rad>64+10*Math.sin(3*a))continue;
+                if(Math.cos(18*a-rad*.10)>.94)d*=.34;
+            }else if(r==3){
+                double petals=47+16*Math.cos(8*a);
+                d=Math.min(Math.abs(rad-petals),Math.abs(rad-76));
+                if(rad>66 && rad<78)d=Math.min(d,Math.abs(6*Math.sin(16*a)));
+            }else{
+                double vein=a*5+Math.sin(rad*.062)*1.2;
+                d=Math.abs(Math.sin(vein)*rad*.23);
+                if(rad<22)continue;
+                if(Math.cos(rad*.37)>.18)d=Math.min(d,Math.abs(6*Math.sin(vein*2+.06*rad)));
+            }
+            if(d>2.65 || rad>90)continue;
+            int id=390+9*r+3*(y/64)+x/64;
+            int alpha=(int)(Math.min(1,(90-rad)/16)*wear*(d<1.1?114:69)*(1-d/3.2));
+            int c=d<1.1?black[r]:shine[r];
+            packed.setRGB(id%15*64+x%64,id/15*64+y%64,alpha<<24|c);
+        }
         return packed;
+    }
+
+    static BufferedImage bounce(){
+        BufferedImage out=new BufferedImage(144,720,BufferedImage.TYPE_INT_ARGB);
+        int[] ambient={0xebc37a,0xe9aa72,0x93bcd6,0xffdb94,0xec886b};
+        int[] water={0x4ab590,0x6287b7,0x28bfcf,0x36bfa6,0xb34743};
+        int[] shadow={0x071811,0x0d0d1a,0x030d21,0x261815,0x1e060f};
+        for(int r=0;r<5;r++)for(int f=0;f<81;f++)for(int y=0;y<16;y++)for(int x=0;x<16;x++){
+            double u=x/15.,v=y/15.;
+            u=u*u*(3-2*u);v=v*v*(3-2*v);
+            double dark=0,wet=0;
+            for(int j=0,code=f;j<4;j++,code/=3){
+                double w=(j%2==0?1-u:u)*(j<2?1-v:v);
+                if(code%3==0)dark+=w;
+                if(code%3==2)wet+=w;
+            }
+            int color=RegionalReliefArt.mix(ambient[r],water[r],Math.min(1,wet*1.6));
+            color=RegionalReliefArt.mix(color,shadow[r],Math.min(1,dark*2.35));
+            int alpha=(int)Math.round(9+51*dark+36*wet);
+            out.setRGB(f%9*16+x,(r*9+f/9)*16+y,alpha<<24|color);
+        }
+        return out;
+    }
+
+    private static void grade(BufferedImage lit){
+        // Keep the 512px period exact, including the last sample.
+        for(int q=1;q<=3;q++)for(int y=0;y<512;y++)for(int x=0;x<512;x++){
+            int ix=x+(q%2)*512,iy=y+(q/2)*512;
+            int rgb=lit.getRGB(ix,iy);
+            double u=2*Math.PI*(x%511)/511.,v=2*Math.PI*(y%511)/511.;
+            double pools=Math.cos(u+Math.sin(2*v))*Math.sin(v+.52*Math.sin(3*u));
+            int shadow=q==1?0x0c1830:q==2?0x2d2624:0x240b18;
+            double strength=(q==1?.17:q==2?.27:.24)+.11*pools;
+            int c=RegionalReliefArt.mix(rgb,shadow,strength);
+            double fracture=Math.sin(6*u+2*Math.cos(v)+Math.sin(4*v+u));
+            if(q==3 && Math.abs(fracture)<.053)c=RegionalReliefArt.mix(c,0x651629,.32);
+            if(q==1 && fracture>.955)c=RegionalReliefArt.mix(c,0x547686,.16);
+            lit.setRGB(ix,iy,c);
+        }
+    }
+
+    static BufferedImage waterFor(BufferedImage source,int r){
+        BufferedImage surface=sewerWater(source);
+        int[] deep={0x143731,0x132339,0x092439,0x0b413f,0x371826};
+        int[] light={0xa2cbac,0xdaa36e,0x6bbccc,0xbad8a8,0xd66a48};
+        for(int y=0;y<256;y++)for(int x=0;x<256;x++){
+            double u=2*Math.PI*(x%255)/255.,v=2*Math.PI*(y%255)/255.;
+            double current=Math.cos(5*u+Math.sin(v*3)+.68*Math.cos(u+v));
+            double crest=Math.max(0,Math.sin(v*(11+r)+1.4*current+.6*Math.sin(3*u)));
+            double ripple=Math.pow(crest,14)*Math.pow(Math.max(0,current),4);
+            int base=surface.getRGB(x,y);
+            double glint=Math.max(0,((base>>8&255)-34)/160.);
+            surface.setRGB(x,y,RegionalReliefArt.mix(deep[r],light[r],glint+.24*ripple));
+        }
+        return surface;
     }
 
     public static void main(String[] args) throws IOException {
@@ -404,6 +495,11 @@ public final class RegionalFloorArt {
         lit=new BufferedImage(SIZE,SIZE,BufferedImage.TYPE_INT_RGB);
         lit.setData(source.getRaster());
         paveSewers(lit);
+        grade(lit);
+        String[] channels={"sewers","prison","caves","city","halls"};
+        for(int r=1;r<5;r++)if(!ImageIO.write(waterFor(source,r),"png",
+                new File(output,channels[r]+"-water.png")))throw new IOException("water atlas");
+        if(!ImageIO.write(bounce(),"png",new File(output,"bounce.png")))throw new IOException("light atlas");
         BufferedImage remembered=memory(lit);
         if(!ImageIO.write(arcade(plate),"png",new File(output,"arcade.png")) ||
            !ImageIO.write(roomShade(),"png",new File(output,"room-shade.png")) ||

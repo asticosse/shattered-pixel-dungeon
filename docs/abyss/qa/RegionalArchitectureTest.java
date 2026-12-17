@@ -51,10 +51,10 @@ public final class RegionalArchitectureTest {
             check(red,"lost painted band near arch "+x);
         }
         BufferedImage sheet=ImageIO.read(new File(args[0],"abyss/v4/arcade.png"));
-        check(sheet.getWidth()==832 && sheet.getHeight()==1920,"arcade extent");
+        check(sheet.getWidth()==960 && sheet.getHeight()==1856,"arcade extent");
         BufferedImage arcade=new BufferedImage(384,2048,BufferedImage.TYPE_INT_ARGB);
         for(int f=0;f<240;f++){
-            int[] tile=sheet.getRGB(f%13*64,f/13*64,64,64,null,0,64);
+            int[] tile=sheet.getRGB(f%15*64,f/15*64,64,64,null,0,64);
             if(f<190)arcade.setRGB(f%6*64,f/6*64,64,64,tile,0,64);
             else{
                 int marked=0;
@@ -84,9 +84,32 @@ public final class RegionalArchitectureTest {
             int j=(f-240)%30;
             boolean foot=j<8?j>=4:j<18?j>=13:j>=24;
             for(int y=0;y<64;y++)for(int x=0;x<64;x++){
-                int a=sheet.getRGB(f%13*64+x,f/13*64+y)>>>24;
+                int a=sheet.getRGB(f%15*64+x,f/15*64+y)>>>24;
                 if(!foot || y==0)check(a==255,"gallery gap");
                 if(foot && y>=28)check(a==0,"gallery hides path");
+            }
+        }
+        for(int r=0;r<5;r++){
+            int ink=0;
+            for(int f=390+9*r;f<399+9*r;f++)for(int x=0;x<64;x++)for(int y=0;y<64;y++){
+                int a=sheet.getRGB(f%15*64+x,f/15*64+y)>>>24;
+                check(a<=115,"overbright inlay");
+                if(a>0)ink++;
+            }
+            check(ink>600,"missing floor ornament");
+        }
+        BufferedImage bounce=ImageIO.read(new File(args[0],"abyss/v4/bounce.png"));
+        check(bounce.getWidth()==144 && bounce.getHeight()==720,"bounce dimensions");
+        for(int r=0;r<5;r++)for(int f=0;f<81;f++)for(int j=0;j<16;j++){
+            int left=f/3%3+9*(f/27),top=f/9,oy=r*144;
+            check(bounce.getRGB(f%9*16+15,oy+f/9*16+j)==bounce.getRGB(left%9*16,oy+left/9*16+j),"bounce x");
+            check(bounce.getRGB(f%9*16+j,oy+f/9*16+15)==bounce.getRGB(top*16+j,oy),"bounce y");
+        }
+        for(String name:new String[]{"sewers","prison","caves","city","halls"}){
+            BufferedImage water=ImageIO.read(new File(args[0],"abyss/v4/"+name+"-water.png"));
+            for(int i=0;i<256;i++){
+                check(water.getRGB(i,0)==water.getRGB(i,255),"water north");
+                check(water.getRGB(0,i)==water.getRGB(255,i),"water west");
             }
         }
         BufferedImage shade=ImageIO.read(new File(args[0],"abyss/v4/room-shade.png"));

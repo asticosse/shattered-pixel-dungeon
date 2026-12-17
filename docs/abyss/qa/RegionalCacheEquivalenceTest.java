@@ -97,6 +97,10 @@ public final class RegionalCacheEquivalenceTest {
                 require(c.architecturalFrame(21+j,lit,skip)==start+n+j,"gallery floor");
                 lit[11+j]=false;
                 require(c.architecturalFrame(21,lit,skip)<240,"hidden gallery");
+                boolean[] seen=new boolean[m.length];seen[11+j]=true;
+                require(c.architecturalFrame(21,lit,seen,skip)==start+n,"known gallery flicker");
+                require(c.architecturalFrame(11+j,lit,seen,skip)==-1,"hidden cell rendered");
+                require(c.architecturalFrame(21,lit,new boolean[m.length],skip)<240,"unexplored gallery");
                 lit[11+j]=true;skip.add(21+j);
                 require(c.architecturalFrame(11,lit,skip)<240,"custom gallery");
                 skip.clear();
@@ -107,6 +111,23 @@ public final class RegionalCacheEquivalenceTest {
                 m[23]=terrain;c.refresh(m,10);
                 require(c.architecturalFrame(23,lit,skip)<240,"covered special terrain");
             }
+        }
+        for(Region r:Region.values())if(r!=Region.NONE){
+            int[] m=new int[225];Arrays.fill(m,EMPTY);
+            boolean[] lit=new boolean[225];Arrays.fill(lit,true);
+            RegionalRenderCache c=new RegionalRenderCache(r);c.refresh(m,15);
+            int count=0;
+            for(int i=0;i<m.length;i++){
+                int frame=c.architecturalFrame(i,lit,java.util.Collections.emptySet());
+                if(frame>=390){count++;require((frame-390)/9==r.splash-1,"wrong inlay");}
+            }
+            require(count>0 && count%9==0,"partial inlays");
+            lit[111]=false;
+            int base=r.bounce(m,15,112,lit);m[111]=WATER;
+            require(r.bounce(m,15,112,lit)==base,"hidden light leak");
+            lit[111]=true;require(r.bounce(m,15,112,lit)!=base,"missing reflection");
+            m[111]=WALL;int w=r.bounce(m,15,112,lit);m[111]=SECRET_DOOR;
+            require(r.bounce(m,15,112,lit)==w,"secret light");
         }
         int[][] groups={{EMPTY,EMPTY_DECO,SECRET_TRAP,TRAP,INACTIVE_TRAP},
                         {WALL,WALL_DECO,SECRET_DOOR},{GRASS,HIGH_GRASS,FURROWED_GRASS}};

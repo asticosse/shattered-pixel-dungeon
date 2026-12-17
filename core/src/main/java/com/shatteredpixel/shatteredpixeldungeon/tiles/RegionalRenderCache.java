@@ -83,6 +83,7 @@ final class RegionalRenderCache {
             if(region==Region.SEWERS)indexSewerArt();
         }
         indexGalleries();
+        indexPavements();
         revision++;
         return true;
     }
@@ -127,13 +128,41 @@ final class RegionalRenderCache {
         return id;
     }
 
-    private int gallery(int i,boolean[] lit,java.util.Set<Integer> skip){
+    // Stable decoration derived from the floor footprint. No random draws.
+    // The central 3x3 must be dry and clear, with room for a border.
+    private byte[] pavement;
+    private void indexPavements(){
+        if(pavement==null || pavement.length!=snapshot.length)pavement=new byte[snapshot.length];
+        else Arrays.fill(pavement,(byte)0);
+        int h=snapshot.length/width;
+        for(int y=3;y<h-3;y++)for(int x=3;x<width-3;x++){
+            int i=y*width+x;
+            if(((x*13+y*7+width)%5)!=0)continue;
+            boolean ok=true;
+            for(int dy=-2;dy<=2 && ok;dy++)for(int dx=-2;dx<=2;dx++){
+                if(Math.abs(dx)+Math.abs(dy)==4)continue;
+                int t=snapshot[i+dy*width+dx];
+                if(!PrisonLayout.floor(t)){ok=false;break;}
+            }
+            if(!ok)continue;
+            for(int dy=-5;dy<=0 && ok;dy++)for(int dx=-5;dx<=5;dx++){
+                if(y+dy>=0 && x+dx>=0 && x+dx<width && pavement[i+dy*width+dx]==5){ok=false;break;}
+            }
+            if(ok)for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++)
+                pavement[i+dy*width+dx]=(byte)(5+3*dy+dx);
+        }
+    }
+
+    private int gallery(int i,boolean[] lit,boolean[] seen,java.util.Set<Integer> skip){
         boolean foot=PrisonLayout.floor(snapshot[i]);
         int wall=foot?i-width:i;
         if(wall<0 || galleries[wall]==0)return -1;
         int n=galleries[wall]>>3,part=galleries[wall]&7;
         for(int j=wall-part;j<wall-part+n;j++){
-            if(!lit[j] || !lit[j+width] || (!skip.isEmpty() &&
+            // Once explored, losing the far end of an arch must not redraw
+            // the visible end. Unexplored cells still prohibit the large bay.
+            if((!lit[j] && (seen==null || !seen[j])) ||
+                    (!lit[j+width] && (seen==null || !seen[j+width])) || (!skip.isEmpty() &&
                     (skip.contains(j)||skip.contains(j+width))))return -1;
         }
         return 240+30*(region.splash-1)+(n==4?0:n==5?8:18)+(foot?n:0)+part;
@@ -164,8 +193,11 @@ final class RegionalRenderCache {
     // One layer for the facade, its returns and the stone lip on dry banks.
     // Unknown neighbours never select a profile, even across a row boundary.
     int architecturalFrame(int i,boolean[] lit,java.util.Set<Integer> skip){
+        return architecturalFrame(i,lit,null,skip);
+    }
+    int architecturalFrame(int i,boolean[] lit,boolean[] seen,java.util.Set<Integer> skip){
         if(!lit[i])return -1;
-        int full=gallery(i,lit,skip);
+        int full=gallery(i,lit,seen,skip);
         if(full>=0)return full;
         int bay=arcade(i,lit,skip);
         if(!PrisonLayout.floor(snapshot[i]) ||
@@ -191,7 +223,7 @@ final class RegionalRenderCache {
         if(pair!=0)return start+18+pair-1;
         if(i>=width && flank(i-width,lit,skip)==2)return base+8;
         if(i+width<snapshot.length && flank(i+width,lit,skip)==2)return base+9;
-        return -1;
+        return pavement[i]==0?-1:390+9*(region.splash-1)+pavement[i]-1;
     }
 
     int overlay(int i){return overlays[i];}

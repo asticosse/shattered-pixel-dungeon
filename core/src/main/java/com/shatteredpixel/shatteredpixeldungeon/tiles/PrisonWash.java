@@ -8,7 +8,7 @@ import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.Tilemap;
 
 public final class PrisonWash extends Tilemap {
-    private static final int COMBINED_FLOOR=4, SHADE=5, ARCADE=6;
+    private static final int COMBINED_FLOOR=4, SHADE=5, ARCADE=6, BOUNCE=7;
     private final int layer;
     private final Region region;
     private final RegionalRenderCache geometry;
@@ -39,7 +39,17 @@ public final class PrisonWash extends Tilemap {
     }
 
     public static boolean paintedWater(){
-        return active() && Region.at(Dungeon.depth,Dungeon.branch)==Region.SEWERS;
+        return active();
+    }
+
+    public static String waterArt(){
+        switch(Region.at(Dungeon.depth,Dungeon.branch)){
+            case PRISON: return "abyss/v4/prison-water.png";
+            case CAVES: return "abyss/v4/caves-water.png";
+            case CITY: return "abyss/v4/city-water.png";
+            case HALLS: return "abyss/v4/halls-water.png";
+            default: return "abyss/v4/sewers-water.png";
+        }
     }
 
     // Game.switchScene destroys the old scene before calling the new create().
@@ -54,6 +64,7 @@ public final class PrisonWash extends Tilemap {
     public static PrisonWash[] layers() {
         Region region=Region.at(Dungeon.depth,Dungeon.branch);
         if(region==Region.NONE)return new PrisonWash[0];
+        PrisonWash bounce=new PrisonWash("abyss/v4/bounce.png",16,BOUNCE,null);
         PrisonWash shade=new PrisonWash("abyss/v4/room-shade.png",32,SHADE,null);
         RegionalRenderCache cache=new RegionalRenderCache(region);
         PrisonWash arcade=new PrisonWash("abyss/v4/arcade.png",64,ARCADE,cache);
@@ -61,13 +72,13 @@ public final class PrisonWash extends Tilemap {
             return new PrisonWash[]{
                 new PrisonWash("abyss/v4/floor.jpg",64,PrisonLayout.LIGHT,null),
                 new PrisonWash("abyss/v4/memory.jpg",64,PrisonLayout.MEMORY,null),
-                new PrisonWash("abyss/v4/relief.png",128,PrisonLayout.GRILLE,cache),shade,arcade
+                new PrisonWash("abyss/v4/relief.png",128,PrisonLayout.GRILLE,cache),shade,arcade,bounce
             };
         }
         PrisonWash floor=new PrisonWash("abyss/v4/regions-floor.png",64,COMBINED_FLOOR,null);
         String art=RegionalReliefResidency.atlas(region);
         if(art==null)throw new IllegalStateException("Unknown art region "+region);
-        return new PrisonWash[]{floor,shade,new PrisonWash(art,96,PrisonLayout.GRILLE,cache),arcade,
+        return new PrisonWash[]{floor,shade,bounce,new PrisonWash(art,96,PrisonLayout.GRILLE,cache),arcade,
                 new PrisonWash(art,96,PrisonLayout.SIDE,cache)};
     }
 
@@ -114,9 +125,11 @@ public final class PrisonWash extends Tilemap {
             int i=supportsOnly?geometry.supportCell(k):k;
             int next;
             if(layer==ARCADE){
-                next=geometry.architecturalFrame(i,lit,DungeonWallsTilemap.skipCells);
+                next=geometry.architecturalFrame(i,lit,seen,DungeonWallsTilemap.skipCells);
             }else if(geometry!=null){
                 next=side?geometry.wallArt(i,lit):geometry.floorArt(i);
+            }else if(layer==BOUNCE){
+                next=region.bounce(terrain,mapWidth,i,lit);
             }else if(layer==SHADE){
                 next=region.shade(terrain,mapWidth,i,lit);
             }else if(layer==COMBINED_FLOOR){

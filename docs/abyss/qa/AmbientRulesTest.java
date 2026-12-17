@@ -30,6 +30,21 @@ public class AmbientRulesTest {
         }
         check(AmbientRules.MOTE_SIZE<1f,"small motes");
         check(AmbientRules.HERO_SCALE*15>=24,"hero height");
+        for(int depth=7;depth<=15;depth++){
+            check(AmbientRules.lightColor(depth)==AmbientRules.lightColor(11),"cave halo");
+            check(AmbientRules.moteColor(depth)==AmbientRules.moteColor(11),"cave motes");
+        }
+        check(AmbientRules.lightColor(6)!=AmbientRules.lightColor(7),"prison boundary");
+        check(AmbientRules.fade(0)==0 && AmbientRules.fade(1)==1,"soft onset");
+        for(int k=0;k<=100;k++)for(int depth:new int[]{1,6,7,16,21}){
+            float p=k/100f;
+            check(Math.abs(AmbientRules.travel(depth,true,p))<=.71f,"water glint height");
+            check(Math.abs(AmbientRules.travel(depth,false,p))<=3.5f,"particle escapes source");
+        }
+        boolean[] wide=new boolean[128*128];Arrays.fill(wide,true);
+        int[] calls={0};
+        AmbientRules.nearest(128,8192+64,wide,c->{calls[0]++;return false;},4);
+        check(calls[0]==441,"limited search footprint");
         System.out.println("AmbientRulesTest: "+checks+" checks passed");
     }
 }

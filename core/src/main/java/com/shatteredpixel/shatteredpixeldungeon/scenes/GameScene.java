@@ -341,7 +341,7 @@ public class GameScene extends PixelScene {
 			Dungeon.level.width() * DungeonTilemap.SIZE,
 			Dungeon.level.height() * DungeonTilemap.SIZE,
 			com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash.paintedWater()
-                ? "abyss/v4/sewers-water.png" : Dungeon.level.waterTex() );
+                ? com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash.waterArt() : Dungeon.level.waterTex() );
         if(com.shatteredpixel.shatteredpixeldungeon.tiles.PrisonWash.paintedWater())water.scale(.25f,.25f);
 		water.autoAdjust = true;
 		terrain.add( water );
