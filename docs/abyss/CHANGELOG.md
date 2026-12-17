@@ -1,5 +1,11 @@
 # CHANGELOG · Les Abysses V4
 
+## Encre · Qualification isolée des commandes XIII · 17 décembre 2026
+
+[Correction des cadres](https://github.com/asticosse/shattered-pixel-dungeon/commit/2228f5bde2cc0c241c3b9dc3af6ef08c1c04c825) : débordement reproduit au pixel (3,0), marge protégée et jointures arrondies. [Tests permanents](https://github.com/asticosse/shattered-pixel-dungeon/commit/b995efbc1024cb1c53e5beb3a7f13bfa123bd608) : déterminisme des commandes et des deux cadres, dimensions et transparence du périmètre. Java 21 local sur transcription des méthodes commands, trim et auxiliaires : 4 912 assertions réussies après correction. Ce contrôle isolé ne vaut pas compilation Android ou exécution de la suite complète. Aucun APK produit. Prochaine action : qualification CI, puis comparaison des volumes Égouts et recette Android du pilote XIII. Dernier APK testé alpha.36 / 973.
+
+---
+
 ## Encre · Suite des commandes XIII · 17 décembre 2026
 
 Code [65627064](https://github.com/asticosse/shattered-pixel-dungeon/commit/65627064dc19c7b38e685c768d787a5a17b168c9) : gravures des dents et rivets du piège, lèvre intérieure et ornements végétaux des cadres et du bandeau. Atlas et interactions inchangés en dimensions. Compilation et rendu de cette révision non qualifiés. Aucun APK produit. Prochaine action : contrôle du générateur et des atlas, puis volumes des Égouts et qualification Android du pilote XIII.
