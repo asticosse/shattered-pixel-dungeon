@@ -1,5 +1,10 @@
 # ETAT PROJET · Les Abysses V4
 
+## Forme des salles et perspective · 17 décembre 2026
+
+[c23ffbb2](https://github.com/asticosse/shattered-pixel-dungeon/commit/c23ffbb2f6b6d47482b72accac85b036f502175a) · Sur 24 cartes des Égouts, 43 angles dont 6 larges et 3 contreforts, contre 11 angles dont 3 larges auparavant. Sur les 126 autres cartes, seuls 44 changements de hauteur d’herbe sur 16 cartes, susceptibles de modifier la vue. Cause non confirmée. Aucun déplacement de porte, entrée ou sortie sur les 150 exports. Vue hors moteur à 96 px par case. Caméra inchangée. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49990030273) a réussi avec 570 100 assertions sur 150 niveaux et deux relectures concordantes du premier étage de la graine 1. Aucun APK assemblé.
+
+
 ## Égouts · 17 décembre 2026
 
 [75d9fc5c](https://github.com/asticosse/shattered-pixel-dungeon/commit/75d9fc5c302f5d44aaf1a87a7bb2d9225081d5f4) · Égouts. Maçonnerie et racines sur onze éléments de voûte, joints patinés et reflets localisés. Comparaison hors moteur à 96 px par case. La crête se répète sur les travées courtes. Niveau de fidélité en jeu à réévaluer, dernier essai alpha.36. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49988742904) a réussi, avec 570 025 assertions sur 150 niveaux et les deux relectures indépendantes. Aucun APK assemblé.

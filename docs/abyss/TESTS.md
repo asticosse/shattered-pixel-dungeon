@@ -1,5 +1,10 @@
 # TESTS · Les Abysses V4
 
+## Forme des salles et perspective · 17 décembre 2026
+
+[c23ffbb2](https://github.com/asticosse/shattered-pixel-dungeon/commit/c23ffbb2f6b6d47482b72accac85b036f502175a) · Comparaison des 150 exports avec 75d9fc5c. Sur 24 cartes des Égouts, 43 angles dont 6 larges et 3 contreforts, contre 11 angles dont 3 larges auparavant. Sur les 126 autres cartes, seuls 44 changements de hauteur d’herbe sur 16 cartes, susceptibles de modifier la vue. Cause non confirmée. Les deux séries antérieures vérifiées concordent avec 75d9fc5c hors des Égouts. Aucun changement de terrain autre que GRASS et HIGH_GRASS après l’étage 4. Le banc de 14 073 contrôles des raccords passe aussi sur la nouvelle carte 1/1. Tests locaux de géométrie, 26 086 assertions sur les voûtes et 588 700 sur les parois latérales. Sommet répété détecté sur le cadre 79 à x=21 avant correction. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49990030273) a réussi avec 570 100 assertions sur 150 niveaux et deux relectures concordantes du premier étage de la graine 1. Aucun APK assemblé.
+
+
 ## Égouts · 17 décembre 2026
 
 [75d9fc5c](https://github.com/asticosse/shattered-pixel-dungeon/commit/75d9fc5c302f5d44aaf1a87a7bb2d9225081d5f4) · Le premier passage sur 6fa402c0 dépassait la limite des appuis. Échec reproduit dans RegionalArchitectureTest, puis corrigé sans modifier cette limite. Sur la zone x ≥ 22, 6 ≤ y < 20 du cadre 167, 46 puis 310 pixels avec alpha > 28. Java 21 local, 1 356 764 assertions d’architecture, 25 894 de voûtes, 13 078 de voûtes longues et 14 073 de raccords sur la graine 1. Les autres sorties de RegionalFloorArt restent identiques. Comparaison hors moteur, sans personnages ni brouillard. Aucun essai Android. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49988742904) a réussi, avec 570 025 assertions sur 150 niveaux et les deux relectures indépendantes. Aucun APK assemblé.

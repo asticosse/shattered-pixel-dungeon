@@ -1,5 +1,10 @@
 # Prompt autonome · Les Abysses V4
 
+## Forme des salles et perspective · 17 décembre 2026
+
+Code [c23ffbb2](https://github.com/asticosse/shattered-pixel-dungeon/commit/c23ffbb2f6b6d47482b72accac85b036f502175a). Priorité donnée à la forme des salles et à la perspective des Égouts. Poursuivre la courbure des rives et les raccords entre les parois latérales et les façades sur la graine 1, étage 2, secteur (23,22). Contrôler la visibilité et les déplacements en jeu avant de généraliser aux autres régions. Dernier essai Android alpha.36, code 973. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49990030273) a réussi avec 570 100 assertions sur 150 niveaux et deux relectures concordantes du premier étage de la graine 1. Aucun APK assemblé.
+
+
 ## Égouts · 17 décembre 2026
 
 Repartir du code [75d9fc5c](https://github.com/asticosse/shattered-pixel-dungeon/commit/75d9fc5c302f5d44aaf1a87a7bb2d9225081d5f4). Dernier APK testé alpha.36 (973). Les commandes XIII sont intégrées. Priorité aux niveaux du pilote XIII et V. Sur la graine 1, comparer les profils de voûte contigus au-dessus du seuil (11,18) puis le raccord roue et rive (19,9). Réduire la répétition des crêtes et vérifier le mouvement sur Android avant extension aux autres régions. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49988742904) a réussi, avec 570 025 assertions sur 150 niveaux et les deux relectures indépendantes. Aucun APK assemblé.

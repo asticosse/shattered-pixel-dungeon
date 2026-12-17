@@ -1,5 +1,10 @@
 # CHANGELOG · Les Abysses V4
 
+## Forme des salles et perspective · 17 décembre 2026
+
+[c23ffbb2](https://github.com/asticosse/shattered-pixel-dungeon/commit/c23ffbb2f6b6d47482b72accac85b036f502175a) · Étage 1 à 4, contours asymétriques et contreforts sur les grands pans libres. Extrémités de voûte abaissées autour d’un sommet central, lumière latérale différenciée.
+
+
 ## Égouts · 17 décembre 2026
 
 [75d9fc5c](https://github.com/asticosse/shattered-pixel-dungeon/commit/75d9fc5c302f5d44aaf1a87a7bb2d9225081d5f4) · Voûtes des Égouts gravées sur toute la portée, racines, ombres de contact et reflet sous les appuis de roue. Aucun changement de carte, de caméra ou de dimensions des textures.

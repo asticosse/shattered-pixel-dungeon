@@ -1,5 +1,10 @@
 # DECISIONS · Les Abysses V4
 
+## Forme des salles et perspective · 17 décembre 2026
+
+Façonner les contours des quatre types de salles ordinaires déjà autorisés après les portes et avant les décors. Maintenir les exclusions des parties quotidiennes, branches, salles spéciales et boss. Préserver deux rangées de passage derrière un contrefort. Agir sur la perspective dessinée sans déplacer la grille tactile.
+
+
 ## Égouts · 17 décembre 2026
 
 Respecter les emprises de jeu existantes. Les reflets restent dans les 46 × 22 pixels de chaque appui. La rive reste prioritaire si elle occupe déjà la case. Les planches V et XIII guident les matières et les volumes. Aucune image privée intégrée au jeu.
