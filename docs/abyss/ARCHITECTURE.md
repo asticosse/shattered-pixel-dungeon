@@ -1,5 +1,10 @@
 # Architecture · Les Abysses V4
 
+## Arcades et soubassements · 17 décembre 2026
+
+RegionalFloorArt produit arcade.png (384 × 640, 60 images de 64 px). Les piliers et la corniche sont dessinés avec leur soubassement avant découpe. RegionalRenderCache.arcade reprend la largeur et la position des arches existantes. PrisonWash ajoute une couche au terrain, partagée avec le cache de relief, réévaluée lors des changements de visibilité. Elle exige deux cellules visibles et écarte les murs personnalisés signalés par skipCells.
+
+
 ## Contours régionaux et reliefs · 17 décembre 2026
 
 RegularPainter.shapeRooms intervient après les portes et avant l’eau, les herbes et les pièges. Douze classes ordinaires sont admissibles hors Égouts. Les deux côtés doivent être fermés et un passage intérieur doit rester libre. Les cellules occupées sont protégées. Les Égouts conservent le traitement SewerPainter. RegionalFloorArt dessine des bordures sur les 405 variantes d’ombrage en utilisant les sommets communs, sans couche de rendu supplémentaire.

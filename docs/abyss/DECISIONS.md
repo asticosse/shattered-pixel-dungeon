@@ -1,5 +1,10 @@
 # DECISIONS · Les Abysses V4
 
+## Arcades et soubassements · 17 décembre 2026
+
+Prolonger les arches de une à trois cases par un pied de pilier sur le bord du sol sec. Conserver les portes, escaliers, plateformes et berges sans ce prolongement. Aucune orientation de parcours imposée.
+
+
 ## Contours régionaux et reliefs · 17 décembre 2026
 
 XIII reste une référence graphique. La découpe des angles repose sur la géométrie locale et la graine sans tirage aléatoire supplémentaire. Les orientations des parcours restent libres.

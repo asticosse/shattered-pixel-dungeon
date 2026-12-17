@@ -1,5 +1,10 @@
 # Feuille de route · Les Abysses V4
 
+## Arcades et soubassements · 17 décembre 2026
+
+Poursuivre les retours latéraux et les angles des grandes salles. Examiner les transitions avec les berges et les seuils en gardant les sorties aléatoires. Au jalon Android, mesurer le coût de la couche supplémentaire et contrôler les occultations en mouvement. Objets, personnages et animations restent différés.
+
+
 ## Contours régionaux et reliefs · 17 décembre 2026
 
 Raccorder les pieds de mur aux retours des voûtes sur plusieurs cases. Priorité aux seuils, aux couloirs étroits et aux grandes salles de la Cité. Vérifier la lisibilité en mouvement sur Android au prochain jalon. Objets, personnages et animations restent différés.

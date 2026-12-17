@@ -1,5 +1,12 @@
 # TESTS · Les Abysses V4
 
+## Arcades et soubassements · 17 décembre 2026
+
+[Code ee4aefd7](https://github.com/asticosse/shattered-pixel-dungeon/tree/ee4aefd7bd37d4ed429fa8e87b34da912e74a0ed) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50065989208). Arcades et pieds de pilier dans les cinq régions. Les 150 cartes et 150 relevés de végétation sont identiques à e3977a51. Génération testée avec 577 855 assertions. Aucun APK produit. Dernier essai Android alpha.36, code 973.
+
+RegionalArchitectureTest a réussi localement avec 1 733 434 assertions après correction d’un interstice. RegionalCacheEquivalenceTest a réussi avec 622 147 assertions. En pleine visibilité, sans exclusions personnalisées, contrôle hors moteur de 7 641 paires façade et sol réparties sur les 150 cartes (1 127, 283, 3 268, 1 041, 1 922). Ces nombres mesurent les colonnes de terrain éligibles et ne comptent pas des voûtes distinctes.
+
+
 ## Contours régionaux et reliefs · 17 décembre 2026
 
 [Code e3977a51](https://github.com/asticosse/shattered-pixel-dungeon/tree/e3977a5152da39db0c78b2e9fb5fdd0b65e13e6b) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50060065295). Sur 150 étages générés, 577 855 assertions. Par rapport à 4e9c377d, 71 des 120 cartes ordinaires diffèrent et les 30 cartes de boss sont identiques. La nouvelle découpe touche 25 cases de Prison, 151 des Grottes, 36 de la Cité et 31 des Salles démoniaques. Les Égouts conservent leur découpe. Sorties principales inchangées en nombre par direction (34 nord, 30 est, 33 sud, 23 ouest). Aucun APK produit. Dernier essai Android alpha.36, code 973.
