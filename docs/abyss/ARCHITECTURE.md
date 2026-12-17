@@ -1,6 +1,11 @@
 # Architecture · Les Abysses V4
 
-## Composition XIII · 17 décembre 2026
+## Sorties aléatoires et référence graphique · 17 décembre 2026
+
+RegularLevel conserve les paramètres régionaux et accepte tout plan valide, quelles que soient ses proportions. LoopBuilder et FigureEightBuilder tirent leur angle initial sur 360° avec la graine du jeu. Suppression du recalage angulaire, du rejet des plans et du repli associés au nord. Le cadrage reste dans GameScene.
+
+
+## Historique de la composition XIII · 17 décembre 2026
 
 RegularLevel sélectionne LoopBuilder ou FigureEightBuilder et évalue les plans entiers avant peinture. Trois plans valides au plus peuvent être écartés. Au seizième essai, retour à une boucle libre. GameScene.worldZoom sert à CellSelector et au laboratoire. RegionalFloorArt produit room-shade.png (405 variantes). Region.shade utilise quatre sommets communs, avec portes secrètes traitées comme murs. PrisonWash applique la couche au terrain visible.
 

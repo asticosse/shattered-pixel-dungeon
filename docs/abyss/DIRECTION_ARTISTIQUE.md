@@ -1,5 +1,10 @@
 # Les Abysses · Cible illustrée du 15 décembre 2026
 
+## Sorties aléatoires et référence graphique · 17 décembre 2026
+
+La planche XIII guide l’ambiance, les proportions, la profondeur et la continuité des décors. Chaque étage peut avoir un plan original et une sortie dans toute direction. Une sortie en bas à gauche est un résultat valide. Garder le cadrage portrait indépendant de la génération. Évaluer par exemple les méandres et les reflets des Égouts, le rythme des alcôves de la Prison, le vide sous les ponts des Grottes, les courbes monumentales de la Cité et les nervures des Salles démoniaques. Varier les silhouettes et les chemins à chaque partie.
+
+
 ## Encre · Bestiaire des Égouts, Refuge et raccourcis · 16 décembre 2026
 
 Code [f73a4208](https://github.com/asticosse/shattered-pixel-dungeon/commit/f73a4208d2bf163cb91a6bdeef670da10f1d15b3) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49784987868) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).

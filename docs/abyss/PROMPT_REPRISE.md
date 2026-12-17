@@ -1,6 +1,13 @@
 # Prompt autonome · Les Abysses V4
 
-## Composition XIII · 17 décembre 2026
+## Sorties aléatoires et référence graphique · 17 décembre 2026
+
+[Code 4e9c377d](https://github.com/asticosse/shattered-pixel-dungeon/commit/4e9c377d2f824e2d1339258f4e99985b5688a155) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50007660204). Sur 150 étages générés, 577 850 assertions. Sorties principales des 120 étages ordinaires par rapport à l’entrée, 34 au nord, 30 à l’est, 33 au sud et 23 à l’ouest. Aucun APK produit. Dernier essai Android alpha.36, code 973.
+
+La planche XIII guide l’ambiance, les proportions, la profondeur et la continuité des décors. Chaque étage peut avoir un plan original et une sortie dans toute direction. Une sortie en bas à gauche est un résultat valide. Garder le cadrage portrait indépendant de la génération. Travailler les contours des salles et les grands volumes des cinq régions. Vérifier les raccords et la lisibilité des passages en arrivant de plusieurs côtés. Objets, animations et personnages restent différés.
+
+
+## Historique de la composition XIII · 17 décembre 2026
 
 [Code a7d9b275](https://github.com/asticosse/shattered-pixel-dungeon/commit/a7d9b275818c799af758e0ac8f8f5c737d3246ef) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50005242003). Sur 150 étages générés, 117 des 120 étages ordinaires ont une sortie principalement au nord contre 32 auparavant. Aucun APK produit. Dernier essai Android alpha.36, code 973.
 

@@ -1,6 +1,11 @@
 # Feuille de route · Les Abysses V4
 
-## Composition XIII · 17 décembre 2026
+## Sorties aléatoires et référence graphique · 17 décembre 2026
+
+Travailler les contours des salles et les grands volumes des cinq régions. Vérifier les raccords et la lisibilité des passages en arrivant de plusieurs côtés. Objets, animations et personnages restent différés. La planche XIII guide l’ambiance, les proportions, la profondeur et la continuité des décors. Chaque étage peut avoir un plan original et une sortie dans toute direction. Une sortie en bas à gauche est un résultat valide. Garder le cadrage portrait indépendant de la génération.
+
+
+## Historique de la composition XIII · 17 décembre 2026
 
 Priorité à la composition des cinq régions selon XIII. Reprendre les contours jouables et les grands volumes à l’échelle des étages, puis vérifier la perspective et les occultations en mouvement. Graine 1, étage 1, la sortie reste en bas à gauche. Différer objets, animations et personnages. Cibler les rives sinueuses des Égouts, les alcôves de la Prison, les ponts courbes des Grottes, les rotondes de la Cité et les nervures des Salles démoniaques. Les priorités suivantes sont historiques.
 
