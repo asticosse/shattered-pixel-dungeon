@@ -41,6 +41,43 @@ public final class RegionalFloorArt {
         return result;
     }
 
+    // Broad, weathered paving in the sewer quadrant. The stone network wraps
+    // over the whole eight-cell material independently of the movement grid.
+    private static void paveSewers(BufferedImage floor){
+        int cols=9,rows=12;
+        double[][] sites=new double[cols*rows][3];
+        java.util.Random rand=new java.util.Random(1326);
+        for(double[] site:sites)for(int k=0;k<3;k++)site[k]=rand.nextDouble()-.5;
+        for(int y=0;y<QUAD;y++)for(int x=0;x<QUAD;x++){
+            double u=(x%511)/511.,v=(y%511)/511.;
+            double a=2*Math.PI*u,b=2*Math.PI*v;
+            int pixel=floor.getRGB(x,y);
+            int r=pixel>>16&255,g=pixel>>8&255,blue=pixel&255;
+            double tone=(54*r+183*g+19*blue)/256.;
+            double px=u*cols+.09*Math.sin(5*b+3*a)+.035*Math.cos(21*a-9*b);
+            double py=v*rows+.12*Math.cos(4*a-3*b)+.03*Math.sin(17*b+19*a);
+            double nearest=10,next=10,stone=0;
+            int ix=(int)Math.floor(px),iy=(int)Math.floor(py);
+            for(int j=iy-2;j<=iy+2;j++)for(int i=ix-2;i<=ix+2;i++){
+                double[] site=sites[Math.floorMod(j,rows)*cols+Math.floorMod(i,cols)];
+                double dx=px-i-.5-site[0]*.85,dy=py-j-.5-site[1]*.85;
+                double length=dx*dx+dy*dy;
+                if(length<nearest){
+                    next=nearest;nearest=length;stone=site[2];
+                }else if(length<next)next=length;
+            }
+            double seam=Math.sqrt(next)-Math.sqrt(nearest);
+            double grain=Math.sin((x%511)*31.71+(y%511)*48.32+Math.cos(a*57+b*18));
+            double pool=Math.sin(a+Math.sin(2*b))*Math.cos(2*b+.5*Math.sin(3*a));
+            double l=96+(tone-136)*.66+11*stone+12*pool+3*grain;
+            if(seam<.034)l-=18*(1-seam/.034);
+            else if(seam<.072)l+=6*(1-(seam-.034)/.038);
+            int red=(int)(l+9+.43*(r-tone)),green=(int)(l+1+.42*(g-tone));
+            int cool=(int)(l-9+.4*(blue-tone));
+            floor.setRGB(x,y,(Math.max(32,red)<<16)|(Math.max(30,green)<<8)|Math.max(25,cool));
+        }
+    }
+
     static BufferedImage memory(BufferedImage lit) {
         validate(lit);
         BufferedImage result=new BufferedImage(SIZE,SIZE,BufferedImage.TYPE_INT_RGB);
@@ -100,16 +137,20 @@ public final class RegionalFloorArt {
         BufferedImage lit=seamless(ImageIO.read(new File(args[0],"abyss/v4/regions.jpg")));
         File output=new File(args[1],"abyss/v4");
         if(!output.isDirectory()&&!output.mkdirs())throw new IOException("Cannot create "+output);
+        BufferedImage source=lit;
+        lit=new BufferedImage(SIZE,SIZE,BufferedImage.TYPE_INT_RGB);
+        lit.setData(source.getRaster());
+        paveSewers(lit);
         BufferedImage remembered=memory(lit);
         if(!ImageIO.write(lit,"png",new File(output,"regions-seamless.png")) ||
            !ImageIO.write(remembered,"png",new File(output,"regions-memory.png")) ||
            !ImageIO.write(combined(lit,remembered),"png",new File(output,"regions-floor.png")) ||
-           !ImageIO.write(sewerWater(lit),"png",new File(output,"sewers-water.png")))
+           !ImageIO.write(sewerWater(source),"png",new File(output,"sewers-water.png")))
             throw new IOException("PNG encoder unavailable");
         String[] regions={"sewers","caves","city","halls"};
         for(int region=0;region<regions.length;region++) {
             String name=regions[region]+"-relief.png";
-            if(!ImageIO.write(RegionalReliefArt.render(lit,plate,region),"png",new File(output,name)))
+            if(!ImageIO.write(RegionalReliefArt.render(source,plate,region),"png",new File(output,name)))
                 throw new IOException("Cannot encode "+name);
         }
         System.out.println("RegionalFloorArt: two periodic floors and four painted relief atlases");
@@ -726,6 +767,104 @@ final class RegionalReliefArt {
         }
     }
 
+    // Build the mill across the whole wet span before it is split into atlas cells.
+    private static void mill(BufferedImage b,BufferedImage plate){
+        int cx=b.getWidth()/2,cy=52;
+        java.util.Random rand=new java.util.Random(8127+cx);
+        java.awt.Graphics2D g=pen(b);
+        g.clipRect(6,7,b.getWidth()-12,87);
+        // Keep the original stone arch, recess the grille and clear the old half-wheel.
+        for(int x=7;x<b.getWidth()-7;x++)for(int y=16;y<92;y++){
+            double dx=(x-cx)/(cx*.74),dy=(86-y)/69.;
+            double radius=Math.hypot(dx,dy);
+            if(radius>=1)continue;
+            double rib=Math.pow(.5+.5*Math.cos((x-cx)*.54),9);
+            int iron=mix(0x061112,0x405043,.09+rib*.56+rand.nextDouble()*.1);
+            // The inner arch is backed by the painted stone course, returning
+            // to the long vertical bars at the springing of the vault.
+            double course=y-22-20*dx*dx;
+            if(course>=0 && course<8){
+                int stone=plate.getRGB(100+Math.floorMod(x,41),48+(int)(course*4));
+                iron=mix(iron,stone,course<6?.77:.32);
+            }
+            double shade=Math.min(1,(1-radius)*14)*Math.min(1,(92-y)/6.);
+            b.setRGB(x,y,0xff000000|mix(b.getRGB(x,y),iron,shade));
+        }
+        // The two halves share a single axle. Preserve the painted bolts and spokes.
+        BufferedImage rotor=new BufferedImage(68,62,BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics2D r=pen(rotor);
+        r.drawImage(plate,0,0,68,31,144,31,468,169,null);
+        r.drawImage(plate,68,62,0,31,144,31,468,169,null);
+        r.dispose();
+        g.setColor(new java.awt.Color(0x99050908,true));
+        g.fillOval(cx-36,cy-30,72,65);
+        java.awt.Shape clip=g.getClip();
+        g.clip(new java.awt.geom.Ellipse2D.Double(cx-34,cy-31,68,62));
+        g.drawImage(rotor,cx-34,cy-31,null);
+        g.setClip(clip);
+        stroke(g,new java.awt.geom.Ellipse2D.Double(cx-33,cy-30,66,60),0xb8c19856,1.15f);
+        for(int sign:new int[]{-1,1}){
+            int lamp=cx+sign*(cx==96?62:72);
+            // The wide frame already has small lanterns at the outer edges.
+            if(cx==144){
+                int anchor=sign<0?22:270;
+                g.drawImage(plate,anchor-13,15,anchor+13,81,827,2,878,176,null);
+            }
+            g.drawImage(plate,lamp-12,31,lamp+12,88,10,7,78,170,null);
+            g.setPaint(new java.awt.RadialGradientPaint(lamp,56,28,new float[]{0,.35f,1},
+                    new java.awt.Color[]{new java.awt.Color(0xfff0a3),new java.awt.Color(0x88fa8f29,true),new java.awt.Color(0x00d6741c,true)}));
+            g.fillOval(lamp-28,28,56,56);
+            // Falling water is confined to the facade, even if the adjacent bank is hidden.
+            int outlet=cx+sign*25;
+            for(int j=0;j<20;j++){
+                int x=outlet+rand.nextInt(13)-6;
+                int y=66+rand.nextInt(8);
+                stroke(g,new java.awt.geom.QuadCurve2D.Double(x,y,x+sign*2,76,x+sign*3,87),
+                        j%4==0?0x9ac1e4c9:0x6944958b,.55f+rand.nextFloat());
+            }
+            for(int j=0;j<42;j++){
+                int x=outlet+rand.nextInt(25)-12,y=84+rand.nextInt(9);
+                stroke(g,new java.awt.geom.Line2D.Double(x,y,x+rand.nextInt(7),y-.4),
+                        j%4==0?0xcec9edde:0xaf5baca5,.8f);
+            }
+        }
+        g.dispose();
+    }
+
+    // One winding buttress per bank. A common parameter spans every internal seam.
+    private static void sideArcade(BufferedImage atlas,BufferedImage plate,int first,int count,int dir){
+        for(int j=0;j<count;j++)for(int y=0;y<S;y++){
+            int id=first+j;
+            double u=(95*j+y)/(95.*count), envelope=Math.pow(Math.sin(Math.PI*u),2);
+            double width=profile(95*u,0);
+            if(count>1)width+=envelope*(18+10*Math.sin(2*Math.PI*u+dir*.6)+3*Math.cos(5*Math.PI*u));
+            double phase=u*(count+1);
+            double t=phase-Math.floor(phase);
+            double angle=Math.sin(t*Math.PI);
+            for(int d=1;d<90;d++){
+                int x=dir==1?95-d:d,ax=id%8*S+x,ay=id/8*S+y;
+                double z=d-width,reach=9+11*angle;
+                double opacity=Math.min(1,Math.min(u,1-u)*count*10);
+                if((first==131||first==133||first==135)&&y<48)opacity*=Math.max(0,(y-25)/23.);
+                if(first==134||first==135)opacity*=Math.max(0,Math.min(1,(48-d)/8.));
+                if(opacity<=0||z>reach)continue;
+                int c=atlas.getRGB(ax,ay);
+                if(z>0){
+                    double depth=z/reach;
+                    int vault=plate.getRGB(620+(int)(238*t),Math.min(189,(int)(depth*184)));
+                    int shadow=mix(vault,0x081414,.18+.61*depth);
+                    c=mix(c,shadow,opacity*Math.min(1,Math.min(z/4,(reach-z)/6)));
+                }else if(d>3){
+                    double pos=d/width;
+                    int stone=plate.getRGB(820+(int)(44*pos),4+(int)(178*t));
+                    double band=Math.min(1,Math.max(0,(-z-3)/6.))*Math.min(1,(d-3)/6.);
+                    c=mix(c,mix(stone,0x142824,dir==1?.24:.42),opacity*band*.82);
+                }
+                atlas.setRGB(ax,ay,0xff000000|c);
+            }
+        }
+    }
+
     private static void sewerArt(BufferedImage atlas,BufferedImage source,BufferedImage plate){
         java.awt.Graphics2D g=pen(atlas);
         for(int[] ids:new int[][]{{12,13},{14,15,112}}){
@@ -739,9 +878,17 @@ final class RegionalReliefArt {
             g.drawImage(left,x+S,y,x,y+S,0,0,S,S,null);
         }
         g.dispose();
+        mill(atlas.getSubimage(0,0,288,96),plate);
+        mill(atlas.getSubimage(288,0,192,96),plate);
         for(int sides:new int[]{1,3,5,7})lowerGallery(atlas,plate,128+sides,1,sides);
         lowerGallery(atlas,plate,168,2,1);
         lowerGallery(atlas,plate,170,3,1);
+        for(int dir=1;dir<=2;dir++){
+            for(int id=129;id<=135;id++)if(((id-128)&(1<<dir))!=0)
+                sideArcade(atlas,plate,id,1,dir);
+            sideArcade(atlas,plate,168+5*dir,2,dir);
+            sideArcade(atlas,plate,170+5*dir,3,dir);
+        }
         for(int id:new int[]{16,32,79,111})sewerRoof(atlas,plate,id,1);
         sewerRoof(atlas,plate,160,2);
         sewerRoof(atlas,plate,162,2);

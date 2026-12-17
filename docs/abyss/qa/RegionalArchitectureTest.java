@@ -50,11 +50,52 @@ public final class RegionalArchitectureTest {
             for(int y=20;y<48;y++)red|=((pixel(probe,x/96,x%96,y)>>>16)&255)>140;
             check(red,"lost painted band near arch "+x);
         }
+        BufferedImage floors=ImageIO.read(new File(args[0],"abyss/v4/regions-floor.png"));
+        long light=0;
+        for(int y=0;y<512;y++)for(int x=0;x<512;x++){
+            int day=floors.getRGB(x,y),fog=floors.getRGB(x,1024+y);
+            int l=(54*(day>>16&255)+183*(day>>8&255)+19*(day&255))>>8;
+            light+=l;
+            check((fog>>8&255)<l,"lost memory contrast");
+            if(x==0)check(day==floors.getRGB(511,y),"west floor joint");
+            if(y==0)check(day==floors.getRGB(x,511),"north floor joint");
+        }
+        check(light/262144>=86 && light/262144<=116,"sewer exposure "+light/262144);
         int region=0;
         for(String name:new String[]{"sewers","caves","city","halls"}){
             BufferedImage a=ImageIO.read(new File(args[0],"abyss/v4/"+name+"-relief.png"));
             if(region==0){
                 sewerJoints(a);
+                for(int id:new int[]{130,132}){
+                    int relief=0;
+                    for(int d=44;d<88;d++)for(int y=9;y<87;y++)
+                        if((pixel(a,id,id==130?95-d:d,y)>>8&255)>21)relief++;
+                    check(relief>40,"missing projected side return "+id);
+                }
+                for(int[] span:new int[][]{{0,3},{3,2}}){
+                    int cx=span[1]*48;
+                    for(int sign:new int[]{-1,1}){
+                        int glow=0,foam=0;
+                        for(int dx=10;dx<80;dx++)for(int y=26;y<93;y++){
+                            int x=cx+sign*dx;
+                            int c=pixel(a,span[0]+x/96,x%96,y);
+                            int r=c>>16&255,green=c>>8&255,b=c&255;
+                            if(dx>48 && r>205 && green>105 && r>b+80)glow++;
+                            if(y>70 && dx<45 && green>110 && b>92 && green>r+10)foam++;
+                        }
+                        check(glow>12,"missing wheel lantern "+span[1]);
+                        check(foam>9,"missing discharge "+span[1]);
+                    }
+                    // Both arcs of the wheel must remain above the waterline.
+                    for(int y:new int[]{25,79}){
+                        int bronze=0;
+                        for(int x=cx-13;x<=cx+13;x++)for(int dy=-3;dy<=3;dy++){
+                            int c=pixel(a,span[0]+x/96,x%96,y+dy);
+                            if((c>>16&255)>(c&255)+32)bronze++;
+                        }
+                        check(bronze>35,"incomplete rim at "+y);
+                    }
+                }
                 // The foreground masonry continues downwards into the void.
                 for(int id:new int[]{129,168,169,170,171,172}){
                     int lit=0,detail=0;
