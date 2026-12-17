@@ -186,6 +186,7 @@ public final class RegionalGenerationCheck {
         SPDSettings.challenges(0);
         Journal.loadGlobal();
         StringBuilder report=new StringBuilder("seed floor width height class wandmakers blacksmiths bridges organicCorners organicWideCorners organicPassageTurns\n");
+        int[] contours=new int[5];
         int[] directions=new int[4]; // north, east, south, west
         int normal=0;
         int maps=0,bridges=0,organic=0,wide=0,passages=0,buttresses=0;
@@ -222,6 +223,11 @@ public final class RegionalGenerationCheck {
                 require(smith==0||d>=12&&d<=14,"blacksmith outside intended floors");
                 wandmakers+=wand;smiths+=smith;
                 int b=relief(l,Region.at(d,0));bridges+=b;maps++;
+                if(l instanceof RegularLevel){
+                    int changed=((RegularLevel)l).contourCells;
+                    require(changed==0 || (d>5 && d%5!=0),"contour on protected level");
+                    contours[Region.at(d,0).splash-1]+=changed;
+                }
                 if(d%5!=0){
                     normal++;
                     int w=l.width(),start=l.entrance(),end=l.exit();
@@ -256,6 +262,8 @@ public final class RegionalGenerationCheck {
             require(wandmakers==1,"expected one wandmaker, got "+wandmakers);
             require(smiths==1,"expected one blacksmith, got "+smiths);
         }
+        System.out.println("Extra contour cells "+java.util.Arrays.toString(contours));
+        require(contours[1]+contours[2]+contours[3]+contours[4]>0,"missing regional contours");
         System.out.println("Exit directions N E S W "+java.util.Arrays.toString(directions));
         require(normal==120,"incomplete ordinary floor sample");
         // Detect a forced heading without imposing quotas on any single run.

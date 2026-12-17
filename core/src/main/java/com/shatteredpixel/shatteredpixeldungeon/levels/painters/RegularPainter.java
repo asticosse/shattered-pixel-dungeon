@@ -37,6 +37,20 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.connection.Connecti
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.connection.TunnelRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.StandardRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.PillarsRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.SegmentedRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.CellBlockRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.RegionDecoLineRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.RegionDecoPatchRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.CaveRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.CircleWallRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.LibraryHallRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.LibraryRingRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.RuinsRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.SkullsRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.PrisonLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.CityLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.HallsLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Graph;
@@ -135,6 +149,8 @@ public abstract class RegularPainter extends Painter {
 		}
 		
 		paintDoors( level, rooms );
+        if(level instanceof RegularLevel)
+            ((RegularLevel)level).contourCells=shapeRooms(level,rooms);
         boolean trace=traceGenerationEnabled();
         if(trace)traceGeneration(level,rooms,"doors");
 
@@ -173,6 +189,54 @@ public abstract class RegularPainter extends Painter {
 		return true;
 	}
 	
+    // After paired doors are known, before grass, water and traps. Only
+    // remove floor against two solid sides with an intact inward bypass.
+    private int shapeRooms(Level level,ArrayList<Room> rooms){
+        if(Dungeon.branch!=0 || Dungeon.daily || Dungeon.dailyReplay)return 0;
+        Class<?> type=level.getClass();
+        boolean prison=type==PrisonLevel.class, city=type==CityLevel.class;
+        boolean cave=type==CavesLevel.class, halls=type==HallsLevel.class;
+        if(!prison && !cave && !city && !halls)return 0;
+        int w=level.width(),changed=0;
+        for(Room r:rooms){
+            Class<?> room=r.getClass();
+            if(room!=PillarsRoom.class && room!=SegmentedRoom.class && room!=CellBlockRoom.class
+                    && room!=RegionDecoLineRoom.class && room!=RegionDecoPatchRoom.class
+                    && room!=CaveRoom.class && room!=CircleWallRoom.class
+                    && room!=LibraryHallRoom.class && room!=LibraryRingRoom.class
+                    && room!=RuinsRoom.class && room!=SkullsRoom.class)continue;
+            int span=Math.min(r.width(),r.height());
+            if(span<6)continue;
+            long key=Dungeon.seed+31L*r.left+17L*r.top+13L*Dungeon.depth;
+            int first=(int)(key&3);
+            // Opposite bevels in prison, broad apses in the city, broken
+            // outlines in caves and alternating ribs in the halls.
+            int limit=city?4:prison?2:cave?2+(int)((key>>>3)&1):3;
+            int used=0;
+            for(int j=0;j<4 && used<limit;j++){
+                int k=(first+(j%2)*2+j/2)%4;
+                int dx=(k==0||k==3)?-1:1,dy=k<2?-1:1;
+                int i=(dx<0?r.left+1:r.right-1)+(dy<0?r.top+1:r.bottom-1)*w;
+                if(!OrganicSewerShape.canChamfer(level.map,w,i,dx,dy)||reserved(level,i))continue;
+                int a=i-dx,b=i-dy*w;
+                if(!prison && span>=8 && (city || ((key>>>(k+2))&1)==0)
+                        && OrganicSewerShape.canRound(level.map,w,i,dx,dy)
+                        && !reserved(level,a) && !reserved(level,b)){
+                    level.map[a]=level.map[b]=Terrain.WALL;
+                    changed+=2;
+                }
+                level.map[i]=Terrain.WALL;
+                changed++;
+                used++;
+            }
+        }
+        return changed;
+    }
+
+    private static boolean reserved(Level l,int i){
+        return l.heaps.get(i)!=null || l.traps.get(i)!=null || l.plants.get(i)!=null || l.findMob(i)!=null;
+    }
+
     // Only the interior of ordinary tunnels, never bridge/puzzle subclasses.
     // The full neighbourhood lies inside the room. One opening per room,
     // with an existing connected L of plain floor. No gameplay RNG is used.

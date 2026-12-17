@@ -133,6 +133,9 @@ public final class RegionalFloorArt {
     // 3 exposure levels at each of four shared vertices, one row group per biome.
     static BufferedImage roomShade(){
         int[] dark={0x091b17,0x101324,0x061124,0x241709,0x23050c};
+        // Continuous plinth profiles, defined in wall distance rather than tile pixels.
+        int[] lip={0xb1975e,0x8996a2,0x73949b,0xd3af6e,0xb26147};
+        double[] depth={.72,.80,.69,.65,.73};
         int[] light={0xffca79,0xc0cef1,0x77d6e0,0xffdd85,0xf46245};
         BufferedImage atlas=new BufferedImage(9*32,45*32,BufferedImage.TYPE_INT_ARGB);
         for(int region=0;region<5;region++)for(int frame=0;frame<81;frame++){
@@ -144,6 +147,23 @@ public final class RegionalFloorArt {
                 double occlusion=((a*(1-u)+b*u)*(1-v)+(c*(1-u)+d*u)*v)*.5;
                 int tint=occlusion<.12?light[region]:dark[region];
                 int alpha=(int)Math.round(occlusion<.12?12*(1-occlusion/.12):112*(occlusion-.12)/.88);
+                // Keep the entire walkable centre free. Follow the shared
+                // vertex field around corners, including diagonal contacts.
+                double edge=occlusion-depth[region];
+                if(edge>-.15){
+                    double foot=Math.min(1,Math.max(0,(edge+.15)/.15));
+                    alpha=(int)Math.round(alpha+(197-alpha)*foot);
+                    double rim=Math.max(0,1-Math.abs(edge-.046)/.066);
+                    if(region==3 || region==1)
+                        rim=Math.max(rim,.66*Math.max(0,1-Math.abs(edge+.085)/.035));
+                    if(region==4)rim=Math.pow(rim,.65);
+                    int base=dark[region],accent=lip[region];
+                    tint=0;
+                    for(int shift=0;shift<24;shift+=8){
+                        int lo=(base>>shift)&255,hi=(accent>>shift)&255;
+                        tint|=(int)Math.round(lo+(hi-lo)*rim)<<shift;
+                    }
+                }
                 atlas.setRGB(frame%9*32+x,(region*9+frame/9)*32+y,alpha<<24|tint);
             }
         }

@@ -53,6 +53,12 @@ public final class RegionalArchitectureTest {
         BufferedImage shade=ImageIO.read(new File(args[0],"abyss/v4/room-shade.png"));
         check(shade.getWidth()==288 && shade.getHeight()==1440,"lighting atlas");
         for(int region=0;region<5;region++)for(int f=0;f<81;f++){
+            if(f==0)check((shade.getRGB(16,region*288+16)>>>24)<=12,"open floor");
+            if(f==8){
+                int y=region*288;
+                check((shade.getRGB(8*32+16,y)>>>24)>170,"lost wall foot");
+                check((shade.getRGB(8*32+16,y+16)>>>24)<65,"blocked path centre");
+            }
             int left=f/3%3+9*(f/27),top=f/9,oy=region*288;
             for(int i=0;i<32;i++){
                 check(shade.getRGB(f%9*32+31,oy+f/9*32+i)==shade.getRGB(left%9*32,oy+left/9*32+i),"lateral light seam");
