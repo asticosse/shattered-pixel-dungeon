@@ -1,5 +1,10 @@
 # Architecture · Les Abysses V4
 
+## Parois et berges · 17 décembre 2026
+
+RegionalFloorArt porte arcade.png à 384 × 2 048. Les 60 premières cases conservent leurs indices. Chaque région ajoute 18 angles de pilier et 8 combinaisons latérales de murs et de berges. RegionalRenderCache.architecturalFrame filtre la visibilité, les limites de ligne et les exclusions. PrisonWash réutilise la couche des arcades. SideRunArt peint les reliefs longs des Grottes, de la Cité et des Salles démoniaques à partir de la planche arcades.jpg.
+
+
 ## Arcades et soubassements · 17 décembre 2026
 
 RegionalFloorArt produit arcade.png (384 × 640, 60 images de 64 px). Les piliers et la corniche sont dessinés avec leur soubassement avant découpe. RegionalRenderCache.arcade reprend la largeur et la position des arches existantes. PrisonWash ajoute une couche au terrain, partagée avec le cache de relief, réévaluée lors des changements de visibilité. Elle exige deux cellules visibles et écarte les murs personnalisés signalés par skipCells.

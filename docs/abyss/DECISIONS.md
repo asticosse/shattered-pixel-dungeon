@@ -1,5 +1,10 @@
 # DECISIONS · Les Abysses V4
 
+## Parois et berges · 17 décembre 2026
+
+Les retours latéraux et les berges prennent place sur le sol sec visible. Les arcades ont priorité au pied des façades. Aucun tirage supplémentaire ni direction de parcours imposée.
+
+
 ## Arcades et soubassements · 17 décembre 2026
 
 Prolonger les arches de une à trois cases par un pied de pilier sur le bord du sol sec. Conserver les portes, escaliers, plateformes et berges sans ce prolongement. Aucune orientation de parcours imposée.

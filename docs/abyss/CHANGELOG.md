@@ -1,5 +1,12 @@
 # CHANGELOG · Les Abysses V4
 
+## Parois et berges · 17 décembre 2026
+
+[Code 69331e84](https://github.com/asticosse/shattered-pixel-dungeon/tree/69331e84e4c2921962a44ec9c837777182bd0cd8) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50079233128). Parois longues, angles et berges. Les 150 cartes et 150 relevés de végétation sont identiques à ee4aefd7. Génération testée avec 577 855 assertions. Aucun APK produit. Dernier essai Android alpha.36, code 973.
+
+RegionalFloorArt porte arcade.png à 384 × 2 048. Les 60 premières cases conservent leurs indices. Chaque région ajoute 18 angles de pilier et 8 combinaisons latérales de murs et de berges. RegionalRenderCache.architecturalFrame filtre la visibilité, les limites de ligne et les exclusions. PrisonWash réutilise la couche des arcades. SideRunArt peint les reliefs longs des Grottes, de la Cité et des Salles démoniaques à partir de la planche arcades.jpg.
+
+
 ## Arcades et soubassements · 17 décembre 2026
 
 [Code ee4aefd7](https://github.com/asticosse/shattered-pixel-dungeon/tree/ee4aefd7bd37d4ed429fa8e87b34da912e74a0ed) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50065989208). Arcades et pieds de pilier dans les cinq régions. Les 150 cartes et 150 relevés de végétation sont identiques à e3977a51. Génération testée avec 577 855 assertions. Aucun APK produit. Dernier essai Android alpha.36, code 973.

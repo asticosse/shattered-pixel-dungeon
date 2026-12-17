@@ -1,5 +1,12 @@
 # Prompt autonome · Les Abysses V4
 
+## Parois et berges · 17 décembre 2026
+
+[Code 69331e84](https://github.com/asticosse/shattered-pixel-dungeon/tree/69331e84e4c2921962a44ec9c837777182bd0cd8) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50079233128). Parois longues, angles et berges. Les 150 cartes et 150 relevés de végétation sont identiques à ee4aefd7. Génération testée avec 577 855 assertions. Aucun APK produit. Dernier essai Android alpha.36, code 973.
+
+Réduire la répétition des alcôves sur les longues parois et traiter les transitions aux portes et aux extrémités de chenaux. Garder les sorties aléatoires. Au jalon Android, vérifier les occultations en mouvement et la mémoire graphique. Objets, personnages et animations restent différés.
+
+
 ## Arcades et soubassements · 17 décembre 2026
 
 [Code ee4aefd7](https://github.com/asticosse/shattered-pixel-dungeon/tree/ee4aefd7bd37d4ed429fa8e87b34da912e74a0ed) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50065989208). Arcades et pieds de pilier dans les cinq régions. Les 150 cartes et 150 relevés de végétation sont identiques à e3977a51. Génération testée avec 577 855 assertions. Aucun APK produit. Dernier essai Android alpha.36, code 973.

@@ -1,5 +1,10 @@
 # Feuille de route · Les Abysses V4
 
+## Parois et berges · 17 décembre 2026
+
+Réduire la répétition des alcôves sur les longues parois et traiter les transitions aux portes et aux extrémités de chenaux. Garder les sorties aléatoires. Au jalon Android, vérifier les occultations en mouvement et la mémoire graphique. Objets, personnages et animations restent différés.
+
+
 ## Arcades et soubassements · 17 décembre 2026
 
 Poursuivre les retours latéraux et les angles des grandes salles. Examiner les transitions avec les berges et les seuils en gardant les sorties aléatoires. Au jalon Android, mesurer le coût de la couche supplémentaire et contrôler les occultations en mouvement. Objets, personnages et animations restent différés.
