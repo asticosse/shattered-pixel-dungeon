@@ -1,5 +1,10 @@
 # DECISIONS · Les Abysses V4
 
+## Seuils et galeries · 17 décembre 2026
+
+Les seuils sont dessinés sur le sol voisin, jamais sur la porte. Une porte secrète garde le traitement du mur. Les arches restent prioritaires aux intersections. La direction de progression reste libre.
+
+
 ## Parois et berges · 17 décembre 2026
 
 Les retours latéraux et les berges prennent place sur le sol sec visible. Les arcades ont priorité au pied des façades. Aucun tirage supplémentaire ni direction de parcours imposée.

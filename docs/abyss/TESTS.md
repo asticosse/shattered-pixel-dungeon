@@ -1,5 +1,12 @@
 # TESTS · Les Abysses V4
 
+## Seuils et galeries · 17 décembre 2026
+
+[Code 73634bff](https://github.com/asticosse/shattered-pixel-dungeon/tree/73634bff0077b4335b6223acdcac0cd008a2e4d3) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50081844641). Seuils, chenaux et galeries. Les 150 cartes et 150 relevés de végétation sont identiques à 69331e84. Génération testée avec 577 855 assertions. Aucun APK produit. Dernier essai Android alpha.36, code 973.
+
+Contrôles locaux réussis. RegionalArchitectureTest compte 1 883 644 assertions, SideRunArtTest 588 700, RegionalSideRunTest 44 244 et RegionalCacheEquivalenceTest 622 707. Sur les cartes en pleine visibilité, sans exclusions personnalisées, 1 764 cases d’approche et 1 144 bordures transversales sont sélectionnées. Hors Prison, parmi les paires de modules latéraux contigus de même orientation, 1 042 sur 2 471 ont la même largeur, contre 1 616 sur 2 673 avant. Cette mesure ne quantifie pas la fidélité graphique.
+
+
 ## Parois et berges · 17 décembre 2026
 
 [Code 69331e84](https://github.com/asticosse/shattered-pixel-dungeon/tree/69331e84e4c2921962a44ec9c837777182bd0cd8) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50079233128). Parois longues, angles et berges. Les 150 cartes et 150 relevés de végétation sont identiques à ee4aefd7. Génération testée avec 577 855 assertions. Aucun APK produit. Dernier essai Android alpha.36, code 973.

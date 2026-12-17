@@ -1,5 +1,10 @@
 # Architecture · Les Abysses V4
 
+## Seuils et galeries · 17 décembre 2026
+
+PrisonLayout.composeSideRuns alterne les modules doubles et triples selon la longueur disponible. RegionalFloorArt change de motif selon la largeur dans les Grottes, la Cité et les Salles démoniaques. Les 190 indices existants de arcade.png sont conservés dans un atlas de 512 × 1 920. RegionalRenderCache.architecturalFrame sélectionne 50 nouvelles variantes pour les approches de portes et les rives transversales sur sol sec visible.
+
+
 ## Parois et berges · 17 décembre 2026
 
 RegionalFloorArt porte arcade.png à 384 × 2 048. Les 60 premières cases conservent leurs indices. Chaque région ajoute 18 angles de pilier et 8 combinaisons latérales de murs et de berges. RegionalRenderCache.architecturalFrame filtre la visibilité, les limites de ligne et les exclusions. PrisonWash réutilise la couche des arcades. SideRunArt peint les reliefs longs des Grottes, de la Cité et des Salles démoniaques à partir de la planche arcades.jpg.

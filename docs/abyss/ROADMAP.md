@@ -1,5 +1,10 @@
 # Feuille de route · Les Abysses V4
 
+## Seuils et galeries · 17 décembre 2026
+
+Reprendre les grands volumes des salles et la profondeur des façades. Surveiller les raccords aux intersections et la répétition des doubles arches sur quatre cases. Garder les sorties aléatoires. Au jalon Android, contrôler la lecture des portes natives, les occultations et la fluidité. Objets, personnages et animations restent différés.
+
+
 ## Parois et berges · 17 décembre 2026
 
 Réduire la répétition des alcôves sur les longues parois et traiter les transitions aux portes et aux extrémités de chenaux. Garder les sorties aléatoires. Au jalon Android, vérifier les occultations en mouvement et la mémoire graphique. Objets, personnages et animations restent différés.
