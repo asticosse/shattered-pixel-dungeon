@@ -50,6 +50,12 @@ public final class RegionalArchitectureTest {
             for(int y=20;y<48;y++)red|=((pixel(probe,x/96,x%96,y)>>>16)&255)>140;
             check(red,"lost painted band near arch "+x);
         }
+        BufferedImage arcade=ImageIO.read(new File(args[0],"abyss/v4/arcade.png"));
+        check(arcade.getWidth()==384 && arcade.getHeight()==640,"arcade extent");
+        for(int r=0;r<5;r++)for(int x=0;x<384;x++){
+            for(int y=63;y<=64;y++)check((arcade.getRGB(x,r*128+y)>>>24)>0,"open joint");
+            for(int y=92;y<128;y++)check((arcade.getRGB(x,r*128+y)>>>24)==0,"path covered");
+        }
         BufferedImage shade=ImageIO.read(new File(args[0],"abyss/v4/room-shade.png"));
         check(shade.getWidth()==288 && shade.getHeight()==1440,"lighting atlas");
         for(int region=0;region<5;region++)for(int f=0;f<81;f++){

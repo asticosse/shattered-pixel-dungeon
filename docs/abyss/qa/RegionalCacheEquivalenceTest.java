@@ -12,6 +12,28 @@ public final class RegionalCacheEquivalenceTest {
         checks++;
     }
     public static void main(String[] args){
+        for(Region r:Region.values())if(r!=Region.NONE)for(int n=1;n<=3;n++){
+            int[] map=new int[25]; Arrays.fill(map,WALL);
+            for(int j=0;j<n;j++)map[11+j]=EMPTY;
+            boolean[] lit=new boolean[25];Arrays.fill(lit,true);
+            RegionalRenderCache c=new RegionalRenderCache(r);c.refresh(map,5);
+            java.util.Set<Integer> skip=new java.util.HashSet<>();
+            for(int j=0;j<n;j++){
+                int f=(r.splash-1)*12+(n==3?0:n==2?3:5)+j;
+                require(c.arcade(6+j,lit,skip)==f && c.arcade(11+j,lit,skip)==f+6,"unaligned arcade");
+                lit[6+j]=false;
+                require(c.arcade(11+j,lit,skip)<0,"hidden wall");
+                lit[6+j]=true;lit[11+j]=false;
+                require(c.arcade(6+j,lit,skip)<0,"hidden floor");
+                lit[11+j]=true;skip.add(6+j);
+                require(c.arcade(11+j,lit,skip)<0,"custom landmark");
+                skip.clear();
+            }
+            for(int t:new int[]{DOOR,EXIT,ENTRANCE,WATER,EMPTY_SP}){
+                map[11]=t;c.refresh(map,5);
+                require(c.arcade(11,lit,skip)<0 && c.arcade(6,lit,skip)<0,"protected terrain");
+            }
+        }
         int[][] groups={{EMPTY,EMPTY_DECO,SECRET_TRAP,TRAP,INACTIVE_TRAP},
                         {WALL,WALL_DECO,SECRET_DOOR},{GRASS,HIGH_GRASS,FURROWED_GRASS}};
         int[] context={EMPTY,WALL,CHASM,WATER,EMPTY_SP,SECRET_DOOR,DOOR,BOOKSHELF};

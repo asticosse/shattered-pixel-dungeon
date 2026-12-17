@@ -175,6 +175,71 @@ public final class RegionalFloorArt {
         return atlas;
     }
 
+    // Work in one continuous drawing space for the crown, piers and sill.
+    // Split only at export. A bay covers one, two or three columns.
+    static BufferedImage arcade(BufferedImage plate){
+        BufferedImage out=new BufferedImage(384,640,BufferedImage.TYPE_INT_ARGB);
+        int[] stone={0x766646,0x535363,0x475062,0x987044,0x71393c};
+        int[] shine={0xd3c184,0xb7bdd0,0x98d6db,0xffdb83,0xf5a27d};
+        int[] black={0x091710,0x0b0c19,0x070b16,0x200f09,0x1e060f};
+        int[] source={0,0,1,2,3};
+        for(int r=0;r<5;r++)for(int n=1;n<=3;n++){
+            int w=64*n,ox=n==3?0:n==2?192:320;
+            for(int x=0;x<w;x++){
+                double u=x/(w-1.),a=Math.sin(Math.PI*u),side=Math.min(x,w-1-x);
+                double crown=4+26*(1-Math.pow(a,r==1?.40:r==3?.60:.85));
+                double step=65+5*(1-a)+2*Math.sin(2*Math.PI*u)*a;
+                for(int y=0;y<92;y++){
+                    double grain=Math.sin(x*.72+y*.22)*Math.cos(.47*y-.19*x);
+                    double rise=y-crown,d=y-step;
+                    double spread=3.0+Math.max(0,59-y)*.036+Math.max(0,y-52)*.28;
+                    if(r==2 || r==4)spread+=1.4*Math.sin(y*.19+r)+.6*grain;
+                    double pier=side-spread;
+                    int c=black[r],alpha=0;
+                    if(y<64){
+                        // Narrow highlights and a recessed inner edge follow the whole arch.
+                        if(rise<6){
+                            alpha=rise<0?95:125;
+                            if(Math.abs(rise)<1.1){c=shine[r];alpha=148;}
+                            if(rise>2 && rise<4){c=stone[r];alpha=128;}
+                        }
+                        if(r==3 && Math.abs(x-(w-1)*.5)<3 && rise<9){
+                            c=shine[r];alpha=165;
+                        }
+                    }
+                    if(d>=-8 && d<19){
+                        alpha=(int)(125*Math.max(0,1-Math.abs(d)/19));c=black[r];
+                        if(d<5){
+                            alpha=202;
+                            if(d>=-2 && d<0 || d>=3 && d<4)c=shine[r];
+                            else if(d>=0 && d<3)c=stone[r];
+                        }else if(r==3 || r==0){
+                            double pool=Math.pow(a,4)*(.55+.35*grain);
+                            c=shine[r];alpha=(int)(95*pool*(19-d)/14);
+                        }
+                    }
+                    if(y>=15 && pier<5 && d<10){
+                        if(pier>=0){
+                            c=black[r];alpha=Math.max(alpha,(int)(155*(1-pier/5)));
+                        }else{
+                            int sample=plate.getRGB((int)(side*4+32*r),source[r]*192+(y*2)%190);
+                            c=RegionalReliefArt.mix(stone[r],sample,.50);
+                            alpha=221;
+                            if(side<1.6 || d>7)c=black[r];
+                            else if(pier> -1.25 || Math.abs(d-4)<.8 || Math.abs(d+7)<1)c=shine[r];
+                            else if(d>4 || d< -5 && d> -7 || Math.sin(side*2.7+.05*y)>.76)
+                                c=RegionalReliefArt.mix(c,black[r],.63);
+                        }
+                        alpha=(int)(alpha*Math.min(1,(y-15)/8.));
+                    }
+                    if(y>=64)alpha=(int)(alpha*Math.min(1,(91-y)/9.));
+                    if(alpha>0)out.setRGB(ox+x,r*128+y,(alpha<<24)|(c&0xffffff));
+                }
+            }
+        }
+        return out;
+    }
+
     public static void main(String[] args) throws IOException {
         if(args.length<2||args.length>3)throw new IllegalArgumentException("source assets, generated assets, [plate]");
         BufferedImage plate=ImageIO.read(new File(args.length==3?args[2]:"docs/abyss/art/arcades.jpg"));
@@ -187,7 +252,8 @@ public final class RegionalFloorArt {
         lit.setData(source.getRaster());
         paveSewers(lit);
         BufferedImage remembered=memory(lit);
-        if(!ImageIO.write(roomShade(),"png",new File(output,"room-shade.png")) ||
+        if(!ImageIO.write(arcade(plate),"png",new File(output,"arcade.png")) ||
+           !ImageIO.write(roomShade(),"png",new File(output,"room-shade.png")) ||
            !ImageIO.write(lit,"png",new File(output,"regions-seamless.png")) ||
            !ImageIO.write(remembered,"png",new File(output,"regions-memory.png")) ||
            !ImageIO.write(combined(lit,remembered),"png",new File(output,"regions-floor.png")) ||
@@ -207,7 +273,7 @@ public final class RegionalFloorArt {
 final class RegionalReliefArt {
     static final int S=96, COLS=8, ROWS=23;
     private static int clamp(int x) {return Math.max(0,Math.min(255,x));}
-    private static int mix(int a,int b,double t) {
+    static int mix(int a,int b,double t) {
         int c=0;
         for(int s=0;s<24;s+=8)c|=clamp((int)Math.round(((a>>>s)&255)*(1-t)+((b>>>s)&255)*t))<<s;
         return c;

@@ -85,6 +85,25 @@ final class RegionalRenderCache {
         revision++;
         return true;
     }
+    // Both halves use the same composed bay, including the prison's four
+    // disjoint frame ranges. Never infer a bay from a neighbouring hidden cell.
+    int arcade(int i,boolean[] lit,java.util.Set<Integer> skip){
+        if(!lit[i])return -1;
+        boolean foot=PrisonLayout.floor(snapshot[i]);
+        int wall=foot?i-width:i;
+        if(wall<0 || wall+width>=snapshot.length || !lit[wall]
+                || !PrisonLayout.wall(snapshot[wall]) || !PrisonLayout.floor(snapshot[wall+width])
+                || !lit[wall+width] || skip.contains(wall) || skip.contains(wall+width))return -1;
+        int id=frames[wall];
+        if(region==Region.PRISON){
+            if(id>=118)id-=118;
+            else if(id>=112)id-=112;
+            else if(id>=11)id-=11;
+        }else if(id>=6 && id<12)id-=6;
+        if(id<0 || id>=6)return -1;
+        return (region.splash-1)*12+(foot?6:0)+id;
+    }
+
     int overlay(int i){return overlays[i];}
     int ground(int i){
         int id=frames[i];

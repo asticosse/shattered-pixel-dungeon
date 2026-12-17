@@ -8,7 +8,7 @@ import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.Tilemap;
 
 public final class PrisonWash extends Tilemap {
-    private static final int COMBINED_FLOOR=4, SHADE=5;
+    private static final int COMBINED_FLOOR=4, SHADE=5, ARCADE=6;
     private final int layer;
     private final Region region;
     private final RegionalRenderCache geometry;
@@ -55,19 +55,19 @@ public final class PrisonWash extends Tilemap {
         Region region=Region.at(Dungeon.depth,Dungeon.branch);
         if(region==Region.NONE)return new PrisonWash[0];
         PrisonWash shade=new PrisonWash("abyss/v4/room-shade.png",32,SHADE,null);
+        RegionalRenderCache cache=new RegionalRenderCache(region);
+        PrisonWash arcade=new PrisonWash("abyss/v4/arcade.png",64,ARCADE,cache);
         if(region==Region.PRISON){
-            RegionalRenderCache cache=new RegionalRenderCache(region);
             return new PrisonWash[]{
                 new PrisonWash("abyss/v4/floor.jpg",64,PrisonLayout.LIGHT,null),
                 new PrisonWash("abyss/v4/memory.jpg",64,PrisonLayout.MEMORY,null),
-                new PrisonWash("abyss/v4/relief.png",128,PrisonLayout.GRILLE,cache),shade
+                new PrisonWash("abyss/v4/relief.png",128,PrisonLayout.GRILLE,cache),shade,arcade
             };
         }
         PrisonWash floor=new PrisonWash("abyss/v4/regions-floor.png",64,COMBINED_FLOOR,null);
         String art=RegionalReliefResidency.atlas(region);
         if(art==null)throw new IllegalStateException("Unknown art region "+region);
-        RegionalRenderCache cache=new RegionalRenderCache(region);
-        return new PrisonWash[]{floor,shade,new PrisonWash(art,96,PrisonLayout.GRILLE,cache),
+        return new PrisonWash[]{floor,shade,new PrisonWash(art,96,PrisonLayout.GRILLE,cache),arcade,
                 new PrisonWash(art,96,PrisonLayout.SIDE,cache)};
     }
 
@@ -98,7 +98,7 @@ public final class PrisonWash extends Tilemap {
         if(geometry!=null){
             status=geometry.ensureFresh(terrain,mapWidth);
             boolean maskChanged=side && geometry.updateExclusions(DungeonWallsTilemap.skipCells);
-            if(!maskChanged && lastRevision==geometry.revision()){
+            if(layer!=ARCADE && !maskChanged && lastRevision==geometry.revision()){
                 supportsOnly=side && geometry.supportCount()>0;
                 if(!supportsOnly){
                     if(timing!=null)timing.composition(System.nanoTime()-start,0,status);
@@ -113,7 +113,9 @@ public final class PrisonWash extends Tilemap {
         for(int k=0;k<count;k++){
             int i=supportsOnly?geometry.supportCell(k):k;
             int next;
-            if(geometry!=null){
+            if(layer==ARCADE){
+                next=geometry.arcade(i,lit,DungeonWallsTilemap.skipCells);
+            }else if(geometry!=null){
                 next=side?geometry.wallArt(i,lit):geometry.floorArt(i);
             }else if(layer==SHADE){
                 next=region.shade(terrain,mapWidth,i,lit);
