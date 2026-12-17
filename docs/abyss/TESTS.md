@@ -1,5 +1,10 @@
 # TESTS · Les Abysses V4
 
+## Égouts · 17 décembre 2026
+
+[75d9fc5c](https://github.com/asticosse/shattered-pixel-dungeon/commit/75d9fc5c302f5d44aaf1a87a7bb2d9225081d5f4) · Le premier passage sur 6fa402c0 dépassait la limite des appuis. Échec reproduit dans RegionalArchitectureTest, puis corrigé sans modifier cette limite. Sur la zone x ≥ 22, 6 ≤ y < 20 du cadre 167, 46 puis 310 pixels avec alpha > 28. Java 21 local, 1 356 764 assertions d’architecture, 25 894 de voûtes, 13 078 de voûtes longues et 14 073 de raccords sur la graine 1. Les autres sorties de RegionalFloorArt restent identiques. Comparaison hors moteur, sans personnages ni brouillard. Aucun essai Android. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49988742904) a réussi, avec 570 025 assertions sur 150 niveaux et les deux relectures indépendantes. Aucun APK assemblé.
+
+
 ## Encre · Qualification isolée des commandes XIII · 17 décembre 2026
 
 [Correction des cadres](https://github.com/asticosse/shattered-pixel-dungeon/commit/2228f5bde2cc0c241c3b9dc3af6ef08c1c04c825) : débordement reproduit au pixel (3,0), marge protégée et jointures arrondies. [Tests permanents](https://github.com/asticosse/shattered-pixel-dungeon/commit/b995efbc1024cb1c53e5beb3a7f13bfa123bd608) : déterminisme des commandes et des deux cadres, dimensions et transparence du périmètre. Java 21 local sur transcription des méthodes commands, trim et auxiliaires : 4 912 assertions réussies après correction. Ce contrôle isolé ne vaut pas compilation Android ou exécution de la suite complète. Aucun APK produit. Prochaine action : qualification CI, puis comparaison des volumes Égouts et recette Android du pilote XIII. Dernier APK testé alpha.36 / 973.

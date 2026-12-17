@@ -1,5 +1,10 @@
 # Prompt autonome · Les Abysses V4
 
+## Égouts · 17 décembre 2026
+
+Repartir du code [75d9fc5c](https://github.com/asticosse/shattered-pixel-dungeon/commit/75d9fc5c302f5d44aaf1a87a7bb2d9225081d5f4). Dernier APK testé alpha.36 (973). Les commandes XIII sont intégrées. Priorité aux niveaux du pilote XIII et V. Sur la graine 1, comparer les profils de voûte contigus au-dessus du seuil (11,18) puis le raccord roue et rive (19,9). Réduire la répétition des crêtes et vérifier le mouvement sur Android avant extension aux autres régions. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49988742904) a réussi, avec 570 025 assertions sur 150 niveaux et les deux relectures indépendantes. Aucun APK assemblé.
+
+
 ## Encre · Qualification isolée des commandes XIII · 17 décembre 2026
 
 [Correction des cadres](https://github.com/asticosse/shattered-pixel-dungeon/commit/2228f5bde2cc0c241c3b9dc3af6ef08c1c04c825) : débordement reproduit au pixel (3,0), marge protégée et jointures arrondies. [Tests permanents](https://github.com/asticosse/shattered-pixel-dungeon/commit/b995efbc1024cb1c53e5beb3a7f13bfa123bd608) : déterminisme des commandes et des deux cadres, dimensions et transparence du périmètre. Java 21 local sur transcription des méthodes commands, trim et auxiliaires : 4 912 assertions réussies après correction. Ce contrôle isolé ne vaut pas compilation Android ou exécution de la suite complète. Aucun APK produit. Prochaine action : qualification CI, puis comparaison des volumes Égouts et recette Android du pilote XIII. Dernier APK testé alpha.36 / 973.

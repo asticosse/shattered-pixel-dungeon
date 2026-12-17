@@ -1,5 +1,10 @@
 # DECISIONS · Les Abysses V4
 
+## Égouts · 17 décembre 2026
+
+Respecter les emprises de jeu existantes. Les reflets restent dans les 46 × 22 pixels de chaque appui. La rive reste prioritaire si elle occupe déjà la case. Les planches V et XIII guident les matières et les volumes. Aucune image privée intégrée au jeu.
+
+
 ## Encre · Bestiaire des Égouts, Refuge et raccourcis · 16 décembre 2026
 
 Code [f73a4208](https://github.com/asticosse/shattered-pixel-dungeon/commit/f73a4208d2bf163cb91a6bdeef670da10f1d15b3) · [Contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49784987868) réussi sans assembler d’APK. Le dernier essai sur téléphone reste [Encre alpha.36, code 973](https://github.com/asticosse/shattered-pixel-dungeon/tree/80b4dc6277fe2c3fb5a4273fda2fbe89081a154e).
