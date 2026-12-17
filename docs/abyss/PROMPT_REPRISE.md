@@ -1,5 +1,10 @@
 # Prompt autonome · Les Abysses V4
 
+## Moulin et parois des Égouts · 17 décembre 2026
+
+Code [ce46e32c](https://github.com/asticosse/shattered-pixel-dungeon/commit/ce46e32cade16efe6bb4bffc3e76880708e6f84f). Dernier essai Android alpha.36, code 973. Priorité aux grands décors. Sur la graine 1, étage 2, rompre la répétition des grilles par de grandes arches et des racines suspendues, puis comparer les seuils en mouvement à XIII. Vérifier la lisibilité du sol sous les acteurs et le brouillard avant extension. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50001647348) a réussi avec 570 100 assertions. Les 150 cartes et les 150 relevés de végétation sont identiques à b52bcf6e. Aucun APK produit.
+
+
 ## Rives et galeries · 17 décembre 2026
 
 Code [b52bcf6e](https://github.com/asticosse/shattered-pixel-dungeon/commit/b52bcf6e477ad6c71a5d31fdc5677a5b69edbe75). Dernier essai Android alpha.36, code 973. Raccorder les extrémités des galeries aux retours verticaux et rompre les répétitions de pierre au bord des canaux. Comparer à XIII et V sur la graine 1, étage 2, secteur (23,22). Vérifier sur Android le mouvement, les seuils et le masquage avant extension. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49997022940) a réussi avec 570 100 assertions, 150 cartes identiques à c23ffbb2 et deux relectures concordantes. Textures d’eau et de relief identiques entre génération locale et distante. Aucun APK produit.

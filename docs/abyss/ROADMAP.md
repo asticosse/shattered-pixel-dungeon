@@ -1,5 +1,10 @@
 # Feuille de route · Les Abysses V4
 
+## Moulin et parois des Égouts · 17 décembre 2026
+
+Priorité aux grands décors. Sur la graine 1, étage 2, rompre la répétition des grilles par de grandes arches et des racines suspendues, puis comparer les seuils en mouvement à XIII. Vérifier la lisibilité du sol sous les acteurs et le brouillard avant extension.
+
+
 ## Rives et galeries · 17 décembre 2026
 
 Raccorder les extrémités des galeries aux retours verticaux et rompre les répétitions de pierre au bord des canaux. Comparer à XIII et V sur la graine 1, étage 2, secteur (23,22). Vérifier sur Android le mouvement, les seuils et le masquage avant extension.

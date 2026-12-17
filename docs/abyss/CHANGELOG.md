@@ -1,5 +1,10 @@
 # CHANGELOG · Les Abysses V4
 
+## Moulin et parois des Égouts · 17 décembre 2026
+
+[ce46e32c](https://github.com/asticosse/shattered-pixel-dungeon/commit/ce46e32cade16efe6bb4bffc3e76880708e6f84f) · Moulin des Égouts, retours de galerie, dalles et ombres au sol.
+
+
 ## Rives et galeries · 17 décembre 2026
 
 [b52bcf6e](https://github.com/asticosse/shattered-pixel-dungeon/commit/b52bcf6e477ad6c71a5d31fdc5677a5b69edbe75) · Arcades sous les rives des Égouts, arrondis aux jonctions, matière des couronnements et reflets aquatiques. Ajout du contrôle des cases herbeuses dans les exports de test.

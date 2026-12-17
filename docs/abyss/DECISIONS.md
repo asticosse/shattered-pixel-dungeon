@@ -1,5 +1,10 @@
 # DECISIONS · Les Abysses V4
 
+## Moulin et parois des Égouts · 17 décembre 2026
+
+Les grands décors ont priorité. Le moulin et les écoulements restent statiques et limités aux murs. La trame de pierre se répète sur huit cases, avec 9 × 12 centres décalés indépendamment de la grille de déplacement. Pas de nouvelle texture chargée par le jeu.
+
+
 ## Rives et galeries · 17 décembre 2026
 
 Les arcades restent dans les cases murales déjà réservées. Les reflets restent fixes dans la texture périodique du canal. Le relevé de végétation ne fait partie que du banc de tests.

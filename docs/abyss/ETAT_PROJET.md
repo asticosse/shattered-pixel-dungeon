@@ -1,5 +1,10 @@
 # ETAT PROJET · Les Abysses V4
 
+## Moulin et parois des Égouts · 17 décembre 2026
+
+[ce46e32c](https://github.com/asticosse/shattered-pixel-dungeon/commit/ce46e32cade16efe6bb4bffc3e76880708e6f84f) · Roue entière sur deux ou trois cases, lanternes et deux déversoirs. Parois latérales et sol remaniés. Caméra inchangée. Comparatif hors moteur de l’étage 2, graine 1, secteurs (23,22) et (3,11). Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50001647348) a réussi avec 570 100 assertions. Les 150 cartes et les 150 relevés de végétation sont identiques à b52bcf6e. Aucun APK produit.
+
+
 ## Rives et galeries · 17 décembre 2026
 
 [b52bcf6e](https://github.com/asticosse/shattered-pixel-dungeon/commit/b52bcf6e477ad6c71a5d31fdc5677a5b69edbe75) · Arcades en contrebas, rives incurvées et reflets du canal. Le relief reste une projection dessinée. Caméra, collisions et logique des salles inchangées. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49997022940) a réussi avec 570 100 assertions, 150 cartes identiques à c23ffbb2 et deux relectures concordantes. Textures d’eau et de relief identiques entre génération locale et distante. Aucun APK produit. Sur les 44 écarts antérieurs hors Égouts, les 19 cases passées en herbe basse portent un tas de butin. Parmi les 25 passées en herbe haute, deux portent du butin et bloquent la vue, graine 17 aux étages 8 (40,38) et 22 (18,26). Vérifier en jeu. Le lien causal avec le placement du butin reste à confirmer.

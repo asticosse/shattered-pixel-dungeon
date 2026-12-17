@@ -1,5 +1,10 @@
 # TESTS · Les Abysses V4
 
+## Moulin et parois des Égouts · 17 décembre 2026
+
+[ce46e32c](https://github.com/asticosse/shattered-pixel-dungeon/commit/ce46e32cade16efe6bb4bffc3e76880708e6f84f) · Test initial en échec sur les lanternes et la clarté du sol. Après correction, 1 619 957 assertions d’architecture, 588 700 sur les parois latérales et 14 073 sur les raccords. Comparaison pixel par pixel avec b52bcf6e, 21 cadres de relief modifiés, alpha identique. Autres quadrants du sol inchangés. Luma moyenne du sol éclairé des Égouts de 137,1 à 97,8 sur 255. Contrôle hors moteur. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50001647348) a réussi avec 570 100 assertions. Les 150 cartes et les 150 relevés de végétation sont identiques à b52bcf6e. Aucun APK produit.
+
+
 ## Rives et galeries · 17 décembre 2026
 
 [b52bcf6e](https://github.com/asticosse/shattered-pixel-dungeon/commit/b52bcf6e477ad6c71a5d31fdc5677a5b69edbe75) · Avant correction, le cadre 129 ne présente aucun pixel de vert supérieur à 23 dans la bande testée. Les tests de relief passent sur les six cadres avant et les quatre rives simples. Java local, 1 356 774 assertions d’architecture, 588 700 sur les parois latérales et 14 073 sur les raccords. Comparatif hors moteur à 96 px par case, sans acteurs ni brouillard. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/49997022940) a réussi avec 570 100 assertions, 150 cartes identiques à c23ffbb2 et deux relectures concordantes. Textures d’eau et de relief identiques entre génération locale et distante. Aucun APK produit. Sur les 44 écarts antérieurs hors Égouts, les 19 cases passées en herbe basse portent un tas de butin. Parmi les 25 passées en herbe haute, deux portent du butin et bloquent la vue, graine 17 aux étages 8 (40,38) et 22 (18,26). Vérifier en jeu. Le lien causal avec le placement du butin reste à confirmer.
