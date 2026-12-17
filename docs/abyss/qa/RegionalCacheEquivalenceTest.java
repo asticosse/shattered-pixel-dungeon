@@ -84,6 +84,30 @@ public final class RegionalCacheEquivalenceTest {
                 }
             }
         }
+        for(Region r:Region.values())if(r!=Region.NONE)for(int n=4;n<=6;n++){
+            int[] m=new int[40];Arrays.fill(m,WALL);
+            boolean[] lit=new boolean[40];Arrays.fill(lit,true);
+            RegionalRenderCache c=new RegionalRenderCache(r);
+            java.util.Set<Integer> skip=new java.util.HashSet<>();
+            for(int j=0;j<n;j++)m[21+j]=EMPTY;
+            c.refresh(m,10);
+            int start=240+30*(r.splash-1)+(n==4?0:n==5?8:18);
+            for(int j=0;j<n;j++){
+                require(c.architecturalFrame(11+j,lit,skip)==start+j,"gallery facing "+r+" "+n+" "+Arrays.toString(c.frames()));
+                require(c.architecturalFrame(21+j,lit,skip)==start+n+j,"gallery floor");
+                lit[11+j]=false;
+                require(c.architecturalFrame(21,lit,skip)<240,"hidden gallery");
+                lit[11+j]=true;skip.add(21+j);
+                require(c.architecturalFrame(11,lit,skip)<240,"custom gallery");
+                skip.clear();
+            }
+            m[12]=SECRET_DOOR;c.refresh(m,10);
+            require(c.architecturalFrame(12,lit,skip)==start+1,"secret changes gallery");
+            for(int terrain:new int[]{EXIT,ENTRANCE,WATER,DOOR,EMPTY_SP}){
+                m[23]=terrain;c.refresh(m,10);
+                require(c.architecturalFrame(23,lit,skip)<240,"covered special terrain");
+            }
+        }
         int[][] groups={{EMPTY,EMPTY_DECO,SECRET_TRAP,TRAP,INACTIVE_TRAP},
                         {WALL,WALL_DECO,SECRET_DOOR},{GRASS,HIGH_GRASS,FURROWED_GRASS}};
         int[] context={EMPTY,WALL,CHASM,WATER,EMPTY_SP,SECRET_DOOR,DOOR,BOOKSHELF};

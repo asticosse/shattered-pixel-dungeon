@@ -294,10 +294,10 @@ public final class RegionalFloorArt {
             }
         }
         // Preserve the original frame numbers in a wider, shorter texture.
-        BufferedImage packed=new BufferedImage(512,1920,BufferedImage.TYPE_INT_ARGB);
+        BufferedImage packed=new BufferedImage(832,1920,BufferedImage.TYPE_INT_ARGB);
         for(int f=0;f<190;f++){
             int[] tile=out.getRGB(f%6*64,f/6*64,64,64,null,0,64);
-            packed.setRGB(f%8*64,f/8*64,64,64,tile,0,64);
+            packed.setRGB(f%13*64,f/13*64,64,64,tile,0,64);
         }
         for(int r=0;r<5;r++)for(int k=0;k<10;k++){
             int id=190+r*10+k;
@@ -330,7 +330,64 @@ public final class RegionalFloorArt {
                 }
                 int x=dir==0?u:dir==1?63-v:dir==2?63-u:v;
                 int y=dir==0?v:dir==1?u:dir==2?63-v:63-u;
-                if(alpha>0)packed.setRGB(id%8*64+x,id/8*64+y,(alpha<<24)|(color&0xffffff));
+                if(alpha>0)packed.setRGB(id%13*64+x,id/13*64+y,(alpha<<24)|(color&0xffffff));
+            }
+        }
+        // Draw the entire recess before dividing it into facade and floor tiles.
+        for(int r=0;r<5;r++)for(int n=4;n<=6;n++){
+            int start=240+r*30+(n==4?0:n==5?8:18);
+            int w=n*64, panel=(r==1 || n==5 && r!=0)?576:0;
+            for(int x=0;x<w;x++){
+                double u=x/(w-1.),arch=Math.sin(Math.PI*u);
+                double side=Math.min(x,w-1-x);
+                double crest=2+10*(1-arch);
+                double sill=64+10*(1-arch)+1.4*Math.sin(6*Math.PI*u)*arch;
+                double focus=Math.exp(-Math.pow((u-.50)*6,2));
+                int sx=panel+Math.min(575,(int)(576*(u+.022*Math.sin(2*Math.PI*u))));
+                for(int y=0;y<92;y++){
+                    double v=(y-crest)/(sill-crest),d=y-sill;
+                    int sy=source[r]*192+Math.max(0,Math.min(191,(int)(v*191)));
+                    int color=plate.getRGB(sx,sy)&0xffffff,alpha=255;
+                    double shade=.11+.33*(1-arch)+.14*Math.max(0,.35-v);
+                    if(r==1){
+                        int gray=((color>>16&255)+2*(color>>8&255)+(color&255))/4;
+                        color=RegionalReliefArt.mix(gray*0x010101,stone[r],.28);
+                        int bar=(int)Math.round(x+4*(.5-u)*v)%13;
+                        if(v>.28 && side>16 && bar<3)
+                            color=bar==0?0x858391:black[r];
+                    }
+                    color=RegionalReliefArt.mix(color,black[r],shade);
+                    if(v<0)color=RegionalReliefArt.mix(stone[r],black[r],.55);
+                    if(Math.abs(y-crest)<1.1)color=RegionalReliefArt.mix(color,shine[r],.52);
+                    if(side<5)color=RegionalReliefArt.mix(color,black[r],(5-side)/6);
+                    if(r==1 && v>0 && v<1){
+                        double dx=side-23,dy=y-39;
+                        double glow=Math.exp(-dx*dx/480-dy*dy/315);
+                        color=RegionalReliefArt.mix(color,0xf2761b,.56*glow);
+                        // Paired hanging lamps leave the grille readable at phone scale.
+                        if(Math.abs(dx)<1.4 && dy< -6)color=black[r];
+                        if(Math.abs(dx)<5 && Math.abs(dy)<8){
+                            color=Math.abs(dx)>3 || Math.abs(dy)>5?0x563317:0xffac36;
+                            if(Math.abs(dx)<1.8 && Math.abs(dy)<4.4)color=0xffef99;
+                        }
+                    }
+                    if(d>=0){
+                        color=black[r];
+                        if(d<2.1)color=RegionalReliefArt.mix(stone[r],shine[r],1-Math.abs(1-d)*.76);
+                        else if(d<5)color=RegionalReliefArt.mix(stone[r],black[r],.43);
+                        else if(d<6)color=stone[r];
+                        else{
+                            double fade=Math.max(0,1-(d-6)/12.);
+                            alpha=(int)(175*fade);
+                            if(focus>.2 && r!=1){
+                                color=RegionalReliefArt.mix(black[r],shine[r],focus*.66);
+                                alpha=(int)(112*fade);
+                            }
+                        }
+                    }
+                    int id=start+x/64+(y>=64?n:0);
+                    packed.setRGB(id%13*64+x%64,id/13*64+y%64,(alpha<<24)|color);
+                }
             }
         }
         return packed;

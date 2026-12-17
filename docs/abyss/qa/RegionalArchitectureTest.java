@@ -51,10 +51,10 @@ public final class RegionalArchitectureTest {
             check(red,"lost painted band near arch "+x);
         }
         BufferedImage sheet=ImageIO.read(new File(args[0],"abyss/v4/arcade.png"));
-        check(sheet.getWidth()==512 && sheet.getHeight()==1920,"arcade extent");
+        check(sheet.getWidth()==832 && sheet.getHeight()==1920,"arcade extent");
         BufferedImage arcade=new BufferedImage(384,2048,BufferedImage.TYPE_INT_ARGB);
         for(int f=0;f<240;f++){
-            int[] tile=sheet.getRGB(f%8*64,f/8*64,64,64,null,0,64);
+            int[] tile=sheet.getRGB(f%13*64,f/13*64,64,64,null,0,64);
             if(f<190)arcade.setRGB(f%6*64,f/6*64,64,64,tile,0,64);
             else{
                 int marked=0;
@@ -78,6 +78,15 @@ public final class RegionalArchitectureTest {
                 if(k<18)check(arcade.getRGB(ox+x,oy)==arcade.getRGB(k%6*64+x,(id-60)/26*128+64),"pier seam");
                 if(x>=23 && x<=40)for(int y=28;y<64;y++)
                     check(arcade.getRGB(ox+x,oy+y)>>>24==0,"corridor covered");
+            }
+        }
+        for(int f=240;f<390;f++){
+            int j=(f-240)%30;
+            boolean foot=j<8?j>=4:j<18?j>=13:j>=24;
+            for(int y=0;y<64;y++)for(int x=0;x<64;x++){
+                int a=sheet.getRGB(f%13*64+x,f/13*64+y)>>>24;
+                if(!foot || y==0)check(a==255,"gallery gap");
+                if(foot && y>=28)check(a==0,"gallery hides path");
             }
         }
         BufferedImage shade=ImageIO.read(new File(args[0],"abyss/v4/room-shade.png"));

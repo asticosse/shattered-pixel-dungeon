@@ -82,9 +82,63 @@ final class RegionalRenderCache {
             PrisonLayout.composeSideRuns(overlays,w,compact);
             if(region==Region.SEWERS)indexSewerArt();
         }
+        indexGalleries();
         revision++;
         return true;
     }
+    // A gallery joins two or three complete painted bays. The byte stores the
+    // length and column. The original frames remain available for partial FOV.
+    private byte[] galleries;
+    private void indexGalleries(){
+        if(galleries==null || galleries.length!=snapshot.length)galleries=new byte[snapshot.length];
+        else Arrays.fill(galleries,(byte)0);
+        for(int i=0;i+width<snapshot.length;i++){
+            int first=bayWidth(i);
+            if(first==0 || i%width+first>=width)continue;
+            int second=bayWidth(i+first),n=first+second;
+            if(second==0 || i%width+n>width)continue;
+            if(n==4 && i%width+6<=width && bayWidth(i+4)==2
+                    && PrisonLayout.floor(snapshot[i+width+5]))n=6;
+            boolean dry=true;
+            for(int j=0;j<n;j++)
+                if(!PrisonLayout.wall(snapshot[i+j]) || !PrisonLayout.floor(snapshot[i+width+j]))dry=false;
+            if(!dry)continue;
+            for(int j=0;j<n;j++)galleries[i+j]=(byte)(n*8+j);
+            // One focal point per uninterrupted facade.
+            i+=n-1;
+            while(i%width<width-1 && PrisonLayout.wall(snapshot[i+1])
+                    && PrisonLayout.floor(snapshot[i+1+width]))i++;
+        }
+    }
+
+    private int bayWidth(int i){
+        if(!PrisonLayout.wall(snapshot[i]) || !PrisonLayout.floor(snapshot[i+width]))return 0;
+        int part=bayPart(i);
+        return part==0?3:part==3?2:0;
+    }
+
+    private int bayPart(int wall){
+        int id=frames[wall];
+        if(region==Region.PRISON){
+            if(id>=118)id-=118;
+            else if(id>=112)id-=112;
+            else if(id>=11)id-=11;
+        }else if(id>=6 && id<12)id-=6;
+        return id;
+    }
+
+    private int gallery(int i,boolean[] lit,java.util.Set<Integer> skip){
+        boolean foot=PrisonLayout.floor(snapshot[i]);
+        int wall=foot?i-width:i;
+        if(wall<0 || galleries[wall]==0)return -1;
+        int n=galleries[wall]>>3,part=galleries[wall]&7;
+        for(int j=wall-part;j<wall-part+n;j++){
+            if(!lit[j] || !lit[j+width] || (!skip.isEmpty() &&
+                    (skip.contains(j)||skip.contains(j+width))))return -1;
+        }
+        return 240+30*(region.splash-1)+(n==4?0:n==5?8:18)+(foot?n:0)+part;
+    }
+
     // Both halves use the same composed bay, including the prison's four
     // disjoint frame ranges. Never infer a bay from a neighbouring hidden cell.
     int arcade(int i,boolean[] lit,java.util.Set<Integer> skip){
@@ -94,12 +148,7 @@ final class RegionalRenderCache {
         if(wall<0 || wall+width>=snapshot.length || !lit[wall]
                 || !PrisonLayout.wall(snapshot[wall]) || !PrisonLayout.floor(snapshot[wall+width])
                 || !lit[wall+width] || skip.contains(wall) || skip.contains(wall+width))return -1;
-        int id=frames[wall];
-        if(region==Region.PRISON){
-            if(id>=118)id-=118;
-            else if(id>=112)id-=112;
-            else if(id>=11)id-=11;
-        }else if(id>=6 && id<12)id-=6;
+        int id=bayPart(wall);
         if(id<0 || id>=6)return -1;
         return (region.splash-1)*12+(foot?6:0)+id;
     }
@@ -115,8 +164,11 @@ final class RegionalRenderCache {
     // One layer for the facade, its returns and the stone lip on dry banks.
     // Unknown neighbours never select a profile, even across a row boundary.
     int architecturalFrame(int i,boolean[] lit,java.util.Set<Integer> skip){
+        if(!lit[i])return -1;
+        int full=gallery(i,lit,skip);
+        if(full>=0)return full;
         int bay=arcade(i,lit,skip);
-        if(!lit[i] || !PrisonLayout.floor(snapshot[i]) ||
+        if(!PrisonLayout.floor(snapshot[i]) ||
                 (!skip.isEmpty() && skip.contains(i)))return bay;
         int x=i%width;
         int left=x==0?0:flank(i-1,lit,skip);
