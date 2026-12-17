@@ -1,5 +1,10 @@
 # Feuille de route · Les Abysses V4
 
+## Composition XIII · 17 décembre 2026
+
+Priorité à la composition des cinq régions selon XIII. Reprendre les contours jouables et les grands volumes à l’échelle des étages, puis vérifier la perspective et les occultations en mouvement. Graine 1, étage 1, la sortie reste en bas à gauche. Différer objets, animations et personnages. Cibler les rives sinueuses des Égouts, les alcôves de la Prison, les ponts courbes des Grottes, les rotondes de la Cité et les nervures des Salles démoniaques. Les priorités suivantes sont historiques.
+
+
 ## Moulin et parois des Égouts · 17 décembre 2026
 
 Priorité aux grands décors. Sur la graine 1, étage 2, rompre la répétition des grilles par de grandes arches et des racines suspendues, puis comparer les seuils en mouvement à XIII. Vérifier la lisibilité du sol sous les acteurs et le brouillard avant extension.

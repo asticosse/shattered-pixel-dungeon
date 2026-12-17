@@ -1,5 +1,12 @@
 # ETAT PROJET · Les Abysses V4
 
+## Composition XIII · 17 décembre 2026
+
+[Code a7d9b275](https://github.com/asticosse/shattered-pixel-dungeon/commit/a7d9b275818c799af758e0ac8f8f5c737d3246ef) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50005242003). Sur 150 étages générés, 117 des 120 étages ordinaires ont une sortie principalement au nord contre 32 auparavant. Aucun APK produit. Dernier essai Android alpha.36, code 973.
+
+Les étages ordinaires de la branche principale hors défis quotidiens utilisent des boucles orientées par région. Le cadrage portrait vise 9,5 cases de large avant correction manuelle. Les ombres de contact suivent les parois visibles des cinq régions. La projection reste orthogonale. Les cartes de boss gardent leur générateur. Les salles restent anguleuses. La fidélité en jeu à XIII reste à vérifier.
+
+
 ## Moulin et parois des Égouts · 17 décembre 2026
 
 [ce46e32c](https://github.com/asticosse/shattered-pixel-dungeon/commit/ce46e32cade16efe6bb4bffc3e76880708e6f84f) · Roue entière sur deux ou trois cases, lanternes et deux déversoirs. Parois latérales et sol remaniés. Caméra inchangée. Comparatif hors moteur de l’étage 2, graine 1, secteurs (23,22) et (3,11). Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50001647348) a réussi avec 570 100 assertions. Les 150 cartes et les 150 relevés de végétation sont identiques à b52bcf6e. Aucun APK produit.

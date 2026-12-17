@@ -1,5 +1,10 @@
 # Architecture · Les Abysses V4
 
+## Composition XIII · 17 décembre 2026
+
+RegularLevel sélectionne LoopBuilder ou FigureEightBuilder et évalue les plans entiers avant peinture. Trois plans valides au plus peuvent être écartés. Au seizième essai, retour à une boucle libre. GameScene.worldZoom sert à CellSelector et au laboratoire. RegionalFloorArt produit room-shade.png (405 variantes). Region.shade utilise quatre sommets communs, avec portes secrètes traitées comme murs. PrisonWash applique la couche au terrain visible.
+
+
 ## Moulin et parois des Égouts · 17 décembre 2026
 
 Dans RegionalFloorArt.java, paveSewers traite le quadrant Égouts avant la génération de sa version mémorisée. Les reliefs et l’eau gardent la source initiale. RegionalReliefArt.mill recompose les cadres 0 à 4 à partir de arcades.jpg. sideArcade projette les retours sur 130 à 135 et 173 à 182.

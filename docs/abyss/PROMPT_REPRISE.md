@@ -1,5 +1,12 @@
 # Prompt autonome · Les Abysses V4
 
+## Composition XIII · 17 décembre 2026
+
+[Code a7d9b275](https://github.com/asticosse/shattered-pixel-dungeon/commit/a7d9b275818c799af758e0ac8f8f5c737d3246ef) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50005242003). Sur 150 étages générés, 117 des 120 étages ordinaires ont une sortie principalement au nord contre 32 auparavant. Aucun APK produit. Dernier essai Android alpha.36, code 973.
+
+Priorité à la composition des cinq régions selon XIII. Reprendre les contours jouables et les grands volumes à l’échelle des étages, puis vérifier la perspective et les occultations en mouvement. Graine 1, étage 1, la sortie reste en bas à gauche. Différer objets, animations et personnages. Cette priorité remplace le pilote local des Égouts. Les coordonnées de ce46e32c ne sont plus valables sur les nouvelles cartes.
+
+
 ## Moulin et parois des Égouts · 17 décembre 2026
 
 Code [ce46e32c](https://github.com/asticosse/shattered-pixel-dungeon/commit/ce46e32cade16efe6bb4bffc3e76880708e6f84f). Dernier essai Android alpha.36, code 973. Priorité aux grands décors. Sur la graine 1, étage 2, rompre la répétition des grilles par de grandes arches et des racines suspendues, puis comparer les seuils en mouvement à XIII. Vérifier la lisibilité du sol sous les acteurs et le brouillard avant extension. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50001647348) a réussi avec 570 100 assertions. Les 150 cartes et les 150 relevés de végétation sont identiques à b52bcf6e. Aucun APK produit.

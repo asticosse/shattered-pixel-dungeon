@@ -1,5 +1,12 @@
 # TESTS · Les Abysses V4
 
+## Composition XIII · 17 décembre 2026
+
+[Code a7d9b275](https://github.com/asticosse/shattered-pixel-dungeon/commit/a7d9b275818c799af758e0ac8f8f5c737d3246ef) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50005242003). Sur 150 étages générés, 117 des 120 étages ordinaires ont une sortie principalement au nord contre 32 auparavant. Aucun APK produit. Dernier essai Android alpha.36, code 973.
+
+RegionalGenerationCheck, 573 181 assertions. Graines 1, 17, 42, 1001, 17923 et 77777 sur 25 profondeurs. Comparaison des exports à ce46e32c hors 30 cartes de boss. Le gain vertical vers le nord dépasse le décalage horizontal sur 21/24 cartes des Égouts, 6/6 de Prison, 42/42 des Grottes, 24/24 de la Cité et 24/24 des Salles démoniaques. Cartes plus hautes que larges, 77 puis 117. Les deux critères sont comptés séparément. Le témoin historique qa/sewer-ce46e32c.txt conserve les contrôles de raccords. Cadrage, fluidité et brouillard sur téléphone à vérifier.
+
+
 ## Moulin et parois des Égouts · 17 décembre 2026
 
 [ce46e32c](https://github.com/asticosse/shattered-pixel-dungeon/commit/ce46e32cade16efe6bb4bffc3e76880708e6f84f) · Test initial en échec sur les lanternes et la clarté du sol. Après correction, 1 619 957 assertions d’architecture, 588 700 sur les parois latérales et 14 073 sur les raccords. Comparaison pixel par pixel avec b52bcf6e, 21 cadres de relief modifiés, alpha identique. Autres quadrants du sol inchangés. Luma moyenne du sol éclairé des Égouts de 137,1 à 97,8 sur 255. Contrôle hors moteur. Le [contrôle Java et Android](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50001647348) a réussi avec 570 100 assertions. Les 150 cartes et les 150 relevés de végétation sont identiques à b52bcf6e. Aucun APK produit.

@@ -1,5 +1,10 @@
 # DECISIONS · Les Abysses V4
 
+## Composition XIII · 17 décembre 2026
+
+Priorité à la composition des cinq régions selon XIII. Reprendre les contours jouables et les grands volumes à l’échelle des étages, puis vérifier la perspective et les occultations en mouvement. Graine 1, étage 1, la sortie reste en bas à gauche. Différer objets, animations et personnages. Utiliser la direction entrée-sortie comme indicateur de composition, jamais comme mesure de fidélité artistique. Accepter une carte atypique pour éviter des relances sans fin liées au cadrage.
+
+
 ## Moulin et parois des Égouts · 17 décembre 2026
 
 Les grands décors ont priorité. Le moulin et les écoulements restent statiques et limités aux murs. La trame de pierre se répète sur huit cases, avec 9 × 12 centres décalés indépendamment de la grille de déplacement. Pas de nouvelle texture chargée par le jeu.
