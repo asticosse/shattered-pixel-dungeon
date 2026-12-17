@@ -60,6 +60,30 @@ public final class RegionalCacheEquivalenceTest {
                 require(c.architecturalFrame(12,lit,skip)==-1,"protected cell");
             }
         }
+        for(Region r:Region.values())if(r!=Region.NONE){
+            int base=190+10*(r.splash-1);
+            RegionalRenderCache c=new RegionalRenderCache(r);
+            boolean[] lit=new boolean[25];Arrays.fill(lit,true);
+            java.util.Set<Integer> skip=new java.util.HashSet<>();
+            for(int dir=0;dir<4;dir++){
+                int j=12+new int[]{-5,1,5,-1}[dir];
+                int[] m=new int[25];Arrays.fill(m,EMPTY);
+                for(int door:new int[]{DOOR,LOCKED_DOOR,OPEN_DOOR,HERO_LKD_DR,CRYSTAL_DOOR}){
+                    m[j]=door;c.refresh(m,5);
+                    require(c.architecturalFrame(12,lit,skip)==base+dir+(door==OPEN_DOOR?4:0),"threshold direction");
+                    require(c.architecturalFrame(j,lit,skip)<0,"covered door");
+                    lit[j]=false;require(c.architecturalFrame(12,lit,skip)<0,"hidden door trim");lit[j]=true;
+                    skip.add(j);require(c.architecturalFrame(12,lit,skip)<0,"custom doorway");skip.clear();
+                }
+                m[j]=WALL;c.refresh(m,5);int wall=c.architecturalFrame(12,lit,skip);
+                m[j]=SECRET_DOOR;c.refresh(m,5);
+                require(c.architecturalFrame(12,lit,skip)==wall,"secret trim");
+                if(dir%2==0){
+                    m[j]=WATER;c.refresh(m,5);
+                    require(c.architecturalFrame(12,lit,skip)==base+8+dir/2,"bank end");
+                }
+            }
+        }
         int[][] groups={{EMPTY,EMPTY_DECO,SECRET_TRAP,TRAP,INACTIVE_TRAP},
                         {WALL,WALL_DECO,SECRET_DOOR},{GRASS,HIGH_GRASS,FURROWED_GRASS}};
         int[] context={EMPTY,WALL,CHASM,WATER,EMPTY_SP,SECRET_DOOR,DOOR,BOOKSHELF};

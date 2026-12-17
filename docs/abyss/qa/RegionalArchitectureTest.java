@@ -50,8 +50,22 @@ public final class RegionalArchitectureTest {
             for(int y=20;y<48;y++)red|=((pixel(probe,x/96,x%96,y)>>>16)&255)>140;
             check(red,"lost painted band near arch "+x);
         }
-        BufferedImage arcade=ImageIO.read(new File(args[0],"abyss/v4/arcade.png"));
-        check(arcade.getWidth()==384 && arcade.getHeight()==2048,"arcade extent");
+        BufferedImage sheet=ImageIO.read(new File(args[0],"abyss/v4/arcade.png"));
+        check(sheet.getWidth()==512 && sheet.getHeight()==1920,"arcade extent");
+        BufferedImage arcade=new BufferedImage(384,2048,BufferedImage.TYPE_INT_ARGB);
+        for(int f=0;f<240;f++){
+            int[] tile=sheet.getRGB(f%8*64,f/8*64,64,64,null,0,64);
+            if(f<190)arcade.setRGB(f%6*64,f/6*64,64,64,tile,0,64);
+            else{
+                int marked=0;
+                for(int y=0;y<64;y++)for(int x=0;x<64;x++){
+                    if((tile[y*64+x]>>>24)==0)continue;
+                    marked++;
+                    check(x<22||x>41||y<22||y>41,"threshold covers centre");
+                }
+                check(marked>250,"empty threshold");
+            }
+        }
         for(int r=0;r<5;r++)for(int x=0;x<384;x++){
             for(int y=63;y<=64;y++)check((arcade.getRGB(x,r*128+y)>>>24)>0,"open joint");
             for(int y=92;y<128;y++)check((arcade.getRGB(x,r*128+y)>>>24)==0,"path covered");

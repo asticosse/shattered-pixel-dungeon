@@ -126,8 +126,20 @@ final class RegionalRenderCache {
             int mask=(left==1?1:0)+(right==1?2:0);
             return mask==0?bay:start+6*(mask-1)+bay%6;
         }
+        int base=190+10*(region.splash-1);
+        // Only a revealed door selects a threshold. Keep the door itself native.
+        for(int dir=0;dir<4;dir++){
+            if((dir==1 && x==width-1) || (dir==3 && x==0))continue;
+            int j=i+(dir==0?-width:dir==1?1:dir==2?width:-1);
+            if(j<0 || j>=snapshot.length || !lit[j] || !PrisonLayout.door(snapshot[j]))continue;
+            if(skip.isEmpty() || !skip.contains(j))
+                return base+dir+(snapshot[j]==Terrain.OPEN_DOOR?4:0);
+        }
         int pair=left+3*right;
-        return pair==0?-1:start+18+pair-1;
+        if(pair!=0)return start+18+pair-1;
+        if(i>=width && flank(i-width,lit,skip)==2)return base+8;
+        if(i+width<snapshot.length && flank(i+width,lit,skip)==2)return base+9;
+        return -1;
     }
 
     int overlay(int i){return overlays[i];}

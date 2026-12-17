@@ -293,7 +293,47 @@ public final class RegionalFloorArt {
                 }
             }
         }
-        return out;
+        // Preserve the original frame numbers in a wider, shorter texture.
+        BufferedImage packed=new BufferedImage(512,1920,BufferedImage.TYPE_INT_ARGB);
+        for(int f=0;f<190;f++){
+            int[] tile=out.getRGB(f%6*64,f/6*64,64,64,null,0,64);
+            packed.setRGB(f%8*64,f/8*64,64,64,tile,0,64);
+        }
+        for(int r=0;r<5;r++)for(int k=0;k<10;k++){
+            int id=190+r*10+k;
+            boolean wet=k>=8,open=k>=4&&!wet;
+            int dir=wet?(k-8)*2:k%4;
+            for(int u=0;u<64;u++)for(int v=0;v<22;v++){
+                double a=Math.sin(Math.PI*u/63.);
+                double line=wet?5+3*a+1.6*Math.sin(.28*u)*a:5+(open?3:6)*a;
+                double d=v-line;
+                int color=black[r],alpha=0;
+                if(d<5){
+                    alpha=(int)(143*Math.min(1,(5-d)/6));
+                    if(d<0){
+                        int grain=plate.getRGB(r*53+u,source[r]*192+42+v*3);
+                        color=RegionalReliefArt.mix(stone[r],grain,.58);
+                        if(d> -1.35)color=wet?0x86b9ae:shine[r];
+                        else if(d> -3 || (!wet && (u+3)%14==0))color=black[r];
+                        alpha=wet?166:194;
+                    }
+                }
+                if(!wet){
+                    double jamb=Math.abs(Math.min(u,63-u)-7-.22*v);
+                    if(jamb<5 && v<17){
+                        color=jamb<1.3?shine[r]:jamb<3?stone[r]:black[r];
+                        alpha=218;
+                    }
+                    if(open && d>0 && Math.abs(31.5-u)<12+.4*v){
+                        color=shine[r];alpha=(int)(68*(1-v/22.)*a);
+                    }
+                }
+                int x=dir==0?u:dir==1?63-v:dir==2?63-u:v;
+                int y=dir==0?v:dir==1?u:dir==2?63-v:63-u;
+                if(alpha>0)packed.setRGB(id%8*64+x,id/8*64+y,(alpha<<24)|(color&0xffffff));
+            }
+        }
+        return packed;
     }
 
     public static void main(String[] args) throws IOException {
@@ -1333,7 +1373,8 @@ final class SideRunArt {
                             double depth=13+rise*(region==1?47:54);
                             double z=(d-4)/depth;
                             if(z>=0 && z<1){
-                                int panel=dir==1?576:0;
+                                // Different subjects for a short bay and a long gallery.
+                                int panel=((dir==1) != (n==3))?576:0;
                                 int sx=panel+13+(int)(548*(dir==1?1-u:u));
                                 int sy=region*192+4+(int)((1-z)*180);
                                 int tex=plate.getRGB(sx,sy);

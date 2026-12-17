@@ -14,6 +14,7 @@ public final class RegionalSideRunTest {
                 int[] original=m.clone();RegionalRenderCache c=new RegionalRenderCache(r);c.refresh(m,w);
                 boolean large=r==Region.SEWERS||r==Region.CAVES;
                 int legacy=dir==0?129:dir==1?130:132,first=(large?168:88)+5*dir;
+                int previous=0,repeats=0;
                 for(int j=0;j<n;){
                     int f=c.overlay(start+j*step);
                     if(n==1){require(f==(large?legacy:legacy-117),"single side changed");j++;continue;}
@@ -23,8 +24,11 @@ public final class RegionalSideRunTest {
                         require(c.overlay(start+(j+k)*step)==f+k,"split side module");
                         require(c.ground(start+(j+k)*step)==-1,"side overwrote ground");
                     }
+                    if(previous==len)repeats++;
+                    previous=len;
                     j+=len;
                 }
+                require(repeats<=1,"repeated galleries");
                 require(Arrays.equals(m,original),"map changed");
                 int[] ids=new int[n];for(int j=0;j<n;j++){ids[j]=c.overlay(start+j*step);m[start+j*step]=SECRET_DOOR;}
                 c.refresh(m,w);for(int j=0;j<n;j++)require(c.overlay(start+j*step)==ids[j],"revealed secret");

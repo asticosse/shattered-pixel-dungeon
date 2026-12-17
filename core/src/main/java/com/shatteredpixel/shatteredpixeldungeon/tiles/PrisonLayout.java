@@ -294,9 +294,14 @@ final class PrisonLayout {
                 while(end<top.length&&(dir!=0||end/w==i/w)&&top[end]==legacy)end+=step;
                 int n=(end-i)/step;
                 if(n<2)continue;
+                // A pair and a triple form one five-cell span. Choose the
+                // starting width so the tail never leaves a stranded cell.
+                int rest=n%5;
+                boolean triple=rest==1 || rest==3 || (rest==0 && (mix(i+w*479+dir*73)&1)==0);
                 for(int at=i;at<end;){
                     int remaining=(end-at)/step;
-                    int len=remaining==3||remaining>=5&&(mix(at+w*479+dir*73)&1)==0?3:2;
+                    int len=remaining<5?(remaining==3?3:2):(triple?3:2);
+                    triple=!triple;
                     int first=(compact?88:168)+5*dir+(len==3?2:0);
                     for(int k=0;k<len;k++,at+=step)top[at]=first+k;
                 }
