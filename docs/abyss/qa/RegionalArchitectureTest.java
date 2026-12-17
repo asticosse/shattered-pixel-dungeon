@@ -53,7 +53,32 @@ public final class RegionalArchitectureTest {
         int region=0;
         for(String name:new String[]{"sewers","caves","city","halls"}){
             BufferedImage a=ImageIO.read(new File(args[0],"abyss/v4/"+name+"-relief.png"));
-            if(region==0)sewerJoints(a);
+            if(region==0){
+                sewerJoints(a);
+                // The foreground masonry continues downwards into the void.
+                for(int id:new int[]{129,168,169,170,171,172}){
+                    int lit=0,detail=0;
+                    for(int x=8;x<88;x++)for(int y=68;y<89;y++){
+                        int value=pixel(a,id,x,y)>>8&255;
+                        if(value>23)lit++;
+                        if(Math.abs(value-(pixel(a,id,x-1,y)>>8&255))>10)detail++;
+                    }
+                    check(lit>170 && detail>75,"flat foreground wall "+id+" / "+lit+" / "+detail);
+                }
+                for(int id:new int[]{17,18,20,24}){
+                    int min=96,max=0;
+                    for(int t=0;t<96;t++){
+                        int thick=0;
+                        for(int d=0;d<32;d++){
+                            int x=id==18?95-d:id==24?d:t;
+                            int y=id==17?d:id==20?95-d:t;
+                            if((pixel(a,id,x,y)>>>24)>0)thick++;
+                        }
+                        min=Math.min(min,thick);max=Math.max(max,thick);
+                    }
+                    check(max-min>=6,"straight bank "+id);
+                }
+            }
             boolean compact=region++>=2;
             check(a.getWidth()==768&&a.getHeight()==(compact?1632:2208),"missing architectural atlas "+name);
             if(!compact){

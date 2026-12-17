@@ -76,8 +76,15 @@ public final class RegionalFloorArt {
             double depth=Math.sin(u+Math.sin(v))*Math.cos(v*2)+.55*Math.cos(u*2-v*3);
             double wave=Math.sin(v*9+1.4*Math.sin(u*2)+.7*Math.sin(u*5+v));
             double glint=Math.pow(Math.max(0,wave),16)*Math.pow(Math.max(0,Math.sin(u*3+v*2)),4);
-            double value=depth*7+grain*.19+glint*39;
+            // Short, broken highlights on the canal, periodic on both axes.
+            double drift=.75*Math.sin(v*13)+.52*Math.cos(3*u+v*7);
+            double swell=Math.sin(27*v+drift+1.4*Math.cos(4*u+v));
+            double pool=Math.pow(Math.max(0,Math.cos(3*u+drift+1.6*Math.sin(v+u))),6);
+            pool*=.12+.88*Math.pow(Math.sin(v*2+Math.cos(u*3)+.5*Math.sin(5*v)),4);
+            double fleck=Math.pow(Math.max(0,swell),10)*pool;
+            double value=depth*8+grain*.21+glint*25+fleck*42;
             int r=(int)Math.round(20+value*.64),g=(int)Math.round(55+value),b=(int)Math.round(49+value*.88);
+            r+=(int)(fleck*44);
             image.setRGB(x,y,0xff000000|(Math.max(0,Math.min(255,r))<<16)|(Math.max(0,Math.min(255,g))<<8)|Math.max(0,Math.min(255,b)));
         }
         // Copy joints exactly (the trigonometric surface is periodic).
@@ -204,6 +211,13 @@ final class RegionalReliefArt {
             if((sides&4)!=0)d=Math.max(d,profile(y,region)-x);
             int bit=y<48?(x<48?1:2):(x<48?8:4);
             if((corners&bit)!=0)d=Math.max(d,23-Math.hypot(u,v));
+            // Fillet the inside of a bend instead of intersecting two straight strips.
+            if(region==0 && (sides&1)!=0 && (sides&6)!=0){
+                double a=profile(x,0)-y;
+                double flank=profile(y,0)-((sides&6)==6?u:(sides&2)!=0?95-x:x);
+                double k=Math.max(0,1-Math.abs(a-flank)/32.);
+                d+=8*k*k*Math.min(1,Math.min(u,v)/9.);
+            }
             // Local stone grain recedes into the surrounding void.
             double blend=Math.min(1,Math.min(u,v)/6.);
             double rough=blend*(Math.sin(.19*x+.12*y)+.55*Math.cos(.41*y-.13*x));
@@ -219,6 +233,12 @@ final class RegionalReliefArt {
                 double vein=Math.sin((x+y)*.17+d*.16+rough*.25);
                 if(vein>.96)c=mix(c,SHADE[region],blend*.63);
                 if(region==3&&vein<-.89)c=mix(c,0x9c3224,blend*.61);
+            }
+            if(region==0 && d>0){
+                double grain=Math.sin(x*63.1+y*39.4+Math.sin(x*y))*Math.sin(17.2*x-5.3*y);
+                int oldStone=material(source,false,x+178,y+94,0x423921,.34+.30*grain);
+                double worn=blend*Math.min(1,d/6)*Math.min(1,Math.max(0,(22-d)/6));
+                c=mix(c,oldStone,.62*worn);
             }
             b.setRGB(x,y,c);
         }
@@ -243,6 +263,11 @@ final class RegionalReliefArt {
                 else if(d<6)c=mix(c,SHADE[region],.38);
                 else c=mix(c,SHADE[region],Math.min(.85,(d-6)/18));
                 if(d>2&&edge>3&&Math.sin(.21*x+.25*d)>.94)c=mix(c,SHADE[region],.53);
+                if(region==0 && d>2){
+                    double grain=Math.sin(12.318*x+7.418*y+Math.sin(x*y))*Math.cos(17.2*y-5.3*x);
+                    double w=Math.min(1,edge/7.)*Math.min(1,(d-2)/4);
+                    c=mix(c,material(source,false,x+25,y+154,0x272317,.31+.29*grain),.56*w);
+                }
                 b.setRGB(x,y,(a<<24)|(c&0xffffff));
             }
         }
@@ -273,6 +298,12 @@ final class RegionalReliefArt {
                 double ripple=Math.sin(x*.17+y*.09)+.53*Math.cos(x*.43-y*.32);
                 double wave=Math.sin((u>v?u:v)*Math.PI/95.);
                 d-=envelope*(ripple*.85+wave*wave*.84);
+                if(!cave && Integer.bitCount(mask&15)==1){
+                    // Wrap a single exposed shore back to its section at each seam.
+                    int t=(mask&5)!=0?x:y;
+                    double amp=Math.sin(Math.PI*t/95);
+                    d-=envelope*amp*amp*(7.5+2*Math.sin(.094*t));
+                }
                 if(d>=8.4)continue;
                 int c,alpha=255;
                 int stone=material(source,cave,x+127,y+229,cave?0x8c8275:0x938f70,.72*envelope);
@@ -658,6 +689,43 @@ final class RegionalReliefArt {
         g.dispose();
     }
 
+    // Extrude the near bank into its own wall cells. All arcades are sampled
+    // from the existing painted stonework, with no change to the map or atlas size.
+    private static void lowerGallery(BufferedImage atlas,BufferedImage plate,int first,int count,int sides){
+        for(int j=0;j<count;j++)for(int x=0;x<S;x++){
+            int id=first+j,ox=id%COLS*S,oy=id/COLS*S;
+            double u=(j*95+x)/(count*95.);
+            double env=Math.pow(Math.sin(Math.PI*u),2);
+            double ledge=profile(95*u,0);
+            if(count>1)ledge+=env*(18+10*Math.sin(2*Math.PI*u)+3*Math.cos(5*Math.PI*u));
+            // Return to the same pilaster at every outer join. Internal joins
+            // share both the arch coordinate and the projected base height.
+            double phase=u*(count+1);
+            double arch=phase-Math.floor(phase);
+            double distance=Math.min(arch,1-arch);
+            for(int y=0;y<S;y++){
+                double depth=y-ledge;
+                if(depth<0)continue;
+                double v=depth/(95-ledge);
+                double taper=Math.min(1,Math.min(depth/7,(95-y)/10.));
+                if((sides&2)!=0)taper*=Math.min(1,Math.max(0,(95-x-profile(y,0)-2)/12));
+                if((sides&4)!=0)taper*=Math.min(1,Math.max(0,(x-profile(y,0)-2)/12));
+                if(taper<=0)continue;
+                int sx=620+(int)(arch*239);
+                int sy=Math.min(191,(int)(v*192));
+                int stone=plate.getRGB(sx,sy);
+                if(distance<.08){
+                    int pier=plate.getRGB(835+(int)(distance*230),sy);
+                    stone=mix(pier,stone,distance/.08);
+                }
+                int color=mix(stone,0x071614,.15+.46*v);
+                if(depth<6)color=mix(color,0x0b1614,.64);
+                int old=atlas.getRGB(ox+x,oy+y);
+                atlas.setRGB(ox+x,oy+y,0xff000000|mix(old,color,taper));
+            }
+        }
+    }
+
     private static void sewerArt(BufferedImage atlas,BufferedImage source,BufferedImage plate){
         java.awt.Graphics2D g=pen(atlas);
         for(int[] ids:new int[][]{{12,13},{14,15,112}}){
@@ -671,6 +739,9 @@ final class RegionalReliefArt {
             g.drawImage(left,x+S,y,x,y+S,0,0,S,S,null);
         }
         g.dispose();
+        for(int sides:new int[]{1,3,5,7})lowerGallery(atlas,plate,128+sides,1,sides);
+        lowerGallery(atlas,plate,168,2,1);
+        lowerGallery(atlas,plate,170,3,1);
         for(int id:new int[]{16,32,79,111})sewerRoof(atlas,plate,id,1);
         sewerRoof(atlas,plate,160,2);
         sewerRoof(atlas,plate,162,2);

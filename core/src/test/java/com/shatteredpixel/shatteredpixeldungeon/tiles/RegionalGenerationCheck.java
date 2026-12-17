@@ -165,6 +165,15 @@ public final class RegionalGenerationCheck {
         text.append(seed).append(' ').append(depth).append(' ').append(l.width()).append(' ').append(l.height()).append('\n');
         for(int i=0;i<l.length();i++)text.append(l.map[i]).append((i+1)%l.width()==0?'\n':' ');
         Files.writeString(output.resolve("map-"+seed+"-"+depth+".txt"),text);
+        // Inspect generated terrain only. No saves, actor IDs or inventory contents.
+        StringBuilder grass=new StringBuilder("cell terrain blocksSight occupied heap\n");
+        for(int i=0;i<l.length();i++){
+            int t=l.map[i];
+            if(t!=Terrain.GRASS && t!=Terrain.HIGH_GRASS)continue;
+            grass.append(i).append(' ').append(t).append(' ').append(l.losBlocking[i]?1:0)
+                .append(' ').append(l.findMob(i)!=null?1:0).append(' ').append(l.heaps.get(i)!=null?1:0).append('\n');
+        }
+        Files.writeString(output.resolve("grass-"+seed+"-"+depth+".txt"),grass);
     }
 
     private static void run(Path output,boolean replay)throws Exception{
