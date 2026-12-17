@@ -22,6 +22,16 @@ public final class V4FinishArtTest {
             require(detail>450&&hashes.add(Arrays.hashCode(argb)),"command detail "+cell);
         }
 
+        require(Arrays.equals(pixels(commands),pixels(art("commands"))),"commands nondeterministic");
+        for(int[] d:new int[][]{{592,104},{186,48}}){
+            BufferedImage trim=V4FinishArt.trim(d[0],d[1]);
+            require(trim.getWidth()==d[0]&&trim.getHeight()==d[1],"trim dimensions");
+            require(Arrays.equals(pixels(trim),pixels(V4FinishArt.trim(d[0],d[1]))),"trim nondeterministic");
+            for(int y=0;y<d[1];y++)for(int x=0;x<d[0];x++)
+                if(x==0||y==0||x==d[0]-1||y==d[1]-1)
+                    require(trim.getRGB(x,y)>>>24==0,"trim bleed "+x+","+y);
+        }
+
         BufferedImage e=art("equipment");
         require(e.getWidth()==512&&e.getHeight()==256,"equipment dimensions");
         require(Arrays.equals(pixels(e),pixels(art("equipment"))),"equipment nondeterministic");
