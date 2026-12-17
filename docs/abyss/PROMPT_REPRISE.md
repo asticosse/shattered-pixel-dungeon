@@ -1,5 +1,12 @@
 # Prompt autonome · Les Abysses V4
 
+## Contours régionaux et reliefs · 17 décembre 2026
+
+[Code e3977a51](https://github.com/asticosse/shattered-pixel-dungeon/tree/e3977a5152da39db0c78b2e9fb5fdd0b65e13e6b) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50060065295). Sur 150 étages générés, 577 855 assertions. Par rapport à 4e9c377d, 71 des 120 cartes ordinaires diffèrent et les 30 cartes de boss sont identiques. La nouvelle découpe touche 25 cases de Prison, 151 des Grottes, 36 de la Cité et 31 des Salles démoniaques. Les Égouts conservent leur découpe. Sorties principales inchangées en nombre par direction (34 nord, 30 est, 33 sud, 23 ouest). Aucun APK produit. Dernier essai Android alpha.36, code 973.
+
+Raccorder les pieds de mur aux retours des voûtes sur plusieurs cases. Priorité aux seuils, aux couloirs étroits et aux grandes salles de la Cité. Vérifier la lisibilité en mouvement sur Android au prochain jalon. Objets, personnages et animations restent différés.
+
+
 ## Sorties aléatoires et référence graphique · 17 décembre 2026
 
 [Code 4e9c377d](https://github.com/asticosse/shattered-pixel-dungeon/commit/4e9c377d2f824e2d1339258f4e99985b5688a155) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50007660204). Sur 150 étages générés, 577 850 assertions. Sorties principales des 120 étages ordinaires par rapport à l’entrée, 34 au nord, 30 à l’est, 33 au sud et 23 à l’ouest. Aucun APK produit. Dernier essai Android alpha.36, code 973.

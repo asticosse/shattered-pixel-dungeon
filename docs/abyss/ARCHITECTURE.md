@@ -1,5 +1,10 @@
 # Architecture · Les Abysses V4
 
+## Contours régionaux et reliefs · 17 décembre 2026
+
+RegularPainter.shapeRooms intervient après les portes et avant l’eau, les herbes et les pièges. Douze classes ordinaires sont admissibles hors Égouts. Les deux côtés doivent être fermés et un passage intérieur doit rester libre. Les cellules occupées sont protégées. Les Égouts conservent le traitement SewerPainter. RegionalFloorArt dessine des bordures sur les 405 variantes d’ombrage en utilisant les sommets communs, sans couche de rendu supplémentaire.
+
+
 ## Sorties aléatoires et référence graphique · 17 décembre 2026
 
 RegularLevel conserve les paramètres régionaux et accepte tout plan valide, quelles que soient ses proportions. LoopBuilder et FigureEightBuilder tirent leur angle initial sur 360° avec la graine du jeu. Suppression du recalage angulaire, du rejet des plans et du repli associés au nord. Le cadrage reste dans GameScene.

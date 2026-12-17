@@ -1,5 +1,10 @@
 # DECISIONS · Les Abysses V4
 
+## Contours régionaux et reliefs · 17 décembre 2026
+
+XIII reste une référence graphique. La découpe des angles repose sur la géométrie locale et la graine sans tirage aléatoire supplémentaire. Les orientations des parcours restent libres.
+
+
 ## Sorties aléatoires et référence graphique · 17 décembre 2026
 
 La planche XIII guide l’ambiance, les proportions, la profondeur et la continuité des décors. Chaque étage peut avoir un plan original et une sortie dans toute direction. Une sortie en bas à gauche est un résultat valide. Garder le cadrage portrait indépendant de la génération.

@@ -1,5 +1,10 @@
 # Feuille de route · Les Abysses V4
 
+## Contours régionaux et reliefs · 17 décembre 2026
+
+Raccorder les pieds de mur aux retours des voûtes sur plusieurs cases. Priorité aux seuils, aux couloirs étroits et aux grandes salles de la Cité. Vérifier la lisibilité en mouvement sur Android au prochain jalon. Objets, personnages et animations restent différés.
+
+
 ## Sorties aléatoires et référence graphique · 17 décembre 2026
 
 Travailler les contours des salles et les grands volumes des cinq régions. Vérifier les raccords et la lisibilité des passages en arrivant de plusieurs côtés. Objets, animations et personnages restent différés. La planche XIII guide l’ambiance, les proportions, la profondeur et la continuité des décors. Chaque étage peut avoir un plan original et une sortie dans toute direction. Une sortie en bas à gauche est un résultat valide. Garder le cadrage portrait indépendant de la génération.
