@@ -34,8 +34,8 @@ public final class VaultArtTest {
                 for(int y=0;y<96;y++)for(int x=0;x<96;x++){
                     int p=px(a,167,x,y);
                     require(p==px(a,183,95-x,y),"asymmetric wheel reflections");
-                    if(y>=24 && y<55 && x>30 && (p>>>24)>28)reflection++;
-                    if(y>=60 || (y>=36 && x>=36 && x<60))
+                    if(y>=6 && y<20 && x>=22 && (p>>>24)>28)reflection++;
+                    if(y>=22 || x>=46)
                         require((p>>>24)==0,"reflection covers navigation centre or lower edge");
                 }
                 require(reflection>120,"missing submerged wheel reflection: "+reflection);

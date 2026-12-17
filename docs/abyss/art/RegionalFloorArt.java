@@ -563,17 +563,16 @@ final class RegionalReliefArt {
         java.awt.Graphics2D g=pen(b);
         java.util.Random rand=new java.util.Random(239);
         if(water){
+            g.clipRect(0,0,46,22);
             // A broken reflection under the two end piers. Fade out before
             // the next cell, even when only one pier is visible through fog.
-            for(int y=0;y<58;y++){
+            for(int y=0;y<22;y++){
                 double drift=3*Math.sin(.63*y)+rand.nextGaussian()*1.8;
-                double opacity=(.45+.32*rand.nextDouble())*Math.pow(1-y/58.,1.4);
-                for(int x=1;x<S-1;x++){
-                    double fade=Math.min(1,Math.min(x,95-x)/9.);
-                    double clear=Math.max(Math.abs(x-47.5),48-y);
-                    fade*=Math.max(0,Math.min(1,(clear-12)/9));
+                double opacity=(.64+.32*rand.nextDouble())*Math.pow(1-y/22.,.85);
+                for(int x=1;x<46;x++){
+                    double fade=Math.min(1,Math.min(x,46-x)/6.);
                     int u=(int)(78+2.25*x+drift+2*Math.sin(.17*x+.52*y));
-                    int v=(int)(181-2.65*y+2*Math.cos(.22*x+y));
+                    int v=(int)(181-6.7*y+2*Math.cos(.22*x+y));
                     int c=mix(plate.getRGB(u,v),0x10554e,.29+y*.006);
                     b.setRGB(x,y,((int)(255*opacity*fade)<<24)|c);
                 }
@@ -585,7 +584,7 @@ final class RegionalReliefArt {
                 b.setRGB(x,y,((248-y*11)<<24)|c);
             }
             for(int j=0;j<31;j++){
-                int x=rand.nextInt(65)+1,y=1+rand.nextInt(22);
+                int x=rand.nextInt(28)+1,y=1+rand.nextInt(19);
                 stroke(g,new java.awt.geom.Line2D.Float(x,y,x+2+rand.nextInt(14),y-.7f),
                         j%4==0?0x97e6c782:0x7971bdaf,.75f);
             }
