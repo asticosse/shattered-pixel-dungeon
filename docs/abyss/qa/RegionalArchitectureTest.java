@@ -51,10 +51,20 @@ public final class RegionalArchitectureTest {
             check(red,"lost painted band near arch "+x);
         }
         BufferedImage arcade=ImageIO.read(new File(args[0],"abyss/v4/arcade.png"));
-        check(arcade.getWidth()==384 && arcade.getHeight()==640,"arcade extent");
+        check(arcade.getWidth()==384 && arcade.getHeight()==2048,"arcade extent");
         for(int r=0;r<5;r++)for(int x=0;x<384;x++){
             for(int y=63;y<=64;y++)check((arcade.getRGB(x,r*128+y)>>>24)>0,"open joint");
             for(int y=92;y<128;y++)check((arcade.getRGB(x,r*128+y)>>>24)==0,"path covered");
+        }
+        for(int id=60;id<190;id++){
+            int ox=id%6*64,oy=id/6*64,k=(id-60)%26;
+            for(int x=0;x<64;x++){
+                int peer=k<18?60+(id-60)/26*26+17+new int[]{1,3,4}[k/6]:id;
+                check(arcade.getRGB(ox+x,oy+63)==arcade.getRGB(peer%6*64+x,peer/6*64),"side seam");
+                if(k<18)check(arcade.getRGB(ox+x,oy)==arcade.getRGB(k%6*64+x,(id-60)/26*128+64),"pier seam");
+                if(x>=23 && x<=40)for(int y=28;y<64;y++)
+                    check(arcade.getRGB(ox+x,oy+y)>>>24==0,"corridor covered");
+            }
         }
         BufferedImage shade=ImageIO.read(new File(args[0],"abyss/v4/room-shade.png"));
         check(shade.getWidth()==288 && shade.getHeight()==1440,"lighting atlas");

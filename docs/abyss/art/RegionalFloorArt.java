@@ -178,7 +178,7 @@ public final class RegionalFloorArt {
     // Work in one continuous drawing space for the crown, piers and sill.
     // Split only at export. A bay covers one, two or three columns.
     static BufferedImage arcade(BufferedImage plate){
-        BufferedImage out=new BufferedImage(384,640,BufferedImage.TYPE_INT_ARGB);
+        BufferedImage out=new BufferedImage(384,2048,BufferedImage.TYPE_INT_ARGB);
         int[] stone={0x766646,0x535363,0x475062,0x987044,0x71393c};
         int[] shine={0xd3c184,0xb7bdd0,0x98d6db,0xffdb83,0xf5a27d};
         int[] black={0x091710,0x0b0c19,0x070b16,0x200f09,0x1e060f};
@@ -234,6 +234,62 @@ public final class RegionalFloorArt {
                     }
                     if(y>=64)alpha=(int)(alpha*Math.min(1,(91-y)/9.));
                     if(alpha>0)out.setRGB(ox+x,r*128+y,(alpha<<24)|(c&0xffffff));
+                }
+            }
+        }
+        // Preserve the first 60 frame IDs. Each biome adds 18 corner
+        // combinations and eight wall/water pairs in the same texture.
+        for(int r=0;r<5;r++)for(int k=0;k<26;k++){
+            int id=60+26*r+k,ox=id%6*64,oy=id/6*64;
+            boolean corner=k<18;
+            int mask=corner?k/6+1:k-17;
+            int left=corner?mask&1:mask%3,right=corner?mask>>1:mask/3;
+            if(corner){
+                int[] base=out.getRGB(k%6*64,r*128+64,64,64,null,0,64);
+                out.setRGB(ox,oy,64,64,base,0,64);
+            }
+            for(int dir=0;dir<2;dir++){
+                int edge=dir==0?left:right;
+                if(edge==0)continue;
+                boolean wet=edge==2;
+                for(int y=0;y<64;y++){
+                    if(corner && y<=4)continue;
+                    double t=y/63.,env=Math.sin(Math.PI*t);
+                    double curve=env*env*(2.5+1.5*Math.sin(6.28*t+r));
+                    double bend=corner?12*Math.pow(Math.max(0,1-y/26.),2):0;
+                    double lip=(wet?4.5:7.5)+curve+bend;
+                    for(int x=0;x<24;x++){
+                        double d=x-lip;
+                        if(d>=5)continue;
+                        int px=ox+(dir==0?x:63-x);
+                        double noise=env*Math.sin(1.7*x+.76*y+r);
+                        int rgb=black[r],alpha=0;
+                        if(d>=0){
+                            alpha=(int)(117*(1-d/5));
+                        }else{
+                            int sample=plate.getRGB(41*r+x*2,source[r]*192+32+(int)(env*109));
+                            rgb=RegionalReliefArt.mix(stone[r],sample,.36+.14*noise);
+                            alpha=wet?155:200;
+                            if(x==0 || d< -3 && d> -4.5)rgb=black[r];
+                            else if(d>=-1.6){
+                                int bevel=wet?0x86b9ae:shine[r];
+                                rgb=RegionalReliefArt.mix(rgb,bevel,(dir==0?.72:.46)+.12*noise);
+                            }else if(d< -5){
+                                double rib=Math.cos(.91*d+env*Math.sin(.17*y+r));
+                                rgb=RegionalReliefArt.mix(rgb,black[r],.36+.29*rib);
+                            }
+                        }
+                        // Meet the original pier without covering the visible walking line.
+                        if(corner && y<19){
+                            int old=out.getRGB(px,oy+y);
+                            double fade=Math.min(1,Math.max(0,(y-4)/15.));
+                            if((old>>>24)>0){
+                                rgb=RegionalReliefArt.mix(old,rgb,fade);
+                                alpha=(int)Math.round((old>>>24)*(1-fade)+alpha*fade);
+                            }else alpha=(int)Math.round(alpha*fade);
+                        }
+                        out.setRGB(px,oy+y,(alpha<<24)|(rgb&0xffffff));
+                    }
                 }
             }
         }
@@ -1039,7 +1095,7 @@ final class RegionalReliefArt {
             BufferedImage rims=CompactRimArt.extend(a,region);
             BufferedImage extended=new BufferedImage(768,1248,BufferedImage.TYPE_INT_ARGB);
             extended.setRGB(0,0,768,1056,rims.getRGB(0,0,768,1056,null,0,768),0,768);
-            SideRunArt.install(extended,region);
+            SideRunArt.install(extended,region,plate);
             return CompactCliffArt.extend(extended,region);
         }
         if(cave)for(int id=12;id<=15;id++)
@@ -1073,7 +1129,7 @@ final class RegionalReliefArt {
         g.dispose();
         VaultArt.install(a,region);
         LongVaultArt.install(a,region);
-        SideRunArt.install(a,region);
+        SideRunArt.install(a,region,plate);
         if(region==0)sewerArt(a,source,plate);
         return a;
     }
@@ -1241,7 +1297,7 @@ final class SideRunArt {
         int x=(int)t,y=(int)d,x1=Math.min(95,x+1),y1=Math.min(95,y+1);
         return mix(mix(px(a,id,x,y,dir),px(a,id,x1,y,dir),t-x),mix(px(a,id,x,y1,dir),px(a,id,x1,y1,dir),t-x),d-y);
     }
-    static void install(java.awt.image.BufferedImage a,int region){
+    static void install(java.awt.image.BufferedImage a,int region,BufferedImage plate){
         boolean compact=region>=2;
         if(a.getWidth()!=768||a.getHeight()!=(compact?1248:2208)||region<0||region>3)throw new IllegalArgumentException("side run atlas");
         int shade=new int[]{0x101b17,0x151924,0x271f1d,0x280f19}[region],light=new int[]{0xc6bd93,0xbdb29e,0xe5cc9d,0xd18c6f}[region];
@@ -1269,6 +1325,25 @@ final class SideRunArt {
                             double lip=Math.max(0,1-Math.abs(z-.16)*19);
                             color=mix(color,shade,env*reveal*rake);
                             color=mix(color,light,env*lip*(1-rake*.6));
+                        }
+                        // An entire painted recess spans the run. The two
+                        // endpoints retain the old turning profile exactly.
+                        if(region!=0 && d>2 && d<86){
+                            double rise=Math.sin(Math.PI*u);
+                            double depth=13+rise*(region==1?47:54);
+                            double z=(d-4)/depth;
+                            if(z>=0 && z<1){
+                                int panel=dir==1?576:0;
+                                int sx=panel+13+(int)(548*(dir==1?1-u:u));
+                                int sy=region*192+4+(int)((1-z)*180);
+                                int tex=plate.getRGB(sx,sy);
+                                double fade=Math.min(1,env*4)*Math.min(1,Math.min(z,1-z)*9);
+                                double rake=dir==0?.33:dir==1?.18:.38;
+                                int recess=mix(tex,shade,rake+.15*z);
+                                if(Math.abs(z-.88)<.022)recess=mix(recess,light,.57);
+                                if(Math.abs(z-.80)<.024)recess=mix(recess,shade,.64);
+                                color=mix(color,recess,fade*.9);
+                            }
                         }
                         double fold=Math.sin(.085*(j*95+t)+.14*d+2.3*Math.sin(.046*d+region));
                         double weight=env*Math.max(0,1-Math.abs(d-width*.56)/(width*.62));

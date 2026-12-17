@@ -34,6 +34,32 @@ public final class RegionalCacheEquivalenceTest {
                 require(c.arcade(11,lit,skip)<0 && c.arcade(6,lit,skip)<0,"protected terrain");
             }
         }
+        for(Region r:Region.values())if(r!=Region.NONE){
+            int[] map=new int[25]; Arrays.fill(map,EMPTY);
+            boolean[] lit=new boolean[25];Arrays.fill(lit,true);
+            RegionalRenderCache c=new RegionalRenderCache(r);
+            java.util.Set<Integer> skip=new java.util.HashSet<>();
+            int base=60+26*(r.splash-1);
+            int[] terrain={EMPTY,WALL,WATER};
+            for(int l=0;l<=2;l++)for(int h=0;h<=2;h++){
+                map[11]=terrain[l];map[13]=terrain[h];c.refresh(map,5);
+                int pair=l+3*h;
+                require(c.architecturalFrame(12,lit,skip)==(pair==0?-1:base+17+pair),"side pair");
+                lit[11]=false;skip.add(13);
+                require(c.architecturalFrame(12,lit,skip)==-1,"hidden or custom side");
+                lit[11]=true;skip.clear();
+            }
+            map[11]=SECRET_DOOR;map[13]=WALL;map[7]=WALL;c.refresh(map,5);
+            require(c.architecturalFrame(12,lit,skip)==base+17,"paired returns");
+            map[11]=WALL;c.refresh(map,5);
+            require(c.architecturalFrame(12,lit,skip)==base+17,"secret leak");
+            map[9]=WATER;map[11]=EMPTY;c.refresh(map,5);
+            require(c.architecturalFrame(10,lit,skip)==-1,"row wrap");
+            for(int t:new int[]{DOOR,EXIT,ENTRANCE,WATER,EMPTY_SP}){
+                map[12]=t;c.refresh(map,5);
+                require(c.architecturalFrame(12,lit,skip)==-1,"protected cell");
+            }
+        }
         int[][] groups={{EMPTY,EMPTY_DECO,SECRET_TRAP,TRAP,INACTIVE_TRAP},
                         {WALL,WALL_DECO,SECRET_DOOR},{GRASS,HIGH_GRASS,FURROWED_GRASS}};
         int[] context={EMPTY,WALL,CHASM,WATER,EMPTY_SP,SECRET_DOOR,DOOR,BOOKSHELF};

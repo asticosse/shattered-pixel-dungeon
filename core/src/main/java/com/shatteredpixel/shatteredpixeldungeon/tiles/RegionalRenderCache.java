@@ -104,6 +104,32 @@ final class RegionalRenderCache {
         return (region.splash-1)*12+(foot?6:0)+id;
     }
 
+    private int flank(int i,boolean[] lit,java.util.Set<Integer> skip){
+        if(!lit[i])return 0;
+        int tile=snapshot[i];
+        if(!PrisonLayout.wall(tile) && tile!=Terrain.WATER)return 0;
+        if(!skip.isEmpty() && skip.contains(i))return 0;
+        return tile==Terrain.WATER?2:1;
+    }
+
+    // One layer for the facade, its returns and the stone lip on dry banks.
+    // Unknown neighbours never select a profile, even across a row boundary.
+    int architecturalFrame(int i,boolean[] lit,java.util.Set<Integer> skip){
+        int bay=arcade(i,lit,skip);
+        if(!lit[i] || !PrisonLayout.floor(snapshot[i]) ||
+                (!skip.isEmpty() && skip.contains(i)))return bay;
+        int x=i%width;
+        int left=x==0?0:flank(i-1,lit,skip);
+        int right=x+1==width?0:flank(i+1,lit,skip);
+        int start=60+26*(region.splash-1);
+        if(bay>=0){
+            int mask=(left==1?1:0)+(right==1?2:0);
+            return mask==0?bay:start+6*(mask-1)+bay%6;
+        }
+        int pair=left+3*right;
+        return pair==0?-1:start+18+pair-1;
+    }
+
     int overlay(int i){return overlays[i];}
     int ground(int i){
         int id=frames[i];

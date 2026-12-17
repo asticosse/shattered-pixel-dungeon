@@ -114,7 +114,7 @@ public final class PrisonWash extends Tilemap {
             int i=supportsOnly?geometry.supportCell(k):k;
             int next;
             if(layer==ARCADE){
-                next=geometry.arcade(i,lit,DungeonWallsTilemap.skipCells);
+                next=geometry.architecturalFrame(i,lit,DungeonWallsTilemap.skipCells);
             }else if(geometry!=null){
                 next=side?geometry.wallArt(i,lit):geometry.floorArt(i);
             }else if(layer==SHADE){
