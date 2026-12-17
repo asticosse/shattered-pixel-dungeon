@@ -1,5 +1,11 @@
 # ETAT PROJET · Les Abysses V4
 
+## Encre · Suite des commandes XIII · 17 décembre 2026
+
+Code [65627064](https://github.com/asticosse/shattered-pixel-dungeon/commit/65627064dc19c7b38e685c768d787a5a17b168c9) : gravures des dents et rivets du piège, lèvre intérieure et ornements végétaux des cadres et du bandeau. Atlas et interactions inchangés en dimensions. Compilation et rendu de cette révision non qualifiés. Aucun APK produit. Prochaine action : contrôle du générateur et des atlas, puis volumes des Égouts et qualification Android du pilote XIII.
+
+---
+
 ## Encre · Affinement des commandes XIII · 16 décembre 2026
 
 Code [7595c50](https://github.com/asticosse/shattered-pixel-dungeon/commit/7595c50e5874cf53bbe4599d934461b79b794ffa) : coutures et patine du sac, reflets de potion, gravures du sablier et détails de la main. Dimensions et interactions inchangées. Contrôle Java de cette révision non confirmé ; APK signé non produit (workflow ignoré). Dernier APK testé : alpha.36 code 973. Prochaine action : vérifier le générateur et les atlas, affiner piège et encadrements, puis qualifier le rendu XIII sur Android. Ne pas généraliser avant qualification du pilote.
