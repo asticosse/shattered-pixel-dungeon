@@ -1,5 +1,10 @@
 # Architecture · Les Abysses V4
 
+## Grandes façades · 17 décembre 2026
+
+RegionalRenderCache.indexGalleries regroupe deux ou trois travées entières sur quatre à six cases. Un octet par case conserve largeur et position. La grande façade et son pied sont affichés si toutes les cases concernées sont visibles et sans exclusion personnalisée. Sinon, le dessin antérieur reste actif. RegionalFloorArt ajoute 150 images à arcade.png, désormais de 832 × 1 920 pixels. Les 240 indices précédents sont conservés. Surcoût théorique RGBA8 sans mipmaps de 2,34 Mio, hors pilote et copies.
+
+
 ## Seuils et galeries · 17 décembre 2026
 
 PrisonLayout.composeSideRuns alterne les modules doubles et triples selon la longueur disponible. RegionalFloorArt change de motif selon la largeur dans les Grottes, la Cité et les Salles démoniaques. Les 190 indices existants de arcade.png sont conservés dans un atlas de 512 × 1 920. RegionalRenderCache.architecturalFrame sélectionne 50 nouvelles variantes pour les approches de portes et les rives transversales sur sol sec visible.

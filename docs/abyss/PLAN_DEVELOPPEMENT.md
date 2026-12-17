@@ -1,5 +1,10 @@
 # PLAN DEVELOPPEMENT · Les Abysses V4
 
+## Grandes façades · 17 décembre 2026
+
+Vérifier en priorité la stabilité des grandes façades au bord du champ de vision. Contrôler le passage entre les petites arches et le décor complet, puis développer la profondeur des grandes salles dans les angles. Garder les sorties aléatoires. Au jalon Android, mesurer la fluidité et la mémoire graphique. Objets, personnages et animations restent différés.
+
+
 ## Seuils et galeries · 17 décembre 2026
 
 Reprendre les grands volumes des salles et la profondeur des façades. Surveiller les raccords aux intersections et la répétition des doubles arches sur quatre cases. Garder les sorties aléatoires. Au jalon Android, contrôler la lecture des portes natives, les occultations et la fluidité. Objets, personnages et animations restent différés.

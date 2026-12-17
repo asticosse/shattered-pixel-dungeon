@@ -1,5 +1,12 @@
 # Prompt autonome · Les Abysses V4
 
+## Grandes façades · 17 décembre 2026
+
+[Code 3f3b3a5e](https://github.com/asticosse/shattered-pixel-dungeon/tree/3f3b3a5e3b062bbcddddfbd7b0030228abaec93d) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50091071111). Grandes façades des cinq régions. Les 150 cartes et 150 relevés de végétation sont identiques à 73634bff. Génération testée avec 577 855 assertions. Aucun APK produit. Dernier essai Android alpha.36, code 973.
+
+Vérifier en priorité la stabilité des grandes façades au bord du champ de vision. Contrôler le passage entre les petites arches et le décor complet, puis développer la profondeur des grandes salles dans les angles. Garder les sorties aléatoires. Au jalon Android, mesurer la fluidité et la mémoire graphique. Objets, personnages et animations restent différés.
+
+
 ## Seuils et galeries · 17 décembre 2026
 
 [Code 73634bff](https://github.com/asticosse/shattered-pixel-dungeon/tree/73634bff0077b4335b6223acdcac0cd008a2e4d3) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50081844641). Seuils, chenaux et galeries. Les 150 cartes et 150 relevés de végétation sont identiques à 69331e84. Génération testée avec 577 855 assertions. Aucun APK produit. Dernier essai Android alpha.36, code 973.

@@ -1,5 +1,10 @@
 # DECISIONS · Les Abysses V4
 
+## Grandes façades · 17 décembre 2026
+
+Une seule grande façade par alignement ininterrompu. Les surfaces humides, les seuils et les escaliers restent hors du regroupement. La visibilité partielle conserve les travées antérieures. Aucune orientation de parcours imposée.
+
+
 ## Seuils et galeries · 17 décembre 2026
 
 Les seuils sont dessinés sur le sol voisin, jamais sur la porte. Une porte secrète garde le traitement du mur. Les arches restent prioritaires aux intersections. La direction de progression reste libre.
