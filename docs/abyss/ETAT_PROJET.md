@@ -1,5 +1,14 @@
 # ETAT PROJET · Les Abysses V4
 
+## Jalon privé Encre alpha.37 · 17 décembre 2026
+
+Encre 0.1.0-alpha.37, code 974, démarrage standard. [Sources d288d362](https://github.com/asticosse/shattered-pixel-dungeon/tree/d288d362f49c55b9dbae3db9982bacd7dbc83f65) · [Contrôles Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50134665978) · [APK signé](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50134665865). SHA-256 de l’APK `f7e0a075c447de822f40f0bf4ef5bc7f2b1fba91e0a5db837e6cb347ef4c5e12`. Aucune diffusion publique ni OTA. Installation, fluidité et fidélité artistique à vérifier sur téléphone.
+
+Les façades déjà explorées conservent leurs travées quand une extrémité sort du champ. Les motifs de sol occupent les espaces dégagés des cinq régions. Les reflets de l’eau et l’éclairage au pied des murs suivent le terrain visible. Les lueurs apparaissent progressivement, les particules varient selon le milieu. Les étages 7 à 10 utilisent les tons des Grottes. La Prison reste au 6.
+
+Les 203 contrôles d’intégration et 577 855 assertions sur 150 niveaux passent. Deux relectures indépendantes concordent sur les phases et la carte 1-1. Les 150 cartes et 150 relevés de végétation sont identiques à 3f3b3a5e. Sur 120 étages ordinaires, 34 sorties au nord, 30 à l’est, 33 au sud et 23 à l’ouest. Cette distribution décrit cet échantillon.
+
+
 ## Grandes façades · 17 décembre 2026
 
 [Code 3f3b3a5e](https://github.com/asticosse/shattered-pixel-dungeon/tree/3f3b3a5e3b062bbcddddfbd7b0030228abaec93d) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50091071111). Grandes façades des cinq régions. Les 150 cartes et 150 relevés de végétation sont identiques à 73634bff. Génération testée avec 577 855 assertions. Aucun APK produit. Dernier essai Android alpha.36, code 973.

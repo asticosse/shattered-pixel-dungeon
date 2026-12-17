@@ -1,5 +1,12 @@
 # Feuille de route · Les Abysses V4
 
+## Jalon privé Encre alpha.37 · 17 décembre 2026
+
+Sur Redmi Note 12, installer l’alpha.37 sur l’alpha.36 sans désinstallation. Commencer une partie neuve au zoom initial. Vérifier les seuils et grandes arches en aller-retour, les rives, les effets et la lisibilité des salles face à XIII. Mesurer 90 s sans vidéo. Contrôler aussi les régions via le Laboratoire, son isolement et le Refuge sans réinitialiser le profil. Dernier essai du joueur confirmé sur alpha.36, code 973.
+
+Corriger en priorité les ruptures entre murs, portes et sol puis les écarts de perspective et de contraste. Différer les nouvelles séries d’objets et de personnages.
+
+
 ## Grandes façades · 17 décembre 2026
 
 Vérifier en priorité la stabilité des grandes façades au bord du champ de vision. Contrôler le passage entre les petites arches et le décor complet, puis développer la profondeur des grandes salles dans les angles. Garder les sorties aléatoires. Au jalon Android, mesurer la fluidité et la mémoire graphique. Objets, personnages et animations restent différés.

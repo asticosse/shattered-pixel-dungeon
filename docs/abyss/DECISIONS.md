@@ -1,5 +1,10 @@
 # DECISIONS · Les Abysses V4
 
+## Jalon privé Encre alpha.37 · 17 décembre 2026
+
+Conserver le tirage libre des sorties et le cadrage portrait indépendant. Les ornements sont déterministes, calculés après la génération et sans tirage de jeu. Réserver les motifs aux sols dégagés et donner la priorité aux rives et aux seuils. Une travée explorée peut stabiliser le décor visible. Les parties inconnues ou réservées aux décors spéciaux interdisent la grande façade. Plafond de quatre halos visibles. Aucune validation artistique sans essai en mouvement.
+
+
 ## Grandes façades · 17 décembre 2026
 
 Une seule grande façade par alignement ininterrompu. Les surfaces humides, les seuils et les escaliers restent hors du regroupement. La visibilité partielle conserve les travées antérieures. Aucune orientation de parcours imposée.

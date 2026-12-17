@@ -1,5 +1,12 @@
 # Mises à jour en jeu · canal de test Encre
 
+## Jalon privé Encre alpha.37 · 17 décembre 2026
+
+Encre 0.1.0-alpha.37, code 974, démarrage standard. [Sources d288d362](https://github.com/asticosse/shattered-pixel-dungeon/tree/d288d362f49c55b9dbae3db9982bacd7dbc83f65) · [Contrôles Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50134665978) · [APK signé](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50134665865). SHA-256 de l’APK `f7e0a075c447de822f40f0bf4ef5bc7f2b1fba91e0a5db837e6cb347ef4c5e12`. Aucune diffusion publique ni OTA. Installation, fluidité et fidélité artistique à vérifier sur téléphone.
+
+Paquet `fr.abyssguardians.game.indev.encre`. Certificat SHA-256 `d6209398ee26f1f7e230b7000fc09212fde75319dd5c980eac30f8ff72705f9b`. Ne pas désinstaller en cas de refus de mise à jour.
+
+
 ## Retour Alpha.36 — priorité à la fidélité visuelle (15 décembre 2026)
 
 [Recette utilisateur et audit vidéo](RECETTE_ALPHA36.md) : installation et menu/sélection 5/5, environnements et profondeur 3/5, continuité/acteurs/interfaces 2/5, fluidité 4/5, fidélité 1/5. La validation technique ne vaut pas validation artistique. Cette décision de reprise remplace les anciennes priorités de simple multiplication des textures. P0 : retrouver les planches V4 originales, produire une scène témoin Égouts cohérente au niveau salle/couloir, traiter raccords portes/parois/eau et profondeur, harmoniser échelle des acteurs/objets et interfaces/refuge. Garder la grille logique, les règles de jeu, le menu et le canal signé. Étendre aux cinq régions seulement après preuve visuelle ; Prison un seul étage. Pas de nouvelle palette arbitraire, pas de refonte de gameplay, pas d'APK intermédiaire. Les références illustrées n'ont pas été retrouvées lors de cette recette : comparaison directe à effectuer avant de présenter un rendu comme fidèle. Aucun test appareil des régions tardives dans la vidéo échantillonnée. Objectifs de sortie proposés détaillés dans la recette.

@@ -1,6 +1,6 @@
 # Laboratoire et rapport de test · Encre
 
-**16 décembre 2026 · En préparation pour le prochain APK privé.** L’alpha.36 déjà installée ne contient pas ces commandes. Les essais du joueur se font sur Android, sans ordinateur.
+**17 décembre 2026 · Inclus dans Encre alpha.37, code 974. À vérifier sur téléphone.** L’alpha.36 déjà installée ne contient pas ces commandes. Les essais du joueur se font sur Android, sans ordinateur.
 
 ## Rejouer une scène
 

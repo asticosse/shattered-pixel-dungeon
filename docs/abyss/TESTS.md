@@ -1,5 +1,18 @@
 # TESTS · Les Abysses V4
 
+## Jalon privé Encre alpha.37 · 17 décembre 2026
+
+Encre 0.1.0-alpha.37, code 974, démarrage standard. [Sources d288d362](https://github.com/asticosse/shattered-pixel-dungeon/tree/d288d362f49c55b9dbae3db9982bacd7dbc83f65) · [Contrôles Java](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50134665978) · [APK signé](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50134665865). SHA-256 de l’APK `f7e0a075c447de822f40f0bf4ef5bc7f2b1fba91e0a5db837e6cb347ef4c5e12`. Aucune diffusion publique ni OTA. Installation, fluidité et fidélité artistique à vérifier sur téléphone.
+
+Les 203 contrôles d’intégration et 577 855 assertions sur 150 niveaux passent. Deux relectures indépendantes concordent sur les phases et la carte 1-1. Les 150 cartes et 150 relevés de végétation sont identiques à 3f3b3a5e. Sur 120 étages ordinaires, 34 sorties au nord, 30 à l’est, 33 au sud et 23 à l’ouest. Cette distribution décrit cet échantillon.
+
+Contrôles ciblés réussis. RegionalArchitectureTest compte 2 568 290 assertions, RegionalCacheEquivalenceTest 623 522, AmbientRulesTest 5 255 et RegionalSideRunTest 44 244. Un motif empiétait sur une bordure de petite carte. Le dégagement supplémentaire a corrigé ce cas.
+
+Relecture locale des cartes exportées avec visibilité totale sans exclusions. Sur 132 des 150 cartes, 549 façades éligibles. Masquage successif des segments pour contrôler la continuité après exploration et le retrait sur les cases cachées. 81 motifs de neuf cases complets, respectivement 7, 4, 48, 10 et 12 par région. Ces décomptes hors moteur ne prédisent pas la fréquence en partie.
+
+APK contrôlé avec apksigner et aapt. ZIP et SHA-256 vérifiés à réception. Certificat v2 relu et 15 textures régionales comparées pixel à pixel avec la génération locale, toutes identiques. Les images reconstituées ne valident ni le brouillard en mouvement ni les performances GPU.
+
+
 ## Grandes façades · 17 décembre 2026
 
 [Code 3f3b3a5e](https://github.com/asticosse/shattered-pixel-dungeon/tree/3f3b3a5e3b062bbcddddfbd7b0030228abaec93d) · [Contrôle réussi](https://github.com/asticosse/shattered-pixel-dungeon/actions/runs/50091071111). Grandes façades des cinq régions. Les 150 cartes et 150 relevés de végétation sont identiques à 73634bff. Génération testée avec 577 855 assertions. Aucun APK produit. Dernier essai Android alpha.36, code 973.

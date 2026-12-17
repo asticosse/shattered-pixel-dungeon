@@ -1,5 +1,10 @@
 # Architecture · Les Abysses V4
 
+## Jalon privé Encre alpha.37 · 17 décembre 2026
+
+`RegionalFloorArt` produit les cinq eaux, les décors de sol dans `arcade.png` et 405 variantes dans `bounce.png`. `RegionalRenderCache` prépare motifs et façades. `PrisonWash` associe champ de vision et exploration pour les travées puis utilise `Region.bounce` pour les reflets. `GameScene` charge l’eau de la région. `AmbientRules` limite la sélection à dix cases de rayon. `AmbientDecor` conserve les sources retenues et fait apparaître les nouvelles sur 350 ms.
+
+
 ## Grandes façades · 17 décembre 2026
 
 RegionalRenderCache.indexGalleries regroupe deux ou trois travées entières sur quatre à six cases. Un octet par case conserve largeur et position. La grande façade et son pied sont affichés si toutes les cases concernées sont visibles et sans exclusion personnalisée. Sinon, le dessin antérieur reste actif. RegionalFloorArt ajoute 150 images à arcade.png, désormais de 832 × 1 920 pixels. Les 240 indices précédents sont conservés. Surcoût théorique RGBA8 sans mipmaps de 2,34 Mio, hors pilote et copies.
