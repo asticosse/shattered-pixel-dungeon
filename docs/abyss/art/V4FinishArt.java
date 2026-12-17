@@ -295,6 +295,13 @@ public final class V4FinishArt {
                         metal(g,poly(x,y,x+4,y-14,x+10,y),pale,k);
                     }
                     line(g,gold,2,8,41,20,48,32,50,45,48,56,41);
+                    for(int k=0;k<5;k++){
+                        int x=8+10*k,y=48-(int)(.018*(x-28)*(x-28));
+                        line(g,c(0x79543b),.65f,x+4,y-10,x+5,y-3);
+                    }
+                    for(int x:new int[]{12,50}){
+                        metal(g,new Ellipse2D.Double(x-2,39,4,4),gold,810+x);
+                    }
                     break;
                 case 4:
                     for(int x:new int[]{15,49})line(g,gold,2.5f,x,12,x,52);
@@ -333,6 +340,21 @@ public final class V4FinishArt {
         Shape field=new RoundRectangle2D.Double(4,4,w-8,h-8,2*r,2*r);
         paint(g,field,c(0x302722),c(0x0b0d12),1.2f);
         grain(g,field,91,w*3);
+        // Recessed inner lip and restrained engraved foliage, clear of the label.
+        g.setColor(new Color(10,9,12,150));
+        g.setStroke(new BasicStroke(1.5f));
+        g.draw(new RoundRectangle2D.Double(8,8,w-16,h-16,2*r-8,2*r-8));
+        for(int side:new int[]{-1,1}){
+            double x=side<0?r:w-r;
+            for(int k=0;k<3;k++){
+                double y=h*.32+k*h*.18;
+                Path2D leaf=new Path2D.Double();
+                leaf.moveTo(x,y);
+                leaf.quadTo(x+side*r*.28,y-h*.09,x+side*r*.48,y);
+                leaf.quadTo(x+side*r*.20,y+h*.06,x,y);
+                paint(g,leaf,c(0xb28b58),c(0x513827),.55f);
+            }
+        }
         for(int side=0;side<2;side++){
             g.setPaint(new GradientPaint(0,0,c(0x66371c),w*.22f,0,LIGHT,true));
             g.setStroke(new BasicStroke(2.4f));
