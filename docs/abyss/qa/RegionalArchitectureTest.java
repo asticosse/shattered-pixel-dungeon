@@ -53,6 +53,8 @@ public final class RegionalArchitectureTest {
         BufferedImage shade=ImageIO.read(new File(args[0],"abyss/v4/room-shade.png"));
         check(shade.getWidth()==288 && shade.getHeight()==1440,"lighting atlas");
         for(int region=0;region<5;region++)for(int f=0;f<81;f++){
+            for(int y=13;y<=18;y++)for(int x=13;x<=18;x++)
+                check((shade.getRGB(f%9*32+x,region*288+f/9*32+y)>>>24)<=52,"obscured corridor centre");
             if(f==0)check((shade.getRGB(16,region*288+16)>>>24)<=12,"open floor");
             if(f==8){
                 int y=region*288;

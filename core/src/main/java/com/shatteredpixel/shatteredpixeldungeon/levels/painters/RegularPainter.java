@@ -45,6 +45,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.RegionDeco
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.CaveRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.CircleWallRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.LibraryHallRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.HallwayRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.LibraryRingRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.RuinsRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.SkullsRoom;
@@ -199,11 +200,12 @@ public abstract class RegularPainter extends Painter {
         if(!prison && !cave && !city && !halls)return 0;
         int w=level.width(),changed=0;
         for(Room r:rooms){
+            if(r.isEntrance() || r.isExit())continue;
             Class<?> room=r.getClass();
             if(room!=PillarsRoom.class && room!=SegmentedRoom.class && room!=CellBlockRoom.class
                     && room!=RegionDecoLineRoom.class && room!=RegionDecoPatchRoom.class
                     && room!=CaveRoom.class && room!=CircleWallRoom.class
-                    && room!=LibraryHallRoom.class && room!=LibraryRingRoom.class
+                    && room!=HallwayRoom.class && room!=LibraryHallRoom.class && room!=LibraryRingRoom.class
                     && room!=RuinsRoom.class && room!=SkullsRoom.class)continue;
             int span=Math.min(r.width(),r.height());
             if(span<6)continue;

@@ -152,11 +152,12 @@ public final class RegionalFloorArt {
                 double edge=occlusion-depth[region];
                 if(edge>-.15){
                     double foot=Math.min(1,Math.max(0,(edge+.15)/.15));
-                    alpha=(int)Math.round(alpha+(197-alpha)*foot);
+                    alpha=(int)Math.round(alpha+(178-alpha)*foot);
                     double rim=Math.max(0,1-Math.abs(edge-.046)/.066);
                     if(region==3 || region==1)
                         rim=Math.max(rim,.66*Math.max(0,1-Math.abs(edge+.085)/.035));
                     if(region==4)rim=Math.pow(rim,.65);
+                    rim*=region==3?.54:.68;
                     int base=dark[region],accent=lip[region];
                     tint=0;
                     for(int shift=0;shift<24;shift+=8){
@@ -164,6 +165,10 @@ public final class RegionalFloorArt {
                         tint|=(int)Math.round(lo+(hi-lo)*rim)<<shift;
                     }
                 }
+                // Both walls can touch all four vertices of a one-tile lane.
+                // Cap opacity across its playable centre without changing any edge.
+                double centre=Math.min(1,Math.min(u*(1-u),v*(1-v))*6);
+                alpha=Math.min(alpha,(int)Math.round(178-126*centre));
                 atlas.setRGB(frame%9*32+x,(region*9+frame/9)*32+y,alpha<<24|tint);
             }
         }
